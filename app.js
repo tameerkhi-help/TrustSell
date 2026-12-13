@@ -966,15 +966,26 @@ function renderAdminContent(){
       +errLine("users");
     if(!users.length&&!adminData.errors.users)
       html+=emptyLine(adminData.loaded.users,adminSearchQ?"Search se koi user nahi mila.":"Abhi koi user nahi hai.");
-    else if(users.length)html+='<table class="admin-table"><thead><tr><th>Naam</th><th>Email</th><th class="hide-m">City</th><th>Type</th><th class="hide-m">Ads</th></tr></thead><tbody>'
+    else if(users.length){
+      html+='<table class="admin-table"><thead><tr><th>Naam</th><th>Email</th><th>City</th><th>Type</th><th>Ads</th></tr></thead><tbody>'
       +users.map(function(u){
         var myCount=adminAdsCache.filter(function(a){return a.sellerUid===u.uid}).length;
         return '<tr><td><span class="t-main">'+esc(u.name||"User")+'</span></td>'
           +'<td>'+esc(u.email||"—")+'</td>'
-          +'<td class="hide-m">'+esc(u.city||"—")+'</td>'
+          +'<td>'+esc(u.city||"—")+'</td>'
           +'<td>'+(u.type==="shop"?"Shop":"Personal")+'</td>'
-          +'<td class="hide-m">'+myCount+'</td></tr>';
+          +'<td>'+myCount+'</td></tr>';
       }).join("")+'</tbody></table>';
+      /* Mobile card list: naam upar, email wrap, type/city/ads pills */
+      html+='<div class="admin-cards">'+users.map(function(u){
+        var myCount=adminAdsCache.filter(function(a){return a.sellerUid===u.uid}).length;
+        return '<div class="admin-card"><div class="c-main">'+esc(u.name||"User")+'</div>'
+          +'<div class="c-email">'+esc(u.email||"—")+'</div>'
+          +'<div class="c-meta"><span class="c-pill">'+(u.type==="shop"?"Shop account":"Personal account")+'</span>'
+          +'<span class="c-pill">'+esc(u.city||"City nahi")+'</span>'
+          +'<span class="c-pill">'+myCount+(myCount===1?" ad":" ads")+'</span></div></div>';
+      }).join("")+'</div>';
+    }
     html+='</div>';
   }
 
@@ -984,17 +995,31 @@ function renderAdminContent(){
       +errLine("ads");
     if(!ads.length&&!adminData.errors.ads)
       html+=emptyLine(adminData.loaded.ads,adminSearchQ?"Search se koi ad nahi mili.":"Abhi koi ad nahi hai.");
-    else if(ads.length)html+='<table class="admin-table"><thead><tr><th>Ad</th><th>Price</th><th class="hide-m">City</th><th>Action</th></tr></thead><tbody>'
+    else if(ads.length){
+      html+='<table class="admin-table"><thead><tr><th>Ad</th><th>Price</th><th>City</th><th>Action</th></tr></thead><tbody>'
       +ads.map(function(a){
         var seller=adminPerson(a.sellerUid,null);
         return '<tr><td><span class="t-main">'+esc(a.title)+'</span><span class="t-sub">Seller: '+esc(a.seller||seller.name)
           +(seller.email?' · '+esc(seller.email):"")
           +' · '+esc(catById(a.cat).name)+' · '+(a.hrs<24?a.hrs+"h pehle":Math.round(a.hrs/24)+" din pehle")+'</span></td>'
           +'<td style="white-space:nowrap;font-weight:800">'+rs(a.price)+'</td>'
-          +'<td class="hide-m">'+esc(locLabel(a))+'</td>'
+          +'<td>'+esc(locLabel(a))+'</td>'
           +'<td><span class="t-acts"><button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">Dekhein</button>'
           +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">Delete</button></span></td></tr>';
       }).join("")+'</tbody></table>';
+      /* Mobile card list */
+      html+='<div class="admin-cards">'+ads.map(function(a){
+        var seller=adminPerson(a.sellerUid,null);
+        return '<div class="admin-card"><div class="c-main">'+esc(a.title)+'</div>'
+          +'<div class="c-price">'+rs(a.price)+'</div>'
+          +'<div class="c-email">Seller: '+esc(a.seller||seller.name)+(seller.email?'<br>'+esc(seller.email):"")+'</div>'
+          +'<div class="c-meta"><span class="c-pill">'+esc(catById(a.cat).name)+'</span>'
+          +'<span class="c-pill">'+esc(locLabel(a))+'</span>'
+          +'<span class="c-pill">'+(a.hrs<24?a.hrs+"h pehle":Math.round(a.hrs/24)+" din pehle")+'</span></div>'
+          +'<div class="c-acts"><button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">Dekhein</button>'
+          +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">Delete</button></div></div>';
+      }).join("")+'</div>';
+    }
     html+='</div>';
   }
 
@@ -1004,7 +1029,8 @@ function renderAdminContent(){
       +errLine("chats");
     if(!chats.length&&!adminData.errors.chats)
       html+=emptyLine(adminData.loaded.chats,adminSearchQ?"Search se koi chat nahi mili.":"Abhi koi chat nahi hai.");
-    else if(chats.length)html+='<table class="admin-table"><thead><tr><th>Chat kis kis ke darmiyan</th><th>Ad</th><th class="hide-m">Aakhri activity</th></tr></thead><tbody>'
+    else if(chats.length){
+      html+='<table class="admin-table"><thead><tr><th>Chat kis kis ke darmiyan</th><th>Ad</th><th>Aakhri activity</th></tr></thead><tbody>'
       +chats.map(function(c){
         var names=c.participantNames||{};
         var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);
@@ -1014,8 +1040,21 @@ function renderAdminContent(){
           +'<span class="t-sub">'+esc(buyer.email||"Buyer")+' ↔ '+esc(seller.email||"Seller")+'</span></td>'
           +'<td>'+esc(c.adTitle||"Trust Sell ad")
           +(c.adPrice?'<span class="t-sub">'+rs(c.adPrice)+'</span>':"")+'</td>'
-          +'<td class="hide-m">'+esc(when)+'</td></tr>';
+          +'<td>'+esc(when)+'</td></tr>';
       }).join("")+'</tbody></table>';
+      /* Mobile card list: dono naam, dono email alag line par wrap */
+      html+='<div class="admin-cards">'+chats.map(function(c){
+        var names=c.participantNames||{};
+        var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);
+        var when=c.updatedAt?new Date(tsMillis(c.updatedAt)).toLocaleString("en-GB",
+          {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"—";
+        return '<div class="admin-card"><div class="c-main">'+esc(buyer.name)+' ↔ '+esc(seller.name)+'</div>'
+          +'<div class="c-email">'+esc(buyer.email||"Buyer")+'<br>↔ '+esc(seller.email||"Seller")+'</div>'
+          +'<div class="c-meta"><span class="c-pill">'+esc(c.adTitle||"Trust Sell ad")+'</span>'
+          +(c.adPrice?'<span class="c-pill">'+rs(c.adPrice)+'</span>':"")
+          +'<span class="c-pill">'+esc(when)+'</span></div></div>';
+      }).join("")+'</div>';
+    }
     html+='</div>';
   }
   box.innerHTML=html;
@@ -1654,6 +1693,9 @@ function renderProfile(){
      :'<p style="color:var(--muted);margin:0">Abhi koi ad nahi. Pehli ad free hai aur live photo ke saath post hogi.</p>')
    +'<button class="btn primary" style="width:100%;padding:15px;margin-top:18px" onclick="openSell()">Post a free ad</button>'
    +'<button class="btn ghost-violet" style="width:100%;padding:13px;margin-top:10px" onclick="openChats()">My chats ('+state.chats.length+')</button>'
+   /* Admin Panel ka button sirf admin account ko dikhta hai — aam user ko
+      na button dikhega na link; hash type karne ki zaroorat nahi. */
+   +(isAdmin()?'<button class="btn primary" style="width:100%;padding:14px;margin-top:10px" onclick="navigate(\'#/admin\')">Admin Panel kholein</button>':"")
    +'<button class="btn" style="width:100%;padding:13px;margin-top:10px" onclick="logout()">Log out</button>';
   if(["login","signup"].indexOf(currentRoute().name)>=0)replaceHash("#/profile");
   showScreen("ovLogin");setActiveNav("profile");

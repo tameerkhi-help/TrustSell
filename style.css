@@ -98,13 +98,29 @@ html.route-admin #ovAdmin{display:block}
 .admin-table{width:100%;border-collapse:collapse;font-size:13.5px}
 .admin-table th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;
   letter-spacing:.06em;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-.admin-table td{padding:11px 10px;border-bottom:1px dashed var(--line);vertical-align:middle;overflow-wrap:break-word}
+.admin-table td{padding:11px 10px;border-bottom:1px dashed var(--line);vertical-align:middle;overflow-wrap:anywhere}
 .admin-table tr:last-child td{border-bottom:0}
 .admin-table .t-main{font-weight:800;color:var(--ink);display:block;line-height:1.35}
 .admin-table .t-sub{color:var(--muted);font-size:12px;display:block;margin-top:2px;line-height:1.45;overflow-wrap:anywhere}
 .admin-table .btn{min-height:38px;padding:7px 13px;font-size:12.5px;white-space:nowrap}
 .admin-table .t-acts{display:flex;gap:7px;flex-wrap:wrap}
-@media(max-width:680px){.admin-table .hide-m{display:none}.admin-table td,.admin-table th{padding:10px 6px}}
+/* Mobile: table ki jagah card list — lambi email table ko side se
+   bahar dhakel deti thi aur TYPE column kat jata tha. Card mein naam
+   upar, email neeche wrap, type/city chhoti pills mein; kuch kata nahi. */
+.admin-cards{display:none}
+@media(max-width:680px){
+  .admin-table{display:none}
+  .admin-sec{padding:16px 14px}
+  .admin-cards{display:grid;gap:10px}
+  .admin-card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 15px;min-width:0}
+  .admin-card .c-main{font-weight:800;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+  .admin-card .c-email{color:var(--muted);font-size:13px;line-height:1.55;margin-top:3px;overflow-wrap:anywhere}
+  .admin-card .c-price{font-weight:800;font-size:16px;margin-top:5px}
+  .admin-card .c-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .admin-card .c-pill{background:var(--soft);color:var(--violet);font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;overflow-wrap:anywhere}
+  .admin-card .c-acts{display:flex;gap:8px;margin-top:12px}
+  .admin-card .c-acts .btn{flex:1;min-height:42px;padding:9px 10px;font-size:13px}
+}
 .confirm-backdrop{position:fixed;inset:0;z-index:300;background:rgba(28,18,51,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
 .confirm-backdrop.open{display:flex}
 .confirm-box{background:var(--card);border-radius:22px;padding:26px 24px;width:min(420px,100%);box-shadow:0 30px 70px rgba(20,10,45,.4);text-align:center}
