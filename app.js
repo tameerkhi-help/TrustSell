@@ -704,17 +704,36 @@ async function rateSeller(sellerUid,adId,stars,btn){
    nahi milega. Ek se zyada admin chahiye to comma laga kar
    doosra email bhi likh sakte hain.
    ============================================================ */
-/* SECURITY: ye list jaan boojh kar khaali hai. Koi tayyar/andaaza
-   lagaya ja sakne wala email yahan mat likhein — koi bhi us email
-   se account bana kar admin ban sakta hai. Sirf apna asal account
-   email likhein, misal:  var ADMIN_EMAILS=["apka-email@gmail.com"]; */
-var ADMIN_EMAILS=[
-  /* <-- YAHAN APNA ASAL EMAIL LIKHEIN, quotes ke andar */
-];
+/* Sirf is ek email wale account se login karne par #/admin khulega. */
+var ADMIN_EMAILS=["kingsman0987890@gmail.com"];
 function isAdmin(){
   if(!state.user||!state.user.email)return false;
   var email=String(state.user.email).trim().toLowerCase();
   return ADMIN_EMAILS.some(function(e){return String(e).trim().toLowerCase()===email});
+}
+function showAdminScreen(){
+  setActiveNav("");
+  if(!state.user&&!state.authResolved){
+    $("adminBody").innerHTML='<div class="empty"><b>Account check ho raha hai…</b>Ek second, aapka login confirm kar rahe hain.</div>';
+    showScreen("ovAdmin");return;
+  }
+  if(!state.user){
+    state.pendingAction={type:"admin"};
+    toast("Admin panel ke liye pehle apne account se login karein");
+    replaceHash("#/login");state.loginType="personal";state.authMode="login";
+    renderLogin();showScreen("ovLogin");setActiveNav("profile");return;
+  }
+  showScreen("ovAdmin");
+  if(!isAdmin()){
+    stopAdminListeners();
+    $("adminBody").innerHTML='<div class="empty"><b>Access nahi hai</b>Ye panel sirf admin account ke liye hai.<br><br>'
+      +'<button class="btn primary" onclick="goHome()">Home par jayen</button></div>';
+    return;
+  }
+  /* Panel pehle se khula/live ho to toolbar dobara na banayen —
+     warna search likhte hue focus/text ur jayega. */
+  if($("adminContent")&&adminUnsubs.length){renderAdminContent();return}
+  startAdminPanel();
 }
 var adminAdsCache=[];
 var adminData={users:[],shops:[],reports:[],counts:{users:null,ads:null,shops:null,chats:null},
