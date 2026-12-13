@@ -1,3 +1,5 @@
+/* #/admin seedha khule to pehle paint se hi home chhupa rahe — website flash na ho */
+try{if(/^#\/?admin/i.test(location.hash))document.documentElement.classList.add("route-admin")}catch(e){}
 
 "use strict";
 /* ================= data ================= */
@@ -502,7 +504,14 @@ function useMyLocation(){
 function currentRoute(){
   var h=String(location.hash||"").replace(/^#\/?/,"");
   var parts=h.split("/").filter(Boolean);
-  return{name:parts[0]||"home",param:parts.slice(1).map(function(x){try{return decodeURIComponent(x)}catch(e){return x}}).join("/")};
+  var name=String(parts[0]||"home").toLowerCase();
+  if(name==="adminpanel"||name==="admin-panel"||name==="admin_panel")name="admin";
+  return{name:name,param:parts.slice(1).map(function(x){try{return decodeURIComponent(x)}catch(e){return x}}).join("/")};
+}
+function syncRouteChrome(name){
+  /* Admin route par website ka header/bottom-menu/home chhupa rehta hai —
+     panel alag screen lagta hai, aur load par home flash nahi hota. */
+  document.documentElement.classList.toggle("route-admin",name==="admin");
 }
 function replaceHash(route){try{history.replaceState(null,"",route)}catch(e){location.hash=route}}
 function navigate(route){
@@ -533,6 +542,7 @@ function renderPage(key){var p=PAGES[key];if(!p)return;
 function showPage(key){navigate("#/"+key)}
 function applyRoute(){
   var r=currentRoute();
+  syncRouteChrome(r.name);
   if(r.name!=="admin")stopAdminListeners();
   if(r.name==="home"){
     var wasScreen=document.body.classList.contains("screen-open")||!$("view-page").classList.contains("hidden");
@@ -552,6 +562,7 @@ function applyRoute(){
 }
 window.addEventListener("hashchange",applyRoute);
 function closeOv(id){
+  if(id==="ovAdmin"){navigate("#/");return}
   if(id==="ovSell")closeVideoRecorder();
   if(id==="ovChat"&&currentRoute().name==="chat"){navigate("#/chats");return}
   goBack();
@@ -696,38 +707,123 @@ async function rateSeller(sellerUid,adId,stars,btn){
 
 /* ================= ADMIN PANEL (hidden #/admin) =================
    Website par is panel ka koi link ya menu nahi hai.
-   ============================================================
-   AHMED: ADMIN EMAIL YAHAN BADLEIN
-   Neeche wali list mein apne Trust Sell account ka email likhein
-   (jis email se aap website par login karte hain). Sirf usi email
-   se login karne par admin panel khulega, baaki sab ko access
-   nahi milega. Ek se zyada admin chahiye to comma laga kar
-   doosra email bhi likh sakte hain.
+   Admin email code mein saaf nahi likha — sirf us ka hash hai, taake
+   page source dekhne wale ko admin ki login ID pata na chale.
+   Asal security Firestore Rules se hoti hai: launch se pehle rules
+   mein sirf admin account ko users/chats parhne aur ad delete ki
+   permission dein, baaki sab ko nahi.
    ============================================================ */
-/* Sirf is ek email wale account se login karne par #/admin khulega. */
-var ADMIN_EMAILS=["kingsman0987890@gmail.com"];
+var ADMIN_EMAIL_HASH="99850e8b89e1c028";
+function adminEmailHash(email){
+  var str=String(email||"").trim().toLowerCase();
+  var h1=0xdeadbeef^7,h2=0x41c6ce57^7;
+  for(var i=0;i<str.length;i++){
+    var ch=str.charCodeAt(i);
+    h1=Math.imul(h1^ch,2654435761);
+    h2=Math.imul(h2^ch,1597334677);
+  }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  function hex(n){return ("00000000"+(n>>>0).toString(16)).slice(-8)}
+  return hex(h2)+hex(h1);
+}
+function isAdminEmail(email){
+  return !!email&&adminEmailHash(email)===ADMIN_EMAIL_HASH;
+}
 function isAdmin(){
-  if(!state.user||!state.user.email)return false;
-  var email=String(state.user.email).trim().toLowerCase();
-  return ADMIN_EMAILS.some(function(e){return String(e).trim().toLowerCase()===email});
+  return !!(state.user&&state.user.email&&isAdminEmail(state.user.email));
+}
+function renderAdminLogin(){
+  /* Form pehle se khula ho to dobara na banayen — likha email/password na ure. */
+  if($("adminLoginForm"))return;
+  $("adminBody").innerHTML=
+    '<div class="admin-login"><h3>Admin Login</h3>'
+    +'<p>Panel kholne ke liye admin email aur password likhein. Ye login sirf admin ke liye hai — aam users ko access nahi milta.</p>'
+    +'<form id="adminLoginForm" onsubmit="return submitAdminAuth(event)">'
+    +'<label class="f" for="aEmail">Admin email</label>'
+    +'<input class="inp" id="aEmail" type="email" placeholder="you@example.com" required autocomplete="email">'
+    +'<label class="f" for="aPassword">Password</label>'
+    +'<input class="inp" id="aPassword" type="password" placeholder="Kam az kam 6 characters" required minlength="6" autocomplete="current-password">'
+    +'<div class="form-error" id="adminAuthError" role="alert"></div>'
+    +'<button class="btn primary" id="adminAuthBtn" type="submit">Login karke panel kholein</button>'
+    +'</form>'
+    +'<button class="link-btn" type="button" onclick="adminForgotPassword(this)">Password bhool gaye?</button>'
+    +'<button class="link-btn" type="button" onclick="goHome()">← Website par wapas jayen</button>'
+    +'</div>';
+}
+async function adminForgotPassword(btn){
+  var email=$("aEmail")?$("aEmail").value.trim():"";
+  if(!email){showFormError("adminAuthError","Pehle admin email likhein, phir ye dabayen.");return}
+  btn.disabled=true;btn.textContent="Reset email bhej raha hai…";
+  try{await withTimeout(ensureFirebase(),"sdk");
+    await withTimeout(fbAuth.sendPasswordResetEmail(email),"auth");
+    showFormError("adminAuthError","");
+    toast("Password reset email bhej diya gaya hai")}
+  catch(err){showFormError("adminAuthError",fbErrorMessage(err,(err&&err.step)||"auth"))}
+  finally{btn.disabled=false;btn.textContent="Password bhool gaye?"}
+}
+async function submitAdminAuth(e){
+  e.preventDefault();
+  var email=$("aEmail").value.trim(),password=$("aPassword").value,btn=$("adminAuthBtn");
+  showFormError("adminAuthError","");
+  btn.disabled=true;btn.textContent="Firebase se connect ho raha hai…";
+  try{await withTimeout(ensureFirebase(),"sdk")}
+  catch(loadErr){
+    showFormError("adminAuthError",fbErrorMessage(loadErr,"sdk"));
+    btn.disabled=false;btn.textContent="Login karke panel kholein";
+    return false;
+  }
+  state.authBusy=true;
+  try{
+    btn.textContent="Login ho raha hai…";
+    var cred=await withTimeout(fbAuth.signInWithEmailAndPassword(email,password),"auth");
+    var profile=null;
+    try{
+      var doc=await withTimeout(fbDb.collection("profiles").doc(cred.user.uid).get(),"firestore");
+      if(doc.exists){var d=doc.data();profile={uid:cred.user.uid,email:email,type:d.type||"personal",
+        name:d.name||"Admin",city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",
+        timing:d.timing||"",pin:d.pin||null,photoURL:d.photoURL||"",photoError:"",
+        ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
+        profileSaved:true,profileMissing:false,profileError:""}}
+    }catch(ignore){}
+    if(!profile)profile={uid:cred.user.uid,email:email,type:"personal",
+      name:cred.user.displayName||"Admin",city:state.city,mobile:"",addr:"",timing:"",pin:null,
+      photoURL:"",photoError:"",ratingSum:0,ratingCount:0,
+      profileSaved:false,profileMissing:true,profileError:""};
+    applyUser(profile);
+    toast("Admin login ho gaya — panel khul gaya hai");
+  }catch(err){
+    showFormError("adminAuthError",fbErrorMessage(err,(err&&err.step)||"auth"));
+    if(document.body.contains(btn)){btn.disabled=false;btn.textContent="Login karke panel kholein"}
+  }finally{state.authBusy=false}
+  return false;
+}
+async function adminSwitchAccount(){
+  /* Ghalat account se login ho to logout karke admin login form wapas layen,
+     #/admin par hi rahen — home par nahi bhejte. */
+  stopAdminListeners();
+  try{await withTimeout(ensureFirebase(),"sdk");
+    if(fbAuth)await withTimeout(fbAuth.signOut(),"auth")}catch(ignore){}
+  state.pendingAction=null;
+  applyUser(null);
+  if(currentRoute().name==="admin")showAdminScreen();
 }
 function showAdminScreen(){
+  syncRouteChrome("admin");
   setActiveNav("");
-  if(!state.user&&!state.authResolved){
-    $("adminBody").innerHTML='<div class="empty"><b>Account check ho raha hai…</b>Ek second, aapka login confirm kar rahe hain.</div>';
-    showScreen("ovAdmin");return;
-  }
-  if(!state.user){
-    state.pendingAction={type:"admin"};
-    toast("Admin panel ke liye pehle apne account se login karein");
-    replaceHash("#/login");state.loginType="personal";state.authMode="login";
-    renderLogin();showScreen("ovLogin");setActiveNav("profile");return;
-  }
   showScreen("ovAdmin");
+  if(!state.user){
+    /* Guest: seedha yahin admin email/password manga jata hai.
+       Pehle se admin login ho to auth resolve hote hi panel khud khul jayega. */
+    renderAdminLogin();
+    return;
+  }
   if(!isAdmin()){
     stopAdminListeners();
-    $("adminBody").innerHTML='<div class="empty"><b>Access nahi hai</b>Ye panel sirf admin account ke liye hai.<br><br>'
-      +'<button class="btn primary" onclick="goHome()">Home par jayen</button></div>';
+    $("adminBody").innerHTML='<div class="admin-login"><h3>Access nahi hai</h3>'
+      +'<p>Aap <b>'+esc(state.user.email||"")+'</b> se login hain. Ye panel sirf admin account ke liye hai, is account ko access nahi milta.</p>'
+      +'<button class="btn primary" onclick="adminSwitchAccount()">Logout karke admin se login karein</button>'
+      +'<button class="link-btn" type="button" onclick="goHome()">← Website par wapas jayen</button></div>';
     return;
   }
   /* Panel pehle se khula/live ho to toolbar dobara na banayen —
@@ -736,8 +832,8 @@ function showAdminScreen(){
   startAdminPanel();
 }
 var adminAdsCache=[];
-var adminData={users:[],shops:[],reports:[],counts:{users:null,ads:null,shops:null,chats:null},
-  loaded:{ads:false,users:false,shops:false,reports:false},errors:{}};
+var adminData={users:[],chats:[],counts:{users:null,ads:null,chats:null},
+  loaded:{ads:false,users:false,chats:false},errors:{}};
 var adminUnsubs=[],adminSearchQ="",adminFilter="all",adminCountTimer=null;
 function stopAdminListeners(){
   adminUnsubs.forEach(function(u){try{u()}catch(e){}});
@@ -752,15 +848,16 @@ function startAdminPanel(){
     +'<input class="admin-search" id="adminSearch" type="search" placeholder="Ad, seller, user, email, city search karein…" '
     +'value="'+esc(adminSearchQ)+'" oninput="adminSearchQ=this.value;renderAdminContent()" aria-label="Admin search"></div>'
     +'<div class="admin-toolbar"><div class="admin-filters" id="adminFilters">'
-    +[["all","Sab"],["ads","Ads"],["users","Users"],["shops","Shops"],["reports","Reports"]].map(function(f){
+    +[["all","Sab"],["users","Users"],["ads","Ads"],["chats","Chats"]].map(function(f){
         return '<button class="'+(adminFilter===f[0]?"active":"")+'" onclick="setAdminFilter(\''+f[0]+'\')">'+f[1]+'</button>'}).join("")
-    +'</div></div><div id="adminContent"><div class="empty"><b>Live data connect ho raha hai…</b>Naya ad ya user aate hi yahan khud dikhega, refresh ki zaroorat nahi.</div></div>';
+    +'</div><button class="btn" style="margin-left:auto" onclick="logout()">Logout</button></div>'
+    +'<div id="adminContent"><div class="empty"><b>Live data connect ho raha hai…</b>Naya user, ad ya chat aate hi yahan khud dikhega, refresh ki zaroorat nahi.</div></div>';
   startAdminListeners();
 }
 function setAdminFilter(f){
   adminFilter=f;
   var btns=$("adminFilters").querySelectorAll("button");
-  var keys=["all","ads","users","shops","reports"];
+  var keys=["all","users","ads","chats"];
   for(var i=0;i<btns.length;i++)btns[i].classList.toggle("active",keys[i]===f);
   renderAdminContent();
 }
@@ -780,7 +877,7 @@ function refreshAdminCounts(){
   adminCountTimer=setTimeout(function(){
     adminCountTimer=null;
     if(!isAdmin()||currentRoute().name!=="admin")return;
-    [["users","profiles"],["ads","ads"],["shops","shops"],["chats","chats"]].forEach(function(pair){
+    [["users","profiles"],["ads","ads"],["chats","chats"]].forEach(function(pair){
       adminCount(pair[1]).then(function(n){
         adminData.counts[pair[0]]=n;renderAdminContent();
       }).catch(function(){});
@@ -809,179 +906,119 @@ async function startAdminListeners(){
     adminData.loaded.users=true;delete adminData.errors.users;
     refreshAdminCounts();renderAdminContent();
   },onErr("users")));
-  adminUnsubs.push(fbDb.collection("shops").orderBy("createdAt","desc").limit(100).onSnapshot(function(snap){
-    adminData.shops=[];snap.forEach(function(d){adminData.shops.push(mapRealShop(d))});
-    adminData.loaded.shops=true;delete adminData.errors.shops;
+  /* Chats ki sirf list wali maloomat: kis kis ke darmiyan, kis ad par.
+     Messages ka private content panel mein nahi dikhaya jata. */
+  adminUnsubs.push(fbDb.collection("chats").limit(100).onSnapshot(function(snap){
+    adminData.chats=[];snap.forEach(function(d){var c=d.data()||{};c.id=d.id;adminData.chats.push(c)});
+    adminData.chats.sort(function(a,b){return tsMillis(b.updatedAt)-tsMillis(a.updatedAt)});
+    adminData.loaded.chats=true;delete adminData.errors.chats;
     refreshAdminCounts();renderAdminContent();
-  },onErr("shops")));
-  adminUnsubs.push(fbDb.collection("reports").orderBy("createdAt","desc").limit(100).onSnapshot(function(snap){
-    adminData.reports=[];snap.forEach(function(d){var r=d.data()||{};r.id=d.id;adminData.reports.push(r)});
-    adminData.loaded.reports=true;delete adminData.errors.reports;
-    renderAdminContent();
-  },onErr("reports")));
+  },onErr("chats")));
   refreshAdminCounts();
 }
 function adminDate(v){
   if(!v)return "";
   try{return new Date(tsMillis(v)).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}
 }
-function adminStat(n,label,icon){
-  return '<div class="admin-stat"><span class="a-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+icon+'</svg></span>'
-    +'<b>'+(n===null||n===undefined?"—":Number(n).toLocaleString("en-IN"))+'</b><small>'+label+'</small></div>';
-}
 function adminMatch(text){
   var q=normText(adminSearchQ);if(!q)return true;
   var hay=normText(text);
   return q.split(" ").every(function(w){return hay.indexOf(w)>=0});
 }
+function adminUserByUid(uid){
+  for(var i=0;i<adminData.users.length;i++)
+    if(adminData.users[i].uid===uid)return adminData.users[i];
+  return null;
+}
+function adminPerson(uid,names){
+  var u=adminUserByUid(uid);
+  var name=(names&&names[uid])||(u&&u.name)||"User";
+  return{name:name,email:(u&&u.email)||""};
+}
 function renderAdminContent(){
   var box=$("adminContent");
   if(!box||currentRoute().name!=="admin"||!isAdmin())return;
-  var trash='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/><path d="M10 11v6M14 11v6"/></svg>';
   var counts=adminData.counts;
-  var ads=adminAdsCache.filter(function(a){return adminMatch(a.title+" "+a.seller+" "+a.city+" "+a.area+" "+catById(a.cat).name)});
   var users=adminData.users.filter(function(u){return adminMatch((u.name||"")+" "+(u.email||"")+" "+(u.city||"")+" "+(u.type||""))});
-  var shops=adminData.shops.filter(function(s){return adminMatch(s.name+" "+s.area+" "+s.addr+" "+s.cat)});
-  var reports=adminData.reports.filter(function(r){return adminMatch((r.adTitle||"")+" "+(r.reporterName||"")+" "+(r.reporterEmail||""))});
+  var ads=adminAdsCache.filter(function(a){return adminMatch(a.title+" "+a.seller+" "+a.city+" "+a.area+" "+catById(a.cat).name)});
+  var chats=adminData.chats.filter(function(c){
+    var names=c.participantNames||{};
+    var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);
+    return adminMatch(buyer.name+" "+buyer.email+" "+seller.name+" "+seller.email+" "+(c.adTitle||""));
+  });
   var show=function(k){return adminFilter==="all"||adminFilter===k};
-
-  var html='<div class="admin-stats">'
-    +adminStat(counts.users!==null?counts.users:adminData.users.length,"Kul users",'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1.2-3.2 3.7-4.8 6.5-4.8s5.3 1.6 6.5 4.8M16 5.5a3.5 3.5 0 0 1 0 6.4M18.5 15.6c1.5.7 2.6 2.1 3.2 4.4"/>')
-    +adminStat(counts.ads!==null?counts.ads:adminAdsCache.length,"Kul ads",'<path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/>')
-    +adminStat(counts.shops!==null?counts.shops:adminData.shops.length,"Kul shops",'<path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9.5 21v-6h5v6"/>')
-    +adminStat(counts.chats,"Kul chats",'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/>')
-    +adminStat(adminData.reports.length,"Reports",'<path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/>')
-    +'</div>';
-
-  /* ---------- charts summary ---------- */
-  if(show("ads")||show("users")){
-    var catCounts={};
-    adminAdsCache.forEach(function(a){catCounts[a.cat]=(catCounts[a.cat]||0)+1});
-    var topCats=Object.keys(catCounts).sort(function(x,y){return catCounts[y]-catCounts[x]}).slice(0,6);
-    var maxCat=topCats.length?catCounts[topCats[0]]:1;
-    var days=[],dayMs=86400000,today=new Date();today.setHours(0,0,0,0);
-    for(var i=6;i>=0;i--){
-      var start=today.getTime()-i*dayMs;
-      days.push({label:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(start).getDay()],
-        n:adminAdsCache.filter(function(a){return a.createdMs>=start&&a.createdMs<start+dayMs}).length});
-    }
-    var maxDay=Math.max(1,Math.max.apply(null,days.map(function(d){return d.n})));
-    var personal=adminData.users.filter(function(u){return u.type!=="shop"}).length;
-    var shopUsers=adminData.users.length-personal;
-    var shopPct=adminData.users.length?Math.round(shopUsers/adminData.users.length*100):0;
-    html+='<div class="admin-charts">'
-      +'<div class="admin-sec"><h3>Category ke hisaab se ads</h3><p class="admin-sub">Sab se zyada ads kin categories mein hain.</p>'
-      +(topCats.length?topCats.map(function(c){
-          return '<div class="bar-row"><span>'+esc(catById(c).name)+'</span><span class="bar-track"><i style="width:'
-            +Math.max(4,Math.round(catCounts[c]/maxCat*100))+'%"></i></span><b>'+catCounts[c]+'</b></div>'}).join("")
-        :'<p style="color:#b7a8e0;margin:0">Abhi koi ad nahi.</p>')
-      +'</div>'
-      +'<div class="admin-sec"><h3>Pichle 7 din ke ads</h3><p class="admin-sub">Har din kitne naye ads lage.</p><div class="week-chart">'
-      +days.map(function(d){
-          return '<div class="week-col"><b>'+d.n+'</b><i style="height:'+Math.max(4,Math.round(d.n/maxDay*72))+'px"></i><small>'+d.label+'</small></div>'}).join("")
-      +'</div></div>'
-      +'<div class="admin-sec"><h3>Users ki qisam</h3><p class="admin-sub">Personal account banam free shop account.</p>'
-      +'<div class="donut-wrap"><div class="donut" style="background:conic-gradient(var(--coral) 0 '+shopPct+'%,var(--violet2) '+shopPct+'% 100%)"><span>'
-      +adminData.users.length+'<br><small style="font-size:10px;color:#b7a8e0">USERS</small></span></div>'
-      +'<div class="legend"><span><i style="background:var(--violet2)"></i>Personal — '+personal+'</span>'
-      +'<span><i style="background:var(--coral)"></i>Shop — '+shopUsers+' ('+shopPct+'%)</span></div></div></div>'
-      +'</div>';
-  }
-
-  html+='<div class="notice" style="margin:0 0 16px"><b>Security note:</b> ye panel sirf admin email se khulta hai, lekin asal security <b>Firestore Rules</b> se hoti hai. '
-    +'Jab tak rules test mode mein hain, koi bhi data badal sakta hai — launch se pehle rules mein sirf owner aur admin email ko delete/update ki permission dein. '
-    +'Chats ka private content yahan nahi dikhaya jata, sirf un ki tadaad hai — ye users ki privacy hai.</div>';
-
   function errLine(key){
-    return adminData.errors[key]?'<p style="color:#fda4af;font-weight:700">'+esc(adminData.errors[key])+'</p>':"";
+    return adminData.errors[key]?'<p style="color:#be123c;font-weight:700">'+esc(adminData.errors[key])+'</p>':"";
   }
   function emptyLine(loaded,text){
-    return '<p style="color:#b7a8e0;margin:0">'+(loaded?text:"Load ho raha hai…")+'</p>';
+    return '<p style="color:var(--muted);margin:0">'+(loaded?text:"Load ho raha hai…")+'</p>';
   }
+  function countText(n,fallback){return n!==null&&n!==undefined?n:fallback}
 
-  if(show("reports")){
-    html+='<div class="admin-sec"><h3>Report ki hui ads ('+reports.length+')</h3>'
-      +'<p class="admin-sub">Users ne jin ads ko fake/fraud report kiya. Check karke ad delete karein ya report hata dein.</p>'
-      +errLine("reports");
-    if(!reports.length&&!adminData.errors.reports)html+=emptyLine(adminData.loaded.reports,adminSearchQ?"Search se koi report nahi mili.":"Abhi koi report nahi hai.");
-    else if(reports.length)html+='<table class="admin-table"><thead><tr><th>Ad</th><th class="hide-m">Report karne wala</th><th>Action</th></tr></thead><tbody>'
-      +reports.map(function(r){
-        var adAlive=adminAdsCache.some(function(a){return String(a.id)===String(r.adId)});
-        return '<tr><td><span class="t-main">'+esc(r.adTitle||"Ad")+'</span><span class="t-sub">'
-          +esc(r.reporterName||"User")+(adminDate(r.createdAt)?' · '+adminDate(r.createdAt):"")+'</span></td>'
-          +'<td class="hide-m">'+esc(r.reporterEmail||"—")+'</td>'
-          +'<td><span class="t-acts">'
-          +(adAlive?'<button class="btn ghost-violet" onclick="openAd('+jsArg(r.adId)+')">Dekhein</button>'
-                   +'<button class="btn danger" onclick="askDeleteAd('+jsArg(r.adId)+')">'+trash+'Ad delete</button>'
-                   :'<span style="color:#b7a8e0;font-size:12.5px;font-weight:700">Ad delete ho chuki</span>')
-          +'<button class="btn" onclick="deleteReport('+jsArg(r.id)+',this)">Report hatayen</button></span></td></tr>';
+  var html='<p class="admin-summary"><b>'+countText(counts.users,adminData.users.length)+'</b> users'
+    +' &nbsp;·&nbsp; <b>'+countText(counts.ads,adminAdsCache.length)+'</b> ads'
+    +' &nbsp;·&nbsp; <b>'+countText(counts.chats,adminData.chats.length)+'</b> chats'
+    +' &nbsp;·&nbsp; Passwords yahan kabhi nahi dikhte — wo Firebase mein mehfooz hain, admin ko bhi nahi milte.</p>';
+
+  if(show("users")){
+    html+='<div class="admin-sec"><h3>Login IDs / Accounts ('+users.length+')</h3>'
+      +'<p class="admin-sub">Har account ka naam, email, city aur type. Naya user bante hi yahan khud aa jayega.</p>'
+      +errLine("users");
+    if(!users.length&&!adminData.errors.users)
+      html+=emptyLine(adminData.loaded.users,adminSearchQ?"Search se koi user nahi mila.":"Abhi koi user nahi hai.");
+    else if(users.length)html+='<table class="admin-table"><thead><tr><th>Naam</th><th>Email</th><th class="hide-m">City</th><th>Type</th><th class="hide-m">Ads</th></tr></thead><tbody>'
+      +users.map(function(u){
+        var myCount=adminAdsCache.filter(function(a){return a.sellerUid===u.uid}).length;
+        return '<tr><td><span class="t-main">'+esc(u.name||"User")+'</span></td>'
+          +'<td>'+esc(u.email||"—")+'</td>'
+          +'<td class="hide-m">'+esc(u.city||"—")+'</td>'
+          +'<td>'+(u.type==="shop"?"Shop":"Personal")+'</td>'
+          +'<td class="hide-m">'+myCount+'</td></tr>';
       }).join("")+'</tbody></table>';
     html+='</div>';
   }
 
   if(show("ads")){
-    html+='<div class="admin-sec"><h3>Saari ads ('+ads.length+(counts.ads>adminAdsCache.length?' — taaza '+adminAdsCache.length+' live dikhai ja rahi hain':"")+')</h3>'
-      +'<p class="admin-sub">Har ad kis ne lagayi, price aur city ke saath. Nayi ad aate hi yahan khud aa jayegi.</p>'
+    html+='<div class="admin-sec"><h3>Ads ('+ads.length+')</h3>'
+      +'<p class="admin-sub">Har ad kis ne lagayi, price aur city ke saath. Galat ad yahin se delete ho sakti hai.</p>'
       +errLine("ads");
-    if(!ads.length&&!adminData.errors.ads)html+=emptyLine(adminData.loaded.ads,adminSearchQ?"Search se koi ad nahi mili.":"Abhi koi ad nahi hai.");
+    if(!ads.length&&!adminData.errors.ads)
+      html+=emptyLine(adminData.loaded.ads,adminSearchQ?"Search se koi ad nahi mili.":"Abhi koi ad nahi hai.");
     else if(ads.length)html+='<table class="admin-table"><thead><tr><th>Ad</th><th>Price</th><th class="hide-m">City</th><th>Action</th></tr></thead><tbody>'
       +ads.map(function(a){
-        return '<tr><td><span class="t-main">'+esc(a.title)+'</span><span class="t-sub">Seller: '+esc(a.seller)
+        var seller=adminPerson(a.sellerUid,null);
+        return '<tr><td><span class="t-main">'+esc(a.title)+'</span><span class="t-sub">Seller: '+esc(a.seller||seller.name)
+          +(seller.email?' · '+esc(seller.email):"")
           +' · '+esc(catById(a.cat).name)+' · '+(a.hrs<24?a.hrs+"h pehle":Math.round(a.hrs/24)+" din pehle")+'</span></td>'
-          +'<td style="white-space:nowrap;font-weight:800;color:#fff">'+rs(a.price)+'</td>'
+          +'<td style="white-space:nowrap;font-weight:800">'+rs(a.price)+'</td>'
           +'<td class="hide-m">'+esc(locLabel(a))+'</td>'
           +'<td><span class="t-acts"><button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">Dekhein</button>'
-          +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">'+trash+'Delete</button></span></td></tr>';
+          +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">Delete</button></span></td></tr>';
       }).join("")+'</tbody></table>';
     html+='</div>';
   }
 
-  if(show("users")){
-    html+='<div class="admin-sec"><h3>Users ('+users.length+(counts.users>adminData.users.length?' — pehle '+adminData.users.length+' live dikhai ja rahe hain':"")+')</h3>'
-      +'<p class="admin-sub">Personal aur shop accounts. Naya user bante hi yahan khud aa jayega.</p>'
-      +errLine("users");
-    if(!users.length&&!adminData.errors.users)html+=emptyLine(adminData.loaded.users,adminSearchQ?"Search se koi user nahi mila.":"Abhi koi user nahi hai.");
-    else if(users.length)html+='<table class="admin-table"><thead><tr><th>User</th><th class="hide-m">Email</th><th>Type</th><th class="hide-m">Ads / Trust</th></tr></thead><tbody>'
-      +users.map(function(u){
-        var myCount=adminAdsCache.filter(function(a){return a.sellerUid===u.uid}).length;
-        return '<tr><td><span class="t-main">'+esc(u.name||"User")+'</span><span class="t-sub">'
-          +esc(u.email||"")+(u.city?' · '+esc(u.city):"")+'</span></td>'
-          +'<td class="hide-m">'+esc(u.email||"—")+'</td>'
-          +'<td><span class="free-tag">'+(u.type==="shop"?"SHOP":"PERSONAL")+'</span></td>'
-          +'<td class="hide-m">'+myCount+' ads · '+(Number(u.ratingCount)>0?trustFromRatings(u.ratingSum,u.ratingCount)+'/100':"New seller")+'</td></tr>';
-      }).join("")+'</tbody></table>';
-    html+='</div>';
-  }
-
-  if(show("shops")){
-    html+='<div class="admin-sec"><h3>Shops ('+shops.length+')</h3>'
-      +'<p class="admin-sub">Free shop accounts, area aur timing ke saath.</p>'
-      +errLine("shops");
-    if(!shops.length&&!adminData.errors.shops)html+=emptyLine(adminData.loaded.shops,adminSearchQ?"Search se koi shop nahi mili.":"Abhi koi shop nahi hai.");
-    else if(shops.length)html+='<table class="admin-table"><thead><tr><th>Shop</th><th class="hide-m">Area</th><th class="hide-m">Timing</th><th>Ads / Trust</th></tr></thead><tbody>'
-      +shops.map(function(s){
-        var shopAds=adminAdsCache.filter(function(a){return a.sellerUid===s.uid}).length;
-        return '<tr><td><span class="t-main">'+esc(s.name)+'</span><span class="t-sub">'+esc(s.cat)+' · '+esc(s.addr)+'</span></td>'
-          +'<td class="hide-m">'+esc(s.area)+'</td><td class="hide-m">'+esc(s.timing)+'</td>'
-          +'<td>'+shopAds+' ads · '+(s.ratingCount>0?trustFromRatings(s.ratingSum,s.ratingCount)+'/100':"New shop")+'</td></tr>';
+  if(show("chats")){
+    html+='<div class="admin-sec"><h3>Chats ('+chats.length+')</h3>'
+      +'<p class="admin-sub">Kis kis ke darmiyan chat hai aur kis ad par. Messages ka private content yahan nahi dikhaya jata.</p>'
+      +errLine("chats");
+    if(!chats.length&&!adminData.errors.chats)
+      html+=emptyLine(adminData.loaded.chats,adminSearchQ?"Search se koi chat nahi mili.":"Abhi koi chat nahi hai.");
+    else if(chats.length)html+='<table class="admin-table"><thead><tr><th>Chat kis kis ke darmiyan</th><th>Ad</th><th class="hide-m">Aakhri activity</th></tr></thead><tbody>'
+      +chats.map(function(c){
+        var names=c.participantNames||{};
+        var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);
+        var when=c.updatedAt?new Date(tsMillis(c.updatedAt)).toLocaleString("en-GB",
+          {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"—";
+        return '<tr><td><span class="t-main">'+esc(buyer.name)+' ↔ '+esc(seller.name)+'</span>'
+          +'<span class="t-sub">'+esc(buyer.email||"Buyer")+' ↔ '+esc(seller.email||"Seller")+'</span></td>'
+          +'<td>'+esc(c.adTitle||"Trust Sell ad")
+          +(c.adPrice?'<span class="t-sub">'+rs(c.adPrice)+'</span>':"")+'</td>'
+          +'<td class="hide-m">'+esc(when)+'</td></tr>';
       }).join("")+'</tbody></table>';
     html+='</div>';
   }
   box.innerHTML=html;
-}
-
-async function deleteReport(reportId,btn){
-  if(!isAdmin())return;
-  if(btn){btn.disabled=true;btn.textContent="Hat rahi hai…"}
-  try{
-    await withTimeout(ensureFirebase(),"sdk");
-    await withTimeout(fbDb.collection("reports").doc(String(reportId)).delete(),"firestore");
-    toast("Report hata di gayi");
-  }catch(err){
-    var message="Report nahi hati: "+fbErrorMessage(err,(err&&err.step)||"firestore");
-    setFbStatus(message,"err");toast(message);
-    if(btn){btn.disabled=false;btn.textContent="Report hatayen"}
-  }
 }
 
 /* ================= ad report (buyer ki taraf se) ================= */
@@ -2297,7 +2334,7 @@ renderVideoBox();renderTrust();renderCats();renderAds();renderShops();renderHead
 (function(){var start=function(){ensureFirebase().catch(function(err){
     state.authResolved=true;
     setFbStatus("Firebase SDK load nahi hua. Internet check karke page refresh karein — account banate waqt hum dobara connect karne ki koshish karenge.","err");
-    if(["profile","sell","chats","chat","login","signup"].indexOf(currentRoute().name)>=0)applyRoute();
+    if(["profile","sell","chats","chat","login","signup","admin"].indexOf(currentRoute().name)>=0)applyRoute();
   })};
   if(window.requestIdleCallback)requestIdleCallback(start,{timeout:1200});
   else setTimeout(start,60);})();
