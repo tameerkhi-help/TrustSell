@@ -260,19 +260,27 @@
       <input class="inp" id="sTags" placeholder="e.g. #iPhone #PTAApproved #Karachi" maxlength="120">
       <label class="f" for="sDesc">Description</label>
       <textarea class="inp" id="sDesc" placeholder="Condition, what's included, reason for selling, meeting area…" required></textarea>
-      <label class="f">Live photo &amp; video of your item</label>
+      <label class="f">Item ki picture</label>
       <div class="upload-grid">
-        <label class="upload" id="photoBox">
-          <span id="photoLabel">Take a live photo</span>
-          <small>Camera opens on your phone. A live photo builds buyer trust and gets your ad the “Live Photo” badge.</small>
-          <input type="file" id="sPhoto" accept="image/*" capture="environment" hidden onchange="previewFile(this,'photo')">
+        <label class="upload" id="photoLiveBox">
+          <span>Camera se live picture</span>
+          <small>Phone par camera khulega, abhi item ki picture lein.</small>
+          <span class="opt-tag">✓ LIVE</span>
+          <input type="file" id="sPhotoLive" accept="image/*" capture="environment" hidden onchange="previewFile(this,'photo','live')">
         </label>
-        <label class="upload" id="videoBox">
+        <label class="upload" id="photoUploadBox">
+          <span>Gallery/Computer se upload</span>
+          <small>Pehle se saved picture select karein.</small>
+          <span class="opt-tag grey">Uploaded</span>
+          <input type="file" id="sPhotoUpload" accept="image/*" hidden onchange="previewFile(this,'photo','upload')">
+        </label>
+        <label class="upload" id="videoBox" style="grid-column:1/-1;min-height:0">
           <span id="videoLabel">Add a 5–10 sec video</span>
           <small>Optional. Show the item working — screen on, engine start, fabric close-up.</small>
           <input type="file" id="sVideo" accept="video/*" capture="environment" hidden onchange="previewFile(this,'video')">
         </label>
       </div>
+      <div class="photo-preview hidden" id="photoPreview"></div>
       <div class="notice">Your ad is <b>free</b>. Deals are face-to-face for now — Safe Deal online payment protection is coming soon. Never ask buyers for advance payment.</div>
       <div class="form-error" id="sellError" role="alert"></div>
       <button class="btn primary" id="publishBtn" style="width:100%;margin-top:18px;padding:15px" type="submit">Publish free ad</button>
