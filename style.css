@@ -100,6 +100,20 @@ section.block{padding:42px 0 6px}
 .ad-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
 .ad-tags button{background:var(--soft);color:var(--violet);border:0;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:800}
 .badge.demo{background:#1c1233;left:auto;right:10px}
+.badge.real{background:#0e9f6e;left:auto;right:10px}
+.fb-status{display:none;border-radius:14px;padding:12px 15px;margin:-4px 0 16px;font-size:13.5px;line-height:1.55;font-weight:700}
+.fb-status.on{display:block}
+.fb-status.ok{background:#e7f8f1;border:1px solid #9fe3c6;color:#087a52}
+.fb-status.err{background:#fff1f2;border:1px solid #fecdd3;color:#be123c}
+.form-error{display:none;background:#fff1f2;border:1px solid #fecdd3;color:#be123c;border-radius:14px;padding:13px 15px;font-size:13.5px;line-height:1.6;margin-top:16px;font-weight:700}
+.form-error.on{display:block}
+.auth-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--soft);border-radius:999px;padding:5px;margin-bottom:16px}
+.auth-switch button{border:0;background:transparent;border-radius:999px;padding:11px;font-weight:800;color:var(--muted)}
+.auth-switch button.active{background:var(--card);color:var(--violet);box-shadow:0 4px 14px rgba(76,29,149,.12)}
+.chat-list{display:grid;gap:10px;max-height:58dvh;overflow:auto;padding:2px}
+.chat-item{width:100%;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.chat-item b{display:block}.chat-item small{display:block;color:var(--muted);margin-top:3px;line-height:1.4}
+.btn[disabled]{opacity:.62;cursor:wait}
 .fav{top:42px}
 .active-search{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:var(--soft);border:1.5px solid var(--line);border-radius:16px;padding:11px 15px;margin-bottom:14px;font-size:14px}
 .active-search.on{display:flex}
@@ -234,9 +248,6 @@ textarea.inp{min-height:96px;resize:vertical}
 .tab b{font-size:15px;display:block}
 .tab small{color:var(--muted);font-size:12.5px;line-height:1.4;display:block;margin-top:3px}
 .tab.active{border-color:var(--violet);background:var(--soft)}
-.otp-row{display:flex;gap:11px;justify-content:center;margin:20px 0 8px}
-.otp-row input{width:58px;height:66px;text-align:center;font-size:27px;font-weight:800;border:2px solid var(--line);border-radius:15px;background:var(--bg);outline:none}
-.otp-row input:focus{border-color:var(--violet)}
 .sms{background:var(--soft);border-radius:14px;padding:13px 15px;font-size:14px;line-height:1.55;text-align:center}
 .sms b{font-size:18px;letter-spacing:.18em}
 .upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}

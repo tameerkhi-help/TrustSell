@@ -31,7 +31,7 @@
       <button type="submit">Search</button>
       <div class="suggest hidden" id="hSuggest"></div>
     </form>
-    <button class="btn ghost-violet login-btn" id="sellerBtn" onclick="openLogin()">Seller Login</button>
+    <button class="btn ghost-violet login-btn" id="sellerBtn" onclick="openLogin('personal','login')">Seller Login</button>
     <button class="btn primary sell-btn" onclick="openSell()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       Sell Free
@@ -47,7 +47,7 @@
     <div class="wrap hero-in">
       <div>
         <h1>Buy &amp; sell with <em>trust</em>, right near you.</h1>
-        <p>Pakistan's verified marketplace. Every seller verifies their mobile number, every ad can carry a live photo and video, and the nearest deals always come first. Browsing is free — no account needed to buy.</p>
+        <p>Pakistan's verified marketplace. Every seller has a verified account, every ad can carry a live photo and video, and the nearest deals always come first. Browsing is free — no account needed to buy.</p>
         <form class="hero-search" onsubmit="return doSearch(event,this)">
           <input id="heroSearch" type="search" autocomplete="off" placeholder="Mobile, car, bike, sofa… kuch bhi search karein" aria-label="Search Trust Sell" oninput="searchSuggest(this,'heroSuggest')" onfocus="searchSuggest(this,'heroSuggest')">
           <select id="citySelect" aria-label="City" onchange="setCity(this.value)">
@@ -72,7 +72,7 @@
         <div class="hero-points">
           <span>✓ Free ads for everyone</span>
           <span>✓ Free shop accounts</span>
-          <span>✓ Number-verified sellers</span>
+          <span>✓ Verified seller accounts</span>
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -129,6 +129,7 @@
           <button class="chip" data-sort="trust" onclick="setSort('trust',this)">Trust Score</button>
         </div>
       </div>
+      <div class="fb-status" id="firebaseStatus" role="status"></div>
       <div class="grid" id="adsGrid"></div>
     </section>
 
@@ -158,8 +159,8 @@
       <div class="how">
         <div class="how-card">
           <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
-          <h3>Number-verified sellers</h3>
-          <p>Sellers verify with a mobile OTP — no password to remember. Every ad shows the seller's Trust Score, so you know who you are dealing with before you chat.</p>
+          <h3>Verified seller accounts</h3>
+          <p>Sellers create a personal or free shop account with email and password. Every ad shows the seller's Trust Score, so you know who you are dealing with before you chat.</p>
         </div>
         <div class="how-card">
           <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></div>
@@ -194,7 +195,7 @@
     <div class="foot">
       <div>
         <div class="logo-name" style="color:#fff;font-size:22px">Trust<span>Sell</span></div>
-        <p>Pakistan's verified marketplace — free ads, free shop accounts, number-verified sellers and nearest-first search.</p>
+        <p>Pakistan's verified marketplace — free ads, free shop accounts, verified sellers and nearest-first search.</p>
       </div>
       <div>
         <h4>Marketplace</h4>
@@ -239,7 +240,7 @@
   </div>
 </div>
 
-<!-- Login / OTP / Profile -->
+<!-- Login / account / profile -->
 <div class="overlay" id="ovLogin" role="dialog" aria-modal="true">
   <div class="sheet">
     <div class="sheet-head"><h2 id="loginTitle">Seller Login</h2><button class="x" onclick="closeOv('ovLogin')" aria-label="Close">✕</button></div>
@@ -282,7 +283,8 @@
         </label>
       </div>
       <div class="notice">Your ad is <b>free</b>. Deals are face-to-face for now — Safe Deal online payment protection is coming soon. Never ask buyers for advance payment.</div>
-      <button class="btn primary" style="width:100%;margin-top:18px;padding:15px" type="submit">Publish free ad</button>
+      <div class="form-error" id="sellError" role="alert"></div>
+      <button class="btn primary" id="publishBtn" style="width:100%;margin-top:18px;padding:15px" type="submit">Publish free ad</button>
     </form>
   </div>
 </div>
@@ -291,13 +293,14 @@
 <div class="overlay" id="ovChat" role="dialog" aria-modal="true">
   <div class="sheet">
     <div class="sheet-head"><h2 id="chatTitle">Chat</h2><button class="x" onclick="closeOv('ovChat')" aria-label="Close">✕</button></div>
+    <div class="chat-list hidden" id="chatList"></div>
     <div class="chat-box" id="chatBox"></div>
-    <div class="chat-tools">
+    <div class="chat-tools" id="chatTools">
       <button onclick="shareCurrentLocation()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>Share my current location</button>
       <button onclick="toggleMeeting()">Pick a meeting point</button>
     </div>
     <div id="meetingList" class="hidden" style="margin-bottom:10px"></div>
-    <form class="chat-send" onsubmit="return sendMsg(event)">
+    <form class="chat-send" id="chatForm" onsubmit="return sendMsg(event)">
       <input class="inp" id="chatInput" placeholder="Type a message…" autocomplete="off">
       <button class="btn primary" type="submit">Send</button>
     </form>
@@ -307,6 +310,10 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-storage-compat.js"></script>
 
 </body>
 </html>
