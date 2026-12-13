@@ -71,10 +71,6 @@ var PAGES={
 };
 
 
-
-
-
-
 "use strict";
 /* ================= state ================= */
 var REAL_ADS=[],REAL_SHOPS=[];
