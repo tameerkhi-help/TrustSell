@@ -274,11 +274,7 @@
           <span class="opt-tag grey">Uploaded</span>
           <input type="file" id="sPhotoUpload" accept="image/*" hidden onchange="previewFile(this,'photo','upload')">
         </label>
-        <label class="upload" id="videoBox" style="grid-column:1/-1;min-height:0">
-          <span id="videoLabel">Add a 5–10 sec video</span>
-          <small>Optional. Show the item working — screen on, engine start, fabric close-up.</small>
-          <input type="file" id="sVideo" accept="video/*" capture="environment" hidden onchange="previewFile(this,'video')">
-        </label>
+        <div class="upload" id="videoBox" style="grid-column:1/-1;min-height:0;cursor:default"></div>
       </div>
       <div class="photo-preview hidden" id="photoPreview"></div>
       <div class="notice">Your ad is <b>free</b>. Deals are face-to-face for now — Safe Deal online payment protection is coming soon. Never ask buyers for advance payment.</div>
@@ -312,7 +308,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-storage-compat.js"></script>
 
 <script src="app.js"></script></body>
 </html>
