@@ -188,16 +188,37 @@ section.block{padding:42px 0 6px}
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
 .sec-head h2{font-size:clamp(22px,3.4vw,30px);margin:0;letter-spacing:-.02em;font-weight:800}
 .sec-head p{margin:5px 0 0;color:var(--muted);font-size:14.5px}
-.cats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:18px 10px}
-.cat{background:none;border:0;padding:2px 0 0;text-align:center;font-weight:800;font-size:13px;line-height:1.25;color:var(--ink);min-width:0}
-.cat .cic{width:74px;height:74px;margin:0 auto 8px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;color:var(--violet);box-shadow:0 6px 16px rgba(76,29,149,.08);transition:.15s}
-.cat:hover .cic{border-color:var(--violet2);transform:translateY(-3px)}
-.cat.active .cic{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 12px 24px rgba(147,51,234,.38)}
+/* Categories: bari international apps jaisi ek halki scroll row —
+   chhota gol icon, neeche chhota naam, pehli screen par kam jagah.
+   Poori list "Sab dekhein" se neeche khulti hai. */
+section.block.cat-block{padding:20px 0 0}
+#adsSection{padding-top:24px}
+.cat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.cat-head h2{font-size:19px;margin:0;letter-spacing:-.015em;font-weight:800}
+.cat-all-btn{flex:none;display:inline-flex;align-items:center;gap:3px;background:none;border:0;color:var(--violet);
+  font-weight:800;font-size:13.5px;padding:8px 2px;min-height:40px}
+.cat-all-btn svg{transition:transform .18s}
+.cat-all-btn.open svg{transform:rotate(90deg)}
+.cats{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 8px;margin:0 -2px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);
+  mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:0 0 68px;scroll-snap-align:start;background:none;border:0;padding:2px 0 0;text-align:center;
+  font-weight:700;font-size:11.5px;line-height:1.25;color:var(--ink);min-width:0}
+.cat .cic{width:54px;height:54px;margin:0 auto 6px;border-radius:50%;background:var(--tint,var(--soft));
+  display:grid;place-items:center;color:var(--tintc,var(--violet));transition:transform .15s,box-shadow .15s}
+.cat:hover .cic{transform:translateY(-2px)}
+.cat.active .cic{background:var(--grad);color:#fff;box-shadow:0 10px 20px rgba(147,51,234,.35)}
 .cat .cname{display:block;overflow-wrap:break-word}
-.cat .ccount{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:2px}
-.cat.active .cname{color:var(--violet)}
-@media(max-width:900px){.cats{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px}.cat .cic{width:66px;height:66px}}
-@media(max-width:430px){.cats{gap:14px 6px}.cat{font-size:11.5px}.cat .cic{width:60px;height:60px}.cat .cic svg{width:26px;height:26px}}
+.cat .ccount{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.cat.active .cname{color:var(--violet);font-weight:800}
+.cats-all{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:16px 6px;
+  padding:16px 2px 8px;border-top:1px dashed var(--line);margin-top:2px}
+.cats-all .cat{flex:none;width:100%}
+@media(min-width:901px){.cats{mask-image:none;-webkit-mask-image:none}.cat{flex:1 0 68px}}
+@media(max-width:900px){.cats-all{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:430px){.cat{flex-basis:64px;font-size:11px}.cat .cic{width:52px;height:52px}.cat-head h2{font-size:18px}}
 .fb-status{display:none;border-radius:14px;padding:12px 15px;margin:-4px 0 16px;font-size:13.5px;line-height:1.55;font-weight:700}
 .fb-status.on{display:block}
 .fb-status.ok{background:#e7f8f1;border:1px solid #9fe3c6;color:#087a52}

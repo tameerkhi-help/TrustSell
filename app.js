@@ -6,22 +6,22 @@ try{if(/^#\/?admin/i.test(location.hash))document.documentElement.classList.add(
 var CITIES={Karachi:[24.8607,67.0011],Lahore:[31.5497,74.3436],Islamabad:[33.7294,73.0931],Rawalpindi:[33.5651,73.0169],
 Faisalabad:[31.4504,73.1350],Multan:[30.1575,71.5249],Peshawar:[34.0151,71.5249],Hyderabad:[25.3960,68.3578]};
 var CATS=[
- {id:"all",name:"All Ads",alias:"sab everything all",icon:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'},
- {id:"mobiles",name:"Mobiles",alias:"mobile phone smartphone cell",icon:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'},
- {id:"cars",name:"Cars",alias:"car gadi gaari vehicle",icon:'<path d="M4 16 5.6 9.5A2 2 0 0 1 7.5 8h9a2 2 0 0 1 1.9 1.5L20 16"/><path d="M3.5 16h17v3.5h-2.6M3.5 19.5h2.6"/><circle cx="7.5" cy="19" r="1.7"/><circle cx="16.5" cy="19" r="1.7"/>'},
- {id:"bikes",name:"Bikes",alias:"bike motorcycle motorbike",icon:'<circle cx="5.5" cy="17" r="3.4"/><circle cx="18.5" cy="17" r="3.4"/><path d="M5.5 17 10 9h4l4.5 8M10 9 8.6 5.5H6M14 9l-1.6-3.5H10"/>'},
- {id:"property",name:"Property",alias:"ghar house flat plot rent kiraya zameen apartment",icon:'<path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>'},
- {id:"electronics",name:"Electronics",alias:"tv computer gaming camera electronics",icon:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/>'},
- {id:"appliances",name:"Home Appliances",alias:"fridge refrigerator washing machine freezer geyser appliances",icon:'<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 9.5h12M9 5.5v2M9 12v3"/>'},
- {id:"fashion",name:"Fashion & Beauty",alias:"kapre jootay dress beauty makeup fashion",icon:'<path d="M8 4 3.5 7.5 6 11l2-1.2V20h8V9.8L18 11l2.5-3.5L16 4a4 4 0 0 1-8 0Z"/>'},
- {id:"furniture",name:"Furniture",alias:"sofa bed table chair almari dining",icon:'<path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><path d="M3 13.5A2.5 2.5 0 0 1 8 13v2h8v-2a2.5 2.5 0 0 1 5 .5V18H3z"/><path d="M5 18v2M19 18v2"/>'},
- {id:"jobs",name:"Jobs",alias:"nokri naukri job kaam employment vacancy",icon:'<rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M9 7.5V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v1.5M3 13h18"/>'},
- {id:"services",name:"Services",alias:"service repair plumber electrician mechanic tutor",icon:'<path d="M14.5 6.5a4 4 0 0 1 5.6-3.6l-3 3 1 2.6 2.6 1a4 4 0 0 1-5.2 4L7 22.2a2 2 0 0 1-2.8-2.8l8.7-8.6a4 4 0 0 1 1.6-4.3Z"/>'},
- {id:"animals",name:"Animals & Pets",alias:"janwar bakra goat cow gai dog kutta cat billi parrot",icon:'<circle cx="7" cy="8" r="2.2"/><circle cx="12" cy="5.5" r="2.2"/><circle cx="17" cy="8" r="2.2"/><path d="M12 11c3.4 0 6 2.5 6 5.2 0 2-1.6 3.3-3.6 3.3-1 0-1.5-.4-2.4-.4s-1.4.4-2.4.4C7.6 19.5 6 18.2 6 16.2 6 13.5 8.6 11 12 11Z"/>'},
- {id:"kids",name:"Kids & Toys",alias:"bachay toys khilonay baby pram cycle kids",icon:'<circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V19M9 21.5h6"/>'},
- {id:"books",name:"Books & Sports",alias:"kitab book cricket bat gym dumbbell sports cycle",icon:'<path d="M5 3.5h13V20H5z"/><path d="M5 17.5h13M9 7.5h5"/>'},
- {id:"business",name:"Business & Farming",alias:"dukan shop business tractor agriculture machinery farming",icon:'<path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/>'},
- {id:"watches",name:"Watches & Jewellery",alias:"watch ghari gold sona jewellery ring chain",icon:'<circle cx="12" cy="12" r="5.5"/><path d="M12 9v3l2 1.4M9.5 3.8 10 6.8M14.5 3.8 14 6.8M9.5 20.2 10 17.2M14.5 20.2 14 17.2"/>'}
+ {id:"all",name:"All Ads",s:"Sab Ads",alias:"sab everything all",tint:"#efe9fd",tintc:"#6d28d9",icon:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'},
+ {id:"mobiles",name:"Mobiles",s:"Mobiles",alias:"mobile phone smartphone cell",tint:"#e3edff",tintc:"#2563eb",icon:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5.2h3"/><circle cx="12" cy="18.4" r=".6" fill="currentColor"/>'},
+ {id:"cars",name:"Cars",s:"Cars",alias:"car gadi gaari vehicle",tint:"#ffe8ec",tintc:"#d81b4c",icon:'<path d="M2.5 16.5v-2.3c0-.8.5-1.5 1.3-1.7l2.2-.6 2-3.1A2 2 0 0 1 9.7 7.9h4.1a2 2 0 0 1 1.7.9l2.1 3.1 2.3.7c.8.2 1.3.9 1.3 1.7v2.2"/><path d="M8.1 11.9l1.7-2.7h2v2.7M12.8 11.9V9.2h1.1l1.8 2.7"/><path d="M2.5 16.5h2.7M9.2 16.5h5.6M18.8 16.5h2.7"/><circle cx="7.2" cy="16.8" r="1.9"/><circle cx="16.8" cy="16.8" r="1.9"/>'},
+ {id:"bikes",name:"Bikes",s:"Bikes",alias:"bike motorcycle motorbike",tint:"#fff1d6",tintc:"#b45309",icon:'<circle cx="5" cy="17" r="3.2"/><circle cx="19" cy="17" r="3.2"/><path d="M5 17l4.2-6.5h3.6L15.5 15M9.2 10.5 7.8 6.5H5.4M12.8 10.5l1.6-4h2.2M9.5 17h5"/>'},
+ {id:"property",name:"Property",s:"Property",alias:"ghar house flat plot rent kiraya zameen apartment",tint:"#dcf5ec",tintc:"#047857",icon:'<path d="m3.5 11 8.5-7.5L20.5 11"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.8 20v-5.2h4.4V20"/>'},
+ {id:"electronics",name:"Electronics",s:"Electronics",alias:"tv computer gaming camera electronics",tint:"#e6e9ff",tintc:"#4338ca",icon:'<rect x="2.5" y="4.5" width="19" height="12.5" rx="2"/><path d="M10.2 8.3l4.3 2.5-4.3 2.5z"/><path d="M8.5 21h7M12 17v4"/>'},
+ {id:"appliances",name:"Home Appliances",s:"Appliances",alias:"fridge refrigerator washing machine freezer geyser appliances",tint:"#dff4fb",tintc:"#0369a1",icon:'<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 9.5h12M9 5.6v1.9M9 12v3.2"/>'},
+ {id:"fashion",name:"Fashion & Beauty",s:"Fashion",alias:"kapre jootay dress beauty makeup fashion",tint:"#fde7f3",tintc:"#be185d",icon:'<path d="M8.5 3.5 3.5 7 6 10.5l2-1.2V20.5h8V9.3l2 1.2L20.5 7l-5-3.5a3.8 3.8 0 0 1-7 0Z"/>'},
+ {id:"furniture",name:"Furniture",s:"Furniture",alias:"sofa bed table chair almari dining",tint:"#ffedd5",tintc:"#c2410c",icon:'<path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><path d="M3 13.5A2.5 2.5 0 0 1 8 13v2h8v-2a2.5 2.5 0 0 1 5 .5V18H3z"/><path d="M5 18v2.5M19 18v2.5"/>'},
+ {id:"jobs",name:"Jobs",s:"Jobs",alias:"nokri naukri job kaam employment vacancy",tint:"#ece9f7",tintc:"#5b4b8a",icon:'<rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M9 7.5V6a3 3 0 0 1 6 0v1.5M3 13h18M10.5 13h3v2.2h-3z"/>'},
+ {id:"services",name:"Services",s:"Services",alias:"service repair plumber electrician mechanic tutor",tint:"#e0f2f1",tintc:"#0f766e",icon:'<path d="M14.7 6.3a4.2 4.2 0 0 1 5.5-4l-2.9 2.9.9 2.5 2.5.9a4.2 4.2 0 0 1-5.5 4.4L7.4 21a2 2 0 0 1-2.8-2.8l7.8-7.8a4.2 4.2 0 0 1 2.3-4.1Z"/>'},
+ {id:"animals",name:"Animals & Pets",s:"Pets",alias:"janwar bakra goat cow gai dog kutta cat billi parrot",tint:"#e6f4d7",tintc:"#4d7c0f",icon:'<circle cx="6.5" cy="8.5" r="2.1"/><circle cx="12" cy="5.8" r="2.1"/><circle cx="17.5" cy="8.5" r="2.1"/><path d="M12 11.5c3.3 0 5.8 2.4 5.8 5 0 1.9-1.5 3.2-3.4 3.2-1 0-1.5-.4-2.4-.4s-1.4.4-2.4.4c-1.9 0-3.4-1.3-3.4-3.2 0-2.6 2.5-5 5.8-5Z"/>'},
+ {id:"kids",name:"Kids & Toys",s:"Kids",alias:"bachay toys khilonay baby pram cycle kids",tint:"#ffe4e6",tintc:"#be123c",icon:'<circle cx="6.8" cy="6.8" r="2.3"/><circle cx="17.2" cy="6.8" r="2.3"/><circle cx="12" cy="10.5" r="4.6"/><ellipse cx="12" cy="12" rx="1.9" ry="1.4"/><path d="M8.6 14.6c-.9 1.3-1.4 2.8-1.4 4.4h9.6c0-1.6-.5-3.1-1.4-4.4"/>'},
+ {id:"books",name:"Books & Sports",s:"Books",alias:"kitab book cricket bat gym dumbbell sports cycle",tint:"#f3e8ff",tintc:"#7e22ce",icon:'<path d="M12 6.2C10.5 4.7 8 4.2 5 4.2v14c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2v-14c-3 0-5.5.5-7 2Z"/><path d="M12 6.2v14"/>'},
+ {id:"business",name:"Business & Farming",s:"Business",alias:"dukan shop business tractor agriculture machinery farming",tint:"#f5e6d3",tintc:"#92400e",icon:'<path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9.5H4z"/><path d="M9.5 19.5v-5h5v5"/>'},
+ {id:"watches",name:"Watches & Jewellery",s:"Watches",alias:"watch ghari gold sona jewellery ring chain",tint:"#fef3c7",tintc:"#a16207",icon:'<circle cx="12" cy="12" r="5.2"/><path d="M12 9.2V12l1.9 1.3M9.6 3.6 10.1 6.9M14.4 3.6 13.9 6.9M9.6 20.4l.5-3.3M14.4 20.4l-.5-3.3"/>'}
 ];
 var SUBCATS={
  all:["iPhone","Samsung","Corolla","Civic","CG 125","PS5","Sofa","Fridge","Smart TV","MacBook","Kurta","Watch","Flat","Shoes"],
@@ -346,11 +346,19 @@ function renderTrust(){
   }).join("");
 }
 function catById(id){for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)return CATS[i];return CATS[0]}
+function catBtn(c,full){
+  var n=c.id==="all"?ADS.length:ADS.filter(function(a){return a.cat===c.id}).length;
+  return '<button class="cat'+(state.cat===c.id?" active":"")+'" style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="setCat(\''+c.id+'\')" aria-label="'+esc(c.name)+'"><span class="cic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg></span><span class="cname">'+esc(full?c.name:(c.s||c.name))+'</span>'+(full&&n?'<span class="ccount">'+n+(n===1?" ad":" ads")+'</span>':"")+'</button>';
+}
 function renderCats(){
-  $("cats").innerHTML=CATS.map(function(c){
-    var n=c.id==="all"?ADS.length:ADS.filter(function(a){return a.cat===c.id}).length;
-    return '<button class="cat'+(state.cat===c.id?" active":"")+'" onclick="setCat(\''+c.id+'\')" aria-label="'+esc(c.name)+'"><span class="cic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg></span><span class="cname">'+esc(c.name)+'</span><span class="ccount">'+(n?n+(n===1?" ad":" ads"):"\u00a0")+'</span></button>';
-  }).join("");
+  $("cats").innerHTML=CATS.map(function(c){return catBtn(c,false)}).join("");
+  $("catsAll").innerHTML=CATS.map(function(c){return catBtn(c,true)}).join("");
+}
+function toggleCats(btn){
+  var box=$("catsAll"),open=box.classList.toggle("hidden")===false;
+  btn.classList.toggle("open",open);
+  btn.setAttribute("aria-expanded",open?"true":"false");
+  btn.querySelector("span").textContent=open?"Band karein":"Sab dekhein";
 }
 function setCat(id){state.adsShown=12;state.cat=id;state.q="";$("heroSearch").value="";$("hSearch").value="";hideSuggest();
   if(currentRoute().name!=="home")navigate("#/");
