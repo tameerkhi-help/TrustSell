@@ -57,17 +57,12 @@
           <button type="submit">Search</button>
           <div class="suggest hidden" id="heroSuggest"></div>
         </form>
-        <div class="popular">Trending:
-          <button onclick="quickSearch('iPhone')">#iPhone</button>
-          <button onclick="quickSearch('Samsung')">#Samsung</button>
-          <button onclick="quickSearch('Corolla')">#Corolla</button>
-          <button onclick="quickSearch('Civic')">#Civic</button>
-          <button onclick="quickSearch('CG 125')">#CG125</button>
-          <button onclick="quickSearch('PS5')">#PS5</button>
-          <button onclick="quickSearch('sofa')">#SofaSet</button>
-          <button onclick="quickSearch('fridge')">#Fridge</button>
-          <button onclick="quickSearch('MacBook')">#MacBook</button>
-          <button onclick="quickSearch('kurta')">#Kurta</button>
+        <div class="popular">Popular:
+          <button onclick="quickSearch('iPhone')">iPhone</button>
+          <button onclick="quickSearch('Corolla')">Corolla</button>
+          <button onclick="quickSearch('CG 125')">CG 125</button>
+          <button onclick="quickSearch('PS5')">PS5</button>
+          <button onclick="quickSearch('sofa')">Sofa</button>
         </div>
         <div class="hero-points">
           <span>✓ Free ads for everyone</span>
@@ -92,10 +87,6 @@
       </div>
       <div class="cats" id="cats"></div>
       <div class="subcats" id="subCats"></div>
-      <div class="sec-head" style="margin:30px 0 14px">
-        <div><h2 style="font-size:clamp(19px,3vw,24px)">Trending hashtags</h2><p>Kisi bhi hashtag par tap karein — usi ki ads foran search ho jayengi.</p></div>
-      </div>
-      <div class="tagcloud" id="tagCloud"></div>
     </section>
 
 
@@ -265,7 +256,7 @@
         <div><label class="f" for="sCond">Condition</label>
           <select class="inp" id="sCond"><option>Used — like new</option><option>Used — good</option><option>Brand new</option><option>For rent</option></select></div>
       </div>
-      <label class="f" for="sTags">Hashtags (search mein madad ke liye)</label>
+      <label class="f" for="sTags">Hashtags <span style="color:var(--muted);font-weight:600">(optional)</span></label>
       <input class="inp" id="sTags" placeholder="e.g. #iPhone #PTAApproved #Karachi" maxlength="120">
       <label class="f" for="sDesc">Description</label>
       <textarea class="inp" id="sDesc" placeholder="Condition, what's included, reason for selling, meeting area…" required></textarea>
