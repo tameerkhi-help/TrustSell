@@ -206,6 +206,18 @@ section.block{padding:42px 0 6px}
 .auth-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--soft);border-radius:999px;padding:5px;margin-bottom:16px}
 .auth-switch button{border:0;background:transparent;border-radius:999px;padding:11px;font-weight:800;color:var(--muted)}
 .auth-switch button.active{background:var(--card);color:var(--violet);box-shadow:0 4px 14px rgba(76,29,149,.12)}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--muted);font-size:12.5px;font-weight:800}
+.auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.google-btn{width:100%;min-height:52px;padding:13px 16px;background:#fff;border:1.5px solid #dadce0;color:#1f1f1f;font-size:15px;font-weight:700;box-shadow:0 2px 8px rgba(28,18,51,.06)}
+.google-btn:hover{border-color:#c4c7c5;background:#f8fafd}
+.google-btn:disabled{opacity:.65;cursor:wait}
+.google-btn svg{flex:none}
+.admin-login .google-btn{margin-top:2px}
+@media(max-width:760px){
+  /* Halke phone par blur scroll ko slow karta hai — mobile par solid rakho */
+  header{background:var(--card);backdrop-filter:none}
+  .bottom-nav{background:var(--card);backdrop-filter:none}
+}
 .chat-list{display:grid;gap:10px;padding:2px}
 .chat-item{width:100%;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
 .chat-item b{display:block}.chat-item small{display:block;color:var(--muted);margin-top:3px;line-height:1.4}
@@ -230,7 +242,7 @@ section.block{padding:42px 0 6px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
 @media(max-width:1020px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}}
-.ad{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;text-align:left;padding:0;box-shadow:0 4px 16px rgba(76,29,149,.06);display:flex;flex-direction:column;width:100%;height:100%;min-width:0;transition:box-shadow .18s ease,transform .18s ease}
+.ad{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;text-align:left;padding:0;box-shadow:0 4px 16px rgba(76,29,149,.06);display:flex;flex-direction:column;width:100%;height:100%;min-width:0;transition:box-shadow .18s ease,transform .18s ease;content-visibility:auto;contain-intrinsic-size:auto 400px}
 .ad:hover{box-shadow:var(--shadow)}
 /* Fixed picture height on every card — portrait ya landscape, sab pictures
    bilkul barabar height ki dikhti hain (aspect-ratio par bharosa nahi,
@@ -379,8 +391,17 @@ textarea.inp{min-height:96px;resize:vertical}
 .upload img,.upload video{max-height:130px;margin:0 auto;border-radius:10px}
 .upload .opt-tag{display:inline-block;margin-top:8px;font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:4px 8px;border-radius:999px;background:#0e9f6e;color:#fff}
 .upload .opt-tag.grey{background:rgba(55,48,75,.84)}
+.upload .opt-tag.red{background:#e11d48}
+.upload .up-ico{width:27px;height:27px;margin:0 auto 7px;display:block;color:var(--violet)}
+#photoLiveBox .up-ico{color:#0e9f6e}
+#videoLiveBox .up-ico{color:#e11d48}
 #photoLiveBox.selected{border-style:solid;border-color:#0e9f6e;background:#e7f8f1}
 #photoUploadBox.selected{border-style:solid;border-color:var(--violet);background:var(--soft)}
+#videoLiveBox.selected{border-style:solid;border-color:#e11d48;background:#fff1f2}
+#videoUploadBox.selected{border-style:solid;border-color:var(--violet);background:var(--soft)}
+.media-hint{color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.55;margin:-2px 0 10px}
+.media-tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:4px 9px;border-radius:999px;background:#e11d48;color:#fff}
+.media-tag.grey{background:rgba(55,48,75,.84)}
 .photo-preview{position:relative;margin-top:12px;border-radius:16px;overflow:hidden;background:var(--soft)}
 .photo-preview img{width:100%;height:180px;object-fit:cover;display:block}
 .photo-preview small{display:block;padding:9px 12px;color:var(--muted);font-size:12.5px;font-weight:600}
