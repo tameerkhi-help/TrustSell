@@ -131,8 +131,11 @@ section.block{padding:42px 0 6px}
 @media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}}
 .ad{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;text-align:left;padding:0;box-shadow:0 4px 16px rgba(76,29,149,.06);display:flex;flex-direction:column;width:100%;height:100%;min-width:0;transition:box-shadow .18s ease,transform .18s ease}
 .ad:hover{box-shadow:var(--shadow)}
-.ad .ph{position:relative;aspect-ratio:4/3;width:100%;flex:none;overflow:hidden;background:var(--soft)}
-.ad .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+/* Fixed picture height on every card — portrait ya landscape, sab pictures
+   bilkul barabar height ki dikhti hain (aspect-ratio par bharosa nahi,
+   kuch phones par woh ignore ho jata tha aur card lamba ho jata tha). */
+.grid>.ad>.ph{position:relative;width:100%;height:205px;flex:0 0 auto;overflow:hidden;background:var(--soft)}
+.grid>.ad>.ph>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;display:block}
 .badge{position:absolute;top:10px;left:10px;background:var(--grad);color:#fff;font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px}
 .badge.deal{background:#0e9f6e}
 .badge.live-tag{background:#0e9f6e;font-size:10.5px;letter-spacing:.04em;padding:4px 8px;z-index:2;box-shadow:0 4px 12px rgba(14,159,110,.35)}
@@ -140,13 +143,13 @@ section.block{padding:42px 0 6px}
 .badge.video-tag{top:auto;bottom:10px;background:rgba(28,18,51,.88);font-size:10.5px;letter-spacing:.02em;padding:4px 8px;z-index:2}
 .fav{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.94);display:grid;place-items:center;color:#6b6480;z-index:2}
 .fav.on{color:var(--coral)}
-.ad .bd{padding:13px 14px 15px;display:flex;flex-direction:column;gap:5px;flex:1}
+.ad .bd{padding:13px 14px 15px;display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;overflow:hidden}
 .price{font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .price small{font-size:12px;color:var(--muted);font-weight:700}
 .ad h3{margin:0;font-size:14.5px;line-height:1.35;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
 .meta{color:var(--muted);font-size:12.5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .dist{color:var(--violet);font-weight:800}
-.seller-row{margin-top:auto;padding-top:9px;border-top:1px dashed var(--line);display:flex;align-items:center;gap:8px;min-width:0}
+.seller-row{margin-top:auto;padding-top:9px;border-top:1px dashed var(--line);display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;overflow:hidden}
 .avatar{position:relative;width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none;overflow:hidden}
 .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .photo-pick{margin-top:16px;background:var(--bg);border:1.5px dashed var(--line);border-radius:16px;padding:14px}
@@ -155,8 +158,9 @@ section.block{padding:42px 0 6px}
 .photo-pick b{font-size:14.5px;display:block}
 .photo-pick small{color:var(--muted);font-size:12.5px;line-height:1.5;display:block;margin-top:3px}
 .photo-pick .pick-cta{margin-left:auto;flex:none;white-space:nowrap;background:var(--soft);color:var(--violet);font-weight:800;font-size:13px;padding:9px 14px;border-radius:999px}
-.seller-row .nm{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:4px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seller-row .nm svg{flex:none}
-.trust-mini{margin-left:auto;text-align:right;flex:none}.trust-mini b{white-space:nowrap}
+.seller-row .nm{font-size:12.5px;font-weight:800;display:block;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.seller-row .nm svg{vertical-align:-2px;margin-left:2px}
+.trust-mini{margin-left:auto;text-align:right;flex:0 0 auto;min-width:0}.trust-mini b{white-space:nowrap}
 .trust-mini b{font-size:12.5px;color:var(--good)}
 .trust-mini small{display:block;font-size:10px;color:var(--muted);font-weight:700}
 .meter{display:block;height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:4px;width:64px;margin-left:auto}
@@ -324,9 +328,27 @@ textarea.inp{min-height:96px;resize:vertical}
 .profile-card .avatar{width:64px;height:64px;font-size:24px}
 .chip-verified{display:inline-flex;gap:5px;align-items:center;background:#e7f8f1;color:#087a52;font-weight:800;font-size:12px;padding:5px 10px;border-radius:999px}
 /* ---------- mobile UI/UX polish ---------- */
-.ad .meta{flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
-.ad .meta svg{flex:none}
-.ad .meta .dist{flex:none}
+.ad .meta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.ad .meta svg{vertical-align:-2px}
+.ad .meta .dist{white-space:nowrap}
+@media(max-width:1020px){.grid>.ad>.ph{height:185px}}
+@media(max-width:720px){
+  /* Mobile: har ad picture ki height fix 150px — pehli portrait ho ya
+     dusri landscape, dono card bilkul barabar, professional look. */
+  .grid>.ad>.ph{height:150px}
+  .ad .meta{font-size:11.5px}
+  .seller-row{gap:6px}
+  .seller-row .avatar{width:26px;height:26px;font-size:11px}
+  .seller-row .nm{font-size:11.5px}
+  .trust-mini b{font-size:11.5px}
+  .trust-mini .meter{width:40px}
+}
+@media(max-width:380px){
+  .grid>.ad>.ph{height:134px}
+  .seller-row .nm{font-size:11px}
+  .trust-mini b{font-size:11px}
+  .trust-mini .meter{width:34px}
+}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(139,92,246,.55);outline-offset:2px}
 @media(hover:hover){.ad:hover{transform:translateY(-3px)}}
 @media(max-width:760px){
