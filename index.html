@@ -19,7 +19,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797288589">
+<link rel="stylesheet" href="style.css?v=1797289412">
 </head>
 <body>
 
@@ -324,9 +324,11 @@
     <div class="chat-box" id="chatBox"></div>
     <div class="chat-tools" id="chatTools"></div>
     <div id="proofPanel"></div>
+    <div class="voice-rec" id="voiceRecPanel" role="status" aria-live="polite"></div>
     <form class="chat-send" id="chatForm" onsubmit="return sendMsg(event)">
       <input class="inp" id="chatInput" placeholder="Type a message…" autocomplete="off">
-      <button class="btn primary" type="submit">Send</button>
+      <button type="button" class="chat-mic-btn" id="chatMicBtn" onclick="toggleVoiceRecord()" aria-label="Record a voice message" title="Voice message"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
+      <button class="btn primary" type="submit" id="chatSendBtn">Send</button>
     </form>
   </div>
 </div>
@@ -370,9 +372,37 @@
   </div>
 </div>
 
+<div class="confirm-backdrop" id="chatReportConfirm" role="alertdialog" aria-modal="true" aria-labelledby="chatReportTitle">
+  <div class="confirm-box" style="text-align:left">
+    <h3 id="chatReportTitle" style="text-align:center">Report this chat?</h3>
+    <p id="chatReportBody">If this person is doing fraud, abuse or anything wrong, report this chat. The admin will then be able to read the messages in <b>this chat only</b> and can suspend or lock the account. Normal chats are never shown to the admin.</p>
+    <label class="f" for="chatReportReason">Reason (optional)</label>
+    <input class="inp" id="chatReportReason" placeholder="e.g. asking for advance payment / abuse" maxlength="160">
+    <div class="form-error" id="chatReportError" role="alert"></div>
+    <div class="c-acts">
+      <button class="btn" id="chatReportCancelBtn" onclick="closeChatReport()">Cancel</button>
+      <button class="btn danger-solid" id="chatReportYesBtn" onclick="confirmChatReport()">Yes, report chat</button>
+    </div>
+  </div>
+</div>
+
+<div class="confirm-backdrop" id="adminActionConfirm" role="alertdialog" aria-modal="true" aria-labelledby="adminActionTitle">
+  <div class="confirm-box" style="text-align:left">
+    <h3 id="adminActionTitle" style="text-align:center">Account action</h3>
+    <p id="adminActionBody"></p>
+    <label class="f" for="adminActionReason">Reason — the user will see this</label>
+    <input class="inp" id="adminActionReason" placeholder="e.g. Fake ads / fraud reports" maxlength="200">
+    <div class="form-error" id="adminActionError" role="alert"></div>
+    <div class="c-acts">
+      <button class="btn" id="adminActionCancelBtn" onclick="closeAdminAction()">Cancel</button>
+      <button class="btn danger-solid" id="adminActionYesBtn" onclick="confirmAdminAction()">Confirm</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 
 
-<script src="app.js?v=1797288589"></script></body>
+<script src="app.js?v=1797289412"></script></body>
 </html>

@@ -110,6 +110,54 @@ function sellerTrust(ad){var pr=state.sellerProfiles[ad.sellerUid];
   if(state.user&&ad.sellerUid===state.user.uid)
     return{sum:state.user.ratingSum||0,count:state.user.ratingCount||0,score:trustFromRatings(state.user.ratingSum,state.user.ratingCount),photoURL:state.user.photoURL||ad.sellerPhotoURL||"",name:state.user.name||ad.seller};
   return{sum:ad.ratingSum||0,count:ad.ratingCount||0,score:trustFromRatings(ad.ratingSum,ad.ratingCount),photoURL:ad.sellerPhotoURL||"",name:ad.seller}}
+/* ================= account status: suspend / lock / delete =================
+   Admin profiles/{uid} par status likhta hai: "suspended" | "locked" |
+   "deleted" (+ statusReason). Suspended banda ad post aur chat nahi kar
+   sakta, locked ka sab band, deleted ka profile/ads/shop khatam.
+   Wajah har jagah user ko dikhti hai. User apna status khud nahi badal
+   sakta — saveProfileToFirebase status field likhta hi nahi, aur Firestore
+   Rules mein bhi status sirf admin ke liye rakha gaya hai. */
+function accountStatusOf(x){
+  var st=typeof x==="string"?x:(x&&x.status)||"";
+  return (st==="suspended"||st==="locked"||st==="deleted")?st:"active";
+}
+function statusLabel(st){
+  return st==="suspended"?"Suspended":st==="locked"?"Locked":st==="deleted"?"Deleted":"Active";
+}
+function myAccountBlock(){
+  if(!state.user||isAdmin())return null;
+  var st=accountStatusOf(state.user);
+  if(st==="active")return null;
+  return{status:st,reason:String(state.user.statusReason||"").trim()};
+}
+function accountBlockText(block,action){
+  if(!block)return "";
+  var head=block.status==="suspended"?"Your account is suspended by the admin."
+    :block.status==="locked"?"Your account is locked by the admin."
+    :"This account has been deleted by the admin.";
+  var tail=block.status==="deleted"
+    ?" You cannot post ads or chat with this login."
+    :" You cannot "+(action||"post ads or send messages")+" until the admin removes this.";
+  return head+(block.reason?" Reason: "+block.reason+".":"")+tail;
+}
+function statusBannerHTML(){
+  var block=myAccountBlock();if(!block)return "";
+  return '<div class="status-banner'+(block.status==="locked"?" locked":"")+'" role="alert"><b>'
+    +(block.status==="suspended"?"⛔ Account suspended":block.status==="locked"?"🔒 Account locked":"⛔ Account deleted")
+    +'</b>'+esc(accountBlockText(block))+'</div>';
+}
+/* Blocked ho to wajah dikha kar true wapas — caller wahin ruk jaye. */
+function guardAccount(action){
+  var block=myAccountBlock();if(!block)return false;
+  toast(accountBlockText(block,action));
+  return true;
+}
+function sellerBlocked(uid){
+  if(!uid)return false;
+  if(state.user&&uid===state.user.uid)return !!myAccountBlock();
+  var pr=state.sellerProfiles[uid];
+  return !!(pr&&accountStatusOf(pr)!=="active");
+}
 function distKm(a,b,c,d){var R=6371,t=Math.PI/180,x=(c-a)*t,y=(d-b)*t;
   var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*t)*Math.cos(c*t)*Math.sin(y/2)*Math.sin(y/2);
   return 2*R*Math.asin(Math.sqrt(h))}
@@ -207,14 +255,14 @@ function ensureProfile(uid,fallback){
   if(!uid||!fbDb||state.sellerProfiles[uid])return;
   fallback=fallback||{};
   state.sellerProfiles[uid]={loading:true,ratingSum:fallback.ratingSum||0,ratingCount:fallback.ratingCount||0,
-    photoURL:fallback.photoURL||"",name:fallback.name||""};
+    photoURL:fallback.photoURL||"",name:fallback.name||"",status:fallback.status||""};
   fbDb.collection("profiles").doc(uid).get().then(function(doc){
     if(doc.exists){var d=doc.data()||{};
       state.sellerProfiles[uid]={ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
-        photoURL:d.photoURL||fallback.photoURL||"",name:d.name||fallback.name||""};
+        photoURL:d.photoURL||fallback.photoURL||"",name:d.name||fallback.name||"",status:d.status||""};
     }else state.sellerProfiles[uid]={ratingSum:fallback.ratingSum||0,ratingCount:fallback.ratingCount||0,
-      photoURL:fallback.photoURL||"",name:fallback.name||""};
-    scheduleRenderAds();
+      photoURL:fallback.photoURL||"",name:fallback.name||"",status:""};
+    scheduleRenderAds();renderShops();
     if(currentRoute().name==="ad")showAd(currentRoute().param,true);
     if(currentRoute().name==="chats")renderChatList();
     if(currentRoute().name==="chat"&&state.currentChat)renderChatRating(state.currentChat);
@@ -362,7 +410,7 @@ var TRUST_ITEMS=[
  ["Live photo & video ads","LIVE VIDEO badge ads, video preview on the card",'<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>'],
  ["Nearest first","Distance on every card, closest on top",'<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>'],
  ["Free for shops","Shop page + map location, zero fees",'<path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/>'],
- ["Voice search + price alert","Voice search in Urdu/English, price-drop alerts",'<rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>']
+ ["Voice search + voice chat","Voice search in Urdu/English, voice messages in chat",'<rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>']
 ];
 function renderTrust(){
   $("trustStrip").innerHTML=TRUST_ITEMS.map(function(t){
@@ -438,6 +486,9 @@ function searchScore(ad,q){
 function filteredAds(){
   var scored=[];
   ADS.forEach(function(ad){
+    /* Suspended/locked/deleted seller ki ads home/search mein nahi aati.
+       Admin ko panel mein phir bhi dikhti hain (wahan alag list hai). */
+    if(sellerBlocked(ad.sellerUid)&&!isAdmin())return;
     if(state.cat!=="all"&&ad.cat!==state.cat)return;
     var sc=state.q?searchScore(ad,state.q):1;
     if(state.q&&!sc)return;
@@ -612,6 +663,7 @@ function askPriceEdit(adId){
 }
 function closePriceEdit(){$("priceEdit").classList.remove("open");priceEditAdId=""}
 async function savePriceEdit(){
+  if(guardAccount("change ad prices")){closePriceEdit();return}
   var ad=ADS.filter(function(a){return String(a.id)===priceEditAdId})[0];
   if(!ad){closePriceEdit();return}
   var val=Math.round(Number($("priceEditInput").value));
@@ -633,8 +685,11 @@ async function savePriceEdit(){
   }finally{btn.disabled=false;btn.textContent="Save price"}
 }
 function renderShops(){
-  if(!SHOPS.length){$("shopsGrid").innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span><b>No shops yet — open the first one</b>Shop accounts are completely free — shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your free shop</button></div>';return}
-  var shops=SHOPS.slice().sort(function(a,b){return distKm(state.lat,state.lng,a.lat,a.lng)-distKm(state.lat,state.lng,b.lat,b.lng)});
+  if(!$("shopsGrid"))return;
+  SHOPS.forEach(function(sh){ensureProfile(sh.uid,{name:sh.name,photoURL:sh.photoURL||""})});
+  var visibleShops=SHOPS.filter(function(sh){return isAdmin()||!sellerBlocked(sh.uid)});
+  if(!visibleShops.length){$("shopsGrid").innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span><b>No shops yet — open the first one</b>Shop accounts are completely free — shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your free shop</button></div>';return}
+  var shops=visibleShops.slice().sort(function(a,b){return distKm(state.lat,state.lng,a.lat,a.lng)-distKm(state.lat,state.lng,b.lat,b.lng)});
   $("shopsGrid").innerHTML=shops.map(function(s){
     var d=distKm(state.lat,state.lng,s.lat,s.lng);
     var shopAdsCount=REAL_ADS.filter(function(a){return a.sellerUid===s.uid}).length;
@@ -898,6 +953,7 @@ function showPage(key){navigate("#/"+key)}
 function applyRoute(){
   var r=currentRoute();
   if(r.name!=="chat"&&typeof proofStream!=="undefined"&&(proofStream||proofRecorder))cancelProofRecorder();
+  if(r.name!=="chat"&&typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
   syncRouteChrome(r.name);
   if(r.name!=="admin")stopAdminListeners();
   if(r.name==="home"){
@@ -928,6 +984,8 @@ document.addEventListener("keydown",function(e){
   if($("deleteConfirm").classList.contains("open")){closeDeleteConfirm();return}
   if($("reportConfirm").classList.contains("open")){closeReportConfirm();return}
   if($("priceEdit").classList.contains("open")){closePriceEdit();return}
+  if($("chatReportConfirm").classList.contains("open")){closeChatReport();return}
+  if($("adminActionConfirm").classList.contains("open")){closeAdminAction();return}
   if(currentRoute().name!=="home")goBack();
 });
 $("deleteConfirm").addEventListener("click",function(e){
@@ -938,6 +996,12 @@ $("reportConfirm").addEventListener("click",function(e){
 });
 $("priceEdit").addEventListener("click",function(e){
   if(e.target===this)closePriceEdit();
+});
+$("chatReportConfirm").addEventListener("click",function(e){
+  if(e.target===this)closeChatReport();
+});
+$("adminActionConfirm").addEventListener("click",function(e){
+  if(e.target===this)closeAdminAction();
 });
 
 /* ================= ad detail ================= */
@@ -951,6 +1015,11 @@ function showAd(id,force){
     $("detailBody").innerHTML='<div class="empty"><b>Loading ad…</b>Please wait a moment on a slow connection. If the ad does not appear, the seller may have removed it.<br><br><button class="btn primary" onclick="goHome()">Home par jayen</button></div>';
     return}
   state.shownAdId=String(id);
+  if(sellerBlocked(ad.sellerUid)&&!isAdmin()&&!(state.user&&ad.sellerUid===state.user.uid)){
+    $("dTitle").textContent="Ad unavailable";
+    $("detailBody").innerHTML='<div class="empty"><b>This ad is not available</b>The seller account is currently suspended or removed by the admin, so this ad cannot be viewed or chatted on.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';
+    return;
+  }
   var st=sellerTrust(ad);
   $("dTitle").textContent=ad.title;
   var deal=ad.market&&ad.price<ad.market?Math.round((1-ad.price/ad.market)*100):0;
@@ -1037,6 +1106,7 @@ function refreshRatingUI(adId){
 }
 async function rateSeller(sellerUid,adId,stars,btn){
   if(!state.user){toast("Log in to give a rating");openLogin("personal","login");return}
+  if(guardAccount("rate sellers"))return;
   if(sellerUid===state.user.uid){toast("You cannot rate yourself");return}
   var key=sellerUid+"_"+adId;
   if(state.myRatings[key]>0){toast("You have already rated this ad");return}
@@ -1103,7 +1173,17 @@ async function rateSeller(sellerUid,adId,stars,btn){
      sirf apni chats dikhti hain, lekin database seedha parhne wale ko
      rules hi rok sakte hain — launch se pehle publish lazmi hai.
    - ads/shops: sab parhen; likhna/delete sirf owner ya admin.
-   - priceAlerts/ratings/reports: sirf apna data, reports admin parhe.
+   - priceAlerts/ratings: sirf apna data.
+   - reports: reporter apni report banaye/update kare, admin saari parhe
+     aur status (resolved) badal sake. Chat report mein usi chat ke
+     messages ki copy hoti hai jo reporter khud bhejta hai — is liye
+     messages admin ke liye kholne ki zaroorat nahi, aam chats private
+     rehti hain, sirf reported chat admin ko dikhti hai.
+   - profiles status (suspend/lock/delete): sirf admin dusre user ke
+     profile par status/statusReason likh sake; user apne profile mein
+     status field kabhi na badal sake (warna suspended banda khud ko
+     active kar lega). Admin delete par user ki ads/shop bhi delete
+     karta hai, is liye ads/shops delete admin ko bhi allowed ho.
    Jab tak rules publish nahi hote, panel ki hifazat sirf is UI check
    par hai — launch se pehle rules lazmi hain.
    ============================================================ */
@@ -1228,8 +1308,9 @@ function showAdminScreen(){
   startAdminPanel();
 }
 var adminAdsCache=[];
-var adminData={users:[],chats:[],counts:{users:null,ads:null,chats:null},
-  loaded:{ads:false,users:false,chats:false},errors:{}};
+var adminData={users:[],chats:[],reports:[],counts:{users:null,ads:null,chats:null},
+  loaded:{ads:false,users:false,chats:false,reports:false},errors:{}};
+var adminOpenReportId=null;
 var adminUnsubs=[],adminSearchQ="",adminFilter="all",adminCountTimer=null;
 function stopAdminListeners(){
   adminUnsubs.forEach(function(u){try{u()}catch(e){}});
@@ -1237,9 +1318,9 @@ function stopAdminListeners(){
   if(adminCountTimer){clearTimeout(adminCountTimer);adminCountTimer=null}
   /* Panel band / logout / doosra account: sab users/chats ki list
      memory mein bhi na rahe — sirf admin panel khulne par dobara aati hai. */
-  adminAdsCache=[];
-  adminData={users:[],chats:[],counts:{users:null,ads:null,chats:null},
-    loaded:{ads:false,users:false,chats:false},errors:{}};
+  adminAdsCache=[];adminOpenReportId=null;
+  adminData={users:[],chats:[],reports:[],counts:{users:null,ads:null,chats:null},
+    loaded:{ads:false,users:false,chats:false,reports:false},errors:{}};
 }
 function startAdminPanel(){
   /* Toolbar ek dafa banta hai — live updates sirf neeche wala hissa
@@ -1249,7 +1330,7 @@ function startAdminPanel(){
     +'<input class="admin-search" id="adminSearch" type="search" placeholder="Search ads, sellers, users, email, city…" '
     +'value="'+esc(adminSearchQ)+'" oninput="adminSearchQ=this.value;renderAdminContent()" aria-label="Admin search"></div>'
     +'<div class="admin-toolbar"><div class="admin-filters" id="adminFilters">'
-    +[["all","All"],["users","Users"],["ads","Ads"],["chats","Chats"]].map(function(f){
+    +[["all","All"],["users","Users"],["ads","Ads"],["chats","Chats"],["reports","Reports"]].map(function(f){
         return '<button class="'+(adminFilter===f[0]?"active":"")+'" onclick="setAdminFilter(\''+f[0]+'\')">'+f[1]+'</button>'}).join("")
     +'</div><button class="btn" style="margin-left:auto" onclick="logout()">Logout</button></div>'
     +'<div id="adminContent"><div class="empty"><b>Connecting live data…</b>New users, ads and chats appear here automatically, no refresh needed.</div></div>';
@@ -1258,7 +1339,7 @@ function startAdminPanel(){
 function setAdminFilter(f){
   adminFilter=f;
   var btns=$("adminFilters").querySelectorAll("button");
-  var keys=["all","users","ads","chats"];
+  var keys=["all","users","ads","chats","reports"];
   for(var i=0;i<btns.length;i++)btns[i].classList.toggle("active",keys[i]===f);
   renderAdminContent();
 }
@@ -1320,6 +1401,16 @@ async function startAdminListeners(){
     adminData.loaded.chats=true;delete adminData.errors.chats;
     refreshAdminCounts();renderAdminContent();
   },onErr("chats")));
+  /* Reports: ad reports + chat reports. Chat report ke saath reporter ki
+     bheji hui messages copy aati hai — sirf wahi chat admin parh sakta
+     hai, baqi saari chats ki baatein panel mein kabhi nahi aati. */
+  adminUnsubs.push(fbDb.collection("reports").limit(100).onSnapshot(function(snap){
+    adminData.reports=[];snap.forEach(function(d){var r=d.data()||{};r.id=d.id;adminData.reports.push(r)});
+    adminData.reports.sort(function(a,b){
+      return tsMillis(b.updatedAt||b.createdAt)-tsMillis(a.updatedAt||a.createdAt)});
+    adminData.loaded.reports=true;delete adminData.errors.reports;
+    renderAdminContent();
+  },onErr("reports")));
   refreshAdminCounts();
 }
 function adminDate(v){
@@ -1341,6 +1432,157 @@ function adminPerson(uid,names){
   var name=(names&&names[uid])||(u&&u.name)||"User";
   return{name:name,email:(u&&u.email)||""};
 }
+/* ---------- admin: suspend / lock / delete / activate ---------- */
+function adminStatusPill(u){
+  var st=accountStatusOf(u);
+  if(isAdminEmail(u.email))return '<span class="admin-status">Admin</span>';
+  return '<span class="admin-status'+(st==="active"?"":" "+st)+'">'+statusLabel(st)+'</span>';
+}
+function adminUserActionsHTML(u){
+  if(isAdminEmail(u.email)||(state.user&&u.uid===state.user.uid))
+    return '<span style="color:var(--muted);font-size:12.5px;font-weight:700">Admin account</span>';
+  var st=accountStatusOf(u),id=jsArg(u.uid),out="";
+  if(st==="active"){
+    out+='<button class="btn danger" onclick="askAdminAction('+id+',\'suspended\')">Suspend</button>'
+       +'<button class="btn" onclick="askAdminAction('+id+',\'locked\')">Lock</button>'
+       +'<button class="btn danger-solid" onclick="askAdminAction('+id+',\'deleted\')">Delete</button>';
+  }else if(st==="suspended"){
+    out+='<button class="btn primary" onclick="askAdminAction('+id+',\'active\')">Unsuspend</button>'
+       +'<button class="btn" onclick="askAdminAction('+id+',\'locked\')">Lock</button>'
+       +'<button class="btn danger-solid" onclick="askAdminAction('+id+',\'deleted\')">Delete</button>';
+  }else if(st==="locked"){
+    out+='<button class="btn primary" onclick="askAdminAction('+id+',\'active\')">Unlock</button>'
+       +'<button class="btn danger" onclick="askAdminAction('+id+',\'suspended\')">Suspend</button>'
+       +'<button class="btn danger-solid" onclick="askAdminAction('+id+',\'deleted\')">Delete</button>';
+  }else{
+    out+='<button class="btn primary" onclick="askAdminAction('+id+',\'active\')">Restore account</button>';
+  }
+  return '<span class="admin-acts">'+out+'</span>';
+}
+var pendingAdminAction=null,adminActionBusy=false;
+function askAdminAction(uid,action){
+  if(!isAdmin())return;
+  var u=adminUserByUid(uid);
+  if(!u){toast("User not found in the panel list — wait for live data and try again");return}
+  if(isAdminEmail(u.email)){toast("Admin account par ye action nahi ho sakta");return}
+  pendingAdminAction={uid:uid,action:action,name:u.name||"User",email:u.email||""};
+  var who='<b>'+esc(u.name||"User")+'</b>'+(u.email?' ('+esc(u.email)+')':"");
+  var title,body,yes;
+  if(action==="suspended"){title="Suspend this account?";yes="Yes, suspend";
+    body=who+' will not be able to post ads or send chat messages. Their ads will be hidden from the website. They will see the reason below. You can unsuspend any time.'}
+  else if(action==="locked"){title="Lock this account?";yes="Yes, lock";
+    body=who+' ka account poori tarah lock ho jayega — ad post, chat, profile picture, sab band. Ads website se chhup jayengi. Wajah user ko dikhegi. Unlock kabhi bhi kar sakte hain.'}
+  else if(action==="deleted"){title="Delete this account?";yes="Yes, delete account";
+    body=who+' ki saari ads aur shop delete ho jayengi, profile picture aur mobile number hat jayega, aur ye login ID dobara ad/chat nahi kar sakegi. Note: Firebase login (email/password) sirf Firebase Console se delete hota hai — website se ye account hamesha ke liye band rahega.'}
+  else{title="Activate this account?";yes="Yes, activate";
+    body=who+' ka account dobara active ho jayega — ad post aur chat phir se chalegi.'}
+  $("adminActionTitle").textContent=title;
+  $("adminActionBody").innerHTML=body;
+  $("adminActionReason").value=(action==="suspended"||action==="locked")?(u.statusReason||""):"";
+  $("adminActionReason").placeholder=action==="active"?"Optional note":"e.g. Fake ads / fraud reports / abuse in chat";
+  showFormError("adminActionError","");
+  var yesBtn=$("adminActionYesBtn");
+  yesBtn.disabled=false;yesBtn.textContent=yes;
+  yesBtn.className="btn "+(action==="active"?"primary":"danger-solid");
+  $("adminActionCancelBtn").disabled=false;
+  $("adminActionConfirm").classList.add("open");
+}
+function closeAdminAction(){
+  if(adminActionBusy)return;
+  pendingAdminAction=null;
+  $("adminActionConfirm").classList.remove("open");
+}
+async function confirmAdminAction(){
+  if(adminActionBusy||!pendingAdminAction||!isAdmin())return;
+  var act=pendingAdminAction;
+  var reason=$("adminActionReason").value.trim().slice(0,200);
+  if((act.action==="suspended"||act.action==="locked")&&!reason)
+    reason=act.action==="suspended"?"Suspended by admin for breaking Trust Sell rules"
+                                   :"Locked by admin for breaking Trust Sell rules";
+  adminActionBusy=true;
+  var yesBtn=$("adminActionYesBtn");
+  yesBtn.disabled=true;yesBtn.textContent="Working…";
+  $("adminActionCancelBtn").disabled=true;
+  showFormError("adminActionError","");
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    var now=firebase.firestore.FieldValue.serverTimestamp();
+    var profileRef=fbDb.collection("profiles").doc(act.uid);
+    if(act.action==="deleted"){
+      /* Ads + shop delete, profile tombstone: login ID band rahe,
+         admin ko record bhi mile ke kis ko delete kiya tha. */
+      var adsSnap=await withTimeout(fbDb.collection("ads").where("sellerUid","==",act.uid).get(),"firestore");
+      var batch=fbDb.batch(),n=0;
+      adsSnap.forEach(function(d){batch.delete(d.ref);n++});
+      batch.delete(fbDb.collection("shops").doc(act.uid));
+      batch.update(profileRef,{status:"deleted",statusReason:reason||"Deleted by admin",
+        statusAt:now,statusBy:state.user.email,photoURL:"",mobile:"",addr:"",timing:"",pin:null,updatedAt:now});
+      await withTimeout(batch.commit(),"firestore");
+      toast(act.name+" deleted ✓ "+n+(n===1?" ad":" ads")+" and shop removed, login blocked");
+    }else if(act.action==="active"){
+      await withTimeout(profileRef.update({status:"active",statusReason:"",
+        statusAt:now,statusBy:state.user.email,updatedAt:now}),"firestore");
+      toast(act.name+" is active again ✓ Ad post aur chat chalegi");
+    }else{
+      await withTimeout(profileRef.update({status:act.action,statusReason:reason,
+        statusAt:now,statusBy:state.user.email,updatedAt:now}),"firestore");
+      toast(act.name+" "+act.action+" ✓ Wajah user ko dikhegi, ad/chat band hai");
+    }
+    adminActionBusy=false;closeAdminAction();
+  }catch(err){
+    adminActionBusy=false;
+    var message=fbErrorMessage(err,(err&&err.step)||"firestore");
+    if(err&&(err.code==="permission-denied"||err.code==="firestore/permission-denied"))
+      message="Firestore Rules ne admin ko dusre user ka account badalne se roka. Firebase Console → Firestore Database → Rules mein admin ko profiles par status likhne aur ads/shops delete karne ki ijazat dein, phir dobara try karein. (code: permission-denied)";
+    showFormError("adminActionError",message);setFbStatus(message,"err");
+    yesBtn.disabled=false;yesBtn.textContent="Try again";
+    $("adminActionCancelBtn").disabled=false;
+  }
+}
+/* ---------- admin: reports / reported chat ---------- */
+function adminReportForChat(chatId){
+  for(var i=0;i<adminData.reports.length;i++){
+    var r=adminData.reports[i];
+    if(r.type==="chat"&&r.chatId===chatId)return r;
+  }
+  return null;
+}
+function toggleAdminReport(reportId){
+  adminOpenReportId=adminOpenReportId===reportId?null:reportId;
+  renderAdminContent();
+}
+async function markReportResolved(reportId,resolved,btn){
+  if(!isAdmin())return;
+  if(btn)btn.disabled=true;
+  try{
+    await withTimeout(fbDb.collection("reports").doc(reportId).update({
+      status:resolved?"resolved":"open",
+      resolvedAt:resolved?firebase.firestore.FieldValue.serverTimestamp():null,
+      resolvedBy:resolved?state.user.email:""}),"firestore");
+    toast(resolved?"Report marked resolved ✓":"Report reopened");
+  }catch(err){
+    var message=fbErrorMessage(err,"firestore");
+    if(err&&(err.code==="permission-denied"||err.code==="firestore/permission-denied"))
+      message="Firestore Rules admin ko report update karne nahi de rahi. Rules mein admin ko reports read/update ki ijazat dein. (code: permission-denied)";
+    toast(message);setFbStatus(message,"err");
+    if(btn)btn.disabled=false;
+  }
+}
+function reportedChatHTML(report){
+  var msgs=Array.isArray(report.messages)?report.messages:[];
+  var body=msgs.length?msgs.map(function(m){
+    var culprit=m.senderUid&&m.senderUid===report.reportedUid;
+    var when=m.createdMs?new Date(m.createdMs).toLocaleString("en-GB",
+      {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+    return '<div class="rep-msg'+(culprit?" me":"")+'"><small>'+esc(m.senderName||"User")
+      +(culprit?" · reported person":"")+(when?" · "+esc(when):"")+'</small>'
+      +esc(m.text||"")+'</div>';
+  }).join(""):'<p style="color:var(--muted);margin:0">Is report mein messages ki copy nahi aayi.</p>';
+  return '<div class="rep-chat"><h4>Reported chat — '+esc(report.adTitle||"Trust Sell ad")+'</h4>'
+    +'<p class="rep-note">Ye sirf is reported chat ki baatein hain jo reporter ne bheji hain. '
+    +'Baaki aam chats ki private baatein admin ko nahi dikhti. Video/voice ka data copy nahi hota, sirf nishani aati hai.</p>'
+    +'<div class="rep-msgs">'+body+'</div></div>';
+}
 function renderAdminContent(){
   var box=$("adminContent");
   if(!box||currentRoute().name!=="admin"||!isAdmin())return;
@@ -1352,6 +1594,11 @@ function renderAdminContent(){
     var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);
     return adminMatch(buyer.name+" "+buyer.email+" "+seller.name+" "+seller.email+" "+(c.adTitle||""));
   });
+  var reports=adminData.reports.filter(function(r){
+    return adminMatch((r.type||"ad")+" "+(r.adTitle||"")+" "+(r.reporterName||"")+" "+(r.reporterEmail||"")
+      +" "+(r.reportedName||"")+" "+(r.sellerName||"")+" "+(r.reason||"")+" "+(r.status||""));
+  });
+  var openReports=adminData.reports.filter(function(r){return r.status!=="resolved"}).length;
   var show=function(k){return adminFilter==="all"||adminFilter===k};
   function errLine(key){
     return adminData.errors[key]?'<p style="color:#be123c;font-weight:700">'+esc(adminData.errors[key])+'</p>':"";
@@ -1364,32 +1611,40 @@ function renderAdminContent(){
   var html='<p class="admin-summary"><b>'+countText(counts.users,adminData.users.length)+'</b> users'
     +' &nbsp;·&nbsp; <b>'+countText(counts.ads,adminAdsCache.length)+'</b> ads'
     +' &nbsp;·&nbsp; <b>'+countText(counts.chats,adminData.chats.length)+'</b> chats'
+    +' &nbsp;·&nbsp; <b>'+openReports+'</b> open reports'
     +' &nbsp;·&nbsp; Passwords are never shown here — they stay secure in Firebase, even the admin cannot see them.</p>';
 
   if(show("users")){
     html+='<div class="admin-sec"><h3>Login IDs / Accounts ('+users.length+')</h3>'
-      +'<p class="admin-sub">Name, email, city and type of every account. New users appear here automatically.</p>'
+      +'<p class="admin-sub">Har account ka naam, email, city aur type. Galat banda ho to yahin se <b>Suspend</b> (ad/chat band), <b>Lock</b> (sab band) ya <b>Delete</b> (ads/shop khatam, login band) karein — wajah user ko dikhegi.</p>'
       +errLine("users");
     if(!users.length&&!adminData.errors.users)
       html+=emptyLine(adminData.loaded.users,adminSearchQ?"No user matches this search.":"No users yet.");
     else if(users.length){
-      html+='<table class="admin-table"><thead><tr><th>Naam</th><th>Email</th><th>City</th><th>Type</th><th>Ads</th></tr></thead><tbody>'
+      html+='<table class="admin-table"><thead><tr><th>Naam</th><th>Email</th><th>City / Type</th><th>Ads</th><th>Action</th></tr></thead><tbody>'
       +users.map(function(u){
         var myCount=adminAdsCache.filter(function(a){return a.sellerUid===u.uid}).length;
-        return '<tr><td><span class="t-main">'+esc(u.name||"User")+'</span></td>'
+        var st=accountStatusOf(u);
+        return '<tr><td><span class="t-main">'+esc(u.name||"User")+'</span>'
+          +'<span class="t-sub">'+adminStatusPill(u)
+          +(st!=="active"&&u.statusReason?' '+esc(u.statusReason):"")+'</span></td>'
           +'<td>'+esc(u.email||"—")+'</td>'
-          +'<td>'+esc(u.city||"—")+'</td>'
-          +'<td>'+(u.type==="shop"?"Shop":"Personal")+'</td>'
-          +'<td>'+myCount+'</td></tr>';
+          +'<td>'+esc(u.city||"—")+'<span class="t-sub">'+(u.type==="shop"?"Shop":"Personal")+'</span></td>'
+          +'<td>'+myCount+'</td>'
+          +'<td>'+adminUserActionsHTML(u)+'</td></tr>';
       }).join("")+'</tbody></table>';
       /* Mobile card list: naam upar, email wrap, type/city/ads pills */
       html+='<div class="admin-cards">'+users.map(function(u){
         var myCount=adminAdsCache.filter(function(a){return a.sellerUid===u.uid}).length;
+        var st=accountStatusOf(u);
         return '<div class="admin-card"><div class="c-main">'+esc(u.name||"User")+'</div>'
           +'<div class="c-email">'+esc(u.email||"—")+'</div>'
-          +'<div class="c-meta"><span class="c-pill">'+(u.type==="shop"?"Shop account":"Personal account")+'</span>'
+          +'<div class="c-meta">'+adminStatusPill(u)
+          +'<span class="c-pill">'+(u.type==="shop"?"Shop account":"Personal account")+'</span>'
           +'<span class="c-pill">'+esc(u.city||"No city")+'</span>'
-          +'<span class="c-pill">'+myCount+(myCount===1?" ad":" ads")+'</span></div></div>';
+          +'<span class="c-pill">'+myCount+(myCount===1?" ad":" ads")+'</span></div>'
+          +(st!=="active"&&u.statusReason?'<div class="c-email" style="margin-top:8px">Reason: '+esc(u.statusReason)+'</div>':"")
+          +'<div class="c-acts">'+adminUserActionsHTML(u)+'</div></div>';
       }).join("")+'</div>';
     }
     html+='</div>';
@@ -1431,22 +1686,30 @@ function renderAdminContent(){
 
   if(show("chats")){
     html+='<div class="admin-sec"><h3>Chats ('+chats.length+')</h3>'
-      +'<p class="admin-sub">Who is chatting with whom, and on which ad. Private message content is not shown here.</p>'
+      +'<p class="admin-sub">Kaun kis se, kis ad par chat kar raha hai. Aam chats ki private baatein yahan nahi dikhti — sirf <b>reported chat</b> ki baatein dekh sakte hain, taake galat bande ko suspend kar sakein.</p>'
       +errLine("chats");
     if(!chats.length&&!adminData.errors.chats)
       html+=emptyLine(adminData.loaded.chats,adminSearchQ?"No chat matches this search.":"No chats yet.");
     else if(chats.length){
-      html+='<table class="admin-table"><thead><tr><th>Chat between</th><th>Ad</th><th>Last activity</th></tr></thead><tbody>'
+      html+='<table class="admin-table"><thead><tr><th>Chat between</th><th>Ad</th><th>Last activity</th><th>Report</th></tr></thead><tbody>'
       +chats.map(function(c){
         var names=c.participantNames||{};
         var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);
         var when=c.updatedAt?new Date(tsMillis(c.updatedAt)).toLocaleString("en-GB",
           {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"—";
-        return '<tr><td><span class="t-main">'+esc(buyer.name)+' ↔ '+esc(seller.name)+'</span>'
+        var rep1=adminReportForChat(c.id);
+        var row='<tr><td><span class="t-main">'+esc(buyer.name)+' ↔ '+esc(seller.name)
+          +(rep1?' <span class="reported-tag">REPORTED</span>':"")+'</span>'
           +'<span class="t-sub">'+esc(buyer.email||"Buyer")+' ↔ '+esc(seller.email||"Seller")+'</span></td>'
           +'<td>'+esc(c.adTitle||"Trust Sell ad")
           +(c.adPrice?'<span class="t-sub">'+rs(c.adPrice)+'</span>':"")+'</td>'
-          +'<td>'+esc(when)+'</td></tr>';
+          +'<td>'+esc(when)+'</td>'
+          +'<td>'+(rep1?'<button class="btn danger" onclick="toggleAdminReport('+jsArg(rep1.id)+')">'
+              +(adminOpenReportId===rep1.id?"Hide chat":"View reported chat")+'</button>'
+            :'<span style="color:var(--muted);font-size:12.5px;font-weight:700">Private</span>')+'</td></tr>';
+        if(rep1&&adminOpenReportId===rep1.id)
+          row+='<tr><td colspan="4">'+reportedChatHTML(rep1)+'</td></tr>';
+        return row;
       }).join("")+'</tbody></table>';
       /* Mobile card list: dono naam, dono email alag line par wrap */
       html+='<div class="admin-cards">'+chats.map(function(c){
@@ -1454,11 +1717,58 @@ function renderAdminContent(){
         var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);
         var when=c.updatedAt?new Date(tsMillis(c.updatedAt)).toLocaleString("en-GB",
           {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"—";
-        return '<div class="admin-card"><div class="c-main">'+esc(buyer.name)+' ↔ '+esc(seller.name)+'</div>'
+        var rep1=adminReportForChat(c.id);
+        return '<div class="admin-card"><div class="c-main">'+esc(buyer.name)+' ↔ '+esc(seller.name)
+          +(rep1?' <span class="reported-tag">REPORTED</span>':"")+'</div>'
           +'<div class="c-email">'+esc(buyer.email||"Buyer")+'<br>↔ '+esc(seller.email||"Seller")+'</div>'
           +'<div class="c-meta"><span class="c-pill">'+esc(c.adTitle||"Trust Sell ad")+'</span>'
           +(c.adPrice?'<span class="c-pill">'+rs(c.adPrice)+'</span>':"")
-          +'<span class="c-pill">'+esc(when)+'</span></div></div>';
+          +'<span class="c-pill">'+esc(when)+'</span></div>'
+          +(rep1?'<div class="c-acts"><button class="btn danger" onclick="toggleAdminReport('+jsArg(rep1.id)+')">'
+              +(adminOpenReportId===rep1.id?"Hide chat":"View reported chat")+'</button></div>'
+              +(adminOpenReportId===rep1.id?reportedChatHTML(rep1):"")
+            :'')+'</div>';
+      }).join("")+'</div>';
+    }
+    html+='</div>';
+  }
+  if(show("reports")){
+    html+='<div class="admin-sec"><h3>Reports ('+reports.length+')</h3>'
+      +'<p class="admin-sub">Ad aur chat reports. Chat report khol kar baatein parhein, phir galat bande ko yahin se Suspend/Lock kar dein. Kaam ho jaye to <b>Mark resolved</b> kar dein.</p>'
+      +errLine("reports");
+    if(!reports.length&&!adminData.errors.reports)
+      html+=emptyLine(adminData.loaded.reports,adminSearchQ?"No report matches this search.":"No reports yet. Jab koi ad ya chat report karega, yahan aa jayegi.");
+    else if(reports.length){
+      html+='<div class="rep-cards">'+reports.map(function(r){
+        var isChat=r.type==="chat";
+        var when=(r.updatedAt||r.createdAt)?new Date(tsMillis(r.updatedAt||r.createdAt)).toLocaleString("en-GB",
+          {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"—";
+        var reportedUser=isChat?adminUserByUid(r.reportedUid):adminUserByUid(r.sellerUid);
+        var acts="";
+        if(isChat)acts+='<button class="btn danger" onclick="toggleAdminReport('+jsArg(r.id)+')">'
+          +(adminOpenReportId===r.id?"Hide chat":"View reported chat")+'</button>';
+        else if(r.adId)acts+='<button class="btn ghost-violet" onclick="openAd('+jsArg(r.adId)+')">View ad</button>'
+          +'<button class="btn danger" onclick="askDeleteAd('+jsArg(r.adId)+')">Delete ad</button>';
+        if(reportedUser&&!isAdminEmail(reportedUser.email)&&accountStatusOf(reportedUser)==="active")
+          acts+='<button class="btn danger" onclick="askAdminAction('+jsArg(reportedUser.uid)+',\'suspended\')">Suspend user</button>'
+               +'<button class="btn" onclick="askAdminAction('+jsArg(reportedUser.uid)+',\'locked\')">Lock user</button>';
+        acts+=r.status==="resolved"
+          ?'<button class="btn" onclick="markReportResolved('+jsArg(r.id)+',false,this)">Reopen</button>'
+          :'<button class="btn primary" onclick="markReportResolved('+jsArg(r.id)+',true,this)">Mark resolved</button>';
+        return '<div class="admin-card"><div class="c-main">'
+          +(isChat?'Chat report — '+esc(r.reportedName||"User"):'Ad report — '+esc(r.adTitle||"Trust Sell ad"))
+          +(r.status==="resolved"?' <span class="admin-status">Resolved</span>':' <span class="reported-tag">OPEN</span>')
+          +'</div>'
+          +'<div class="c-email">Reported by '+esc(r.reporterName||"User")
+          +(r.reporterEmail?' · '+esc(r.reporterEmail):"")+'<br>'
+          +(isChat?'Ad: '+esc(r.adTitle||"Trust Sell ad")+(r.adPrice?' · '+rs(r.adPrice):"")
+                 :'Seller: '+esc(r.sellerName||"Seller"))
+          +(r.reason?'<br>Reason: '+esc(r.reason):"")
+          +'<br>'+esc(when)+'</div>'
+          +(reportedUser?'<div class="c-meta">'+adminStatusPill(reportedUser)+'</div>':"")
+          +'<div class="c-acts">'+acts+'</div>'
+          +(isChat&&adminOpenReportId===r.id?reportedChatHTML(r):"")
+          +'</div>';
       }).join("")+'</div>';
     }
     html+='</div>';
@@ -1504,6 +1814,7 @@ async function confirmReportAd(){
       toast("You have already reported this ad");return;
     }
     await withTimeout(ref.set({
+      type:"ad",status:"open",
       adId:String(ad.id),adTitle:ad.title,sellerUid:ad.sellerUid||"",sellerName:ad.seller||"",
       reporterUid:state.user.uid,reporterName:state.user.name,reporterEmail:state.user.email,
       createdAt:firebase.firestore.FieldValue.serverTimestamp()
@@ -1516,6 +1827,82 @@ async function confirmReportAd(){
     setFbStatus(message,"err");toast(message);
     yes.disabled=false;yes.textContent="Yes, report";
     $("reportCancelBtn").disabled=false;
+  }
+}
+
+/* ================= chat report (buyer/seller ki taraf se) =================
+   Privacy ka asool: aam chats ki baatein admin ko kabhi nahi dikhti.
+   Jab koi banda khud apni chat report karta hai, tab usi chat ke
+   messages ki copy (snapshot) report ke saath admin ko jati hai — video/
+   voice ka data nahi, sirf text aur "[Voice message]" jaisi nishani.
+   Isi liye admin reported chat parh kar faisla kar sakta hai, aur
+   Firestore Rules ko messages admin ke liye kholna bhi nahi padta. */
+var reportingChat=false;
+function askChatReport(){
+  if(!state.user||!state.currentChat||!state.chatId){
+    toast("Open the chat first, then report it");return}
+  var other=otherParticipant(state.currentChat);
+  $("chatReportBody").innerHTML='If <b>'+esc(other.name)+'</b> is doing fraud, abuse or anything wrong, report this chat. '
+    +'The admin will then be able to read the messages in <b>this chat only</b> and can suspend or lock the account. '
+    +'Normal chats are never shown to the admin.';
+  $("chatReportReason").value="";
+  showFormError("chatReportError","");
+  var yes=$("chatReportYesBtn");yes.disabled=false;yes.textContent="Yes, report chat";
+  $("chatReportCancelBtn").disabled=false;
+  $("chatReportConfirm").classList.add("open");
+}
+function closeChatReport(){
+  if(reportingChat)return;
+  $("chatReportConfirm").classList.remove("open");
+}
+function reportSnapshotText(m){
+  if(m.type==="proof-request")return "Video Proof Request: "+(m.text||"Please send a live video proof");
+  if(m.type==="proof-video")return "[Live video proof"+(m.duration?" — "+m.duration+" sec":"")+"]";
+  if(m.type==="voice")return "[Voice message"+(m.duration?" — "+fmtVoiceDur(m.duration):"")+"]";
+  if(m.type==="location")return "[Location shared: "+(m.label||"Location")+"]";
+  return String(m.text||"").slice(0,1000);
+}
+async function confirmChatReport(){
+  if(reportingChat||!state.user||!state.currentChat||!state.chatId)return;
+  var chat=state.currentChat,other=otherParticipant(chat);
+  reportingChat=true;
+  var yes=$("chatReportYesBtn");yes.disabled=true;yes.textContent="Sending report…";
+  $("chatReportCancelBtn").disabled=true;
+  showFormError("chatReportError","");
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    /* Taaza messages seedha database se — snapshot adhoora na ho. */
+    var snap=await withTimeout(fbDb.collection("chats").doc(chat.id)
+      .collection("messages").orderBy("createdAt","desc").limit(60).get(),"firestore");
+    var msgs=[];
+    snap.forEach(function(doc){var m=doc.data()||{};
+      msgs.push({senderUid:m.senderUid||"",senderName:m.senderName||"",
+        type:m.type||"text",text:reportSnapshotText(m),
+        duration:Number(m.duration)||0,createdMs:m.createdAt?tsMillis(m.createdAt):Date.now()})});
+    msgs.reverse();
+    while(msgs.length>1&&JSON.stringify(msgs).length>650*1024)msgs.shift();
+    var ref=fbDb.collection("reports").doc("chat_"+chat.id+"_"+state.user.uid);
+    var existing=await withTimeout(ref.get(),"firestore");
+    var data={type:"chat",status:"open",chatId:chat.id,
+      adId:String(chat.adId||""),adTitle:chat.adTitle||"",adPrice:Number(chat.adPrice)||0,
+      buyerUid:chat.buyerUid||"",sellerUid:chat.sellerUid||"",
+      participants:chat.participants||[],participantNames:chat.participantNames||{},
+      reporterUid:state.user.uid,reporterName:state.user.name,reporterEmail:state.user.email,
+      reportedUid:other.uid,reportedName:other.name,
+      reason:$("chatReportReason").value.trim().slice(0,160),
+      messages:msgs,messageCount:msgs.length,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    if(!existing.exists)data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+    await withTimeout(ref.set(data,{merge:true}),"firestore");
+    reportingChat=false;closeChatReport();
+    toast(existing.exists?"Report updated — admin can see the latest messages in this chat ✓"
+      :"Chat reported ✓ Admin can now read this chat and take action");
+  }catch(err){
+    reportingChat=false;
+    var message="Report was not sent: "+fbErrorMessage(err,(err&&err.step)||"firestore");
+    showFormError("chatReportError",message);setFbStatus(message,"err");
+    yes.disabled=false;yes.textContent="Yes, report chat";
+    $("chatReportCancelBtn").disabled=false;
   }
 }
 
@@ -1769,7 +2156,7 @@ async function loadOrCreateGoogleProfile(fbUser,context){
       addr:d.addr||"",timing:d.timing||"",pin:d.pin||null,
       photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",
       ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
-      profileSaved:true,profileMissing:false,profileError:""};
+      profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||""};
   }
   /* Profile nahi hai — Google ke naam/email/picture se khud bana dein.
      Shop account choose kiya tha to type shop rahega, address/timing
@@ -1940,7 +2327,7 @@ function collectProfile(uid,email){
     mobile:$("lMobile")?$("lMobile").value.trim():"",
     addr:state.loginType==="shop"&&$("lAddr")?$("lAddr").value.trim():"",
     timing:state.loginType==="shop"&&$("lTiming")?$("lTiming").value.trim():"",
-    pin:state.loginType==="shop"?pin:null,ratingSum:(state.user&&state.user.uid===uid&&state.user.ratingSum)||0,ratingCount:(state.user&&state.user.uid===uid&&state.user.ratingCount)||0,photoURL:(state.user&&state.user.uid===uid&&state.user.photoURL)||"",photoError:"",profileMissing:false,profileError:"",profileSaved:!!(state.user&&state.user.uid===uid&&state.user.profileSaved)};
+    pin:state.loginType==="shop"?pin:null,ratingSum:(state.user&&state.user.uid===uid&&state.user.ratingSum)||0,ratingCount:(state.user&&state.user.uid===uid&&state.user.ratingCount)||0,photoURL:(state.user&&state.user.uid===uid&&state.user.photoURL)||"",photoError:"",profileMissing:false,profileError:"",profileSaved:!!(state.user&&state.user.uid===uid&&state.user.profileSaved),status:(state.user&&state.user.uid===uid&&state.user.status)||"",statusReason:(state.user&&state.user.uid===uid&&state.user.statusReason)||""};
 }
 async function saveProfileToFirebase(profile){
   var now=firebase.firestore.FieldValue.serverTimestamp();
@@ -1988,11 +2375,18 @@ function listenMyProfile(uid){
     if(JSON.stringify(u.pin||null)!==JSON.stringify(d.pin||null)){u.pin=d.pin||null;changed=true}
     if((Number(d.ratingSum)||0)!==(u.ratingSum||0)){u.ratingSum=Number(d.ratingSum)||0;changed=true}
     if((Number(d.ratingCount)||0)!==(u.ratingCount||0)){u.ratingCount=Number(d.ratingCount)||0;changed=true}
+    var statusChanged=false;
+    ["status","statusReason"].forEach(function(k){
+      var v=d[k]==null?"":String(d[k]);
+      if((u[k]||"")!==v){u[k]=v;changed=true;statusChanged=true}});
     if(!changed)return;
     u.profileSaved=true;u.profileMissing=false;
-    state.sellerProfiles[uid]={ratingSum:u.ratingSum||0,ratingCount:u.ratingCount||0,photoURL:u.photoURL||"",name:u.name||""};
+    state.sellerProfiles[uid]={ratingSum:u.ratingSum||0,ratingCount:u.ratingCount||0,photoURL:u.photoURL||"",name:u.name||"",status:u.status||""};
     $("sellerBtn").textContent=((u.name||"Account").split(" ")[0]+" \u2713");
-    renderHeaderAvatar();renderAds();
+    renderHeaderAvatar();renderAds();renderShops();
+    if(statusChanged&&myAccountBlock())toast(accountBlockText(myAccountBlock()));
+    if(statusChanged&&currentRoute().name==="chat"&&state.currentChat)renderChatTools(state.currentChat);
+    if(statusChanged&&currentRoute().name==="sell")showSellScreen();
     if(currentRoute().name==="profile"&&!u.profileMissing)renderProfile();
   },function(){/* listener error par purana profile hi dikhta rahega */});
 }
@@ -2012,16 +2406,17 @@ function clearMyChats(){
   if(state.unsubMessages){state.unsubMessages();state.unsubMessages=null}
   state.chats=[];state.chatsOwnerUid="";state.chatsLoaded=false;
   state.currentChat=null;state.chatId=null;state.chatWith=null;
-  state.chatAd=null;state.chatOtherUid=null;state.chatSeen={};
+  state.chatAd=null;state.chatOtherUid=null;state.chatSeen={};state.currentMessages=[];
 }
 function applyUser(profile){
+  var prevStatus=state.user?accountStatusOf(state.user):"active";
   /* Account badla ya logout: pehle wale user ki chats foran saaf,
      taake naye user ko ek lamhe ke liye bhi woh na dikhen. */
   if(!profile||!profile.uid||state.chatsOwnerUid!==profile.uid)clearMyChats();
   state.user=profile;
   if(profile&&profile.uid){
     state.sellerProfiles[profile.uid]={ratingSum:profile.ratingSum||0,ratingCount:profile.ratingCount||0,
-      photoURL:profile.photoURL||"",name:profile.name||""};
+      photoURL:profile.photoURL||"",name:profile.name||"",status:profile.status||""};
     listenMyProfile(profile.uid);
   }else if(state.unsubProfile){state.unsubProfile();state.unsubProfile=null}
   if(profile&&profile.type)state.loginType=profile.type;
@@ -2031,6 +2426,8 @@ function applyUser(profile){
   renderAds();
   if(profile){listenChats();syncMyPhotoToAds();listenPriceAlerts()}
   else{if(state.unsubPriceAlerts){state.unsubPriceAlerts();state.unsubPriceAlerts=null}state.priceAlerts={}}
+  if(profile&&myAccountBlock()&&accountStatusOf(profile)!==prevStatus)
+    setTimeout(function(){if(myAccountBlock())toast(accountBlockText(myAccountBlock()))},350);
   var routeName=currentRoute().name;
   if(routeName==="profile")showProfileScreen();
   else if(routeName==="chats")showChatsScreen();
@@ -2053,14 +2450,14 @@ async function handleAuthState(fbUser){
     var cached=await fbDb.collection("profiles").doc(fbUser.uid).get({source:"cache"});
     if(cached.exists){var cd=cached.data();profile={uid:fbUser.uid,email:fbUser.email,type:cd.type||"personal",
       name:cd.name||fbUser.displayName||"Seller",city:cd.city||state.city,mobile:cd.mobile||"",addr:cd.addr||"",
-      timing:cd.timing||"",pin:cd.pin||null,photoURL:cd.photoURL||fbUser.photoURL||"",photoError:"",ratingSum:Number(cd.ratingSum)||0,ratingCount:Number(cd.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:""}}
+      timing:cd.timing||"",pin:cd.pin||null,photoURL:cd.photoURL||fbUser.photoURL||"",photoError:"",ratingSum:Number(cd.ratingSum)||0,ratingCount:Number(cd.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:cd.status||"",statusReason:cd.statusReason||""}}
   }catch(ignoreCache){}
   if(!profile){
     try{
       var doc=await withTimeout(fbDb.collection("profiles").doc(fbUser.uid).get(),"firestore");
       if(doc.exists){var d=doc.data();profile={uid:fbUser.uid,email:fbUser.email,type:d.type||"personal",
         name:d.name||fbUser.displayName||"Seller",city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",
-        timing:d.timing||"",pin:d.pin||null,photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:""}}
+        timing:d.timing||"",pin:d.pin||null,photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||""}}
     }catch(err){profileError=fbErrorMessage(err,"firestore");setFbStatus(profileError,"err")}
   }
   if(!profile&&isGoogleUser(fbUser)){
@@ -2150,7 +2547,7 @@ async function submitAuth(e){
         applyUser({uid:loginCred.user.uid,email:email,type:d.type||"personal",name:d.name||"Seller",
           city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",timing:d.timing||"",pin:d.pin||null,
           photoURL:d.photoURL||"",photoError:"",
-          ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:""});
+          ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||""});
         toast("Logged in \u2014 welcome back");
         runPendingAction();
       }
@@ -2197,6 +2594,7 @@ function renderCompleteProfile(){
 }
 async function submitCompleteProfile(e){
   e.preventDefault();if(!state.user)return false;
+  if(guardAccount("complete this profile"))return false;
   var btn=$("authBtn");btn.disabled=true;
   btn.textContent="Step 1/3: Connecting to Firebase\u2026";
   showFormError("authError","");
@@ -2263,11 +2661,14 @@ function renderProfile(){
   if(u.profileMissing){renderCompleteProfile();return}
   $("loginTitle").textContent="Your Profile";
   var myAds=REAL_ADS.filter(function(a){return a.sellerUid===u.uid});
-  $("loginBody").innerHTML=
-   '<div class="profile-card">'+avatarHTML(u.name,u.photoURL,"width:64px;height:64px;font-size:24px")
+  var block=myAccountBlock();
+  $("loginBody").innerHTML=statusBannerHTML()
+   +'<div class="profile-card">'+avatarHTML(u.name,u.photoURL,"width:64px;height:64px;font-size:24px")
    +'<div style="flex:1;min-width:190px"><b style="font-size:19px;display:flex;gap:7px;align-items:center;flex-wrap:wrap">'+esc(u.name)+' '+verifiedBadge(18)+'</b>'
    +'<div style="color:var(--muted);font-size:13.5px;margin-top:3px">'+(u.type==="shop"?"Shop account · FREE":"Personal account")+' · '+esc(u.city)+' · '+esc(u.email)+(u.mobile?' · '+esc(u.mobile):"")+'</div>'
-   +'<div style="margin-top:9px;display:flex;gap:7px;flex-wrap:wrap"><span class="chip-verified">✓ Account Active</span> '
+   +'<div style="margin-top:9px;display:flex;gap:7px;flex-wrap:wrap">'
+   +(block?'<span class="admin-status '+block.status+'">Account '+statusLabel(block.status)+'</span>'
+          :'<span class="chip-verified">✓ Account Active</span>')+' '
    +(u.ratingCount>0?'<span class="chip-verified">Trust Score '+trustFromRatings(u.ratingSum,u.ratingCount)+'/100 · '+u.ratingCount+(u.ratingCount===1?' buyer rating':' buyer ratings')+'</span>'
                      :'<span class="chip-verified" style="background:var(--soft);color:var(--violet)">New seller — no ratings yet</span>')
    +'</div><small style="display:block;color:var(--muted);margin-top:8px;line-height:1.55">Trust Score is not given automatically — when a buyer rates you after a deal, your score is built and grows from that rating.</small></div></div>'
@@ -2275,7 +2676,7 @@ function renderProfile(){
    +(u.photoError?'<div class="form-error on">'+esc(u.photoError)+'</div>'
      +(state.pendingProfilePhotoFile?'<button class="btn primary" style="width:100%;padding:13px;margin-top:10px" onclick="retryProfilePhoto()">Save picture again</button>':""):"")
    +(state.photoBusy?'<div class="notice" style="margin-top:12px">Saving picture\u2026 one second.</div>':"")
-   +'<button type="button" class="btn ghost-violet" style="width:100%;padding:13px;margin-top:12px" '+(state.photoBusy?"disabled":"")
+   +'<button type="button" class="btn ghost-violet" style="width:100%;padding:13px;margin-top:12px" '+((state.photoBusy||(block&&block.status!=="suspended"))?"disabled":"")
    +' onclick="document.getElementById(\'profilePhotoInput\').click()">'
    +(u.photoURL?(u.type==="shop"?"Change shop picture / logo":"Change profile picture")
                :(u.type==="shop"?"Add shop picture / logo (optional)":"Add profile picture (optional)"))+'</button>'
@@ -2307,6 +2708,8 @@ function renderProfile(){
 }
 async function saveProfilePhotoFile(f){
   if(!state.user||state.photoBusy)return;
+  var block=myAccountBlock();
+  if(block&&block.status!=="suspended"){toast(accountBlockText(block,"change your profile"));renderProfile();return}
   state.photoBusy=true;state.pendingProfilePhotoFile=f;
   toast("Saving picture\u2026");
   if(currentRoute().name==="profile")renderProfile();
@@ -2351,6 +2754,8 @@ async function retryProfilePhoto(){
 }
 async function removeProfilePhoto(){
   if(!state.user||!state.user.photoURL||state.photoBusy)return;
+  var block=myAccountBlock();
+  if(block&&block.status!=="suspended"){toast(accountBlockText(block,"change your profile"));return}
   var old=state.user.photoURL;
   state.user.photoURL="";state.user.photoError="";state.photoBusy=true;
   renderHeaderAvatar();renderProfile();
@@ -2369,6 +2774,7 @@ async function removeProfilePhoto(){
 async function logout(){
   clearGoogleIntent();
   stopAdminListeners();
+  if(typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
   if(state.unsubProfile){state.unsubProfile();state.unsubProfile=null}
   if(state.unsubChats){state.unsubChats();state.unsubChats=null}
   if(state.unsubMessages){state.unsubMessages();state.unsubMessages=null}
@@ -2389,7 +2795,10 @@ function showSellScreen(){
     renderLogin();showScreen("ovLogin");setActiveNav("sell");return;
   }
   if(state.user.profileMissing){state.pendingAction={type:"sell"};renderCompleteProfile();return}
-  showFormError("sellError","");
+  var block=myAccountBlock();
+  showFormError("sellError",block?accountBlockText(block,"post ads"):"");
+  var pub=$("publishBtn");
+  if(pub){pub.disabled=!!block;pub.textContent=block?"Ad posting is "+block.status:"Publish free ad"}
   showScreen("ovSell");setActiveNav("sell");
 }
 function previewFile(input,kind,source){
@@ -2728,6 +3137,7 @@ var CAT_IMG={mobiles:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAs
 async function publishAd(e){
   e.preventDefault();
   if(!state.user){openSell();return false}
+  if(guardAccount("post ads")){showFormError("sellError",accountBlockText(myAccountBlock(),"post ads"));return false}
   if(state.videoBusy){toast("Video is still processing — tap Publish when it finishes");return false}
   try{await ensureFirebase()}
   catch(loadErr){showFormError("sellError","Firebase SDK did not load — check your internet. Reason: "+((loadErr&&loadErr.message)||loadErr));return false}
@@ -2862,18 +3272,33 @@ function chatRole(chat){
   if(!chat||!state.user)return "buyer";
   return chat.sellerUid===state.user.uid?"seller":"buyer";
 }
+function applyChatBlockUI(){
+  var block=myAccountBlock();
+  var input=$("chatInput"),mic=$("chatMicBtn"),send=$("chatSendBtn");
+  if(input){input.disabled=!!block;
+    input.placeholder=block?"Messaging is "+block.status+" — see the reason above":"Type a message…"}
+  if(mic)mic.disabled=!!block;
+  if(send)send.disabled=!!block;
+  if(block&&typeof cancelVoiceRecord==="function")cancelVoiceRecord(true);
+}
 function renderChatTools(chat){
   var box=$("chatTools");if(!box)return;
   var cam='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>';
-  if(chatRole(chat)==="seller"){
+  var flag='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>';
+  var reportBtn='<button type="button" onclick="askChatReport()" title="Report this chat to the admin" style="color:var(--warn)">'+flag+'Report chat</button>';
+  if(myAccountBlock()){
+    box.innerHTML='<div style="flex:1;min-width:200px">'+statusBannerHTML()+'</div>'+reportBtn;
+  }else if(chatRole(chat)==="seller"){
     box.innerHTML='<button class="proof-btn" id="proofBtn" onclick="openProofRecorder()">'+cam
-      +'Send Live Video Proof <span>5–10 sec · live camera</span></button>';
+      +'Send Live Video Proof <span>5–10 sec · live camera</span></button>'+reportBtn;
   }else{
     box.innerHTML='<button class="proof-btn" id="proofBtn" onclick="requestVideoProof(this)">'+cam
-      +'Request Video Proof <span>seller records it live</span></button>';
+      +'Request Video Proof <span>seller records it live</span></button>'+reportBtn;
   }
+  applyChatBlockUI();
 }
 async function requestVideoProof(btn){
+  if(guardAccount("send messages"))return;
   if(!state.user||!state.chatId){toast("Open a chat first, then request video proof");return}
   if(btn)btn.disabled=true;
   try{
@@ -2886,6 +3311,7 @@ async function requestVideoProof(btn){
   }finally{if(btn&&document.body.contains(btn))btn.disabled=false}
 }
 async function openProofRecorder(){
+  if(guardAccount("send messages"))return;
   if(proofBusy||proofOpening)return;
   if(chatRole(state.currentChat)!=="seller"){toast("Only the seller can send live video proof");return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"||!pickVideoMime()){
@@ -3025,6 +3451,178 @@ async function finishProofRecording(mime){
   }
 }
 
+/* ================= chat voice message =================
+   Mic dabao, bolo, Send — 16 kbps par record hota hai is liye 1 minute ki
+   awaz bhi ~120 KB rehti hai aur data URL ke tor par isi chat ke messages
+   mein free Firestore mein save ho jati hai (koi paid storage nahi).
+   Dusra banda play button se wahin sun leta hai. */
+var MAX_VOICE_SECONDS=60,MAX_VOICE_BYTES=190*1024;
+var voiceStream=null,voiceRecorder=null,voiceChunks=[],voiceTimerInt=null,
+    voiceStartAt=0,voiceDiscard=false,voiceBusy=false,voiceOpening=false;
+var currentVoiceAudio=null,currentVoiceBtn=null;
+function pickAudioMime(){
+  if(typeof MediaRecorder==="undefined")return "";
+  var list=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus","audio/ogg"];
+  for(var i=0;i<list.length;i++)
+    if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(list[i]))return list[i];
+  return "";
+}
+function fmtVoiceDur(sec){
+  sec=Math.max(0,Math.round(Number(sec)||0));
+  return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+}
+function voiceBarsHTML(seed){
+  var h=0,str=String(seed||"voice");
+  for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;
+  var out="";
+  for(var j=0;j<22;j++){h=(h*1103515245+12345)>>>0;
+    out+='<i style="height:'+(7+(h%18))+'px"></i>'}
+  return out;
+}
+function renderVoiceRecPanel(mode){
+  var panel=$("voiceRecPanel");if(!panel)return;
+  if(!mode){panel.className="voice-rec";panel.innerHTML="";return}
+  panel.className="voice-rec on";
+  if(mode==="sending"){
+    panel.innerHTML='<span class="vr-dot" aria-hidden="true"></span><span><b>Sending voice message…</b>'
+      +'<small>Compress karke chat mein bhej rahe hain, ek second.</small></span>';
+    return;
+  }
+  panel.innerHTML='<span class="vr-dot" aria-hidden="true"></span>'
+    +'<span><b>Recording… <span id="voiceRecTimer">0:00</span> / 1:00</b>'
+    +'<small>Bol kar Send dabayen. Cancel se awaz delete ho jayegi.</small></span>'
+    +'<span class="vr-acts"><button type="button" class="btn" onclick="cancelVoiceRecord()">Cancel</button>'
+    +'<button type="button" class="btn primary" onclick="stopVoiceRecord()">Send voice</button></span>';
+}
+async function toggleVoiceRecord(){
+  if(voiceRecorder&&voiceRecorder.state!=="inactive"){stopVoiceRecord();return}
+  if(voiceBusy||voiceOpening)return;
+  if(guardAccount("send messages"))return;
+  if(!state.user||!state.chatId||!state.currentChat){toast("Open a chat first, then record a voice message");return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"||!pickAudioMime()){
+    toast("Voice recording is not supported in this browser. Please open Trust Sell in Chrome.");
+    return;
+  }
+  stopVoicePlayback();
+  voiceOpening=true;
+  try{
+    voiceStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  }catch(err){
+    voiceOpening=false;
+    toast("Mic permission was not given, so voice message cannot be recorded. Allow the microphone in your browser settings and try again.");
+    return;
+  }
+  voiceOpening=false;
+  var mime=pickAudioMime();
+  voiceChunks=[];voiceDiscard=false;
+  try{
+    voiceRecorder=new MediaRecorder(voiceStream,{mimeType:mime,audioBitsPerSecond:16000});
+  }catch(e){
+    try{voiceRecorder=new MediaRecorder(voiceStream)}catch(e2){
+      if(voiceStream){voiceStream.getTracks().forEach(function(t){t.stop()});voiceStream=null}
+      toast("Voice recording is not supported in this browser. Please open Trust Sell in Chrome.");
+      return;
+    }
+  }
+  voiceRecorder.ondataavailable=function(ev){if(ev.data&&ev.data.size)voiceChunks.push(ev.data)};
+  var actualMime=voiceRecorder.mimeType||mime;
+  voiceRecorder.onstop=function(){finishVoiceRecord(actualMime)};
+  voiceRecorder.start(250);
+  voiceStartAt=Date.now();
+  renderVoiceRecPanel("recording");
+  var mic=$("chatMicBtn");if(mic)mic.setAttribute("aria-label","Stop and send voice message");
+  clearInterval(voiceTimerInt);
+  voiceTimerInt=setInterval(function(){
+    var elapsed=(Date.now()-voiceStartAt)/1000;
+    var timer=$("voiceRecTimer");
+    if(timer)timer.textContent=fmtVoiceDur(Math.min(MAX_VOICE_SECONDS,elapsed));
+    if(elapsed>=MAX_VOICE_SECONDS)stopVoiceRecord();
+  },200);
+}
+function stopVoiceRecord(){
+  clearInterval(voiceTimerInt);
+  if(voiceRecorder&&voiceRecorder.state!=="inactive")voiceRecorder.stop();
+}
+function cancelVoiceRecord(silent){
+  voiceDiscard=true;
+  clearInterval(voiceTimerInt);
+  if(voiceRecorder&&voiceRecorder.state!=="inactive"){try{voiceRecorder.stop()}catch(e){}}
+  else{
+    if(voiceStream){voiceStream.getTracks().forEach(function(t){t.stop()});voiceStream=null}
+    voiceRecorder=null;renderVoiceRecPanel("");
+  }
+  if(!silent)toast("Voice message cancelled");
+}
+async function finishVoiceRecord(mime){
+  var duration=Math.min(MAX_VOICE_SECONDS,Math.max(0,(Date.now()-voiceStartAt)/1000));
+  var blob=new Blob(voiceChunks,{type:(mime||"audio/webm").split(";")[0]});
+  var discard=voiceDiscard;voiceDiscard=false;
+  voiceRecorder=null;
+  if(voiceStream){voiceStream.getTracks().forEach(function(t){t.stop()});voiceStream=null}
+  var mic=$("chatMicBtn");if(mic)mic.setAttribute("aria-label","Record a voice message");
+  if(discard||!blob.size){renderVoiceRecPanel("");return}
+  if(duration<1){renderVoiceRecPanel("");toast("Voice message was too short — hold and speak a little longer");return}
+  if(blob.size>MAX_VOICE_BYTES){
+    renderVoiceRecPanel("");
+    toast("Voice message is too large for the free database ("+fmtKB(blob.size)+"). Please record a shorter message (under 1 minute) and try again.");
+    return;
+  }
+  voiceBusy=true;
+  var targetChatId=state.chatId;
+  renderVoiceRecPanel("sending");
+  try{
+    var dataURL=await fileToDataURL(blob);
+    if(state.chatId!==targetChatId)throw new Error("chat changed while sending");
+    await addChatMessage({type:"voice",voiceURL:dataURL,
+      duration:Math.round(duration),sizeKB:Math.round(blob.size/1024),
+      text:"Voice message"},
+      "Voice message ("+fmtVoiceDur(duration)+")");
+    toast("Voice message sent ✓");
+  }catch(err){
+    toast("Voice message could not be sent: "+((err&&err.message)||err));
+  }finally{
+    voiceBusy=false;
+    renderVoiceRecPanel("");
+  }
+}
+function stopVoicePlayback(){
+  if(currentVoiceAudio){try{currentVoiceAudio.pause()}catch(e){}}
+  if(currentVoiceBtn)resetVoiceBtn(currentVoiceBtn);
+  currentVoiceAudio=null;currentVoiceBtn=null;
+}
+function resetVoiceBtn(btn){
+  btn.innerHTML="▶";btn.setAttribute("aria-label","Play voice message");
+  var wrap=btn.parentNode;
+  if(wrap){var bars=wrap.querySelector(".voice-bars");if(bars)bars.classList.remove("playing");
+    var dur=wrap.querySelector(".voice-dur");
+    if(dur&&btn.dataset.duration)dur.textContent=fmtVoiceDur(btn.dataset.duration)}
+}
+function playVoiceMessage(btn){
+  var src=btn.dataset.audio||"";
+  if(!/^data:audio\//.test(src)){toast("This voice message cannot be played");return}
+  if(currentVoiceBtn===btn&&currentVoiceAudio){
+    if(currentVoiceAudio.paused)currentVoiceAudio.play().catch(function(){});
+    else currentVoiceAudio.pause();
+    return;
+  }
+  stopVoicePlayback();
+  var audio=new Audio(src);
+  currentVoiceAudio=audio;currentVoiceBtn=btn;
+  var wrap=btn.parentNode,bars=wrap?wrap.querySelector(".voice-bars"):null,
+      dur=wrap?wrap.querySelector(".voice-dur"):null;
+  audio.onplay=function(){btn.innerHTML="❚❚";btn.setAttribute("aria-label","Pause voice message");
+    if(bars)bars.classList.add("playing")};
+  audio.onpause=function(){btn.innerHTML="▶";btn.setAttribute("aria-label","Play voice message");
+    if(bars)bars.classList.remove("playing")};
+  audio.ontimeupdate=function(){
+    if(dur&&isFinite(audio.duration)&&audio.duration>0)
+      dur.textContent=fmtVoiceDur(audio.currentTime)+" / "+fmtVoiceDur(audio.duration);
+  };
+  audio.onended=function(){if(currentVoiceBtn===btn)stopVoicePlayback()};
+  audio.onerror=function(){toast("This voice message could not be played");stopVoicePlayback()};
+  audio.play().catch(function(){toast("Tap play again to listen")});
+}
+
 /* ================= chat / Firestore messages ================= */
 function listenChats(){
   if(!state.user||!fbDb)return;
@@ -3057,12 +3655,14 @@ function listenChats(){
      setFbStatus(fbErrorMessage(err,"firestore"),"err")});
 }
 function setChatMode(listMode){
-  if(listMode)closeProofRecorder();
+  if(listMode){closeProofRecorder();if(typeof cancelVoiceRecord==="function")cancelVoiceRecord(true);
+    if(typeof stopVoicePlayback==="function")stopVoicePlayback()}
   $("chatList").classList.toggle("hidden",!listMode);
   $("chatBox").classList.toggle("hidden",listMode);
   $("chatTools").classList.toggle("hidden",listMode);
   $("chatForm").classList.toggle("hidden",listMode);
   $("proofPanel").classList.toggle("hidden",listMode);
+  if(listMode&&$("voiceRecPanel"))$("voiceRecPanel").classList.remove("on");
 }
 function openChats(){navigate("#/chats")}
 function showChatsScreen(){
@@ -3109,7 +3709,7 @@ function otherParticipant(chat){
 function renderChatList(){
   if(!state.user){$("chatList").innerHTML="";return}
   var mine=myChats();
-  var notifBanner='<p style="color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 12px">Only chats where you are the buyer or the seller are shown here. To talk to a seller, open their ad and tap <b>Chat with seller</b>.</p>';
+  var notifBanner=statusBannerHTML()+'<p style="color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 12px">Only chats where you are the buyer or the seller are shown here. To talk to a seller, open their ad and tap <b>Chat with seller</b>.</p>';
   if(notifSupported()&&Notification.permission==="default")
     notifBanner+='<div class="vcall-incoming" style="background:var(--soft);border-color:var(--line)"><span><b>Want new message alerts?</b><small>Turn on notifications — alerts arrive even when the website is in a background tab. Not when it is fully closed.</small></span><span class="acts"><button class="btn primary" style="min-height:42px" onclick="enableNotifications(this)">Turn on notifications</button></span></div>';
   else if(notifSupported()&&Notification.permission==="denied")
@@ -3140,6 +3740,8 @@ async function openChat(adId){
     toast("Log in or create an account to chat with the seller");
     openLogin("personal","login");return;
   }
+  if(guardAccount("chat with sellers"))return;
+  if(sellerBlocked(ad.sellerUid)){toast("This seller account is suspended by the admin, so chat cannot start.");return}
   if(ad.sellerUid===state.user.uid){toast("This is your own ad");return}
   if(!ad.sellerUid){toast("This ad has no seller account linked, so chat cannot start. Please choose another ad.");return}
   var chatId=ad.id+"_"+state.user.uid+"_"+ad.sellerUid;
@@ -3183,6 +3785,8 @@ function renderChatRating(chat){
 }
 function openChatDoc(chat,ad){
   if(!isMyChat(chat)){toast("Only the buyer and seller in a chat can open it");navigate("#/chats");return}
+  if(typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
+  state.currentMessages=[];
   var other=otherParticipant(chat);
   state.currentChat=chat;
   state.chatId=chat.id;state.chatWith=other.name;state.chatOtherUid=other.uid;
@@ -3215,7 +3819,9 @@ function openChatDoc(chat,ad){
      var html='<div class="msg">Chat with <b>'+esc(other.name)+'</b>'
        +(chat.adTitle?' · <b>'+esc(chat.adTitle)+'</b>':'')+(chat.adPrice?' · '+rs(chat.adPrice):'')+'</div>';
      if(snap.empty)html+='<div class="msg">Assalam-o-Alaikum! Write your first message to start the conversation.</div>';
-     snap.forEach(function(doc){var m=doc.data()||{};var mine=m.senderUid===state.user.uid;
+     state.currentMessages=[];
+     snap.forEach(function(doc){var m=doc.data()||{};m.id=doc.id;state.currentMessages.push(m);
+       var mine=m.senderUid===state.user.uid;
        if(m.type==="proof-request"){
         html+='<div class="msg'+(mine?' me':'')+'"><b>Video Proof Request</b><br>'
           +esc(m.text||"Please send a live video proof of this item (5–10 seconds, recorded live).")
@@ -3225,6 +3831,12 @@ function openChatDoc(chat,ad){
         html+='<div class="msg proof'+(mine?' me':'')+'"><span class="proof-tag">● LIVE VIDEO PROOF</span>'
           +(m.duration?' <small>'+esc(m.duration)+' sec</small>':"")
           +'<video src="'+esc(m.videoURL)+'" controls playsinline preload="metadata"></video></div>';
+      }else if(m.type==="voice"&&/^data:audio\//.test(m.voiceURL||"")){
+        html+='<div class="msg voice'+(mine?' me':'')+'"><div class="voice-msg">'
+          +'<button type="button" class="voice-play" aria-label="Play voice message" data-duration="'+esc(m.duration||0)+'" data-audio="'+esc(m.voiceURL)+'" onclick="playVoiceMessage(this)">▶</button>'
+          +'<span class="voice-bars" aria-hidden="true">'+voiceBarsHTML(m.id)+'</span>'
+          +'<span class="voice-dur">'+fmtVoiceDur(m.duration)+'</span></div>'
+          +'<small style="display:block;margin-top:5px;opacity:.75;font-weight:700">Voice message</small></div>';
       }else if(m.type==="videocall"){
         html+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+'</div>';
       }else if(m.type==="location"){
@@ -3239,6 +3851,8 @@ function openChatDoc(chat,ad){
    });
 }
 async function addChatMessage(data,lastMessage){
+  var block=myAccountBlock();
+  if(block)throw new Error(accountBlockText(block,"send messages"));
   if(!state.user||!state.chatId||!state.currentChat
      ||state.currentChat.id!==state.chatId||!isMyChat(state.currentChat))
     throw new Error("This chat is not yours, so the message was not sent. Open the chat from My Chats or from the seller\u2019s ad.");
