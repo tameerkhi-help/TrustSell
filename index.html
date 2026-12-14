@@ -19,7 +19,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797251895">
+<link rel="stylesheet" href="style.css?v=1797254117">
 </head>
 <body>
 
@@ -37,7 +37,7 @@
     </button>
     <form class="hsearch" onsubmit="return doSearch(event,this)">
       <input id="hSearch" type="search" autocomplete="off" placeholder="Search mobiles, cars, bikes, shops…" aria-label="Search" oninput="searchSuggest(this,'hSuggest')" onfocus="searchSuggest(this,'hSuggest')">
-      <button type="button" class="mic-btn" id="hMic" onclick="voiceSearch('hSearch',this)" aria-label="Voice search — Urdu ya English mein bolein" title="Voice search (Urdu / English)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
+      <button type="button" class="mic-btn" id="hMic" onclick="voiceSearch('hSearch',this)" aria-label="Voice search — speak in Urdu or English" title="Voice search (Urdu / English)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
       <button type="submit">Search</button>
       <div class="suggest hidden" id="hSuggest"></div>
     </form>
@@ -57,10 +57,10 @@
     <div class="wrap hero-in">
       <div>
         <h1>Buy &amp; sell with <em>trust</em>, right near you.</h1>
-        <p>Pakistan's verified marketplace — verified sellers, live photo/video ads, nearest deals first. Browsing free hai, account ki zaroorat nahi.</p>
+        <p>Pakistan's verified marketplace — verified sellers, live photo/video ads, nearest deals first. Browsing is free, no account needed.</p>
         <form class="hero-search" onsubmit="return doSearch(event,this)">
-          <input id="heroSearch" type="search" autocomplete="off" placeholder="Mobile, gadi, sofa… likhein ya bol kar search karein" aria-label="Search Trust Sell" oninput="searchSuggest(this,'heroSuggest')" onfocus="searchSuggest(this,'heroSuggest')">
-          <button type="button" class="mic-btn" id="heroMic" onclick="voiceSearch('heroSearch',this)" aria-label="Voice search — Urdu ya English mein bolein" title="Voice search (Urdu / English)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
+          <input id="heroSearch" type="search" autocomplete="off" placeholder="Search mobiles, cars, sofas… type or use voice" aria-label="Search Trust Sell" oninput="searchSuggest(this,'heroSuggest')" onfocus="searchSuggest(this,'heroSuggest')">
+          <button type="button" class="mic-btn" id="heroMic" onclick="voiceSearch('heroSearch',this)" aria-label="Voice search — speak in Urdu or English" title="Voice search (Urdu / English)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
           <select id="citySelect" aria-label="City" onchange="setCity(this.value)">
             <option>Karachi</option><option>Lahore</option><option>Islamabad</option><option>Rawalpindi</option>
             <option>Faisalabad</option><option>Multan</option><option>Peshawar</option><option>Hyderabad</option>
@@ -68,7 +68,7 @@
           <button type="submit">Search</button>
           <div class="suggest hidden" id="heroSuggest"></div>
         </form>
-        <div class="voice-status" id="voiceStatus" role="status" aria-live="polite"><span class="vdot" aria-hidden="true"></span><span id="voiceStatusText">Mic dabayen aur Urdu ya English mein bolein — &ldquo;iPhone&rdquo;, &ldquo;gadi&rdquo;, &ldquo;mobile&rdquo; sab chalega.</span></div>
+        <div class="voice-status" id="voiceStatus" role="status" aria-live="polite"><span class="vdot" aria-hidden="true"></span><span id="voiceStatusText">Tap the mic and speak in Urdu or English — &ldquo;iPhone&rdquo;, &ldquo;car&rdquo;, &ldquo;mobile&rdquo; all work.</span></div>
         <div class="hero-points">
           <span>✓ Free ads for all</span>
           <span>✓ Free shop accounts</span>
@@ -89,7 +89,7 @@
     <section class="block cat-block" aria-label="Categories">
       <div class="cat-head">
         <h2>Categories</h2>
-        <button class="cat-all-btn" id="catToggle" onclick="toggleCats(this)" aria-expanded="false" aria-controls="catsAll"><span>Sab dekhein</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        <button class="cat-all-btn" id="catToggle" onclick="toggleCats(this)" aria-expanded="false" aria-controls="catsAll"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
       <div class="cats" id="cats"></div>
       <div class="cats-all hidden" id="catsAll"></div>
@@ -103,7 +103,7 @@
       <div class="active-search" id="activeSearch"></div>
       <div class="near-bar">
         <span class="pin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
-        <div><b id="nearTitle">Qareeb tareen ads pehle</b><small id="nearSub">Location allow karein — sab se qareeb seller sab se upar, har card par distance ke saath.</small></div>
+        <div><b id="nearTitle">Nearest ads first</b><small id="nearSub">Allow location — the closest seller comes first, with distance on every card.</small></div>
         <button class="btn ghost-violet" style="min-height:40px;padding:8px 15px" onclick="useMyLocation()">Use my location</button>
         <div class="chips" role="group" aria-label="Sort ads">
           <button class="chip active" data-sort="near" onclick="setSort('near',this)">Nearest</button>
@@ -148,12 +148,12 @@
         <div class="how-card">
           <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></div>
           <h3>Live photo &amp; video ads</h3>
-          <p>Sellers take a live picture and can add a 5–10 second video — aisi ads par <b>LIVE VIDEO</b> badge lagta hai aur card par hi video preview chalta hai. Meeting se pehle chat mein <b>video call check</b> karke cheez live bhi dekh sakte hain.</p>
+          <p>Sellers take a live picture and can add a 5–10 second video — these ads carry a <b>LIVE VIDEO</b> badge with a preview right on the card. Before meeting, buyers can request a <b>live video proof</b> in chat and the seller records it live.</p>
         </div>
         <div class="how-card">
           <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
-          <h3>Qareeb tareen pehle, hamesha</h3>
-          <p>Location allow karein to sab se qareeb ads aur shops pehle aate hain, har card par distance ke saath. Upar mic dabakar <b>Urdu ya English bol kar search</b> bhi kar sakte hain, aur price girne par alert bhi lag sakta hai.</p>
+          <h3>Nearest first, always</h3>
+          <p>Allow location and the nearest ads and shops come first, with distance on every card. Tap the mic to <b>search by voice in Urdu or English</b>, and set a price alert to hear about price drops.</p>
         </div>
       </div>
     </section>
@@ -253,39 +253,39 @@
       <input class="inp" id="sTags" placeholder="e.g. #iPhone #PTAApproved #Karachi" maxlength="120">
       <label class="f" for="sDesc">Description</label>
       <textarea class="inp" id="sDesc" placeholder="Condition, what's included, reason for selling, meeting area…" required></textarea>
-      <label class="f">Item ki picture</label>
-      <p class="media-hint">Camera se <b>direct live</b> picture/video par <b>LIVE tag</b> milega. Gallery se di gayi picture/video par LIVE tag <b>nahi</b> milega.</p>
+      <label class="f">Item picture</label>
+      <p class="media-hint">A <b>direct live</b> camera picture/video gets the <b>LIVE tag</b>. Gallery uploads do <b>not</b> get the LIVE tag.</p>
       <div class="upload-grid">
         <label class="upload" id="photoLiveBox">
           <svg class="up-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
           <span>Direct live picture</span>
-          <small>Camera seedha khulega — abhi item ki picture lein.</small>
-          <span class="opt-tag">✓ LIVE tag milega</span>
+          <small>Opens the camera — take the item's picture now.</small>
+          <span class="opt-tag">✓ LIVE tag</span>
           <input type="file" id="sPhotoLive" accept="image/*" capture="environment" hidden onchange="previewFile(this,'photo','live')">
         </label>
         <label class="upload" id="photoUploadBox">
           <svg class="up-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m5 17 4.5-4 3 2.6L16 12l3 3"/></svg>
-          <span>Gallery se picture</span>
-          <small>Pehle se saved picture select karein.</small>
-          <span class="opt-tag grey">Uploaded — LIVE tag nahi</span>
+          <span>Picture from gallery</span>
+          <small>Choose a saved picture.</small>
+          <span class="opt-tag grey">Uploaded — no LIVE tag</span>
           <input type="file" id="sPhotoUpload" accept="image/*" hidden onchange="previewFile(this,'photo','upload')">
         </label>
       </div>
       <div class="photo-preview hidden" id="photoPreview"></div>
-      <label class="f">Item ki video <span style="color:var(--muted);font-weight:600">(optional, 5–10 second)</span></label>
+      <label class="f">Item video <span style="color:var(--muted);font-weight:600">(optional, 5–10 seconds)</span></label>
       <div class="upload-grid">
         <label class="upload" id="videoLiveBox" onclick="liveVideoTap(event)">
           <svg class="up-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>
           <span>Direct live video</span>
-          <small>Camera seedha khulega — abhi 5–10 second ki video record karein, gallery ki zaroorat nahi.</small>
-          <span class="opt-tag red">● LIVE VIDEO tag milega</span>
+          <small>Opens the camera — record a 5–10 second video now, no gallery needed.</small>
+          <span class="opt-tag red">● LIVE VIDEO tag</span>
           <input type="file" id="sVideoLive" accept="video/*" capture="environment" hidden onchange="previewFile(this,'video','live')">
         </label>
         <label class="upload" id="videoUploadBox">
           <svg class="up-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="m10.5 9.5 4.5 2.5-4.5 2.5z" fill="currentColor" stroke="none"/></svg>
-          <span>Gallery se video</span>
-          <small>Pehle se saved 5–10 second ki video select karein.</small>
-          <span class="opt-tag grey">▶ Video — LIVE tag nahi</span>
+          <span>Video from gallery</span>
+          <small>Choose a saved 5–10 second video.</small>
+          <span class="opt-tag grey">▶ Video — no LIVE tag</span>
           <input type="file" id="sVideo" accept="video/*" hidden onchange="previewFile(this,'video','upload')">
         </label>
       </div>
@@ -293,10 +293,10 @@
       <div id="recPanel" class="rec-panel hidden">
         <video id="recPreview" autoplay muted playsinline></video>
         <div class="rec-bar"><span id="recTimer">0:00 / 0:10</span><div class="rec-progress"><i id="recProgress"></i></div></div>
-        <p class="rec-status" id="recStatus">Camera on ho raha hai…</p>
+        <p class="rec-status" id="recStatus">Opening camera…</p>
         <div class="video-actions">
-          <button type="button" id="recStartBtn" class="btn primary video-act" onclick="startVideoRecording()">● Record shuru karein</button>
-          <button type="button" id="recStopBtn" class="btn video-act hidden" onclick="stopVideoRecording()">■ Stop karein</button>
+          <button type="button" id="recStartBtn" class="btn primary video-act" onclick="startVideoRecording()">● Start recording</button>
+          <button type="button" id="recStopBtn" class="btn video-act hidden" onclick="stopVideoRecording()">■ Stop</button>
           <button type="button" class="btn video-act" onclick="closeVideoRecorder()">Cancel</button>
         </div>
       </div>
@@ -320,16 +320,10 @@
   <div class="sheet">
     <div class="sheet-head"><h2 id="chatTitle">Chat</h2><button class="x" onclick="closeOv('ovChat')" aria-label="Back">←</button></div>
     <div id="chatRating"></div>
-    <div id="vcallIncoming"></div>
-    <div id="vcallPanel"></div>
     <div class="chat-list hidden" id="chatList"></div>
     <div class="chat-box" id="chatBox"></div>
-    <div class="chat-tools" id="chatTools">
-      <button onclick="shareCurrentLocation()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>Share my current location</button>
-      <button onclick="toggleMeeting()">Pick a meeting point</button>
-      <button class="vcall-btn" id="vcallBtn" onclick="startVideoCall()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>Video call check — cheez live dekhein</button>
-    </div>
-    <div id="meetingList" class="hidden" style="margin-bottom:10px"></div>
+    <div class="chat-tools" id="chatTools"></div>
+    <div id="proofPanel"></div>
     <form class="chat-send" id="chatForm" onsubmit="return sendMsg(event)">
       <input class="inp" id="chatInput" placeholder="Type a message…" autocomplete="off">
       <button class="btn primary" type="submit">Send</button>
@@ -341,11 +335,11 @@
 <div class="confirm-backdrop" id="deleteConfirm" role="alertdialog" aria-modal="true" aria-labelledby="deleteConfirmTitle">
   <div class="confirm-box">
     <div class="c-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/><path d="M10 11v6M14 11v6"/></svg></div>
-    <h3 id="deleteConfirmTitle">Ye ad delete kar dein?</h3>
-    <p id="deleteConfirmBody">Ad hamesha ke liye delete ho jayegi aur home page se foran hat jayegi. Ye wapas nahi aayegi.</p>
+    <h3 id="deleteConfirmTitle">Delete this ad?</h3>
+    <p id="deleteConfirmBody">The ad will be permanently deleted and removed from the home page right away. This cannot be undone.</p>
     <div class="c-acts">
-      <button class="btn" id="deleteCancelBtn" onclick="closeDeleteConfirm()">Nahi, rehne dein</button>
-      <button class="btn danger-solid" id="deleteYesBtn" onclick="confirmDeleteAd()">Haan, delete karein</button>
+      <button class="btn" id="deleteCancelBtn" onclick="closeDeleteConfirm()">Cancel</button>
+      <button class="btn danger-solid" id="deleteYesBtn" onclick="confirmDeleteAd()">Yes, delete</button>
     </div>
   </div>
 </div>
@@ -353,25 +347,25 @@
 <div class="confirm-backdrop" id="reportConfirm" role="alertdialog" aria-modal="true" aria-labelledby="reportConfirmTitle">
   <div class="confirm-box">
     <div class="c-ic" style="background:var(--warn-bg);color:var(--warn)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg></div>
-    <h3 id="reportConfirmTitle">Is ad ko report karein?</h3>
-    <p id="reportConfirmBody">Report admin ko jayegi. Fake ya fraud ad ho tab hi report karein.</p>
+    <h3 id="reportConfirmTitle">Report this ad?</h3>
+    <p id="reportConfirmBody">The report goes to the admin. Please report only fake or fraud ads.</p>
     <div class="c-acts">
-      <button class="btn" id="reportCancelBtn" onclick="closeReportConfirm()">Nahi</button>
-      <button class="btn primary" id="reportYesBtn" onclick="confirmReportAd()">Haan, report karein</button>
+      <button class="btn" id="reportCancelBtn" onclick="closeReportConfirm()">Cancel</button>
+      <button class="btn primary" id="reportYesBtn" onclick="confirmReportAd()">Yes, report</button>
     </div>
   </div>
 </div>
 
 <div class="confirm-backdrop" id="priceEdit" role="dialog" aria-modal="true" aria-labelledby="priceEditTitle">
   <div class="confirm-box" style="text-align:left">
-    <h3 id="priceEditTitle">Price badlein</h3>
-    <p id="priceEditBody">Nayi price likhein. Price kam ho to jin buyers ne price alert lagaya hai, unhein khabar milegi aur ad par &ldquo;Price gira&rdquo; badge lagega.</p>
-    <label class="f" for="priceEditInput">Nayi price (Rs)</label>
+    <h3 id="priceEditTitle">Change price</h3>
+    <p id="priceEditBody">Enter the new price. If it is lower, buyers with a price alert will be notified and the ad gets a &ldquo;Price dropped&rdquo; badge.</p>
+    <label class="f" for="priceEditInput">New price (Rs)</label>
     <input class="inp" id="priceEditInput" type="number" min="1" inputmode="numeric" placeholder="e.g. 40000">
     <div class="form-error" id="priceEditError" role="alert"></div>
     <div class="c-acts">
       <button class="btn" onclick="closePriceEdit()">Cancel</button>
-      <button class="btn primary" id="priceEditSaveBtn" onclick="savePriceEdit()">Price save karein</button>
+      <button class="btn primary" id="priceEditSaveBtn" onclick="savePriceEdit()">Save price</button>
     </div>
   </div>
 </div>
@@ -380,5 +374,5 @@
 
 
 
-<script src="app.js?v=1797251895"></script></body>
+<script src="app.js?v=1797254117"></script></body>
 </html>

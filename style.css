@@ -455,18 +455,17 @@ textarea.inp{min-height:96px;resize:vertical}
 .msg.me a{color:#fff}
 .chat-tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .chat-tools button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 13px;font-weight:800;font-size:12.5px;min-height:40px;display:flex;gap:6px;align-items:center}
-.chat-tools button.vcall-btn{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(147,51,234,.3)}
+.chat-tools .proof-btn{flex:1;justify-content:center;background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(147,51,234,.3);padding:13px 16px;font-size:14px;min-height:48px}
+.chat-tools .proof-btn span{font-weight:700;opacity:.85;font-size:12px}
+.chat-tools .proof-btn[disabled]{opacity:.6;cursor:wait}
+.msg.proof{max-width:88%}
+.msg video{width:100%;max-width:330px;border-radius:12px;display:block;margin-top:8px;background:#000}
+.proof-tag{display:inline-block;background:#e11d48;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:4px 9px;border-radius:999px}
+.msg.me .proof-tag{background:rgba(255,255,255,.22)}
+#proofPanel:empty{display:none}
 .vcall-incoming{display:flex;align-items:center;gap:11px;flex-wrap:wrap;background:#fff1f2;border:1.5px solid #fecdd3;border-radius:16px;padding:13px 15px;margin-bottom:12px}
 .vcall-incoming b{font-size:14px}.vcall-incoming small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
 .vcall-incoming .acts{display:flex;gap:8px;margin-left:auto}
-.vcall-panel{background:#1c1233;border-radius:18px;padding:12px;margin-bottom:12px;color:#fff}
-.vcall-stage{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:420px}
-.vcall-stage video.remote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.vcall-stage video.local{position:absolute;right:10px;bottom:10px;width:26%;max-width:130px;aspect-ratio:3/4;object-fit:cover;border-radius:11px;border:2px solid rgba(255,255,255,.85);background:#000}
-.vcall-wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#e6defc;font-weight:700;font-size:14px;line-height:1.55}
-.vcall-bar{display:flex;align-items:center;gap:10px;margin-top:11px;flex-wrap:wrap}
-.vcall-bar .st{font-size:13px;font-weight:800;color:#e6defc;flex:1;min-width:140px}
-.btn.vcall-end{background:#e11d48;color:#fff;border-color:transparent}
 .chat-send{display:flex;gap:9px}
 .chat-send input{flex:1}
 .toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:200;background:#1c1233;color:#fff;
