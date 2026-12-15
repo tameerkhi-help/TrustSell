@@ -1197,7 +1197,11 @@ function showAd(id,force){
    +'<div class="detail-img"><img src="'+esc(ad.img)+'" alt="'+esc(ad.title)+'" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
    +photoTagHTML(ad)
    +'</div>'
-   +(ad.videoURL?'<div class="detail-video"><h3>'+(ad.videoSource==="live"?"● Seller LIVE video — the real item":"Item video")+'</h3><video src="'+esc(ad.videoURL)+'" poster="'+esc(ad.img)+'" controls playsinline preload="metadata"></video></div>':"")
+   +(ad.videoURL?'<div class="detail-video"><h3>'+(ad.videoSource==="live"?"● Seller LIVE video — the real item":"Item video")+'</h3>'
+     +(mediaPlayable(ad.videoURL)
+       ?'<video src="'+esc(ad.videoURL)+'" poster="'+esc(ad.img)+'" controls playsinline preload="metadata" onerror="mediaPlayError(this)"></video>'
+       :mediaFallbackHTML("video"))
+     +'</div>':"")
    +'<div class="detail-grid"><div>'
    +'<div class="price" style="font-size:27px">'+rs(ad.price)
    +(ad.prevPrice&&ad.price<ad.prevPrice?' <small style="color:var(--good);font-size:14px">↓ Price dropped — was '+rs(ad.prevPrice)+'</small>'
@@ -3164,9 +3168,53 @@ function previewFile(input,kind,source){
    hai — koi paid setup/card nahi chahiye, aur quality pehle wale
    426px/200kbps se kahin saaf hai. */
 var recStream=null,recRecorder=null,recChunks=[],recTimerInt=null,recStartAt=0,recRaf=null,recDiscard=false;
+/* Format ki tartib: MP4 PEHLE, WebM sirf fallback.
+   iPhone Safari WebM video chala hi nahi sakta, is liye Android se
+   record hui WebM video proof iPhone wale buyer ko kaala box dikhti
+   thi. Naya Chrome aur Safari dono MP4 record kar sakte hain, aur
+   MP4 har phone par chalta hai. Purana browser jis mein MP4 record
+   nahi hota, wahan WebM fallback hai (us ki video iPhone par nahi
+   chalegi, lekin recording rukegi nahi). Quality/timer settings
+   wahi hain, sirf format ki tartib badli hai. */
+
+/* ===== media playback fallback =====
+   Purani WebM video/voice iPhone Safari par nahi chalti. Khaali
+   kaala box dikhane ke bajaye saaf message aaye. Nayi recording
+   MP4 hai jo sab jagah chalti hai; ye sirf purani media ke liye hai. */
+function mediaMimeOf(src){
+  var m=/^data:([^;,]+)/.exec(src||"");return m?m[1].toLowerCase():"";
+}
+function mediaPlayable(src){
+  var mime=mediaMimeOf(src);
+  if(!mime)return true;
+  /* Sirf WebM/OGG par shak karo: yehi iPhone par nahi chalte.
+     MP4 hamesha video tag mein jaye, browser khud sambhal lega. */
+  if(!/webm|ogg/.test(mime))return true;
+  try{
+    var el=document.createElement(mime.indexOf("audio")===0?"audio":"video");
+    return !!(el.canPlayType&&el.canPlayType(mime));
+  }catch(e){return true}
+}
+function mediaFallbackHTML(kind){
+  return '<div class="media-fallback" role="note">'
+    +(kind==="voice"
+      ?"This voice message was recorded in an older format that this phone cannot play. Please ask the sender to send a new voice message."
+      :"This video was recorded in an older format that this phone cannot play. Please ask the seller to send a new live video proof.")
+    +'</div>';
+}
+function mediaPlayError(el){
+  if(!el||el.dataset.mediaErr)return;
+  el.dataset.mediaErr="1";
+  var d=document.createElement("div");
+  d.className="media-fallback";d.setAttribute("role","note");
+  d.textContent="This video could not be played on this phone. Please ask the seller to send a new live video proof.";
+  if(el.parentNode)el.parentNode.insertBefore(d,el);
+  el.style.display="none";
+}
 function pickVideoMime(){
   if(typeof MediaRecorder==="undefined")return "";
-  var types=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm","video/mp4"];
+  var types=["video/mp4","video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+             "video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
   for(var i=0;i<types.length;i++){try{if(MediaRecorder.isTypeSupported(types[i]))return types[i]}catch(e){}}
   return "";
 }
@@ -3202,7 +3250,7 @@ function attachVideo(blob,source,duration,note){
    +'<div style="text-align:left;margin-bottom:8px">'
    +(source==="live"?'<span class="media-tag">● LIVE VIDEO</span>':'<span class="media-tag grey">▶ Video</span>')
    +'</div>'
-   +'<video src="'+state.videoURL+'" controls playsinline></video>'
+   +'<video src="'+state.videoURL+'" controls playsinline onerror="mediaPlayError(this)"></video>'
    +'<small>'+esc(note||"Video added ✓ — it will save with your ad; buyers can watch it below the ad picture.")+'</small>'
    +'<div class="video-actions">'
    +'<label class="btn ghost-violet video-act" for="sVideoLive" onclick="liveVideoTap(event)">Record live video again</label>'
@@ -3325,12 +3373,19 @@ async function handleVideoSelection(file,source){
       setVideoNote(esc(longMsg));showFormError("sellError",longMsg);
       return;
     }
-    if(file.size<=MAX_VIDEO_BYTES){
+    /* Chhoti video bhi agar WebM/OGG hai aur ye browser MP4 record
+       kar sakta hai to convert karo, warna iPhone wale buyer ko ad
+       ki video nahi chalegi. Convert fail ho jaye to asal video hi
+       lag jati hai (catch mein), ad rukta nahi. */
+    var needsConvert=/webm|ogg/i.test(file.type||"")&&pickVideoMime().indexOf("mp4")>=0;
+    if(file.size<=MAX_VIDEO_BYTES&&!needsConvert){
       attachVideo(file,src,duration,(src==="live"?"Live video":"Video")+" added ✓ ("+fmtKB(file.size)+") — "+tagNote+" Buyers can watch it below the ad picture.");
       return;
     }
     var mb=(file.size/1048576).toFixed(1);
-    setVideoNote("Video is "+mb+" MB — compressing it in the browser before saving. "
+    setVideoNote(needsConvert&&file.size<=MAX_VIDEO_BYTES
+      ?"Preparing video so it plays on every phone (including iPhone)… <b id=\"videoCompressPct\">0%</b>"
+      :"Video is "+mb+" MB — compressing it in the browser before saving. "
       +"This takes a few seconds, please keep the page open… <b id=\"videoCompressPct\">0%</b>");
     var small=await compressVideoBlob(file,duration,function(frac){
       var pct=$("videoCompressPct");if(pct)pct.textContent=Math.round(frac*100)+"%";
@@ -3339,6 +3394,10 @@ async function handleVideoSelection(file,source){
     attachVideo(small,src,duration,(src==="live"?"Live video":"Video")+" compressed ✓ ("+mb+" MB → "+fmtKB(small.size)+") — "+tagNote+" Buyers can watch it below the ad picture.");
     toast("Video compressed and added ✓");
   }catch(err){
+    if(typeof needsConvert!=="undefined"&&needsConvert&&file.size<=MAX_VIDEO_BYTES){
+      attachVideo(file,src,duration,(src==="live"?"Live video":"Video")+" added ✓ ("+fmtKB(file.size)+") — "+tagNote+" Buyers can watch it below the ad picture.");
+      return;
+    }
     state.videoFile=null;state.videoSource="";state.videoDuration=0;markVideoTiles();
     var msg="Video could not be saved: "+((err&&err.message)||err)+". "
       +"Try recording a 5–10 second video with Direct live video, or choose a shorter video from the gallery. "
@@ -3553,10 +3612,27 @@ async function publishAd(e){
    HAD: website bilkul band ho to notification nahi aayegi — uske liye
    service worker + push server setup chahiye, jo baad ka kaam hai. */
 function notifSupported(){return "Notification" in window}
+function isIOSDevice(){
+  return /iPhone|iPad|iPod/.test(navigator.userAgent)
+    ||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+}
+function isStandaloneApp(){
+  return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)
+    ||navigator.standalone===true;
+}
 function notifStatusText(){
-  if(!notifSupported())return "Notifications are not supported in this browser. Open Trust Sell in Chrome to get notified about new messages.";
-  if(Notification.permission==="granted")return "Notifications are on ✓ — you will be notified about new messages while the website is open or in a background tab. If the website is fully closed, no notification can arrive (push setup comes later).";
-  if(Notification.permission==="denied")return "Notifications are blocked. Allow Notifications for this website in Chrome site settings, then try again here.";
+  if(!notifSupported()){
+    if(isIOSDevice()&&!isStandaloneApp())
+      return "On iPhone, notifications work only in the installed app: tap Share, then \u201cAdd to Home Screen\u201d, open Trust Sell from the home screen icon, and turn on notifications there. (Needs iOS 16.4 or newer.)";
+    if(isIOSDevice())
+      return "Notifications need iOS 16.4 or newer on iPhone. Please update iOS, then turn on notifications here.";
+    return "Notifications are not supported in this browser. Please try a recent Chrome or Edge browser to get notified about new messages.";
+  }
+  if(Notification.permission==="granted")return "Notifications are on ✓ — you will be notified about new messages while Trust Sell is open or in a background tab. If it is fully closed, no notification can arrive yet (push setup comes later).";
+  if(Notification.permission==="denied"){
+    if(isIOSDevice())return "Notifications are blocked. On iPhone open Settings \u2192 Notifications \u2192 Trust Sell and allow notifications, then try again here.";
+    return "Notifications are blocked. Allow Notifications for this website in your browser site settings, then try again here.";
+  }
   return "You will get a browser notification for new messages, including which ad they are about. The website must be open or in a background tab; a fully closed website cannot receive notifications.";
 }
 function notifButtonHTML(){
@@ -3576,7 +3652,7 @@ async function enableNotifications(btn){
     }else{
       toast("Permission was not given. Tap Allow to turn on notifications, otherwise you will not be alerted.");
     }
-  }catch(e){toast("Notification permission was not given. Allow it in Chrome site settings.")}
+  }catch(e){toast(notifStatusText())}
   finally{
     if(btn)btn.disabled=false;
     if(currentRoute().name==="profile")renderProfile();
@@ -3673,7 +3749,7 @@ async function openProofRecorder(){
   if(proofBusy||proofOpening)return;
   if(chatRole(state.currentChat)!=="seller"){toast("Only the seller can send live video proof");return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"||!pickVideoMime()){
-    toast("Live camera recording is not supported in this browser. Please open Trust Sell in Chrome.");
+    toast("Live camera recording is not supported in this browser. Please try a recent Chrome, Edge or Safari browser.");
     return;
   }
   var panel=$("proofPanel");if(!panel)return;
@@ -3732,7 +3808,7 @@ function startProofRecording(){
     proofRecorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:PROOF_VIDEO_BPS,audioBitsPerSecond:VIDEO_AUDIO_BPS});
   }catch(e){
     closeProofRecorder();
-    toast("Video recording is not supported in this browser. Please open Trust Sell in Chrome.");
+    toast("Video recording is not supported in this browser. Please try a recent Chrome, Edge or Safari browser.");
     return;
   }
   proofRecorder.ondataavailable=function(ev){if(ev.data&&ev.data.size)proofChunks.push(ev.data)};
@@ -3816,13 +3892,17 @@ async function finishProofRecording(mime){
    awaz bhi ~120 KB rehti hai aur data URL ke tor par isi chat ke messages
    mein free Firestore mein save ho jati hai (koi paid storage nahi).
    Dusra banda play button se wahin sun leta hai. */
-var MAX_VOICE_SECONDS=60,MAX_VOICE_BYTES=190*1024;
+var MAX_VOICE_SECONDS=60,MAX_VOICE_BYTES=340*1024; /* MP4/AAC ke liye jagah; base64 phir bhi 1MB doc ke andar */
 var voiceStream=null,voiceRecorder=null,voiceChunks=[],voiceTimerInt=null,
     voiceStartAt=0,voiceDiscard=false,voiceBusy=false,voiceOpening=false;
 var currentVoiceAudio=null,currentVoiceBtn=null;
 function pickAudioMime(){
   if(typeof MediaRecorder==="undefined")return "";
-  var list=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus","audio/ogg"];
+  /* Voice bhi MP4 (AAC) pehle — iPhone Safari WebM/Opus awaz nahi
+     chala sakta. WebM/OGG sirf un purane browsers ke liye fallback
+     hai jin mein MP4 record nahi hota. */
+  var list=["audio/mp4","audio/mp4;codecs=mp4a.40.2",
+            "audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/ogg"];
   for(var i=0;i<list.length;i++)
     if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(list[i]))return list[i];
   return "";
@@ -3860,7 +3940,7 @@ async function toggleVoiceRecord(){
   if(guardAccount("send messages"))return;
   if(!state.user||!state.chatId||!state.currentChat){toast("Open a chat first, then record a voice message");return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"||!pickAudioMime()){
-    toast("Voice recording is not supported in this browser. Please open Trust Sell in Chrome.");
+    toast("Voice recording is not supported in this browser. Please try a recent Chrome, Edge or Safari browser.");
     return;
   }
   stopVoicePlayback();
@@ -3880,7 +3960,7 @@ async function toggleVoiceRecord(){
   }catch(e){
     try{voiceRecorder=new MediaRecorder(voiceStream)}catch(e2){
       if(voiceStream){voiceStream.getTracks().forEach(function(t){t.stop()});voiceStream=null}
-      toast("Voice recording is not supported in this browser. Please open Trust Sell in Chrome.");
+      toast("Voice recording is not supported in this browser. Please try a recent Chrome, Edge or Safari browser.");
       return;
     }
   }
@@ -3960,6 +4040,7 @@ function resetVoiceBtn(btn){
 function playVoiceMessage(btn){
   var src=btn.dataset.audio||"";
   if(!/^data:audio\//.test(src)){toast("This voice message cannot be played");return}
+  if(!mediaPlayable(src)){toast("This voice message was recorded in an older format that this phone cannot play. Please ask the sender to send a new voice message.");return}
   if(currentVoiceBtn===btn&&currentVoiceAudio){
     if(currentVoiceAudio.paused)currentVoiceAudio.play().catch(function(){});
     else currentVoiceAudio.pause();
@@ -3979,7 +4060,7 @@ function playVoiceMessage(btn){
       dur.textContent=fmtVoiceDur(audio.currentTime)+" / "+fmtVoiceDur(audio.duration);
   };
   audio.onended=function(){if(currentVoiceBtn===btn)stopVoicePlayback()};
-  audio.onerror=function(){toast("This voice message could not be played");stopVoicePlayback()};
+  audio.onerror=function(){toast("This voice message could not be played on this phone. Please ask the sender to send a new voice message.");stopVoicePlayback()};
   audio.play().catch(function(){toast("Tap play again to listen")});
 }
 
@@ -4135,7 +4216,7 @@ function renderChatList(){
   if(notifSupported()&&Notification.permission==="default")
     notifBanner+='<div class="vcall-incoming" style="background:var(--soft);border-color:var(--line)"><span><b>Want new message alerts?</b><small>Turn on notifications — alerts arrive even when the website is in a background tab. Not when it is fully closed.</small></span><span class="acts"><button class="btn primary" style="min-height:42px" onclick="enableNotifications(this)">Turn on notifications</button></span></div>';
   else if(notifSupported()&&Notification.permission==="denied")
-    notifBanner+='<div class="vcall-incoming" style="background:var(--warn-bg);border-color:#f2d492"><span><b>Notifications are blocked</b><small>Allow Notifications for this website in Chrome site settings, otherwise you will miss new message alerts.</small></span></div>';
+    notifBanner+='<div class="vcall-incoming" style="background:var(--warn-bg);border-color:#f2d492"><span><b>Notifications are blocked</b><small>Allow Notifications for this website in your browser settings, otherwise you will miss new message alerts.</small></span></div>';
   if(!mine.length){
     $("chatList").innerHTML=notifBanner+(state.chatsLoaded
       ?'<div class="empty"><b>No chats yet</b>Tap \u201cChat with seller\u201d on any ad \u2014 your message goes straight to that seller.<br><br><button class="btn primary" onclick="goHome();setTimeout(function(){document.getElementById(\'adsSection\').scrollIntoView({behavior:\'smooth\'})},80)">Browse ads</button></div>'
@@ -4297,13 +4378,16 @@ function renderChatMessages(){
     }else if(m.type==="proof-video"&&/^data:video\//.test(m.videoURL||"")){
       html+='<div class="msg proof'+(mine?' me':'')+'"><span class="proof-tag">● LIVE VIDEO PROOF</span>'
         +(m.duration?' <small>'+esc(m.duration)+' sec</small>':"")
-        +'<video src="'+esc(m.videoURL)+'" controls playsinline preload="metadata"></video>'
+        +(mediaPlayable(m.videoURL)
+          ?'<video src="'+esc(m.videoURL)+'" controls playsinline preload="metadata" onerror="mediaPlayError(this)"></video>'
+          :mediaFallbackHTML("video"))
         +msgTimeHTML(m)+'</div>';
     }else if(m.type==="voice"&&/^data:audio\//.test(m.voiceURL||"")){
       html+='<div class="msg voice'+(mine?' me':'')+'"><div class="voice-msg">'
         +'<button type="button" class="voice-play" aria-label="Play voice message" data-duration="'+esc(m.duration||0)+'" data-audio="'+esc(m.voiceURL)+'" onclick="playVoiceMessage(this)">▶</button>'
         +'<span class="voice-bars" aria-hidden="true">'+voiceBarsHTML(m.id)+'</span>'
         +'<span class="voice-dur">'+fmtVoiceDur(m.duration)+'</span></div>'
+        +(mediaPlayable(m.voiceURL)?"":mediaFallbackHTML("voice"))
         +'<small style="display:block;margin-top:5px;opacity:.75;font-weight:700">Voice message</small>'
         +msgTimeHTML(m)+'</div>';
     }else if(m.type==="videocall"){
@@ -4406,10 +4490,119 @@ async function sendMsg(e){
   input.focus();
   return false;
 }
+
+/* ================= PWA: install + service worker =================
+   Home screen par app jaisa icon, aur site ki apni files cache
+   hokar dobara tez khulti hain. Firebase data cache NAHI hota.
+   HAD: iPhone par notification sirf install ki hui app mein aati
+   hai (iOS 16.4+). Website bilkul band ho tab bhi khabar aana
+   (asal push) alag setup hai, wo abhi nahi hai — notification
+   tabhi aayegi jab Trust Sell khula ya background mein ho. */
+var deferredInstallPrompt=window.__tsInstallPrompt||null;
+var INSTALL_DISMISS_KEY="tsInstallDismissedAt";
+function installDismissedRecently(){
+  try{
+    var t=Number(localStorage.getItem(INSTALL_DISMISS_KEY)||0);
+    return t&&Date.now()-t<30*24*60*60*1000;
+  }catch(e){return false}
+}
+function dismissInstallBanner(){
+  try{localStorage.setItem(INSTALL_DISMISS_KEY,String(Date.now()))}catch(e){}
+  var b=$("installBanner");if(b)b.remove();
+}
+function showInstallBanner(kind){
+  if(isStandaloneApp()||installDismissedRecently()||$("installBanner"))return;
+  var b=document.createElement("div");
+  b.id="installBanner";b.className="install-banner";b.setAttribute("role","region");
+  b.setAttribute("aria-label","Install Trust Sell app");
+  var icon='<img class="install-ic" src="img/icon-192.svg" alt="" width="44" height="44">';
+  if(kind==="ios"){
+    b.innerHTML=icon+'<span class="install-txt"><b>Install Trust Sell on your iPhone</b>'
+      +'<small>Tap <b>Share</b>, then <b>Add to Home Screen</b>. You will get an app icon and message notifications.</small></span>'
+      +'<button type="button" class="install-x" aria-label="Dismiss install message" onclick="dismissInstallBanner()">✕</button>';
+  }else{
+    b.innerHTML=icon+'<span class="install-txt"><b>Install the Trust Sell app</b>'
+      +'<small>Home screen icon, faster opening, message alerts.</small></span>'
+      +'<button type="button" class="btn primary install-btn" onclick="installTrustSellApp()">Install app</button>'
+      +'<button type="button" class="install-x" aria-label="Dismiss install message" onclick="dismissInstallBanner()">✕</button>';
+  }
+  document.body.appendChild(b);
+}
+async function installTrustSellApp(){
+  var p=deferredInstallPrompt||window.__tsInstallPrompt;
+  if(!p){toast("Install is not available right now. Use your browser menu and tap Install app / Add to Home Screen.");return}
+  try{
+    p.prompt();
+    var choice=await p.userChoice;
+    deferredInstallPrompt=null;window.__tsInstallPrompt=null;
+    var b=$("installBanner");if(b)b.remove();
+    if(choice&&choice.outcome==="accepted")toast("Trust Sell is installing ✓ — look for its icon on your home screen");
+    else dismissInstallBanner();
+  }catch(e){toast("Install could not start. Use your browser menu and tap Install app / Add to Home Screen.")}
+}
+function isIOSSafari(){
+  if(!isIOSDevice())return false;
+  /* iPhone par Chrome/Firefox bhi Safari engine hain, lekin Share
+     menu ka rasta Safari wala hi saaf hai; in-app browser mein
+     Add to Home Screen hota hi nahi, wahan banner na dikhao. */
+  var ua=navigator.userAgent;
+  if(/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram|WhatsApp/i.test(ua))return false;
+  return /Safari/i.test(ua);
+}
+function setupAppleTouchIcon(){
+  /* iPhone home screen icon ke liye PNG chahiye. Manifest ke andar
+     rakhi PNG yahan se utha kar apple-touch-icon laga dete hain,
+     taake index.html bhaari na ho. */
+  if(!isIOSDevice()||!window.fetch)return;
+  fetch("manifest.json").then(function(r){return r.json()}).then(function(m){
+    var icons=(m&&m.icons)||[],png=null;
+    for(var i=0;i<icons.length;i++){
+      if(icons[i].type==="image/png"&&String(icons[i].sizes).indexOf("192")===0){png=icons[i].src;break}
+    }
+    if(!png)return;
+    var link=document.createElement("link");
+    link.rel="apple-touch-icon";link.href=png;
+    document.head.appendChild(link);
+  }).catch(function(){});
+}
+function initPWA(){
+  /* Service worker: sirf site ki apni files. Naya version aane par
+     purana cache khud saaf hota hai (sw.js activate), aur page
+     network-first hai is liye purana version chipakta nahi. */
+  if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.register("sw.js").then(function(reg){
+      reg.addEventListener("updatefound",function(){
+        var nw=reg.installing;if(!nw)return;
+        nw.addEventListener("statechange",function(){
+          if(nw.state==="installed"&&navigator.serviceWorker.controller)
+            toast("Trust Sell updated — reload the page to get the new version");
+        });
+      });
+      document.addEventListener("visibilitychange",function(){
+        if(!document.hidden)reg.update().catch(function(){});
+      });
+    }).catch(function(){/* SW na chale to website aam tarah chalti rahe */});
+  }
+  window.addEventListener("beforeinstallprompt",function(e){
+    e.preventDefault();
+    deferredInstallPrompt=e;window.__tsInstallPrompt=e;
+    showInstallBanner("android");
+  });
+  window.addEventListener("appinstalled",function(){
+    deferredInstallPrompt=null;window.__tsInstallPrompt=null;
+    var b=$("installBanner");if(b)b.remove();
+    toast("Trust Sell installed ✓ — open it from your home screen icon");
+  });
+  if(deferredInstallPrompt)showInstallBanner("android");
+  else if(isIOSSafari()&&!isStandaloneApp())
+    setTimeout(function(){showInstallBanner("ios")},2500);
+  setupAppleTouchIcon();
+}
+
 /* ================= init ================= */
 $("year").textContent=new Date().getFullYear();
 $("sCat").innerHTML=CATS.filter(function(c){return c.id!=="all"}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("");
-loadFavs();renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();applyRoute();
+loadFavs();renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();applyRoute();initPWA();
 /* Home pehle render ho chuka hai; Firebase foran background mein load hota
    hai (scripts head se preload bhi hote hain) taake yaad rakha hua login,
    profile aur ads bina intezar ke aa jayen. */
