@@ -26,7 +26,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797436800">
+<link rel="stylesheet" href="style.css?v=1797523200">
 </head>
 <body>
 <noscript><div style="background:#fff1f2;color:#be123c;padding:16px 20px;font-weight:700;text-align:center">Trust Sell needs JavaScript to show ads. Please enable JavaScript in your browser and reload this page.</div></noscript>
@@ -326,9 +326,13 @@
 
 <!-- Chat -->
 <div class="overlay" id="ovChat" role="dialog" aria-modal="true">
-  <div class="sheet">
-    <div class="sheet-head"><h2 id="chatTitle">Chat</h2><button class="x" onclick="closeOv('ovChat')" aria-label="Back">←</button></div>
-    <div id="chatHead"></div>
+  <div class="sheet chat-sheet">
+    <div class="wa-top">
+      <button class="x wa-back" onclick="closeOv('ovChat')" aria-label="Back">←</button>
+      <h2 id="chatTitle">Chat</h2>
+      <div id="chatHead"></div>
+    </div>
+    <div id="chatSafety"></div>
     <div id="chatRating"></div>
     <div class="chat-list hidden" id="chatList"></div>
     <div class="chat-box" id="chatBox"></div>
@@ -414,5 +418,5 @@
 
 
 
-<script src="app.js?v=1797436800"></script></body>
+<script src="app.js?v=1797523200"></script></body>
 </html>

@@ -674,3 +674,90 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;displ
 .stars button{transition:transform .12s ease,background .12s ease,color .12s ease}
 .stars button:active{transform:scale(1.18)}
 @media(min-width:901px){#ovChat .sheet{padding-bottom:34px}}
+
+/* ---------- 2026-12-16: WhatsApp-style chat (Ahmed ke screenshot par) ----------
+   Sirf chat badla hai: poori screen, patli header, messages ko poori jagah,
+   rating/safety patli line, proof/report chhote ek-line button. */
+body.chat-open header,body.chat-open .bottom-nav{display:none!important}
+#ovChat.open{position:fixed;inset:0;z-index:80;background:var(--bg)}
+#ovChat .sheet.chat-sheet{width:min(780px,100%);height:100dvh;max-height:100dvh;margin:0 auto;
+  padding:0;border:0;border-radius:0;background:var(--bg);box-shadow:none;
+  display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:901px){#ovChat .sheet.chat-sheet{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+/* patli header: back + gol picture + naam + neeche ad title/price */
+.wa-top{flex:none;display:flex;align-items:center;gap:8px;background:var(--card);
+  border-bottom:1px solid var(--line);min-width:0;
+  padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.wa-back{width:38px;height:38px;border:0;background:none;box-shadow:none;font-size:20px;color:var(--ink)}
+#chatTitle{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body.chat-single #chatTitle{display:none}
+#chatHead{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.wa-who{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.wa-who-t{display:block;min-width:0}
+.wa-who-t b{display:block;font-size:16px;line-height:1.25;font-weight:800;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-who-t b svg{vertical-align:-2px}
+.wa-who-t small{display:block;color:var(--muted);font-size:12.5px;font-weight:700;margin-top:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-ad-thumb{flex:none;width:40px;height:40px;border-radius:10px;overflow:hidden;
+  border:1px solid var(--line);padding:0;background:var(--soft)}
+.wa-ad-thumb img{width:100%;height:100%;object-fit:cover}
+/* safety: ek patli line, band bhi ho sakti hai */
+#chatSafety{flex:none}
+#chatSafety:empty{display:none}
+#ovChat .chat-safety{margin:0;border:0;border-bottom:1px solid #f2d492;border-radius:0;
+  padding:7px 12px;font-size:12px;align-items:center;line-height:1.4}
+.safety-x{margin-left:auto;flex:none;background:none;border:0;color:var(--warn);
+  font-weight:800;width:28px;height:28px;padding:0}
+/* rating: patli strip, chat ki jagah nahi khati */
+#chatRating{flex:none}
+#chatRating:empty{display:none}
+#ovChat .chat-rate{margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;
+  background:var(--card);padding:5px 14px;gap:10px;flex-wrap:nowrap;min-height:42px}
+#ovChat .chat-rate b{font-size:13px;white-space:nowrap}
+#ovChat .chat-rate small{font-size:12px;color:var(--muted);font-weight:700}
+#ovChat .chat-rate .stars{margin:0 0 0 auto;gap:1px}
+#ovChat .chat-rate .stars button{width:31px;height:31px;font-size:17px;border:0;background:none}
+#ovChat .chat-rate .stars button.on{background:none}
+/* messages: poori bachi hui screen, scroll sirf yahin */
+#ovChat .chat-box{flex:1;min-height:0;max-height:none;border:0;border-radius:0;
+  background:transparent;padding:14px 12px 8px;overflow-y:auto;overflow-x:hidden}
+#ovChat .msg{max-width:78%;background:var(--card);border-radius:12px;border-bottom-left-radius:4px;
+  padding:8px 10px 6px;font-size:15px;box-shadow:0 1px 2px rgba(28,18,51,.10)}
+#ovChat .msg.me{background:var(--grad);border-radius:12px;border-bottom-right-radius:4px}
+#ovChat .msg .m-time{font-size:10px;margin-top:2px}
+#ovChat .chat-day{background:var(--card);box-shadow:0 1px 3px rgba(28,18,51,.10)}
+/* proof + report: chhote, ek line, text kata nahi */
+#ovChat .chat-tools{flex:none;margin:0;padding:6px 10px 2px;gap:8px;flex-wrap:nowrap;align-items:center}
+#ovChat .chat-tools:has(.status-banner){flex-wrap:wrap}
+#ovChat .chat-tools button{min-height:36px;padding:7px 13px;font-size:12.5px;white-space:nowrap;flex:none}
+#ovChat .chat-tools .proof-btn{flex:none;padding:8px 14px;font-size:13px;min-height:38px}
+#ovChat .chat-tools .proof-btn span{font-size:13px;font-weight:800;opacity:1;white-space:nowrap}
+#ovChat .chat-tools .report-btn{margin-left:auto;background:var(--card)}
+#proofPanel{flex:none;padding:0 10px}
+#proofPanel:empty{display:none;padding:0}
+#ovChat .voice-rec{flex:none;margin:6px 10px}
+/* neeche gol input + gol mic/send, chipka hua */
+#ovChat .chat-send{flex:none;margin:6px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:none;border:0;padding:0;gap:8px}
+#ovChat .chat-send:focus-within{background:none}
+#ovChat .chat-send input{background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:12px 16px;min-height:50px;box-shadow:0 2px 10px rgba(76,29,149,.08)}
+#ovChat .chat-send input:focus{border:1px solid var(--violet2)}
+#ovChat .chat-mic-btn{width:50px;height:50px;background:var(--card);border:1px solid var(--line);
+  box-shadow:0 2px 10px rgba(76,29,149,.08)}
+#ovChat .chat-send-btn{width:50px;height:50px}
+/* chat list: WhatsApp jaisi saaf, side se kuch kata nahi */
+#ovChat .chat-list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+  display:block;padding:4px 0;background:var(--card)}
+.chat-list-note{color:var(--muted);font-size:12.5px;font-weight:600;margin:0;
+  padding:10px 16px 4px;overflow-wrap:break-word}
+#ovChat .chat-item{width:100%;max-width:100%;min-width:0;background:none;border:0;
+  border-bottom:1px solid var(--line);border-radius:0;padding:11px 16px;gap:13px}
+#ovChat .chat-item:hover{box-shadow:none;background:var(--bg)}
+#ovChat .chat-item .ci-main{flex:1;min-width:0}
+#ovChat .chat-item small{margin-top:2px}
+#ovChat .chat-list .empty{margin:18px 16px}
+#ovChat .chat-list .status-banner{margin:12px 16px}
+#ovChat .chat-list .vcall-incoming{margin:10px 16px}

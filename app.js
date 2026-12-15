@@ -950,6 +950,7 @@ function setActiveNav(name){
 function showScreen(id){
   ["ovDetail","ovLogin","ovSell","ovChat","ovAdmin"].forEach(function(x){$(x).classList.toggle("open",x===id)});
   document.body.classList.toggle("screen-open",!!id);
+  document.body.classList.toggle("chat-open",id==="ovChat");
   if(id)window.scrollTo(0,0);
 }
 function goHome(){
@@ -3381,15 +3382,15 @@ function renderChatTools(chat){
   var box=$("chatTools");if(!box)return;
   var cam='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>';
   var flag='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>';
-  var reportBtn='<button type="button" class="report-btn" onclick="askChatReport()" title="Report this chat to the admin">'+flag+'Report chat</button>';
+  var reportBtn='<button type="button" class="report-btn" onclick="askChatReport()" title="Report this chat to the admin" aria-label="Report chat">'+flag+'<span>Report</span></button>';
   if(myAccountBlock()){
     box.innerHTML='<div style="flex:1;min-width:200px">'+statusBannerHTML()+'</div>'+reportBtn;
   }else if(chatRole(chat)==="seller"){
     box.innerHTML='<button class="proof-btn" id="proofBtn" onclick="openProofRecorder()">'+cam
-      +'Send Live Video Proof <span>5–10 sec · live camera</span></button>'+reportBtn;
+      +'<span>Send Live Video Proof</span></button>'+reportBtn;
   }else{
     box.innerHTML='<button class="proof-btn" id="proofBtn" onclick="requestVideoProof(this)">'+cam
-      +'Request Video Proof <span>seller records it live</span></button>'+reportBtn;
+      +'<span>Request Video Proof</span></button>'+reportBtn;
   }
   applyChatBlockUI();
 }
@@ -3753,8 +3754,11 @@ function listenChats(){
 function setChatMode(listMode){
   if(listMode){closeProofRecorder();if(typeof cancelVoiceRecord==="function")cancelVoiceRecord(true);
     if(typeof stopVoicePlayback==="function")stopVoicePlayback()}
+  document.body.classList.toggle("chat-single",!listMode);
+  document.body.classList.toggle("chat-listmode",listMode);
   $("chatList").classList.toggle("hidden",!listMode);
   if($("chatHead"))$("chatHead").classList.toggle("hidden",listMode);
+  if($("chatSafety"))$("chatSafety").classList.toggle("hidden",listMode);
   if($("chatRating"))$("chatRating").classList.toggle("hidden",listMode);
   $("chatBox").classList.toggle("hidden",listMode);
   $("chatTools").classList.toggle("hidden",listMode);
@@ -3807,7 +3811,7 @@ function otherParticipant(chat){
 function renderChatList(){
   if(!state.user){$("chatList").innerHTML="";return}
   var mine=myChats();
-  var notifBanner=statusBannerHTML()+'<p style="color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 12px">Only chats where you are the buyer or the seller are shown here. To talk to a seller, open their ad and tap <b>Chat with seller</b>.</p>';
+  var notifBanner=statusBannerHTML()+'<p class="chat-list-note">Only your own chats are shown here.</p>';
   if(notifSupported()&&Notification.permission==="default")
     notifBanner+='<div class="vcall-incoming" style="background:var(--soft);border-color:var(--line)"><span><b>Want new message alerts?</b><small>Turn on notifications — alerts arrive even when the website is in a background tab. Not when it is fully closed.</small></span><span class="acts"><button class="btn primary" style="min-height:42px" onclick="enableNotifications(this)">Turn on notifications</button></span></div>';
   else if(notifSupported()&&Notification.permission==="denied")
@@ -3824,12 +3828,12 @@ function renderChatList(){
     ensureProfile(other.uid,{photoURL:photos[other.uid]||"",name:other.name});
     var latest=state.sellerProfiles[other.uid]||{};
     return '<button class="chat-item" onclick="openChatById('+jsArg(chat.id)+')">'
-     +avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:48px;height:48px;font-size:18px")
+     +avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:52px;height:52px;font-size:19px")
      +'<span class="ci-main"><span class="ci-top"><b>'+esc(other.name)+'</b>'
      +'<span class="ci-time">'+esc(fmtChatListTime(chat.updatedAt))+'</span></span>'
      +'<small class="ci-ad">'+esc(chat.adTitle||"Trust Sell ad")+(chat.adPrice?' · '+rs(chat.adPrice):'')+'</small>'
      +'<small class="ci-last">'+esc(chat.lastMessage||"Start chatting")+'</small></span>'
-     +'<span style="color:var(--muted);font-weight:800;flex:none">›</span></button>';
+     +'</button>';
   }).join("");
 }
 function openChatById(chatId){navigate("#/chat/"+encodeURIComponent(chatId))}
@@ -3879,9 +3883,7 @@ function renderChatRating(chat){
   if(mine==="loading")right='<small>Checking your rating…</small>';
   else if(mine>0)right=starsHTML(chat.sellerUid,chat.adId,mine,true);
   else right=starsHTML(chat.sellerUid,chat.adId,0,false);
-  box.innerHTML='<div class="chat-rate">'+avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:42px;height:42px;font-size:16px")
-    +'<span><b>'+(mine>0?"You rated the seller "+mine+" stars ✓":"Deal done? Rate the seller")+'</b>'
-    +'<small>Trust Score is built only from buyer star ratings.</small></span>'+right+'</div>';
+  box.innerHTML='<div class="chat-rate"><b>'+(mine>0?"You rated "+mine+" stars ✓":"Rate seller")+'</b>'+right+'</div>';
 }
 function fmtChatTime(v){
   if(!v)return "";
@@ -3910,27 +3912,35 @@ function msgTimeHTML(m,pending){
   var t=fmtChatTime(m.createdAt);
   return t?'<span class="m-time">'+esc(t)+'</span>':"";
 }
+function dismissChatSafety(){
+  try{localStorage.setItem("trustsellSafetyDismissed","1")}catch(e){}
+  var s=$("chatSafety");if(s)s.innerHTML="";
+}
 function renderChatHead(chat,ad,other){
   var box=$("chatHead");if(!box)return;
   var photos=chat.participantPhotos||{};
   ensureProfile(other.uid,{photoURL:photos[other.uid]||"",name:other.name});
   var latest=state.sellerProfiles[other.uid]||{};
   var role=chatRole(chat)==="seller"?"Buyer":"Seller";
-  var adHTML="";
+  var sub=chat.adTitle?esc(chat.adTitle)+(chat.adPrice?" · "+rs(chat.adPrice):""):role;
+  var thumb="";
   if(chat.adId){
     var img=ad?ad.img:"img/property.svg";
-    adHTML='<button type="button" class="chat-ad" onclick="openAd('+jsArg(chat.adId)+')" title="View this ad">'
-      +'<img src="'+esc(img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
-      +'<span style="min-width:0"><span class="ca-t">'+esc(chat.adTitle||"Trust Sell ad")+'</span>'
-      +(chat.adPrice?'<span class="ca-p">'+rs(chat.adPrice)+'</span>':"")
-      +'</span></button>';
+    thumb='<button type="button" class="wa-ad-thumb" onclick="openAd('+jsArg(chat.adId)+')" title="View this ad" aria-label="View this ad">'
+      +'<img src="'+esc(img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}"></button>';
   }
-  box.innerHTML='<div class="chat-head">'
-    +avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:48px;height:48px;font-size:18px")
-    +'<span class="ch-who"><b>'+esc(latest.name||other.name)+' '+verifiedBadge(15)+'</b>'
-    +'<small>'+role+' · Face-to-face deal · Safe Deal coming soon</small></span>'
-    +adHTML+'</div>'
-    +'<div class="chat-safety"><span aria-hidden="true">⚠</span><span>Never send advance payment. Meet in a public place, check the item, then pay the seller directly.</span></div>';
+  box.innerHTML='<div class="wa-who">'
+    +avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:40px;height:40px;font-size:16px")
+    +'<span class="wa-who-t"><b>'+esc(latest.name||other.name)+' '+verifiedBadge(14)+'</b>'
+    +'<small>'+sub+'</small></span></div>'+thumb;
+  var safety=$("chatSafety");
+  if(safety){
+    var dismissed=false;
+    try{dismissed=localStorage.getItem("trustsellSafetyDismissed")==="1"}catch(e){}
+    safety.innerHTML=dismissed?""
+      :'<div class="chat-safety"><span aria-hidden="true">⚠</span><span>Never send advance payment — meet in public, check the item, then pay.</span>'
+      +'<button type="button" class="safety-x" onclick="dismissChatSafety()" aria-label="Hide safety message">✕</button></div>';
+  }
 }
 function renderChatMessages(){
   var box=$("chatBox");if(!box||!state.currentChat)return;
