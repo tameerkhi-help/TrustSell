@@ -82,7 +82,7 @@ var PAGES={
 var REAL_ADS=[],REAL_SHOPS=[];
 var state={cat:"all",q:"",sort:"near",city:"Karachi",lat:CITIES.Karachi[0],lng:CITIES.Karachi[1],located:false,
   adsShown:12,adsLoaded:false,user:null,loginType:"personal",authMode:"create",pendingAction:null,pendingProfile:null,favs:{},
-  chatWith:null,chatAd:null,chatId:null,chatOtherUid:null,chats:[],chatsOwnerUid:"",chatsLoaded:false,unsubMessages:null,unsubChats:null,
+  chatWith:null,chatAd:null,chatId:null,chatOtherUid:null,chats:[],chatsOwnerUid:"",chatsLoaded:false,unsubMessages:null,unsubChats:null,pendingMsgs:[],publishBusy:false,nameBusy:false,
   photoURL:"",videoURL:"",photoFile:null,videoFile:null,photoSource:"",videoSource:"",videoDuration:0,videoBusy:false,shopPin:null,fbReady:false,fbListeners:false,
   pendingProfilePhotoFile:null,pendingProfilePhotoURL:"",photoBusy:false,unsubProfile:null,authResolved:false,currentChat:null,sellerProfiles:{},myRatings:{},priceAlerts:{},unsubPriceAlerts:null,chatSeen:{},chatsFirstLoad:true};
 var firebaseConfig={
@@ -263,9 +263,12 @@ function ensureProfile(uid,fallback){
     }else state.sellerProfiles[uid]={ratingSum:fallback.ratingSum||0,ratingCount:fallback.ratingCount||0,
       photoURL:fallback.photoURL||"",name:fallback.name||"",status:""};
     scheduleRenderAds();renderShops();
-    if(currentRoute().name==="ad")showAd(currentRoute().param,true);
+    if(currentRoute().name==="ad"){
+      var shown=ADS.filter(function(a){return String(a.id)===String(currentRoute().param)})[0];
+      if(shown&&shown.sellerUid===uid)showAd(currentRoute().param,true)}
     if(currentRoute().name==="chats")renderChatList();
-    if(currentRoute().name==="chat"&&state.currentChat)renderChatRating(state.currentChat);
+    if(currentRoute().name==="chat"&&state.currentChat){renderChatRating(state.currentChat);
+      renderChatHead(state.currentChat,state.chatAd,otherParticipant(state.currentChat))}
   }).catch(function(){delete state.sellerProfiles[uid]});
 }
 var renderAdsTimer=null;
@@ -280,8 +283,11 @@ function fetchSellerProfiles(){
 }
 function listenRealAds(){
   fbDb.collection("ads").orderBy("createdAt","desc").limit(30).onSnapshot(function(snap){
+    var firstLoad=!state.adsLoaded;
     REAL_ADS=[];snap.forEach(function(doc){REAL_ADS.push(mapRealAd(doc))});
-    state.adsLoaded=true;syncAds();renderCats();renderAds();renderShops();fetchSellerProfiles();maybeShowRoutedAd();checkPriceDrops();
+    state.adsLoaded=true;syncAds();renderCats();
+    if(firstLoad)renderAds();else scheduleRenderAds();
+    renderShops();fetchSellerProfiles();maybeShowRoutedAd();checkPriceDrops();
     setFbStatus("");
   },function(err){state.adsLoaded=true;renderAds();setFbStatus(fbErrorMessage(err,"firestore"),"err")});
 }
@@ -513,7 +519,7 @@ function renderAds(){
   $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?"nearest first, with distance":state.sort==="low"?"lowest price first":state.sort==="trust"?"highest Trust Score first":"newest first"):"The nearest seller is always on top.";
   var bar=$("activeSearch");
   if(state.q||state.cat!=="all"){bar.className="active-search on";
-    bar.innerHTML='<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+(state.q&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+' — '+list.length+' ads found</span><button onclick="clearSearch()">✕ Sab ads dikhayen</button>';
+    bar.innerHTML='<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+(state.q&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+' — '+list.length+' ads found</span><button onclick="clearSearch()">✕ Show all ads</button>';
   }else{bar.className="active-search";bar.innerHTML=""}
   if(!list.length&&!state.adsLoaded&&!state.q&&state.cat==="all"){
     var sk="";for(var si=0;si<8;si++)sk+='<div class="ad skel" aria-hidden="true"><div class="ph skel-ph"></div><div class="bd"><div class="skel-line w40"></div><div class="skel-line w85"></div><div class="skel-line w60"></div></div></div>';
@@ -528,7 +534,7 @@ function renderAds(){
     var deal=ad.market&&ad.price<ad.market?Math.round((1-ad.price/ad.market)*100):0;
     var dropped=ad.prevPrice&&ad.price<ad.prevPrice;
     var topBadges=(photoTagHTML(ad)?1:0)+(dropped?1:0);
-    return '<article class="ad" onclick="openAd('+jsArg(ad.id)+')" role="button" tabindex="0" aria-label="'+esc(ad.title)+'"'
+    return '<article class="ad" onclick="openAd('+jsArg(ad.id)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openAd('+jsArg(ad.id)+')}" role="button" tabindex="0" aria-label="'+esc(ad.title)+'"'
     +(ad.videoURL?' onmouseenter="previewCardVideo(this,true)" onmouseleave="previewCardVideo(this,false)" onfocus="previewCardVideo(this,true)" onblur="previewCardVideo(this,false)"':"")+'>'
     +'<div class="ph"><img src="'+esc(ad.img)+'" alt="'+esc(ad.title)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
     +(ad.videoURL?'<video class="card-video" muted loop playsinline preload="none" poster="'+esc(ad.img)+'" data-src="'+esc(ad.videoURL)+'" aria-hidden="true"></video>':"")
@@ -539,7 +545,7 @@ function renderAds(){
         ?'<span class="badge live-video-tag"><i></i>LIVE VIDEO'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'
         :'<span class="badge video-tag">▶ Video'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'):"")
     +'<span class="badge dist-tag">'+fmtDist(adDist(ad))+'</span>'
-    +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="Save ad" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+')"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button></div>'
+    +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button></div>'
     +'<div class="bd"><div class="price">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div>'
     +'<h3>'+esc(ad.title)+'</h3>'
     +'<div class="meta">'+pinSvg()+' '+esc(locLabel(ad))+' · <span class="dist">'+fmtDist(adDist(ad))+'</span></div>'
@@ -548,7 +554,7 @@ function renderAds(){
     +'</div></article>';
   }).join("")
   +(list.length>state.adsShown
-    ?'<div style="grid-column:1/-1;text-align:center;padding:8px 0 2px"><button class="btn ghost-violet" style="padding:13px 28px" onclick="showMoreAds()">Aur ads dikhayen ('+(list.length-state.adsShown)+' baaki)</button></div>'
+    ?'<div style="grid-column:1/-1;text-align:center;padding:8px 0 2px"><button class="btn ghost-violet" style="padding:13px 28px" onclick="showMoreAds()">Show more ads ('+(list.length-state.adsShown)+' more)</button></div>'
     :"");
   observeCardVideos();
 }
@@ -560,7 +566,13 @@ function sellerRowHTML(ad){
     :'<span class="trust-mini"><b class="new-seller">New seller</b><small>NO RATINGS YET</small></span>';
   return '<div class="seller-row">'+avatarHTML(t.name,t.photoURL)+'<span class="nm" title="'+esc(t.name)+'">'+esc(t.name)+' '+verifiedBadge(14)+'</span>'+right+'</div>';
 }
-function toggleFav(id){state.favs[id]=!state.favs[id];renderAds();toast(state.favs[id]?"Saved to your favourites":"Removed from favourites")}
+function saveFavs(){try{localStorage.setItem("ts-favs",JSON.stringify(state.favs))}catch(e){}}
+function loadFavs(){try{var f=JSON.parse(localStorage.getItem("ts-favs")||"{}");if(f&&typeof f==="object")state.favs=f}catch(e){}}
+function toggleFav(id,btn){state.favs[id]=!state.favs[id];saveFavs();
+  if(btn){btn.classList.toggle("on",!!state.favs[id]);
+    var svg=btn.querySelector("svg");if(svg)svg.setAttribute("fill",state.favs[id]?"currentColor":"none");
+    btn.setAttribute("aria-label",state.favs[id]?"Remove from favourites":"Save ad")}
+  toast(state.favs[id]?"Saved to your favourites":"Removed from favourites")}
 /* Card par mouse/focus le jane se seller ki video wahin chalti hai (muted
    preview). Video tab hi load hoti hai jab zaroorat ho — page slow nahi hota.
    Phone par card tap karne se ad khulta hai, picture ke neeche video hai. */
@@ -984,6 +996,7 @@ function closeOv(id){
 }
 document.addEventListener("keydown",function(e){
   if(e.key!=="Escape")return;
+  hideSuggest();
   if($("deleteConfirm").classList.contains("open")){closeDeleteConfirm();return}
   if($("reportConfirm").classList.contains("open")){closeReportConfirm();return}
   if($("priceEdit").classList.contains("open")){closePriceEdit();return}
@@ -1015,7 +1028,7 @@ function showAd(id,force){
   var ad=ADS.filter(function(a){return String(a.id)===String(id)})[0];
   showScreen("ovDetail");setActiveNav("");
   if(!ad){state.shownAdId="";$("dTitle").textContent="Ad";
-    $("detailBody").innerHTML='<div class="empty"><b>Loading ad…</b>Please wait a moment on a slow connection. If the ad does not appear, the seller may have removed it.<br><br><button class="btn primary" onclick="goHome()">Home par jayen</button></div>';
+    $("detailBody").innerHTML='<div class="empty"><b>Loading ad…</b>Please wait a moment on a slow connection. If the ad does not appear, the seller may have removed it.<br><br><button class="btn primary" onclick="goHome()">Go to home</button></div>';
     return}
   state.shownAdId=String(id);
   if(sellerBlocked(ad.sellerUid)&&!isAdmin()&&!(state.user&&ad.sellerUid===state.user.uid)){
@@ -1086,7 +1099,7 @@ function ratingBoxHTML(ad){
       +'<button class="btn ghost-violet" style="margin-top:11px" onclick="state.pendingAction={type:\'ad\',adId:'+jsArg(ad.id)+'};openLogin(\'personal\',\'login\')">Log in to rate</button></div>';
   var mine=state.myRatings[ad.sellerUid+"_"+ad.id];
   if(mine==="loading")return '<div class="rate-box"><b>Deal done?</b><small>Checking your rating…</small></div>';
-  if(mine>0)return '<div class="rate-box"><b>You rated '+mine+' stars ✓</b><small>Thank you — the seller Trust Score has been updated with your rating.</small>'+starsHTML(ad.sellerUid,ad.id,mine,true)+'</div>';
+  if(mine>0)return '<div class="rate-box"><b>You rated '+mine+' stars ✓</b><small>Thank you — the seller Trust Score is updated with your rating.</small>'+starsHTML(ad.sellerUid,ad.id,mine,true)+'</div>';
   return '<div class="rate-box"><b>Deal done? Rate the seller</b><small>Choose 1 to 5 stars. Trust Score is built and grows only from buyer ratings like this.</small>'
     +starsHTML(ad.sellerUid,ad.id,0,false)+'</div>';
 }
@@ -1113,7 +1126,16 @@ async function rateSeller(sellerUid,adId,stars,btn){
   if(sellerUid===state.user.uid){toast("You cannot rate yourself");return}
   var key=sellerUid+"_"+adId;
   if(state.myRatings[key]>0){toast("You have already rated this ad");return}
-  if(btn){var wrap=btn.parentNode;if(wrap){var bs=wrap.querySelectorAll("button");for(var i=0;i<bs.length;i++)bs[i].disabled=true}}
+  /* Foran response: star usi lamhe rang badle, save peeche hota rahe.
+     Pehle poora Firestore save (4 round-trip) khatam honay tak screen par
+     kuch nahi badalta tha, is liye click der se kaam karta lagta tha. */
+  state.myRatings[key]=stars;
+  if(btn){var wrap=btn.parentNode;if(wrap){var bs=wrap.querySelectorAll("button");
+    for(var i=0;i<bs.length;i++){bs[i].disabled=true;bs[i].classList.toggle("on",i<stars)}
+    var box=wrap.parentNode;if(box){var head=box.querySelector("b");
+      if(head)head.textContent="You rated "+stars+" stars ✓";
+      var sub=box.querySelector("small");if(sub)sub.textContent="Saving your rating…"}}}
+  if(currentRoute().name==="chat"&&state.currentChat)renderChatRating(state.currentChat);
   try{
     await ensureFirebase();
     var ratingRef=fbDb.collection("ratings").doc(sellerUid+"_"+state.user.uid+"_"+adId);
@@ -1141,6 +1163,7 @@ async function rateSeller(sellerUid,adId,stars,btn){
     toast("Rating received ✓ Seller Trust Score is now "+trustFromRatings(totals.sum,totals.count)+"/100");
     renderAds();renderShops();refreshRatingUI(adId);
   }catch(err){
+    state.myRatings[key]=0; /* save fail: star wapas khaali, dobara try ho sake */
     var message=fbErrorMessage(err,"firestore");setFbStatus(message,"err");toast("Rating was not saved: "+message);
     refreshRatingUI(adId);
   }
@@ -2408,7 +2431,7 @@ function clearMyChats(){
   if(state.unsubChats){state.unsubChats();state.unsubChats=null}
   if(state.unsubMessages){state.unsubMessages();state.unsubMessages=null}
   state.chats=[];state.chatsOwnerUid="";state.chatsLoaded=false;
-  state.currentChat=null;state.chatId=null;state.chatWith=null;
+  state.currentChat=null;state.chatId=null;state.chatWith=null;state.pendingMsgs=[];
   state.chatAd=null;state.chatOtherUid=null;state.chatSeen={};state.currentMessages=[];
 }
 function applyUser(profile){
@@ -2686,6 +2709,16 @@ function renderProfile(){
    +'<input type="file" id="profilePhotoInput" accept="image/*" hidden onchange="changeProfilePhoto(this)">'
    +(u.photoURL?'<button class="btn" style="width:100%;padding:11px;margin-top:9px" onclick="removeProfilePhoto()">Remove picture</button>':"")
    +'<small style="display:block;color:var(--muted);text-align:center;margin-top:8px">A picture is optional — without one, the first letter of your name shows in the round avatar.</small>'
+   +'<button type="button" class="btn ghost-violet" style="width:100%;padding:13px;margin-top:12px" '
+   +((state.nameBusy||(block&&block.status!=="suspended"))?"disabled":"")
+   +' onclick="toggleNameEdit()">'+(u.type==="shop"?"Edit shop name":"Edit name")+'</button>'
+   +'<div id="nameEditBox" class="name-edit hidden">'
+   +'<label class="f" for="nameEditInput">'+(u.type==="shop"?"Shop name":"Your name")+'</label>'
+   +'<input class="inp" id="nameEditInput" maxlength="60" autocomplete="name" value="'+esc(u.name)+'" onkeydown="if(event.key===\'Enter\'){event.preventDefault();saveNameEdit()}">'
+   +'<div class="form-error" id="nameEditError" role="alert"></div>'
+   +'<div class="ne-acts"><button type="button" class="btn" onclick="toggleNameEdit(true)">Cancel</button>'
+   +'<button type="button" class="btn primary" id="nameSaveBtn" onclick="saveNameEdit()">Save name</button></div>'
+   +'<small style="display:block;color:var(--muted);margin-top:9px;line-height:1.55">The new name will show on your profile, your ads'+(u.type==="shop"?", your shop page":"")+' and in chats.</small></div>'
    +(u.type==="shop"?'<div class="kv"><span>Shop address</span><b>'+esc(u.addr)+'</b></div><div class="kv"><span>Timing</span><b>'+esc(u.timing)+'</b></div>'
      +(u.pin?'<div class="kv"><span>Shop location</span><b><a target="_blank" rel="noopener" href="'+mapsLink(u.pin.lat,u.pin.lng,u.name)+'">Saved pin on Google Maps</a></b></div>':""):"")
    +'<h3 style="margin:20px 0 8px">My ads ('+myAds.length+')</h3>'
@@ -2708,6 +2741,60 @@ function renderProfile(){
    +'<button class="btn" style="width:100%;padding:13px;margin-top:10px" onclick="logout()">Log out</button>';
   if(["login","signup"].indexOf(currentRoute().name)>=0)replaceHash("#/profile");
   showScreen("ovLogin");setActiveNav("profile");
+}
+function toggleNameEdit(close){
+  var box=$("nameEditBox");if(!box)return;
+  var open=close?false:box.classList.contains("hidden");
+  box.classList.toggle("hidden",!open);
+  if(open){showFormError("nameEditError","");
+    var inp=$("nameEditInput");if(inp){inp.value=state.user?state.user.name:"";
+      setTimeout(function(){inp.focus();inp.select()},60)}}
+}
+async function saveNameEdit(){
+  if(!state.user||state.nameBusy)return;
+  var block=myAccountBlock();
+  if(block&&block.status!=="suspended"){toast(accountBlockText(block,"change your profile"));return}
+  var inp=$("nameEditInput"),name=inp?inp.value.trim():"";
+  if(name.length<2){showFormError("nameEditError","Write your full name (at least 2 characters).");if(inp)inp.focus();return}
+  if(name===state.user.name){toggleNameEdit(true);toast("That is already your name");return}
+  var old=state.user.name,uid=state.user.uid;
+  state.nameBusy=true;
+  var btn=$("nameSaveBtn");if(btn){btn.disabled=true;btn.textContent="Saving…"}
+  /* Foran har jagah naya naam dikhao, save peeche confirm hoga */
+  state.user.name=name;
+  if(state.sellerProfiles[uid])state.sellerProfiles[uid].name=name;
+  $("sellerBtn").textContent=(name.split(" ")[0]+" \u2713");
+  renderHeaderAvatar();renderAds();renderShops();
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    /* Wahi profile save wala rasta jo picture ke liye chalta hai:
+       profiles/{uid} merge write (shop ho to shops/{uid} bhi). */
+    await saveProfileToFirebase(state.user);
+    var doc=await withTimeout(fbDb.collection("profiles").doc(uid).get(),"firestore");
+    if(!doc.exists||(doc.data()||{}).name!==name){
+      var ve=new Error("Name save could not be confirmed");ve.code="trustsell/name-verify";throw ve}
+    state.nameBusy=false;
+    state.photoSyncKey="";syncMyPhotoToAds(); /* ads par sellerName bhi update */
+    try{var myC=myChats();if(myC.length){var batch=fbDb.batch();
+      myC.forEach(function(c){var names=c.participantNames||{};names[uid]=name;
+        batch.set(fbDb.collection("chats").doc(c.id),{participantNames:names},{merge:true})});
+      await batch.commit()}}catch(ignore){}
+    toast("Name saved \u2713 It now shows on your profile and ads");
+    renderProfile();
+  }catch(err){
+    state.nameBusy=false;state.user.name=old;
+    if(state.sellerProfiles[uid])state.sellerProfiles[uid].name=old;
+    $("sellerBtn").textContent=((old||"Account").split(" ")[0]+" \u2713");
+    renderHeaderAvatar();renderAds();renderShops();
+    var message=fbErrorMessage(err,"firestore");
+    if(err&&err.code==="trustsell/name-verify")
+      message="The name could not be confirmed as saved. Check your internet and try again.";
+    setFbStatus(message,"err");
+    renderProfile();
+    toggleNameEdit();showFormError("nameEditError","Name was not saved: "+message);
+    var inp2=$("nameEditInput");if(inp2)inp2.value=name;
+    toast("Name was not saved \u2014 the reason is shown in your profile");
+  }
 }
 async function saveProfilePhotoFile(f){
   if(!state.user||state.photoBusy)return;
@@ -3139,11 +3226,16 @@ var CAT_IMG={mobiles:"img/mobiles.svg",cars:"img/cars.svg",bikes:"img/bikes.svg"
  books:"img/jobs.svg",business:"img/property.svg",watches:"img/watches.svg"};
 async function publishAd(e){
   e.preventDefault();
+  if(state.publishBusy)return false;
   if(!state.user){openSell();return false}
+  var priceVal=Math.round(Number($("sPrice").value));
+  if(!priceVal||priceVal<1){showFormError("sellError","Enter a valid price, e.g. 45000.");$("sPrice").focus();return false}
+  if($("sTitle").value.trim().length<4){showFormError("sellError","Write a clear ad title (at least 4 characters).");$("sTitle").focus();return false}
   if(guardAccount("post ads")){showFormError("sellError",accountBlockText(myAccountBlock(),"post ads"));return false}
   if(state.videoBusy){toast("Video is still processing — tap Publish when it finishes");return false}
   try{await ensureFirebase()}
   catch(loadErr){showFormError("sellError","Firebase SDK did not load — check your internet. Reason: "+((loadErr&&loadErr.message)||loadErr));return false}
+  state.publishBusy=true;
   var btn=$("publishBtn");btn.disabled=true;btn.textContent="Compressing picture…";
   showFormError("sellError","");
   try{
@@ -3167,7 +3259,7 @@ async function publishAd(e){
     var tags=($("sTags").value.match(/#?[A-Za-z0-9]+/g)||[]).map(function(t){return t.replace(/^#/,"")}).slice(0,8);
     if(!tags.length)tags=[catById(cat).name.replace(/[^A-Za-z0-9]/g,""),city];
     await fbDb.collection("ads").add({
-      cat:cat,title:$("sTitle").value.trim(),price:Number($("sPrice").value),
+      cat:cat,title:$("sTitle").value.trim(),price:priceVal,
       area:$("sArea").value.trim(),city:city,lat:lat,lng:lng,
       photoURL:photoURL,photoSource:(photoURL?(state.photoSource||"upload"):""),livePhoto:!!(photoURL&&state.photoSource==="live"),videoURL:videoURL,videoSource:(videoURL?(state.videoSource||"upload"):""),videoDuration:(videoURL?Math.round(state.videoDuration||0):0),cond:$("sCond").value,desc:$("sDesc").value.trim(),tags:tags,
       sellerUid:state.user.uid,sellerName:state.user.name,sellerMobile:state.user.mobile||"",sellerPhotoURL:state.user.photoURL||"",
@@ -3186,6 +3278,7 @@ async function publishAd(e){
     var message=fbErrorMessage(err,service);
     showFormError("sellError",message);setFbStatus(message,"err");
   }finally{
+    state.publishBusy=false;
     btn.disabled=false;btn.textContent="Publish free ad";
   }
   return false;
@@ -3288,7 +3381,7 @@ function renderChatTools(chat){
   var box=$("chatTools");if(!box)return;
   var cam='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>';
   var flag='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>';
-  var reportBtn='<button type="button" onclick="askChatReport()" title="Report this chat to the admin" style="color:var(--warn)">'+flag+'Report chat</button>';
+  var reportBtn='<button type="button" class="report-btn" onclick="askChatReport()" title="Report this chat to the admin">'+flag+'Report chat</button>';
   if(myAccountBlock()){
     box.innerHTML='<div style="flex:1;min-width:200px">'+statusBannerHTML()+'</div>'+reportBtn;
   }else if(chatRole(chat)==="seller"){
@@ -3661,6 +3754,8 @@ function setChatMode(listMode){
   if(listMode){closeProofRecorder();if(typeof cancelVoiceRecord==="function")cancelVoiceRecord(true);
     if(typeof stopVoicePlayback==="function")stopVoicePlayback()}
   $("chatList").classList.toggle("hidden",!listMode);
+  if($("chatHead"))$("chatHead").classList.toggle("hidden",listMode);
+  if($("chatRating"))$("chatRating").classList.toggle("hidden",listMode);
   $("chatBox").classList.toggle("hidden",listMode);
   $("chatTools").classList.toggle("hidden",listMode);
   $("chatForm").classList.toggle("hidden",listMode);
@@ -3676,9 +3771,9 @@ function showChatsScreen(){
     replaceHash("#/login");state.authMode="login";
     renderLogin();showScreen("ovLogin");setActiveNav("chats");return;
   }
-  state.currentChat=null;
+  state.currentChat=null;state.pendingMsgs=[];
   $("chatTitle").textContent="My Chats";
-  $("chatRating").innerHTML="";
+  $("chatRating").innerHTML="";if($("chatHead"))$("chatHead").innerHTML="";
   setChatMode(true);renderChatList();showScreen("ovChat");setActiveNav("chats");
 }
 function showChatRoute(chatId){
@@ -3693,7 +3788,7 @@ function showChatRoute(chatId){
     ||(state.currentChat&&state.currentChat.id===chatId&&isMyChat(state.currentChat)?state.currentChat:null);
   if(chat){openChatDoc(chat);return}
   $("chatTitle").textContent="Chat";
-  $("chatRating").innerHTML="";
+  $("chatRating").innerHTML="";if($("chatHead"))$("chatHead").innerHTML="";
   setChatMode(true);
   /* Chats load ho chuki hain aur ye un mein nahi: ye meri chat nahi hai.
      Messages seedha ID se kabhi nahi mangwaye jate. */
@@ -3729,10 +3824,12 @@ function renderChatList(){
     ensureProfile(other.uid,{photoURL:photos[other.uid]||"",name:other.name});
     var latest=state.sellerProfiles[other.uid]||{};
     return '<button class="chat-item" onclick="openChatById('+jsArg(chat.id)+')">'
-     +avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:46px;height:46px;font-size:18px")
-     +'<span style="flex:1;min-width:0"><b>'+esc(other.name)+'</b><small>'+esc(chat.adTitle||"Trust Sell ad")+'</small>'
-     +'<small>'+esc(chat.lastMessage||"Start chatting")+'</small></span>'
-     +'<span style="color:var(--muted);font-weight:800">›</span></button>';
+     +avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:48px;height:48px;font-size:18px")
+     +'<span class="ci-main"><span class="ci-top"><b>'+esc(other.name)+'</b>'
+     +'<span class="ci-time">'+esc(fmtChatListTime(chat.updatedAt))+'</span></span>'
+     +'<small class="ci-ad">'+esc(chat.adTitle||"Trust Sell ad")+(chat.adPrice?' · '+rs(chat.adPrice):'')+'</small>'
+     +'<small class="ci-last">'+esc(chat.lastMessage||"Start chatting")+'</small></span>'
+     +'<span style="color:var(--muted);font-weight:800;flex:none">›</span></button>';
   }).join("");
 }
 function openChatById(chatId){navigate("#/chat/"+encodeURIComponent(chatId))}
@@ -3786,10 +3883,111 @@ function renderChatRating(chat){
     +'<span><b>'+(mine>0?"You rated the seller "+mine+" stars ✓":"Deal done? Rate the seller")+'</b>'
     +'<small>Trust Score is built only from buyer star ratings.</small></span>'+right+'</div>';
 }
+function fmtChatTime(v){
+  if(!v)return "";
+  var d=new Date(tsMillis(v));
+  var h=d.getHours(),m=d.getMinutes(),ap=h>=12?"PM":"AM";
+  h=h%12;if(!h)h=12;
+  return h+":"+(m<10?"0":"")+m+" "+ap;
+}
+function fmtChatDay(v){
+  if(!v)return "";
+  var d=new Date(tsMillis(v)),now=new Date();
+  var day=function(x){return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime()};
+  var diff=Math.round((day(now)-day(d))/86400000);
+  if(diff===0)return "Today";
+  if(diff===1)return "Yesterday";
+  var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return d.getDate()+" "+months[d.getMonth()]+" "+d.getFullYear();
+}
+function fmtChatListTime(v){
+  if(!v)return "";
+  var day=fmtChatDay(v);
+  return day==="Today"?fmtChatTime(v):day;
+}
+function msgTimeHTML(m,pending){
+  if(pending)return '<span class="m-time">Sending…</span>';
+  var t=fmtChatTime(m.createdAt);
+  return t?'<span class="m-time">'+esc(t)+'</span>':"";
+}
+function renderChatHead(chat,ad,other){
+  var box=$("chatHead");if(!box)return;
+  var photos=chat.participantPhotos||{};
+  ensureProfile(other.uid,{photoURL:photos[other.uid]||"",name:other.name});
+  var latest=state.sellerProfiles[other.uid]||{};
+  var role=chatRole(chat)==="seller"?"Buyer":"Seller";
+  var adHTML="";
+  if(chat.adId){
+    var img=ad?ad.img:"img/property.svg";
+    adHTML='<button type="button" class="chat-ad" onclick="openAd('+jsArg(chat.adId)+')" title="View this ad">'
+      +'<img src="'+esc(img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+      +'<span style="min-width:0"><span class="ca-t">'+esc(chat.adTitle||"Trust Sell ad")+'</span>'
+      +(chat.adPrice?'<span class="ca-p">'+rs(chat.adPrice)+'</span>':"")
+      +'</span></button>';
+  }
+  box.innerHTML='<div class="chat-head">'
+    +avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:48px;height:48px;font-size:18px")
+    +'<span class="ch-who"><b>'+esc(latest.name||other.name)+' '+verifiedBadge(15)+'</b>'
+    +'<small>'+role+' · Face-to-face deal · Safe Deal coming soon</small></span>'
+    +adHTML+'</div>'
+    +'<div class="chat-safety"><span aria-hidden="true">⚠</span><span>Never send advance payment. Meet in a public place, check the item, then pay the seller directly.</span></div>';
+}
+function renderChatMessages(){
+  var box=$("chatBox");if(!box||!state.currentChat)return;
+  var chat=state.currentChat;
+  var msgs=state.currentMessages.slice();
+  var seenClient={};
+  msgs.forEach(function(m){if(m.clientId)seenClient[m.clientId]=1});
+  var pending=(state.pendingMsgs||[]).filter(function(m){return !seenClient[m.clientId]});
+  if(!msgs.length&&!pending.length){
+    box.innerHTML='<div class="chat-empty"><b>Assalam-o-Alaikum!</b>'
+      +'Write your first message to start the conversation.<br>'
+      +'Ask about the item, agree on a safe public meeting place, and check everything before paying.</div>';
+    return;
+  }
+  var html="",lastDay="";
+  function daySep(v){
+    var d=fmtChatDay(v);
+    if(d&&d!==lastDay){lastDay=d;html+='<div class="chat-day">'+esc(d)+'</div>'}
+  }
+  msgs.forEach(function(m){
+    var mine=m.senderUid===state.user.uid;
+    daySep(m.createdAt);
+    if(m.type==="proof-request"){
+      html+='<div class="msg'+(mine?' me':'')+'"><b>Video Proof Request</b><br>'
+        +esc(m.text||"Please send a live video proof of this item (5–10 seconds, recorded live).")
+        +(!mine&&chatRole(chat)==="seller"?'<br><small>Tap “Send Live Video Proof” below to record it live.</small>':"")
+        +msgTimeHTML(m)+'</div>';
+    }else if(m.type==="proof-video"&&/^data:video\//.test(m.videoURL||"")){
+      html+='<div class="msg proof'+(mine?' me':'')+'"><span class="proof-tag">● LIVE VIDEO PROOF</span>'
+        +(m.duration?' <small>'+esc(m.duration)+' sec</small>':"")
+        +'<video src="'+esc(m.videoURL)+'" controls playsinline preload="metadata"></video>'
+        +msgTimeHTML(m)+'</div>';
+    }else if(m.type==="voice"&&/^data:audio\//.test(m.voiceURL||"")){
+      html+='<div class="msg voice'+(mine?' me':'')+'"><div class="voice-msg">'
+        +'<button type="button" class="voice-play" aria-label="Play voice message" data-duration="'+esc(m.duration||0)+'" data-audio="'+esc(m.voiceURL)+'" onclick="playVoiceMessage(this)">▶</button>'
+        +'<span class="voice-bars" aria-hidden="true">'+voiceBarsHTML(m.id)+'</span>'
+        +'<span class="voice-dur">'+fmtVoiceDur(m.duration)+'</span></div>'
+        +'<small style="display:block;margin-top:5px;opacity:.75;font-weight:700">Voice message</small>'
+        +msgTimeHTML(m)+'</div>';
+    }else if(m.type==="videocall"){
+      html+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m)+'</div>';
+    }else if(m.type==="location"){
+      html+='<div class="msg'+(mine?' me':'')+'">📍 <b>'+esc(m.label||"Location")+'</b><br><a target="_blank" rel="noopener" href="'+mapsLink(m.lat,m.lng,m.label||"")+'">Open in Google Maps — get directions</a>'
+        +msgTimeHTML(m)+'</div>';
+    }else{
+      html+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m)+'</div>';
+    }
+  });
+  pending.forEach(function(m){
+    html+='<div class="msg me pending">'+esc(m.text||"")+msgTimeHTML(m,true)+'</div>';
+  });
+  box.innerHTML=html;box.scrollTop=box.scrollHeight;
+}
 function openChatDoc(chat,ad){
   if(!isMyChat(chat)){toast("Only the buyer and seller in a chat can open it");navigate("#/chats");return}
   if(typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
-  state.currentMessages=[];
+  state.currentMessages=[];state.pendingMsgs=[];
   var other=otherParticipant(chat);
   state.currentChat=chat;
   state.chatId=chat.id;state.chatWith=other.name;state.chatOtherUid=other.uid;
@@ -3806,11 +4004,9 @@ function openChatDoc(chat,ad){
   $("chatTitle").textContent=other.name;
   setChatMode(false);
   closeProofRecorder();
+  renderChatHead(chat,state.chatAd,other);
   renderChatTools(chat);
-  $("chatBox").innerHTML='<div class="msg">Chat with <b>'+esc(other.name)+'</b>'
-    +(chat.adTitle?' · <b>'+esc(chat.adTitle)+'</b>':'')
-    +(chat.adPrice?' · '+rs(chat.adPrice):'')
-    +'<br><small>Loading messages…</small></div>';
+  $("chatBox").innerHTML='<div class="chat-empty"><b>Loading messages…</b>One moment.</div>';
   showScreen("ovChat");setActiveNav("chats");
   renderChatRating(chat);
   loadMyRating(chat.sellerUid,chat.adId);
@@ -3819,35 +4015,9 @@ function openChatDoc(chat,ad){
   state.unsubMessages=fbDb.collection("chats").doc(chat.id).collection("messages")
    .orderBy("createdAt","asc").limit(100).onSnapshot(function(snap){
      if(!state.user||state.user.uid!==chatUid||state.chatId!==chat.id)return;
-     var html='<div class="msg">Chat with <b>'+esc(other.name)+'</b>'
-       +(chat.adTitle?' · <b>'+esc(chat.adTitle)+'</b>':'')+(chat.adPrice?' · '+rs(chat.adPrice):'')+'</div>';
-     if(snap.empty)html+='<div class="msg">Assalam-o-Alaikum! Write your first message to start the conversation.</div>';
      state.currentMessages=[];
-     snap.forEach(function(doc){var m=doc.data()||{};m.id=doc.id;state.currentMessages.push(m);
-       var mine=m.senderUid===state.user.uid;
-       if(m.type==="proof-request"){
-        html+='<div class="msg'+(mine?' me':'')+'"><b>Video Proof Request</b><br>'
-          +esc(m.text||"Please send a live video proof of this item (5–10 seconds, recorded live).")
-          +(!mine&&chatRole(chat)==="seller"?'<br><small>Tap “Send Live Video Proof” below to record it live.</small>':"")
-          +'</div>';
-      }else if(m.type==="proof-video"&&/^data:video\//.test(m.videoURL||"")){
-        html+='<div class="msg proof'+(mine?' me':'')+'"><span class="proof-tag">● LIVE VIDEO PROOF</span>'
-          +(m.duration?' <small>'+esc(m.duration)+' sec</small>':"")
-          +'<video src="'+esc(m.videoURL)+'" controls playsinline preload="metadata"></video></div>';
-      }else if(m.type==="voice"&&/^data:audio\//.test(m.voiceURL||"")){
-        html+='<div class="msg voice'+(mine?' me':'')+'"><div class="voice-msg">'
-          +'<button type="button" class="voice-play" aria-label="Play voice message" data-duration="'+esc(m.duration||0)+'" data-audio="'+esc(m.voiceURL)+'" onclick="playVoiceMessage(this)">▶</button>'
-          +'<span class="voice-bars" aria-hidden="true">'+voiceBarsHTML(m.id)+'</span>'
-          +'<span class="voice-dur">'+fmtVoiceDur(m.duration)+'</span></div>'
-          +'<small style="display:block;margin-top:5px;opacity:.75;font-weight:700">Voice message</small></div>';
-      }else if(m.type==="videocall"){
-        html+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+'</div>';
-      }else if(m.type==="location"){
-         html+='<div class="msg'+(mine?' me':'')+'">📍 <b>'+esc(m.label||"Location")+'</b><br><a target="_blank" rel="noopener" href="'+mapsLink(m.lat,m.lng,m.label||"")+'">Open in Google Maps — get directions</a></div>';
-       }else{
-         html+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+'</div>';
-       }});
-     $("chatBox").innerHTML=html;$("chatBox").scrollTop=$("chatBox").scrollHeight;
+     snap.forEach(function(doc){var m=doc.data()||{};m.id=doc.id;state.currentMessages.push(m)});
+     renderChatMessages();
    },function(err){
      var message=fbErrorMessage(err,"firestore");
      $("chatBox").innerHTML='<div class="form-error on">'+esc(message)+'</div>';setFbStatus(message,"err");
@@ -3869,16 +4039,29 @@ async function addChatMessage(data,lastMessage){
 }
 async function sendMsg(e){
   e.preventDefault();var input=$("chatInput"),v=input.value.trim();if(!v)return false;
-  input.value="";input.disabled=true;
-  try{await addChatMessage({type:"text",text:v},v)}
-  catch(err){input.value=v;var message=fbErrorMessage(err,"firestore");setFbStatus(message,"err");toast(message)}
-  finally{input.disabled=false;input.focus()}
+  if(guardAccount("send messages"))return false;
+  input.value="";
+  /* Message foran bubble mein dikhe, save peeche confirm hoga */
+  var clientId="c"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
+  state.pendingMsgs=state.pendingMsgs||[];
+  state.pendingMsgs.push({clientId:clientId,type:"text",text:v,senderUid:state.user?state.user.uid:""});
+  renderChatMessages();
+  try{
+    await addChatMessage({type:"text",text:v,clientId:clientId},v);
+    state.pendingMsgs=state.pendingMsgs.filter(function(m){return m.clientId!==clientId});
+    renderChatMessages();
+  }catch(err){
+    state.pendingMsgs=state.pendingMsgs.filter(function(m){return m.clientId!==clientId});
+    renderChatMessages();
+    input.value=v;var message=fbErrorMessage(err,"firestore");setFbStatus(message,"err");toast(message);
+  }
+  input.focus();
   return false;
 }
 /* ================= init ================= */
 $("year").textContent=new Date().getFullYear();
 $("sCat").innerHTML=CATS.filter(function(c){return c.id!=="all"}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("");
-renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();applyRoute();
+loadFavs();renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();applyRoute();
 /* Home pehle render ho chuka hai; Firebase foran background mein load hota
    hai (scripts head se preload bhi hote hain) taake yaad rakha hua login,
    profile aur ads bina intezar ke aa jayen. */
