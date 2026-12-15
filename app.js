@@ -2320,7 +2320,19 @@ function clearPendingProfilePhoto(){
 /* Picture browser mein compress karke Firestore document mein data URL save hoti hai.
    Is liye koi paid file-hosting/Blaze/card nahi chahiye — free Firestore hi kaafi hai. */
 var MAX_PHOTO_DATAURL=95*1024;   /* halki picture = ads list tez load hoti hai, scroll par rukti nahi */
-var MAX_VIDEO_BYTES=280*1024;     /* Firestore document ki 1MB limit ke andar rehne ke liye */
+/* Video quality: pehle 426px + 200kbps tha, is liye video proof bekaar
+   dhundli aati thi. Firestore document 1MB ka hai aur base64 video ko
+   ~33% bara kar deta hai, is liye asal video ~720KB tak ja sakti hai.
+   Chat proof sirf do bande load karte hain, is liye usay poora budget
+   (854px, 500kbps) milta hai. Ad video home par har visitor ke phone par
+   load hoti hai aur ad document mein picture bhi hoti hai, is liye us ka
+   budget thora kam (720px, 320kbps) hai — phir bhi pehle se 1.6 guna
+   bitrate aur dugni resolution. 10 second par bhi dono hadd ke andar
+   rehte hain, is liye dobara compress ka wait aam tor par nahi padta. */
+var MAX_VIDEO_BYTES=470*1024;        /* ad video: picture ke saath 1MB doc ke andar */
+var MAX_PROOF_VIDEO_BYTES=720*1024;  /* chat proof: base64 ~960KB chars, 1MB doc ke andar */
+var AD_VIDEO_MAX_DIM=720,PROOF_VIDEO_MAX_DIM=854;
+var AD_VIDEO_BPS=320000,PROOF_VIDEO_BPS=500000,VIDEO_AUDIO_BPS=32000;
 var MAX_AD_DOC_CHARS=950*1024;
 function loadImageBitmap(file){
   if(window.createImageBitmap){
@@ -2976,8 +2988,10 @@ function previewFile(input,kind,source){
 
 /* ================= live video: record + browser compress =================
    Phone ki asal video kai MB hoti hai, free Firestore document sirf 1MB ka hota hai.
-   Is liye video yahin browser mein chhoti (426px, kam bitrate) karke data URL
-   ke tor par ad document mein save hoti hai — koi paid setup/card nahi chahiye. */
+   Is liye video yahin browser mein 720px/320kbps (ad) ya 854px/500kbps
+   (chat proof) par record/compress karke data URL ke tor par save hoti
+   hai — koi paid setup/card nahi chahiye, aur quality pehle wale
+   426px/200kbps se kahin saaf hai. */
 var recStream=null,recRecorder=null,recChunks=[],recTimerInt=null,recStartAt=0,recRaf=null,recDiscard=false;
 function pickVideoMime(){
   if(typeof MediaRecorder==="undefined")return "";
@@ -3047,9 +3061,17 @@ function probeVideoDuration(blob){
   });
 }
 function evenDim(n){n=Math.max(2,Math.round(n));return n%2?n-1:n}
-/* Bari video ko canvas par 426px tak resize karke kam bitrate par dobara record
-   karte hain. Ye realtime hota hai, is liye 5–10 second lagte hain. */
-function compressVideoBlob(blob,duration,onProgress){
+/* Bari video ko canvas par resize karke budget ke hisab se bitrate par
+   dobara record karte hain. Chhoti video ko zyada bitrate milta hai
+   (5 second wali ~676kbps ad / ~1000kbps proof), 10 second wali ko
+   budget mein fit honay jitna. Ye realtime hota hai, is liye 5–10
+   second lagte hain — sirf tab chalta hai jab asal video budget se
+   bari ho. opts: {maxBytes,maxDim,maxBps} — na do to ad wali setting. */
+function compressVideoBlob(blob,duration,onProgress,opts){
+  opts=opts||{};
+  var maxBytes=opts.maxBytes||MAX_VIDEO_BYTES;
+  var maxDim=opts.maxDim||AD_VIDEO_MAX_DIM;
+  var maxBps=opts.maxBps||750000;
   return new Promise(function(resolve,reject){
     var mime=pickVideoMime();
     if(!mime||typeof HTMLCanvasElement==="undefined"||!document.createElement("canvas").captureStream){
@@ -3062,9 +3084,9 @@ function compressVideoBlob(blob,duration,onProgress){
     v.onloadedmetadata=function(){
       var dur=duration||(isFinite(v.duration)?v.duration:0);
       if(!dur||dur>11){fail("video is longer than 10 seconds");return}
-      var scale=Math.min(1,426/Math.max(v.videoWidth||426,v.videoHeight||240));
+      var scale=Math.min(1,maxDim/Math.max(v.videoWidth||maxDim,v.videoHeight||240));
       var canvas=document.createElement("canvas");
-      canvas.width=evenDim((v.videoWidth||426)*scale);
+      canvas.width=evenDim((v.videoWidth||maxDim)*scale);
       canvas.height=evenDim((v.videoHeight||240)*scale);
       var ctx=canvas.getContext("2d");
       var stream=canvas.captureStream(24);
@@ -3077,10 +3099,12 @@ function compressVideoBlob(blob,duration,onProgress){
           if(ac.resume)ac.resume();
         }else v.muted=true;
       }catch(e){v.muted=true}
-      var targetBits=320*1024*8;
-      var vbps=Math.max(120000,Math.min(450000,Math.round(targetBits/dur)-24000));
+      /* Budget ka 92% target rakho taake encoder ke thore overshoot ke
+         bawajood file hadd ke andar rahe aur dobara koshish na karni pade. */
+      var targetBits=maxBytes*0.92*8;
+      var vbps=Math.max(160000,Math.min(maxBps,Math.round(targetBits/dur)-VIDEO_AUDIO_BPS));
       var recorder;
-      try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:vbps,audioBitsPerSecond:24000})}
+      try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:vbps,audioBitsPerSecond:VIDEO_AUDIO_BPS})}
       catch(e){fail("video cannot be compressed in this browser");return}
       var chunks=[],raf=null,startedAt=Date.now();
       recorder.ondataavailable=function(ev){if(ev.data&&ev.data.size)chunks.push(ev.data)};
@@ -3092,8 +3116,11 @@ function compressVideoBlob(blob,duration,onProgress){
         if(!out.size){reject(new Error("video could not be compressed"));return}
         resolve(out);
       };
-      function draw(){
-        ctx.drawImage(v,0,0,canvas.width,canvas.height);
+      var lastDraw=0;
+      function draw(ts){
+        /* 24fps se zyada draw karna encoder ki taqat khata hai aur
+           quality girti hai, is liye draw ko ~25fps par rakho. */
+        if(!ts||ts-lastDraw>=40){lastDraw=ts||0;ctx.drawImage(v,0,0,canvas.width,canvas.height)}
         if(onProgress)onProgress(Math.min(1,v.currentTime/dur));
         if(!v.ended&&Date.now()-startedAt<(dur+2)*1000)raf=requestAnimationFrame(draw);
         else if(recorder.state!=="inactive")recorder.stop();
@@ -3165,10 +3192,10 @@ async function openVideoRecorder(){
   try{
     try{
       recStream=await navigator.mediaDevices.getUserMedia({
-        video:{facingMode:{ideal:"environment"},width:{ideal:640},height:{ideal:480}},audio:true});
+        video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:true});
     }catch(e1){
       recStream=await navigator.mediaDevices.getUserMedia({
-        video:{facingMode:{ideal:"environment"},width:{ideal:640},height:{ideal:480}},audio:false});
+        video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
     }
   }catch(err){
     closeVideoRecorder();
@@ -3190,22 +3217,22 @@ function startVideoRecording(){
   if(!recStream||!preview)return;
   var mime=pickVideoMime();
   var stream;
-  var vw=preview.videoWidth||640,vh=preview.videoHeight||480;
-  var scale=Math.min(1,426/Math.max(vw,vh));
+  var vw=preview.videoWidth||1280,vh=preview.videoHeight||720;
+  var scale=Math.min(1,AD_VIDEO_MAX_DIM/Math.max(vw,vh));
   var canvas=document.createElement("canvas");
   canvas.width=evenDim(vw*scale);canvas.height=evenDim(vh*scale);
   if(canvas.captureStream){
     stream=canvas.captureStream(24);
     recStream.getAudioTracks().forEach(function(t){stream.addTrack(t)});
-    var ctx=canvas.getContext("2d");
-    (function draw(){
-      ctx.drawImage(preview,0,0,canvas.width,canvas.height);
+    var ctx=canvas.getContext("2d"),lastDraw=0;
+    (function draw(ts){
+      if(!ts||ts-lastDraw>=40){lastDraw=ts||0;ctx.drawImage(preview,0,0,canvas.width,canvas.height)}
       recRaf=requestAnimationFrame(draw);
     })();
   }else stream=recStream;
   recChunks=[];recDiscard=false;
   try{
-    recRecorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:200000,audioBitsPerSecond:24000});
+    recRecorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:AD_VIDEO_BPS,audioBitsPerSecond:VIDEO_AUDIO_BPS});
   }catch(e){
     var msg="Video cannot be recorded in this browser. Choose a video from the gallery; the ad can publish with the picture.";
     closeVideoRecorder();setVideoNote(esc(msg));showFormError("sellError",msg);return;
@@ -3218,14 +3245,15 @@ function startVideoRecording(){
   if(startBtn)startBtn.classList.add("hidden");
   if(stopBtn)stopBtn.classList.remove("hidden");
   if(status)status.textContent="● Recording… turn the item around and show the screen/engine working.";
+  var recPanelEl=$("recPanel");if(recPanelEl)recPanelEl.classList.add("recording");
   clearInterval(recTimerInt);
   recTimerInt=setInterval(function(){
     var elapsed=(Date.now()-recStartAt)/1000;
     var timer=$("recTimer"),bar=$("recProgress");
-    if(timer)timer.textContent="0:"+String(Math.min(10,Math.floor(elapsed))).padStart(2,"0")+" / 0:10";
+    if(timer)timer.textContent="0:"+String(Math.min(10,Math.floor(elapsed))).padStart(2,"0");
     if(bar)bar.style.width=Math.min(100,elapsed*10)+"%";
     if(elapsed>=10)stopVideoRecording();
-  },200);
+  },100);
 }
 function stopVideoRecording(){
   clearInterval(recTimerInt);
@@ -3264,9 +3292,9 @@ function closeVideoRecorder(){
   recRecorder=null;
   if(recStream){recStream.getTracks().forEach(function(t){t.stop()});recStream=null}
   var preview=$("recPreview");if(preview)preview.srcObject=null;
-  var panel=$("recPanel");if(panel)panel.classList.add("hidden");
+  var panel=$("recPanel");if(panel){panel.classList.add("hidden");panel.classList.remove("recording")}
   var timer=$("recTimer"),bar=$("recProgress");
-  if(timer)timer.textContent="0:00 / 0:10";
+  if(timer)timer.textContent="0:00";
   if(bar)bar.style.width="0";
 }
 function resetUploadBoxes(){
@@ -3423,7 +3451,7 @@ function notifyNewMessages(){
    "Send Live Video Proof". Seller camera se live 5-10 second record karta
    hai (gallery nahi), video browser mein chhoti/compress hokar data URL
    ke tor par isi chat ke messages mein Firestore save hoti hai, taake
-   database heavy na ho (MAX_VIDEO_BYTES limit ke andar). */
+   database heavy na ho (MAX_PROOF_VIDEO_BYTES limit ke andar). */
 var proofStream=null,proofRecorder=null,proofChunks=[],proofTimerInt=null,
     proofStartAt=0,proofRaf=null,proofBusy=false,proofDiscard=false,proofOpening=false;
 function chatRole(chat){
@@ -3478,9 +3506,9 @@ async function openProofRecorder(){
   }
   var panel=$("proofPanel");if(!panel)return;
   panel.innerHTML='<div class="rec-panel">'
-    +'<video id="proofPreview" autoplay muted playsinline></video>'
-    +'<div class="rec-bar"><span id="proofTimer">0:00 / 0:10</span>'
-    +'<div class="rec-progress"><i id="proofProgress"></i></div></div>'
+    +'<div class="rec-stage"><video id="proofPreview" autoplay muted playsinline></video>'
+    +'<div class="rec-clock" aria-hidden="true"><i class="rec-dot"></i><span id="proofTimer">0:00</span><small>/ 0:10</small></div></div>'
+    +'<div class="rec-bar"><div class="rec-progress"><i id="proofProgress"></i></div></div>'
     +'<p class="rec-status" id="proofStatus">Opening camera… tap Allow if asked.</p>'
     +'<div class="video-actions">'
     +'<button type="button" id="proofStartBtn" class="btn primary video-act hidden" onclick="startProofRecording()">● Start recording</button>'
@@ -3493,10 +3521,10 @@ async function openProofRecorder(){
   try{
     try{
       proofStream=await navigator.mediaDevices.getUserMedia({
-        video:{facingMode:{ideal:"environment"},width:{ideal:640},height:{ideal:480}},audio:true});
+        video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:true});
     }catch(e1){
       proofStream=await navigator.mediaDevices.getUserMedia({
-        video:{facingMode:{ideal:"environment"},width:{ideal:640},height:{ideal:480}},audio:false});
+        video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
     }
   }catch(err){
     proofOpening=false;closeProofRecorder();
@@ -3507,29 +3535,29 @@ async function openProofRecorder(){
   var preview=$("proofPreview");
   if(preview){preview.srcObject=proofStream;preview.play().catch(function(){})}
   var status=$("proofStatus");
-  if(status)status.textContent="Show the item to the camera, then tap Start recording. Record 5–10 seconds — it stops automatically at 10.";
+  if(status)status.textContent="Show the item slowly in good light, then tap Start recording. Record 5–10 seconds — it stops automatically at 10.";
   var startBtn=$("proofStartBtn");if(startBtn)startBtn.classList.remove("hidden");
 }
 function startProofRecording(){
   var preview=$("proofPreview");
   if(!proofStream||!preview||proofRecorder)return;
   var mime=pickVideoMime(),stream;
-  var vw=preview.videoWidth||640,vh=preview.videoHeight||480;
-  var scale=Math.min(1,426/Math.max(vw,vh));
+  var vw=preview.videoWidth||1280,vh=preview.videoHeight||720;
+  var scale=Math.min(1,PROOF_VIDEO_MAX_DIM/Math.max(vw,vh));
   var canvas=document.createElement("canvas");
   canvas.width=evenDim(vw*scale);canvas.height=evenDim(vh*scale);
   if(canvas.captureStream){
     stream=canvas.captureStream(24);
     proofStream.getAudioTracks().forEach(function(t){stream.addTrack(t)});
-    var ctx=canvas.getContext("2d");
-    (function draw(){
-      ctx.drawImage(preview,0,0,canvas.width,canvas.height);
+    var ctx=canvas.getContext("2d"),lastDraw=0;
+    (function draw(ts){
+      if(!ts||ts-lastDraw>=40){lastDraw=ts||0;ctx.drawImage(preview,0,0,canvas.width,canvas.height)}
       proofRaf=requestAnimationFrame(draw);
     })();
   }else stream=proofStream;
   proofChunks=[];proofDiscard=false;
   try{
-    proofRecorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:200000,audioBitsPerSecond:24000});
+    proofRecorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:PROOF_VIDEO_BPS,audioBitsPerSecond:VIDEO_AUDIO_BPS});
   }catch(e){
     closeProofRecorder();
     toast("Video recording is not supported in this browser. Please open Trust Sell in Chrome.");
@@ -3543,15 +3571,16 @@ function startProofRecording(){
   if(startBtn)startBtn.classList.add("hidden");
   if(stopBtn){stopBtn.classList.remove("hidden");stopBtn.disabled=true;stopBtn.textContent="Keep recording…"}
   if(status)status.textContent="● Recording live — turn the item around and show it working.";
+  var proofPanelEl=$("proofPanel");if(proofPanelEl)proofPanelEl.classList.add("recording");
   clearInterval(proofTimerInt);
   proofTimerInt=setInterval(function(){
     var elapsed=(Date.now()-proofStartAt)/1000;
     var timer=$("proofTimer"),bar=$("proofProgress"),stop=$("proofStopBtn");
-    if(timer)timer.textContent="0:"+String(Math.min(10,Math.floor(elapsed))).padStart(2,"0")+" / 0:10";
+    if(timer)timer.textContent="0:"+String(Math.min(10,Math.floor(elapsed))).padStart(2,"0");
     if(bar)bar.style.width=Math.min(100,elapsed*10)+"%";
     if(stop&&elapsed>=5&&stop.disabled){stop.disabled=false;stop.textContent="■ Stop & send"}
     if(elapsed>=10)stopProofRecording();
-  },200);
+  },100);
 }
 function stopProofRecording(){
   clearInterval(proofTimerInt);
@@ -3568,7 +3597,7 @@ function closeProofRecorder(){
   if(proofRaf)cancelAnimationFrame(proofRaf);proofRaf=null;
   proofRecorder=null;
   if(proofStream){proofStream.getTracks().forEach(function(t){t.stop()});proofStream=null}
-  var panel=$("proofPanel");if(panel)panel.innerHTML="";
+  var panel=$("proofPanel");if(panel){panel.innerHTML="";panel.classList.remove("recording")}
   if(state.currentChat)renderChatTools(state.currentChat);
 }
 async function finishProofRecording(mime){
@@ -3585,17 +3614,18 @@ async function finishProofRecording(mime){
   if(panel)panel.innerHTML='<div class="rec-panel"><p class="rec-status" id="proofStatus" style="margin:0">Preparing your live video proof…</p></div>';
   try{
     var out=blob;
-    if(out.size>MAX_VIDEO_BYTES){
+    if(out.size>MAX_PROOF_VIDEO_BYTES){
       var st=$("proofStatus");
       if(st)st.innerHTML="Compressing video so it stays light… <b id=\"proofPct\">0%</b>";
       out=await compressVideoBlob(blob,duration,function(frac){
         var pct=$("proofPct");if(pct)pct.textContent=Math.round(frac*100)+"%";
-      });
-      if(out.size>MAX_VIDEO_BYTES)throw new Error("video is still "+fmtKB(out.size)+" after compression");
+      },{maxBytes:MAX_PROOF_VIDEO_BYTES,maxDim:PROOF_VIDEO_MAX_DIM,maxBps:1000000});
+      if(out.size>MAX_PROOF_VIDEO_BYTES)throw new Error("video is still "+fmtKB(out.size)+" after compression");
     }
     var st2=$("proofStatus");if(st2)st2.textContent="Sending live video proof…";
     if(state.chatId!==targetChatId)throw new Error("chat changed while sending");
     var dataURL=await fileToDataURL(out);
+    if(dataURL.length>980*1024)throw new Error("video is too large for the free database");
     await addChatMessage({type:"proof-video",videoURL:dataURL,
       duration:Math.round(duration),sizeKB:Math.round(out.size/1024),
       text:"Live video proof"},

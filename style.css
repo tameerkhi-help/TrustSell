@@ -445,6 +445,15 @@ textarea.inp{min-height:96px;resize:vertical}
 .video-note{margin-top:13px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--muted);font-size:13px;font-weight:600;line-height:1.6;text-align:center}
 .rec-panel{margin-top:13px;background:#1c1233;border-radius:16px;padding:12px;text-align:center}
 .rec-panel video{width:100%;max-height:280px;border-radius:12px;background:#000;display:block}
+/* Recording timer video ke upar bara saaf dikhta hai — pehle neeche 13px
+   mein tha, nazar hi nahi padti thi. Kaali patti ki wajah se roshni aur
+   andhere dono mein parha jata hai, laal nishan recording mein blink karta hai. */
+.rec-stage{position:relative}
+.rec-clock{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;background:rgba(10,6,24,.74);color:#fff;padding:7px 18px;border-radius:99px;font-size:28px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px;text-shadow:0 1px 3px rgba(0,0,0,.65);box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none;z-index:2;white-space:nowrap}
+.rec-clock small{font-size:15px;opacity:.78;font-weight:700}
+.rec-dot{width:13px;height:13px;border-radius:50%;background:#8b839e;flex:none}
+.recording .rec-dot{background:#ff3b30;animation:recBlink 1s steps(2,start) infinite}
+@keyframes recBlink{50%{opacity:.2}}
 .rec-bar{display:flex;align-items:center;gap:11px;margin-top:11px;color:#fff;font-weight:800;font-size:13px}
 .rec-progress{flex:1;height:7px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
 .rec-progress i{display:block;height:100%;width:0;background:var(--coral);border-radius:99px;transition:width .2s linear}

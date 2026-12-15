@@ -26,7 +26,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1797609600">
+<link rel="stylesheet" href="style.css?v=1797696000">
 </head>
 <body>
 <noscript><div style="background:#fff1f2;color:#be123c;padding:16px 20px;font-weight:700;text-align:center">Trust Sell needs JavaScript to show ads. Please enable JavaScript in your browser and reload this page.</div></noscript>
@@ -300,8 +300,9 @@
       </div>
       <div id="videoPreview"></div>
       <div id="recPanel" class="rec-panel hidden">
-        <video id="recPreview" autoplay muted playsinline></video>
-        <div class="rec-bar"><span id="recTimer">0:00 / 0:10</span><div class="rec-progress"><i id="recProgress"></i></div></div>
+        <div class="rec-stage"><video id="recPreview" autoplay muted playsinline></video>
+        <div class="rec-clock" aria-hidden="true"><i class="rec-dot"></i><span id="recTimer">0:00</span><small>/ 0:10</small></div></div>
+        <div class="rec-bar"><div class="rec-progress"><i id="recProgress"></i></div></div>
         <p class="rec-status" id="recStatus">Opening camera…</p>
         <div class="video-actions">
           <button type="button" id="recStartBtn" class="btn primary video-act" onclick="startVideoRecording()">● Start recording</button>
@@ -418,5 +419,5 @@
 
 
 
-<script src="app.js?v=1797609600"></script></body>
+<script src="app.js?v=1797696000"></script></body>
 </html>
