@@ -749,20 +749,113 @@ async function savePriceEdit(){
   }finally{btn.disabled=false;btn.textContent="Save price"}
 }
 /* ================= share ad =================
-   Phone par phone ka apna share menu (Web Share), warna WhatsApp link.
-   Title + price + link saaf jata hai. Har ad ki alag preview picture
-   (OG tag) GitHub Pages par nahi ban sakti kyunke page ek hi hai —
-   wo domain/app ke baad hoga, yahan jhoota dawa nahi. */
+   Share dabane par ad ki picture wala professional card jata hai:
+   canvas par picture + title + price + location + Trust Sell naam
+   bana kar phone ke share menu se picture ke saath bhejte hain
+   (Web Share files). WhatsApp par ye picture caption ke saath jati
+   hai, caption mein title, price aur ad ka link hota hai.
+   Card detail page khulte hi peeche ban jata hai taake share
+   dabate hi foran menu khulay (der ho to browser share rok deta hai).
+   HAD: link paste karne par WhatsApp jo preview card khud banata
+   hai, us mein har ad ki alag picture nahi aa sakti — site ek hi
+   page hai (GitHub Pages), har ad ka alag server page nahi banta.
+   Wo card domain/app ke baad hoga. Jahan picture share support
+   nahi, wahan saaf text + link jata hai. */
 function adShareURL(ad){return location.origin+location.pathname+"#/ad/"+encodeURIComponent(ad.id)}
+function adShareText(ad){
+  return ad.title+" — "+rs(ad.price)+"\n"+locLabel(ad)
+    +"\nView this ad on Trust Sell:\n"+adShareURL(ad);
+}
+var shareCardCache={};
+function wrapCanvasText(ctx,text,maxWidth,maxLines){
+  var words=String(text||"").split(/\s+/),lines=[],line="";
+  for(var i=0;i<words.length;i++){
+    var test=line?line+" "+words[i]:words[i];
+    if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=words[i]}
+    else line=test;
+    if(lines.length===maxLines)break;
+  }
+  if(lines.length<maxLines&&line)lines.push(line);
+  if(lines.length===maxLines){
+    var last=lines[maxLines-1];
+    while(last.length>1&&ctx.measureText(last+"…").width>maxWidth)last=last.slice(0,-1);
+    lines[maxLines-1]=last+"…";
+  }
+  return lines;
+}
+function prepareShareCard(ad){
+  if(!ad||shareCardCache[ad.id]!==undefined)return;
+  if(!window.File||!document.createElement("canvas").toBlob)return;
+  shareCardCache[ad.id]=null;
+  var img=new Image();
+  img.onload=function(){
+    try{
+      var W=1080,H=1350,canvas=document.createElement("canvas");
+      canvas.width=W;canvas.height=H;
+      var ctx=canvas.getContext("2d");
+      ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
+      /* Upar Trust Sell wali patti */
+      var grad=ctx.createLinearGradient(0,0,W,0);
+      grad.addColorStop(0,"#6d28d9");grad.addColorStop(1,"#db2777");
+      ctx.fillStyle=grad;ctx.fillRect(0,0,W,150);
+      ctx.fillStyle="#ffffff";ctx.textBaseline="middle";
+      ctx.font="800 58px 'Plus Jakarta Sans',Arial,sans-serif";
+      ctx.fillText("Trust Sell",56,66);
+      ctx.font="600 30px 'Plus Jakarta Sans',Arial,sans-serif";
+      ctx.globalAlpha=.88;ctx.fillText("Buy · Sell · Trust",58,118);ctx.globalAlpha=1;
+      /* Ad ki picture, cover crop */
+      var px=0,py=150,pw=W,ph=760;
+      var scale=Math.max(pw/img.naturalWidth,ph/img.naturalHeight);
+      var dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+      ctx.save();ctx.beginPath();ctx.rect(px,py,pw,ph);ctx.clip();
+      ctx.fillStyle="#f3f0ff";ctx.fillRect(px,py,pw,ph);
+      ctx.drawImage(img,px+(pw-dw)/2,py+(ph-dh)/2,dw,dh);
+      ctx.restore();
+      if(ad.sold){
+        ctx.fillStyle="rgba(17,17,17,.72)";ctx.fillRect(0,py+ph-96,W,96);
+        ctx.fillStyle="#ffffff";ctx.font="800 52px 'Plus Jakarta Sans',Arial,sans-serif";
+        ctx.fillText("SOLD",56,py+ph-46);
+      }
+      /* Title, price, location */
+      ctx.fillStyle="#1e1b2e";ctx.font="800 54px 'Plus Jakarta Sans',Arial,sans-serif";
+      var lines=wrapCanvasText(ctx,ad.title,W-112,2);
+      for(var i=0;i<lines.length;i++)ctx.fillText(lines[i],56,990+i*66);
+      ctx.fillStyle="#6d28d9";ctx.font="800 64px 'Plus Jakarta Sans',Arial,sans-serif";
+      ctx.fillText(rs(ad.price),56,990+lines.length*66+52);
+      ctx.fillStyle="#6b7280";ctx.font="600 36px 'Plus Jakarta Sans',Arial,sans-serif";
+      ctx.fillText(locLabel(ad),56,990+lines.length*66+122);
+      ctx.fillStyle="#9ca3af";ctx.font="600 30px 'Plus Jakarta Sans',Arial,sans-serif";
+      ctx.fillText("Pakistan's verified marketplace — free ads for everyone",56,H-52);
+      canvas.toBlob(function(blob){
+        if(blob)shareCardCache[ad.id]=new File([blob],"trust-sell-ad.jpg",{type:"image/jpeg"});
+      },"image/jpeg",0.88);
+    }catch(e){/* card na bane to text share chalega */}
+  };
+  img.onerror=function(){};
+  img.src=ad.img;
+}
 function shareAd(adId){
   var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
-  var url=adShareURL(ad);
-  var text=ad.title+" — "+rs(ad.price)+" · "+locLabel(ad)+" | Trust Sell";
-  if(navigator.share){
-    navigator.share({title:ad.title+" | Trust Sell",text:text,url:url}).catch(function(){});
+  var text=adShareText(ad),title=ad.title+" | Trust Sell";
+  var file=shareCardCache[ad.id];
+  if(navigator.share&&file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({title:title,text:text,files:[file]}).catch(function(err){
+      if(err&&err.name==="AbortError")return;
+      shareAdTextOnly(title,text);
+    });
     return;
   }
-  window.open("https://wa.me/?text="+encodeURIComponent(text+"\n"+url),"_blank","noopener");
+  shareAdTextOnly(title,text);
+}
+function shareAdTextOnly(title,text){
+  if(navigator.share){
+    navigator.share({title:title,text:text}).catch(function(err){
+      if(err&&err.name==="AbortError")return;
+      window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
+    });
+    return;
+  }
+  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
 }
 /* ================= sold / available =================
    Seller apni ad sold laga sakta hai; sold ad peeche jati hai, SOLD
@@ -1191,7 +1284,7 @@ function showAd(id,force){
   var st=sellerTrust(ad);
   $("dTitle").textContent=ad.title;
   var deal=ad.market&&ad.price<ad.market?Math.round((1-ad.price/ad.market)*100):0;
-  maybeBackfillThumb(ad);
+  maybeBackfillThumb(ad);prepareShareCard(ad);
   $("detailBody").innerHTML=
    (ad.sold?'<div class="sold-banner">SOLD — this item has been sold. Please do not message the seller for it.</div>':"")
    +'<div class="detail-img"><img src="'+esc(ad.img)+'" alt="'+esc(ad.title)+'" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
@@ -3616,21 +3709,14 @@ function isIOSDevice(){
   return /iPhone|iPad|iPod/.test(navigator.userAgent)
     ||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 }
-function isStandaloneApp(){
-  return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)
-    ||navigator.standalone===true;
-}
 function notifStatusText(){
   if(!notifSupported()){
-    if(isIOSDevice()&&!isStandaloneApp())
-      return "On iPhone, notifications work only in the installed app: tap Share, then \u201cAdd to Home Screen\u201d, open Trust Sell from the home screen icon, and turn on notifications there. (Needs iOS 16.4 or newer.)";
     if(isIOSDevice())
-      return "Notifications need iOS 16.4 or newer on iPhone. Please update iOS, then turn on notifications here.";
+      return "Message notifications are not available in the iPhone browser yet. Keep Trust Sell open to see new messages as they arrive, and check your chats here.";
     return "Notifications are not supported in this browser. Please try a recent Chrome or Edge browser to get notified about new messages.";
   }
   if(Notification.permission==="granted")return "Notifications are on ✓ — you will be notified about new messages while Trust Sell is open or in a background tab. If it is fully closed, no notification can arrive yet (push setup comes later).";
   if(Notification.permission==="denied"){
-    if(isIOSDevice())return "Notifications are blocked. On iPhone open Settings \u2192 Notifications \u2192 Trust Sell and allow notifications, then try again here.";
     return "Notifications are blocked. Allow Notifications for this website in your browser site settings, then try again here.";
   }
   return "You will get a browser notification for new messages, including which ad they are about. The website must be open or in a background tab; a fully closed website cannot receive notifications.";
@@ -4491,118 +4577,35 @@ async function sendMsg(e){
   return false;
 }
 
-/* ================= PWA: install + service worker =================
-   Home screen par app jaisa icon, aur site ki apni files cache
-   hokar dobara tez khulti hain. Firebase data cache NAHI hota.
-   HAD: iPhone par notification sirf install ki hui app mein aati
-   hai (iOS 16.4+). Website bilkul band ho tab bhi khabar aana
-   (asal push) alag setup hai, wo abhi nahi hai — notification
-   tabhi aayegi jab Trust Sell khula ya background mein ho. */
-var deferredInstallPrompt=window.__tsInstallPrompt||null;
-var INSTALL_DISMISS_KEY="tsInstallDismissedAt";
-function installDismissedRecently(){
-  try{
-    var t=Number(localStorage.getItem(INSTALL_DISMISS_KEY)||0);
-    return t&&Date.now()-t<30*24*60*60*1000;
-  }catch(e){return false}
-}
-function dismissInstallBanner(){
-  try{localStorage.setItem(INSTALL_DISMISS_KEY,String(Date.now()))}catch(e){}
-  var b=$("installBanner");if(b)b.remove();
-}
-function showInstallBanner(kind){
-  if(isStandaloneApp()||installDismissedRecently()||$("installBanner"))return;
-  var b=document.createElement("div");
-  b.id="installBanner";b.className="install-banner";b.setAttribute("role","region");
-  b.setAttribute("aria-label","Install Trust Sell app");
-  var icon='<img class="install-ic" src="img/icon-192.svg" alt="" width="44" height="44">';
-  if(kind==="ios"){
-    b.innerHTML=icon+'<span class="install-txt"><b>Install Trust Sell on your iPhone</b>'
-      +'<small>Tap <b>Share</b>, then <b>Add to Home Screen</b>. You will get an app icon and message notifications.</small></span>'
-      +'<button type="button" class="install-x" aria-label="Dismiss install message" onclick="dismissInstallBanner()">✕</button>';
-  }else{
-    b.innerHTML=icon+'<span class="install-txt"><b>Install the Trust Sell app</b>'
-      +'<small>Home screen icon, faster opening, message alerts.</small></span>'
-      +'<button type="button" class="btn primary install-btn" onclick="installTrustSellApp()">Install app</button>'
-      +'<button type="button" class="install-x" aria-label="Dismiss install message" onclick="dismissInstallBanner()">✕</button>';
-  }
-  document.body.appendChild(b);
-}
-async function installTrustSellApp(){
-  var p=deferredInstallPrompt||window.__tsInstallPrompt;
-  if(!p){toast("Install is not available right now. Use your browser menu and tap Install app / Add to Home Screen.");return}
-  try{
-    p.prompt();
-    var choice=await p.userChoice;
-    deferredInstallPrompt=null;window.__tsInstallPrompt=null;
-    var b=$("installBanner");if(b)b.remove();
-    if(choice&&choice.outcome==="accepted")toast("Trust Sell is installing ✓ — look for its icon on your home screen");
-    else dismissInstallBanner();
-  }catch(e){toast("Install could not start. Use your browser menu and tap Install app / Add to Home Screen.")}
-}
-function isIOSSafari(){
-  if(!isIOSDevice())return false;
-  /* iPhone par Chrome/Firefox bhi Safari engine hain, lekin Share
-     menu ka rasta Safari wala hi saaf hai; in-app browser mein
-     Add to Home Screen hota hi nahi, wahan banner na dikhao. */
-  var ua=navigator.userAgent;
-  if(/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram|WhatsApp/i.test(ua))return false;
-  return /Safari/i.test(ua);
-}
-function setupAppleTouchIcon(){
-  /* iPhone home screen icon ke liye PNG chahiye. Manifest ke andar
-     rakhi PNG yahan se utha kar apple-touch-icon laga dete hain,
-     taake index.html bhaari na ho. */
-  if(!isIOSDevice()||!window.fetch)return;
-  fetch("manifest.json").then(function(r){return r.json()}).then(function(m){
-    var icons=(m&&m.icons)||[],png=null;
-    for(var i=0;i<icons.length;i++){
-      if(icons[i].type==="image/png"&&String(icons[i].sizes).indexOf("192")===0){png=icons[i].src;break}
-    }
-    if(!png)return;
-    var link=document.createElement("link");
-    link.rel="apple-touch-icon";link.href=png;
-    document.head.appendChild(link);
-  }).catch(function(){});
-}
-function initPWA(){
-  /* Service worker: sirf site ki apni files. Naya version aane par
-     purana cache khud saaf hota hai (sw.js activate), aur page
-     network-first hai is liye purana version chipakta nahi. */
-  if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
-    navigator.serviceWorker.register("sw.js").then(function(reg){
-      reg.addEventListener("updatefound",function(){
-        var nw=reg.installing;if(!nw)return;
-        nw.addEventListener("statechange",function(){
-          if(nw.state==="installed"&&navigator.serviceWorker.controller)
-            toast("Trust Sell updated — reload the page to get the new version");
-        });
+/* ================= service worker (tez khulna) =================
+   Ahmed ka faisla (2026-12-16): install/download wala system abhi
+   NAHI rakhna — log abhi trust nahi karenge, Play Store ke baad
+   hoga. Is liye install banner, install hidayat aur manifest
+   sab hata diye hain; user ko kuch install jaisa nazar nahi aata.
+   Peeche sirf service worker rehta hai: site ki apni files cache
+   hokar dobara tez khulti hain, user ko kuch dikhai nahi deta.
+   Firebase data cache NAHI hota. Page network-first hai aur
+   CSS/JS par ?v= version hai, is liye naya version chipakta nahi. */
+function initServiceWorker(){
+  if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
+  navigator.serviceWorker.register("sw.js").then(function(reg){
+    reg.addEventListener("updatefound",function(){
+      var nw=reg.installing;if(!nw)return;
+      nw.addEventListener("statechange",function(){
+        if(nw.state==="installed"&&navigator.serviceWorker.controller)
+          toast("Trust Sell updated — reload the page to get the new version");
       });
-      document.addEventListener("visibilitychange",function(){
-        if(!document.hidden)reg.update().catch(function(){});
-      });
-    }).catch(function(){/* SW na chale to website aam tarah chalti rahe */});
-  }
-  window.addEventListener("beforeinstallprompt",function(e){
-    e.preventDefault();
-    deferredInstallPrompt=e;window.__tsInstallPrompt=e;
-    showInstallBanner("android");
-  });
-  window.addEventListener("appinstalled",function(){
-    deferredInstallPrompt=null;window.__tsInstallPrompt=null;
-    var b=$("installBanner");if(b)b.remove();
-    toast("Trust Sell installed ✓ — open it from your home screen icon");
-  });
-  if(deferredInstallPrompt)showInstallBanner("android");
-  else if(isIOSSafari()&&!isStandaloneApp())
-    setTimeout(function(){showInstallBanner("ios")},2500);
-  setupAppleTouchIcon();
+    });
+    document.addEventListener("visibilitychange",function(){
+      if(!document.hidden)reg.update().catch(function(){});
+    });
+  }).catch(function(){/* SW na chale to website aam tarah chalti rahe */});
 }
 
 /* ================= init ================= */
 $("year").textContent=new Date().getFullYear();
 $("sCat").innerHTML=CATS.filter(function(c){return c.id!=="all"}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("");
-loadFavs();renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();applyRoute();initPWA();
+loadFavs();renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();applyRoute();initServiceWorker();
 /* Home pehle render ho chuka hai; Firebase foran background mein load hota
    hai (scripts head se preload bhi hote hain) taake yaad rakha hua login,
    profile aur ads bina intezar ke aa jayen. */

@@ -10,17 +10,13 @@
      naya URL = nayi file. Cache-first sirf in versioned files par.
    - Naya service worker aate hi purane saare cache saaf ho jate
      hain (activate) aur skipWaiting se foran lag jata hai. */
-var CACHE_NAME = "trustsell-v1800144000";
+var CACHE_NAME = "trustsell-v1800230400";
 var CORE_FILES = [
   "./",
   "./index.html",
-  "./style.css?v=1800144000",
-  "./app.js?v=1800144000",
-  "./manifest.json",
-  "./img/favicon.svg",
-  "./img/icon-192.svg",
-  "./img/icon-512.svg",
-  "./img/icon-maskable-512.svg"
+  "./style.css?v=1800230400",
+  "./app.js?v=1800230400",
+  "./img/favicon.svg"
 ];
 
 self.addEventListener("install", function (event) {
@@ -89,7 +85,7 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  /* Baaki apni files (manifest, icons, pictures):
+  /* Baaki apni files (pictures waghera):
      pehle cache se foran, peeche network se taza kar do */
   event.respondWith(
     caches.match(req).then(function (cached) {
