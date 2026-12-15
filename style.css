@@ -58,22 +58,9 @@ header{position:sticky;top:0;z-index:60;background:var(--card);backdrop-filter:b
 .my-ad .my-ad-acts{display:flex;gap:8px;flex:none}
 .my-ad .btn{min-height:40px;padding:8px 14px;font-size:13px}
 @media(max-width:480px){.my-ad{flex-wrap:wrap}.my-ad .my-ad-acts{width:100%}.my-ad .my-ad-acts .btn{flex:1}}
-.admin-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin-bottom:20px}
-.admin-stat{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px 14px;text-align:center}
-.admin-stat b{display:block;font-size:26px;letter-spacing:-.02em;line-height:1.1}
-.admin-stat small{color:var(--muted);font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
-@media(max-width:760px){.admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-stat b{font-size:21px}}
-@media(max-width:430px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .admin-sec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
 .admin-sec h3{margin:0 0 6px;font-size:17px}
 .admin-sec .admin-sub{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 12px}
-.admin-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line);min-width:0}
-.admin-row:last-child{border-bottom:0}
-.admin-row .a-info{flex:1;min-width:0}
-.admin-row .a-info b{display:block;font-size:14px;line-height:1.35;overflow-wrap:break-word}
-.admin-row .a-info small{display:block;color:var(--muted);font-size:12.5px;line-height:1.5;overflow-wrap:break-word}
-.admin-row .btn{min-height:40px;padding:8px 14px;font-size:13px;flex:none}
-@media(max-width:480px){.admin-row{flex-wrap:wrap}.admin-row .btn{flex:1}}
 /* ---------- admin panel: saaf list wala, koi picture/sajawat nahi ---------- */
 html.route-admin body{background:var(--bg)}
 html.route-admin header,html.route-admin .bottom-nav,html.route-admin #view-home,
@@ -145,8 +132,6 @@ html.route-admin #ovAdmin{display:block}
 .nav-avatar{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;overflow:hidden;font-size:11px;font-weight:800}
 .nav-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .nav-avatar.has-initial{background:var(--grad);color:#fff}
-.icon-btn .dot{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--coral);border:2px solid var(--card)}
-.sell-plus{background:var(--grad);color:#fff;border:0}
 @media(max-width:900px){.hsearch{display:none}.logo-sub{display:none}}
 @media(max-width:700px){.sell-btn{display:none}.hbar{gap:12px}}
 @media(max-width:560px){.loc-btn{padding:8px 11px;gap:5px;font-size:13px;min-height:40px;margin-left:0}.loc-btn span{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.btn.login-btn{display:none}.logo{gap:8px}.logo-mark{width:44px;height:44px;border-radius:13px}.logo-name{font-size:20.5px}.icon-btn{width:44px;height:44px}.hbar{gap:8px;padding-left:14px;padding-right:14px}}@media(max-width:360px){.hbar{gap:6px;padding-left:10px;padding-right:10px}.loc-btn{padding:8px 8px}.loc-btn span{max-width:50px}.logo{gap:6px}.logo-mark{width:40px;height:40px}.logo-name{font-size:18.5px}.icon-btn{width:40px;height:40px}}
@@ -252,7 +237,6 @@ section.block.cat-block{padding:20px 0 0}
 .suggest button:last-child{border-bottom:0}
 .suggest button:hover{background:var(--soft)}
 .suggest .kind{margin-left:auto;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;flex:none}
-.suggest .hash{color:var(--violet);font-weight:800}
 
 /* ---------- listings ---------- */
 .near-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:16px}
@@ -378,7 +362,6 @@ footer{margin-top:52px;background:#1c1233;color:#cfc3f5;padding-bottom:calc(122p
   margin:-24px auto 0;box-shadow:0 14px 28px rgba(147,51,234,.45);border:4px solid var(--card);flex:none}
 .bottom-nav button.sell{color:var(--coral)}
 .bottom-nav button.sell.active .sell-fab{box-shadow:0 14px 28px rgba(244,63,94,.5),inset 0 0 0 2px #fff}
-@media(max-width:430px){.bottom-nav{width:calc(100% - 16px);padding:7px 6px}.bottom-nav .nav-ic{width:40px;height:40px}}
 /* ---------- full pages (chat / sell / profile / ad) ---------- */
 .overlay{display:none}
 .overlay.open{display:block}
@@ -415,8 +398,6 @@ textarea.inp{min-height:96px;resize:vertical}
 .tab b{font-size:15px;display:block}
 .tab small{color:var(--muted);font-size:12.5px;line-height:1.4;display:block;margin-top:3px}
 .tab.active{border-color:var(--violet);background:var(--soft)}
-.sms{background:var(--soft);border-radius:14px;padding:13px 15px;font-size:14px;line-height:1.55;text-align:center}
-.sms b{font-size:18px;letter-spacing:.18em}
 .upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .upload{border:2px dashed var(--violet2);background:var(--soft);border-radius:16px;padding:19px 13px;text-align:center;font-weight:800;font-size:14px;display:block;cursor:pointer;min-height:104px}
 .upload small{display:block;color:var(--muted);font-weight:600;font-size:12px;margin-top:5px;line-height:1.45}
@@ -635,18 +616,6 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;displ
 
 /* ---------- 2026-12-16: professional chat + naam edit ---------- */
 #ovChat .sheet{padding-bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.chat-head{display:flex;gap:12px;align-items:center;background:var(--bg);border:1.5px solid var(--line);
-  border-radius:18px;padding:12px 14px;margin-bottom:12px;min-width:0}
-.chat-head .ch-who{flex:1;min-width:0}
-.chat-head .ch-who b{display:flex;gap:6px;align-items:center;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat-head .ch-who small{display:block;color:var(--muted);font-size:12.5px;font-weight:700;margin-top:2px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat-ad{display:flex;gap:10px;align-items:center;background:var(--card);border:1.5px solid var(--line);
-  border-radius:14px;padding:7px 11px 7px 7px;max-width:46%;min-width:0;text-align:left;color:var(--ink)}
-.chat-ad img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;background:var(--soft)}
-.chat-ad .ca-t{display:block;font-size:12.5px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat-ad .ca-p{display:block;font-size:12.5px;font-weight:800;color:var(--violet);margin-top:1px}
-@media(max-width:560px){.chat-ad{max-width:52%}.chat-ad .ca-t{font-size:12px}}
 .chat-box{background:var(--bg);border:1.5px solid var(--line);border-radius:18px;
   padding:16px 14px;max-height:54dvh;min-height:260px;gap:7px;scroll-behavior:smooth}
 .msg{box-shadow:0 2px 8px rgba(76,29,149,.06);overflow-wrap:anywhere;white-space:pre-wrap}

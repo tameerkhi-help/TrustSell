@@ -102,8 +102,6 @@ function rs(n){return "Rs "+Number(n).toLocaleString("en-IN")}
    khud se koi number nahi milta. Score = average stars / 5 * 100. */
 function trustFromRatings(sum,count){count=Number(count)||0;sum=Number(sum)||0;
   return count>0?Math.round((sum/count)/5*100):0}
-function trustLabel(sum,count){count=Number(count)||0;
-  return count>0?trustFromRatings(sum,count)+"/100":"New seller"}
 function sellerTrust(ad){var pr=state.sellerProfiles[ad.sellerUid];
   if(pr)return{sum:pr.ratingSum,count:pr.ratingCount,score:trustFromRatings(pr.ratingSum,pr.ratingCount),photoURL:pr.photoURL||ad.sellerPhotoURL||"",name:pr.name||ad.seller};
   if(state.user&&ad.sellerUid===state.user.uid)
@@ -736,7 +734,6 @@ function doSearch(e,form){e.preventDefault();
   var input=form?form.querySelector("input[type=search]"):null;
   runSearch(input?input.value:($("heroSearch").value||$("hSearch").value));
   return false}
-function quickSearch(q){runSearch(q)}
 function clearSearch(){state.adsShown=12;state.q="";state.cat="all";$("heroSearch").value="";$("hSearch").value="";
   renderCats();renderAds();
   setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60)}
@@ -1500,10 +1497,6 @@ async function startAdminListeners(){
     renderAdminContent();
   },onErr("reports")));
   refreshAdminCounts();
-}
-function adminDate(v){
-  if(!v)return "";
-  try{return new Date(tsMillis(v)).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}
 }
 function adminMatch(text){
   var q=normText(adminSearchQ);if(!q)return true;
