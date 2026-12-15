@@ -938,11 +938,65 @@ function syncRouteChrome(name){
      panel alag screen lagta hai, aur load par home flash nahi hota. */
   document.documentElement.classList.toggle("route-admin",name==="admin");
 }
-function replaceHash(route){try{history.replaceState(null,"",route)}catch(e){location.hash=route}}
-function navigate(route){
-  if(location.hash===route)applyRoute();
-  else location.hash=route;
+/* ---- Back navigation ka hisaab ----
+   Pehle chat se back dabane par navigate("#/chats") history mein NAYI entry
+   daal deta tha: home > chats > chat > chats. Phir list se back dabao to
+   history.back() dobara chat par le jata tha — banda chat se bahar hi nahi
+   nikal pata tha. Ab har history entry par number (tsNav) laga kar apna
+   stack yaad rakhte hain: jis route par jana hai wo peeche pehle se hai to
+   nayi entry banane ke bajaye history.go() se wahi wapas chale jate hain. */
+var navStack=[],navPos=-1,navSeq=0,navPending=false;
+function navHash(){return location.hash||"#/"}
+function navStamp(route){
+  try{history.replaceState({tsNav:navStack[navPos].seq},"",route||navHash())}catch(e){}
 }
+function navInit(){
+  navStack=[{seq:0,hash:navHash()}];navPos=0;navSeq=0;navStamp();
+}
+function navOnHashChange(){
+  navPending=false;
+  var st=null;try{st=history.state}catch(e){}
+  if(st&&typeof st.tsNav==="number"){
+    for(var i=0;i<navStack.length;i++){
+      if(navStack[i].seq===st.tsNav){navPos=i;navStack[i].hash=navHash();return}
+    }
+  }
+  /* Nayi entry (location.hash se bani): aage wali purani entries khatam */
+  navStack=navStack.slice(0,navPos+1);
+  navStack.push({seq:++navSeq,hash:navHash()});navPos++;
+  navStamp();
+}
+function navGo(delta){
+  if(navPending)return;
+  navPending=true;
+  history.go(delta);
+  setTimeout(function(){navPending=false},700);
+}
+/* route peeche stack mein hai to utne qadam peeche jao, warna current
+   entry ko hi us route se badal do — nayi bekaar entry kabhi nahi banti. */
+function goBackTo(route){
+  if(location.hash===route){applyRoute();return}
+  for(var i=navPos-1;i>=0;i--){
+    if(navStack[i].hash===route){navGo(i-navPos);return}
+  }
+  replaceHash(route);applyRoute();
+}
+function replaceHash(route){
+  if(navPos>=0&&navStack[navPos])navStack[navPos].hash=route;
+  try{history.replaceState({tsNav:navPos>=0?navStack[navPos].seq:0},"",route)}
+  catch(e){location.hash=route}
+}
+function navigate(route){
+  if(location.hash===route){applyRoute();return}
+  /* Target pehle se peeche hai (maslan chat se "#/chats", kahin se "#/"):
+     nayi entry mat banao, wapas usi entry par jao. Isi se phone ka back
+     button bhi ek-ek qadam sahi chalta hai aur atakata nahi. */
+  for(var i=navPos-1;i>=0;i--){
+    if(navStack[i].hash===route){navGo(i-navPos);return}
+  }
+  location.hash=route;
+}
+navInit();
 function setActiveNav(name){
   var btns=document.querySelectorAll(".bottom-nav button[data-nav]");
   for(var i=0;i<btns.length;i++)btns[i].classList.toggle("active",btns[i].getAttribute("data-nav")===name);
@@ -955,12 +1009,11 @@ function showScreen(id){
 }
 function goHome(){
   if(currentRoute().name==="home"){showScreen(null);$("view-page").classList.add("hidden");$("view-home").classList.remove("hidden");setActiveNav("home");window.scrollTo({top:0,behavior:"smooth"});return}
-  navigate("#/");
+  goBackTo("#/");
 }
 function goBack(){
-  var h=location.hash;
-  if(h&&h!=="#/"&&h!=="#"){history.back();setTimeout(function(){if(location.hash===h)navigate("#/")},400)}
-  else navigate("#/");
+  if(navPos>0)navGo(-1);
+  else goBackTo("#/");
 }
 function renderPage(key){var p=PAGES[key];if(!p)return;
   $("pageBody").innerHTML="<h1>"+p.t+"</h1>"+p.b;
@@ -986,13 +1039,21 @@ function applyRoute(){
   if(r.name==="signup"){showLoginScreen("create",r.param);return}
   if(r.name==="ad"){showAd(r.param);return}
   if(r.name==="admin"){showAdminScreen();return}
-  navigate("#/");
+  /* Ghalat/anjaan route: current entry ko hi home se badlo, nayi entry
+     banegi to phone back dabane par banda phir yahin phansega. */
+  replaceHash("#/");applyRoute();
 }
-window.addEventListener("hashchange",applyRoute);
+window.addEventListener("hashchange",function(){navOnHashChange();applyRoute()});
 function closeOv(id){
-  if(id==="ovAdmin"){navigate("#/");return}
+  if(id==="ovAdmin"){goBackTo("#/");return}
   if(id==="ovSell")closeVideoRecorder();
-  if(id==="ovChat"&&currentRoute().name==="chat"){navigate("#/chats");return}
+  if(id==="ovChat"){
+    var rn=currentRoute().name;
+    /* Chat ke andar se back = chat list, list se back = home. Dono ek
+       hi click mein, chahe banda kahin se bhi aaya ho. */
+    if(rn==="chat"){goBackTo("#/chats");return}
+    if(rn==="chats"){goBackTo("#/");return}
+  }
   goBack();
 }
 document.addEventListener("keydown",function(e){

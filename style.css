@@ -761,3 +761,14 @@ body.chat-single #chatTitle{display:none}
 #ovChat .chat-list .empty{margin:18px 16px}
 #ovChat .chat-list .status-banner{margin:12px 16px}
 #ovChat .chat-list .vcall-incoming{margin:10px 16px}
+
+/* ---------- 2026-12-16: chat mein neeche wala gol round menu dikhta rahe
+   (Ahmed ki hidayat). Pehle body.chat-open par menu chhup jata tha. Ab menu
+   chat ke upar (z-index 90 > chat 80) rehta hai aur chat sheet ke neeche
+   menu jitni jagah chhod di hai, taake input bar menu se takraye nahi aur
+   messages/list ki jagah us hisab se chhoti ho jaye. Desktop par bottom
+   menu hota hi nahi, wahan koi extra jagah nahi. ---------- */
+body.chat-open .bottom-nav{display:grid!important;z-index:90}
+@media(max-width:900px){
+  #ovChat .sheet.chat-sheet{padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
