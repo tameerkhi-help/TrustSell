@@ -84,7 +84,7 @@ var state={cat:"all",q:"",sort:"near",city:"Karachi",lat:CITIES.Karachi[0],lng:C
   adsShown:12,adsLoaded:false,user:null,loginType:"personal",authMode:"create",pendingAction:null,pendingProfile:null,favs:{},
   chatWith:null,chatAd:null,chatId:null,chatOtherUid:null,chats:[],chatsOwnerUid:"",chatsLoaded:false,unsubMessages:null,unsubChats:null,pendingMsgs:[],publishBusy:false,nameBusy:false,
   photoURL:"",videoURL:"",photoFile:null,videoFile:null,photoSource:"",videoSource:"",videoDuration:0,videoBusy:false,shopPin:null,fbReady:false,fbListeners:false,
-  pendingProfilePhotoFile:null,pendingProfilePhotoURL:"",photoBusy:false,unsubProfile:null,authResolved:false,currentChat:null,sellerProfiles:{},myRatings:{},priceAlerts:{},unsubPriceAlerts:null,chatSeen:{},chatsFirstLoad:true};
+  pendingProfilePhotoFile:null,pendingProfilePhotoURL:"",photoBusy:false,unsubProfile:null,authResolved:false,currentChat:null,sellerProfiles:{},myRatings:{},priceAlerts:{},unsubPriceAlerts:null,chatSeen:{},chatsFirstLoad:true,favPrices:{},priceDropMarks:{},thumbBackfill:{}};
 var firebaseConfig={
   apiKey:"AIzaSyBIK4s9b31Yn_CC6ftUKco4G-LQZ9SsQBs",
   authDomain:"trustsell-78bce.firebaseapp.com",
@@ -240,7 +240,7 @@ function syncShops(){SHOPS=REAL_SHOPS.slice()}
 function mapRealAd(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES[city]||CITIES.Karachi;
   return{id:doc.id,cat:d.cat||"mobiles",title:d.title||"Untitled ad",price:Number(d.price)||0,prevPrice:Number(d.prevPrice)||0,market:Number(d.market)||0,
     area:d.area||city,city:city,lat:Number(d.lat)||c[0],lng:Number(d.lng)||c[1],
-    img:d.photoURL||CAT_IMG[d.cat]||"img/property.svg",videoURL:d.videoURL||"",videoSource:d.videoSource||"",videoDuration:Number(d.videoDuration)||0,
+    img:d.photoURL||CAT_IMG[d.cat]||"img/property.svg",thumb:d.thumbURL||"",sold:d.sold===true,videoURL:d.videoURL||"",videoSource:d.videoSource||"",videoDuration:Number(d.videoDuration)||0,
     seller:d.sellerName||"Trust Sell seller",sellerUid:d.sellerUid||"",sellerMobile:d.sellerMobile||"",sellerPhotoURL:d.sellerPhotoURL||"",
     accountType:d.accountType||"personal",ratingSum:Number(d.sellerRatingSum)||0,ratingCount:Number(d.sellerRatingCount)||0,cond:d.cond||"Used — good",
     photoSource:(d.photoSource==="live"||d.livePhoto===true)?"live":(d.photoSource==="upload"?"upload":""),
@@ -280,7 +280,7 @@ function fetchSellerProfiles(){
   });
 }
 function listenRealAds(){
-  fbDb.collection("ads").orderBy("createdAt","desc").limit(30).onSnapshot(function(snap){
+  fbDb.collection("ads").orderBy("createdAt","desc").limit(60).onSnapshot(function(snap){
     var firstLoad=!state.adsLoaded;
     REAL_ADS=[];snap.forEach(function(doc){REAL_ADS.push(mapRealAd(doc))});
     state.adsLoaded=true;syncAds();renderCats();
@@ -499,6 +499,7 @@ function filteredAds(){
     scored.push({ad:ad,score:sc});
   });
   scored.sort(function(x,y){
+    if(!!x.ad.sold!==!!y.ad.sold)return x.ad.sold?1:-1;   /* sold ads sab se peeche */
     if(state.q&&y.score!==x.score)return y.score-x.score;   /* best match first */
     var a=x.ad,b=y.ad;
     if(state.sort==="low")return a.price-b.price;
@@ -532,11 +533,12 @@ function renderAds(){
     var deal=ad.market&&ad.price<ad.market?Math.round((1-ad.price/ad.market)*100):0;
     var dropped=ad.prevPrice&&ad.price<ad.prevPrice;
     var topBadges=(photoTagHTML(ad)?1:0)+(dropped?1:0);
-    return '<article class="ad" onclick="openAd('+jsArg(ad.id)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openAd('+jsArg(ad.id)+')}" role="button" tabindex="0" aria-label="'+esc(ad.title)+'"'
+    return '<article class="ad'+(ad.sold?' is-sold':'')+'" onclick="openAd('+jsArg(ad.id)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openAd('+jsArg(ad.id)+')}" role="button" tabindex="0" aria-label="'+esc(ad.title)+'"'
     +(ad.videoURL?' onmouseenter="previewCardVideo(this,true)" onmouseleave="previewCardVideo(this,false)" onfocus="previewCardVideo(this,true)" onblur="previewCardVideo(this,false)"':"")+'>'
-    +'<div class="ph"><img src="'+esc(ad.img)+'" alt="'+esc(ad.title)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
-    +(ad.videoURL?'<video class="card-video" muted loop playsinline preload="none" poster="'+esc(ad.img)+'" data-src="'+esc(ad.videoURL)+'" aria-hidden="true"></video>':"")
-    +photoTagHTML(ad)
+    +'<div class="ph"><img src="'+esc(ad.thumb||ad.img)+'" alt="'+esc(ad.title)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+    +(ad.videoURL?'<video class="card-video" muted loop playsinline preload="none" poster="'+esc(ad.thumb||ad.img)+'" data-src="'+esc(ad.videoURL)+'" aria-hidden="true"></video>':"")
+    +(ad.sold?'<span class="sold-tag">SOLD</span>':photoTagHTML(ad))
+    +(state.priceDropMarks[ad.id]?'<span class="badge fav-drop-tag">↓ Price dropped for you</span>':"")
     +(dropped?'<span class="badge price-drop-tag" style="top:'+(photoTagHTML(ad)?"40px":"10px")+'">↓ Price dropped · was '+rs(ad.prevPrice)+'</span>':"")
     +(deal>=8&&!dropped?'<span class="badge deal" style="top:'+(topBadges?"40px":"10px")+'">'+deal+'% below market</span>':"")
     +(ad.videoURL?(ad.videoSource==="live"
@@ -564,13 +566,39 @@ function sellerRowHTML(ad){
     :'<span class="trust-mini"><b class="new-seller">New seller</b><small>NO RATINGS YET</small></span>';
   return '<div class="seller-row">'+avatarHTML(t.name,t.photoURL)+'<span class="nm" title="'+esc(t.name)+'">'+esc(t.name)+' '+verifiedBadge(14)+'</span>'+right+'</div>';
 }
-function saveFavs(){try{localStorage.setItem("ts-favs",JSON.stringify(state.favs))}catch(e){}}
-function loadFavs(){try{var f=JSON.parse(localStorage.getItem("ts-favs")||"{}");if(f&&typeof f==="object")state.favs=f}catch(e){}}
-function toggleFav(id,btn){state.favs[id]=!state.favs[id];saveFavs();
+function saveFavs(){try{localStorage.setItem("ts-favs",JSON.stringify(state.favs));
+  localStorage.setItem("ts-fav-prices",JSON.stringify(state.favPrices))}catch(e){}}
+function loadFavs(){try{var f=JSON.parse(localStorage.getItem("ts-favs")||"{}");if(f&&typeof f==="object")state.favs=f;
+  var fp=JSON.parse(localStorage.getItem("ts-fav-prices")||"{}");if(fp&&typeof fp==="object")state.favPrices=fp}catch(e){}}
+/* Favourite = price alert bhi. Login ho to alert account mein save hota hai
+   (priceAlerts collection, wahi jo Set price-drop alert use karta hai);
+   guest ho to price isi phone par yaad rehti hai aur price girne par
+   yahin khabar + nishan milta hai. */
+function toggleFav(id,btn){state.favs[id]=!state.favs[id];
+  var ad=ADS.filter(function(a){return String(a.id)===String(id)})[0];
+  if(state.favs[id]&&ad&&!state.favPrices[id])state.favPrices[id]=ad.price;
+  if(!state.favs[id]){delete state.favPrices[id];delete state.priceDropMarks[id]}
+  saveFavs();
   if(btn){btn.classList.toggle("on",!!state.favs[id]);
     var svg=btn.querySelector("svg");if(svg)svg.setAttribute("fill",state.favs[id]?"currentColor":"none");
     btn.setAttribute("aria-label",state.favs[id]?"Remove from favourites":"Save ad")}
-  toast(state.favs[id]?"Saved to your favourites":"Removed from favourites")}
+  if(ad&&state.user&&fbDb&&ad.sellerUid!==state.user.uid){
+    var ref=fbDb.collection("priceAlerts").doc(state.user.uid+"_"+ad.id);
+    if(state.favs[id]){
+      if(!state.priceAlerts[String(ad.id)]){
+        state.priceAlerts[String(ad.id)]={uid:state.user.uid,adId:String(ad.id),adTitle:ad.title,priceAtAlert:ad.price,notifiedPrice:0};
+        ref.set({uid:state.user.uid,adId:String(ad.id),adTitle:ad.title,priceAtAlert:ad.price,notifiedPrice:0,
+          createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){});
+      }
+      toast("Saved — price-drop alert is on for this ad");
+    }else{
+      delete state.priceAlerts[String(ad.id)];
+      ref.delete().catch(function(){});
+      toast("Removed from favourites — price alert off");
+    }
+    return;
+  }
+  toast(state.favs[id]?"Saved — we will tell you here if the price drops":"Removed from favourites")}
 /* Card par mouse/focus le jane se seller ki video wahin chalti hai (muted
    preview). Video tab hi load hoti hai jab zaroorat ho — page slow nahi hota.
    Phone par card tap karne se ad khulta hai, picture ke neeche video hai. */
@@ -619,18 +647,41 @@ function listenPriceAlerts(){
      if(currentRoute().name==="ad")showAd(currentRoute().param,true);
    },function(){/* alert na mile to baaki site chalti rahegi */});
 }
+function priceDropNotify(ad,was){
+  state.priceDropMarks[ad.id]=true;
+  var msg="Price dropped: "+ad.title+" is now "+rs(ad.price)+" (was "+rs(was)+")";
+  toast(msg);
+  if(notifSupported()&&Notification.permission==="granted"){
+    try{var n=new Notification("Trust Sell — price dropped",{body:msg,tag:"trustsell-price-"+ad.id});
+      n.onclick=function(){window.focus();n.close();openAd(ad.id)}}catch(e){}
+  }
+  scheduleRenderAds();
+  if(currentRoute().name==="profile")renderProfile();
+}
 function checkPriceDrops(){
-  if(!state.user||!fbDb)return;
-  Object.keys(state.priceAlerts).forEach(function(adId){
-    var alert=state.priceAlerts[adId];
+  /* Account wale alerts (login) */
+  if(state.user&&fbDb){
+    Object.keys(state.priceAlerts).forEach(function(adId){
+      var alert=state.priceAlerts[adId];
+      var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];
+      if(!ad||!alert||alert.notifiedPrice===ad.price)return;
+      if(ad.price<Number(alert.priceAtAlert)){
+        priceDropNotify(ad,alert.priceAtAlert);
+        alert.notifiedPrice=ad.price;alert.priceAtAlert=ad.price;
+        fbDb.collection("priceAlerts").doc(state.user.uid+"_"+adId)
+          .set({priceAtAlert:ad.price,notifiedPrice:ad.price},{merge:true}).catch(function(){});
+      }
+    });
+  }
+  /* Favourite wali price isi phone par bhi yaad hai — guest ko bhi khabar mile */
+  Object.keys(state.favs).forEach(function(adId){
+    if(!state.favs[adId])return;
+    var was=Number(state.favPrices[adId])||0;if(!was)return;
     var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];
-    if(!ad||!alert||alert.notifiedPrice===ad.price)return;
-    if(ad.price<Number(alert.priceAtAlert)){
-      toast("Price dropped: "+ad.title+" is now "+rs(ad.price)+" (was "+rs(alert.priceAtAlert)+")");
-      alert.notifiedPrice=ad.price;alert.priceAtAlert=ad.price;
-      fbDb.collection("priceAlerts").doc(state.user.uid+"_"+adId)
-        .set({priceAtAlert:ad.price,notifiedPrice:ad.price},{merge:true}).catch(function(){});
-    }
+    if(!ad||ad.price>=was)return;
+    if(state.user&&state.priceAlerts[String(adId)]){state.favPrices[adId]=ad.price;saveFavs();return}
+    priceDropNotify(ad,was);
+    state.favPrices[adId]=ad.price;saveFavs();
   });
 }
 async function togglePriceAlert(adId,btn){
@@ -696,6 +747,48 @@ async function savePriceEdit(){
   }catch(err){
     showFormError("priceEditError",fbErrorMessage(err,"firestore"));
   }finally{btn.disabled=false;btn.textContent="Save price"}
+}
+/* ================= share ad =================
+   Phone par phone ka apna share menu (Web Share), warna WhatsApp link.
+   Title + price + link saaf jata hai. Har ad ki alag preview picture
+   (OG tag) GitHub Pages par nahi ban sakti kyunke page ek hi hai —
+   wo domain/app ke baad hoga, yahan jhoota dawa nahi. */
+function adShareURL(ad){return location.origin+location.pathname+"#/ad/"+encodeURIComponent(ad.id)}
+function shareAd(adId){
+  var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
+  var url=adShareURL(ad);
+  var text=ad.title+" — "+rs(ad.price)+" · "+locLabel(ad)+" | Trust Sell";
+  if(navigator.share){
+    navigator.share({title:ad.title+" | Trust Sell",text:text,url:url}).catch(function(){});
+    return;
+  }
+  window.open("https://wa.me/?text="+encodeURIComponent(text+"\n"+url),"_blank","noopener");
+}
+/* ================= sold / available =================
+   Seller apni ad sold laga sakta hai; sold ad peeche jati hai, SOLD
+   nishan lagta hai aur chat band ho jata hai. Wahi owner-update rasta
+   jo Change price mein chalta hai. */
+async function toggleSold(adId,btn){
+  var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
+  if(!state.user||ad.sellerUid!==state.user.uid){toast("Only the seller can mark this ad sold");return}
+  if(guardAccount("change your ads"))return;
+  var next=!ad.sold;
+  if(btn){btn.disabled=true;btn.textContent="Saving…"}
+  try{
+    await ensureFirebase();
+    await withTimeout(fbDb.collection("ads").doc(ad.id).update({
+      sold:next,soldAt:next?firebase.firestore.FieldValue.serverTimestamp():null,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    }),"firestore");
+    ad.sold=next;
+    toast(next?"Marked as SOLD — buyers will see it is sold":"Marked as Available again");
+    renderAds();
+    if(currentRoute().name==="ad")showAd(ad.id,true);
+    if(currentRoute().name==="profile")renderProfile();
+  }catch(err){
+    var message=fbErrorMessage(err,"firestore");setFbStatus(message,"err");toast("Could not save: "+message);
+    if(btn){btn.disabled=false;btn.textContent=ad.sold?"Mark as Available":"Mark as Sold"}
+  }
 }
 function renderShops(){
   if(!$("shopsGrid"))return;
@@ -1098,8 +1191,10 @@ function showAd(id,force){
   var st=sellerTrust(ad);
   $("dTitle").textContent=ad.title;
   var deal=ad.market&&ad.price<ad.market?Math.round((1-ad.price/ad.market)*100):0;
+  maybeBackfillThumb(ad);
   $("detailBody").innerHTML=
-   '<div class="detail-img"><img src="'+esc(ad.img)+'" alt="'+esc(ad.title)+'" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+   (ad.sold?'<div class="sold-banner">SOLD — this item has been sold. Please do not message the seller for it.</div>':"")
+   +'<div class="detail-img"><img src="'+esc(ad.img)+'" alt="'+esc(ad.title)+'" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
    +photoTagHTML(ad)
    +'</div>'
    +(ad.videoURL?'<div class="detail-video"><h3>'+(ad.videoSource==="live"?"● Seller LIVE video — the real item":"Item video")+'</h3><video src="'+esc(ad.videoURL)+'" poster="'+esc(ad.img)+'" controls playsinline preload="metadata"></video></div>':"")
@@ -1125,17 +1220,21 @@ function showAd(id,force){
    +ratingBoxHTML(ad)
    +(state.user&&ad.sellerUid===state.user.uid
      ?'<button class="btn" style="width:100%;margin-top:16px" disabled>This is your own ad</button>'
+      +'<button class="btn '+(ad.sold?'primary':'ghost-violet')+'" style="width:100%;margin-top:9px" onclick="toggleSold('+jsArg(ad.id)+',this)">'+(ad.sold?"Mark as Available":"Mark as Sold")+'</button>'
       +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="askPriceEdit('+jsArg(ad.id)+')">Change price — buyers get notified on a drop</button>'
       +'<button class="btn danger" style="width:100%;margin-top:9px" onclick="askDeleteAd('+jsArg(ad.id)+')">'
       +'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/><path d="M10 11v6M14 11v6"/></svg>'
       +'Delete this ad</button>'
-     :'<button class="btn primary" style="width:100%;margin-top:16px" onclick="openChat('+jsArg(ad.id)+')">Chat with seller</button>'
+     :(ad.sold
+       ?'<button class="btn" style="width:100%;margin-top:16px" disabled>Sold — no longer available</button>'
+       :'<button class="btn primary" style="width:100%;margin-top:16px" onclick="openChat('+jsArg(ad.id)+')">Chat with seller</button>')
       +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="togglePriceAlert('+jsArg(ad.id)+',this)">'
       +(state.priceAlerts[String(ad.id)]?"✓ Price alert on — turn off":"Set price-drop alert")
       +'</button>'
       +'<small style="display:block;color:var(--muted);text-align:center;margin-top:7px;line-height:1.5">'
       +(state.priceAlerts[String(ad.id)]?"We will notify you here as soon as the price drops below "+rs(ad.price)+".":"If the seller lowers the price, we will notify you here — no need to check daily.")
       +'</small>')
+   +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="shareAd('+jsArg(ad.id)+')">Share this ad</button>'
    +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="showNumber(this,'+jsArg(ad.id)+')">Show phone number</button>'
    +'<a class="btn" style="width:100%;margin-top:9px" target="_blank" rel="noopener" href="'+mapsLink(ad.lat,ad.lng,ad.area+" "+ad.city)+'">Seller area on Google Maps</a>'
    +(!(state.user&&ad.sellerUid===state.user.uid)
@@ -2369,6 +2468,68 @@ async function compressImageToDataURL(file){
     var e3=new Error("Picture is too large");e3.code="trustsell/photo-read";throw e3}
   return best;
 }
+/* ================= thumbnail =================
+   Ad post karte waqt bari picture ke saath chhoti thumbnail (320px)
+   bhi banti hai. Home/search/chat list par thumbnail load hoti hai,
+   detail par bari picture — list halki aur tez rehti hai. Purani ads
+   jin ki thumbnail nahi, seller ke kholne par khud ban jati hai. */
+var MAX_THUMB_DATAURL=22*1024;
+async function makeThumbDataURL(file){
+  try{
+    var bmp=await loadImageBitmap(file);
+    var iw=bmp.width||bmp.naturalWidth,ih=bmp.height||bmp.naturalHeight;
+    if(!iw||!ih)return "";
+    var attempts=[[320,0.55],[280,0.48],[240,0.42]],best="";
+    for(var i=0;i<attempts.length;i++){
+      var scale=Math.min(1,attempts[i][0]/Math.max(iw,ih));
+      var canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(iw*scale));
+      canvas.height=Math.max(1,Math.round(ih*scale));
+      var ctx=canvas.getContext("2d");
+      ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
+      best=canvas.toDataURL("image/jpeg",attempts[i][1]);
+      if(best.length<=MAX_THUMB_DATAURL)break;
+    }
+    if(bmp.close)bmp.close();
+    return best&&best.length<=40*1024?best:"";
+  }catch(e){return ""}
+}
+function thumbFromDataURL(dataURL){
+  return new Promise(function(resolve){
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var scale=Math.min(1,320/Math.max(img.naturalWidth,img.naturalHeight));
+        var canvas=document.createElement("canvas");
+        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+        canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        var ctx=canvas.getContext("2d");
+        ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        var out=canvas.toDataURL("image/jpeg",0.55);
+        resolve(out.length<=40*1024?out:"");
+      }catch(e){resolve("")}
+    };
+    img.onerror=function(){resolve("")};
+    img.src=dataURL;
+  });
+}
+/* Purani ad (thumbnail nahi) seller khud khole to thumbnail ban kar
+   save ho jati hai — ek ad par ek hi koshish, chup chaap peeche. */
+function maybeBackfillThumb(ad){
+  if(!ad||ad.thumb||!state.user||!fbDb)return;
+  if(ad.sellerUid!==state.user.uid)return;
+  if(!ad.img||ad.img.indexOf("data:image")!==0)return;
+  if(state.thumbBackfill[ad.id])return;
+  state.thumbBackfill[ad.id]=true;
+  thumbFromDataURL(ad.img).then(function(thumb){
+    if(!thumb)return;
+    return fbDb.collection("ads").doc(ad.id).update({thumbURL:thumb}).then(function(){
+      ad.thumb=thumb;scheduleRenderAds();
+    });
+  }).catch(function(){});
+}
 async function makeProfilePhotoDataURL(file){
   /* Profile/shop picture: beech se square crop karke chhoti (384px) JPEG banti
      hai, phir Firestore profile/shop document mein save hoti hai. Chhoti file
@@ -2495,6 +2656,7 @@ function isMyChat(chat){
 }
 function myChats(){return state.chats.filter(isMyChat)}
 function clearMyChats(){
+  setTimeout(renderUnreadBadges,0);
   if(state.unsubChats){state.unsubChats();state.unsubChats=null}
   if(state.unsubMessages){state.unsubMessages();state.unsubMessages=null}
   state.chats=[];state.chatsOwnerUid="";state.chatsLoaded=false;
@@ -2749,6 +2911,19 @@ function showProfileScreen(){
    +'<button class="btn" style="width:100%;padding:14px;margin-top:10px" onclick="openLogin(\'personal\',\'login\')">Seller Login</button>';
   showScreen("ovLogin");setActiveNav("profile");
 }
+function favouritesHTML(){
+  var favAds=REAL_ADS.filter(function(a){return state.favs[a.id]});
+  if(!favAds.length)return "";
+  return '<h3 style="margin:20px 0 8px">My favourites ('+favAds.length+')</h3>'
+   +'<small style="display:block;color:var(--muted);margin-bottom:4px">Price-drop alert is on for these ads — if the seller lowers the price, you will be notified here.</small>'
+   +favAds.map(function(a){
+      return '<div class="my-ad"><img src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+       +'<span class="my-ad-info"><b>'+esc(a.title)+(a.sold?' <span class="sold-mini">SOLD</span>':"")+'</b>'
+       +'<small>'+rs(a.price)+' · '+esc(locLabel(a))
+       +(state.priceDropMarks[a.id]?' · <b style="color:var(--good)">↓ Price dropped</b>':"")+'</small></span>'
+       +'<span class="my-ad-acts"><button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View</button></span></div>';
+    }).join("");
+}
 function renderProfile(){
   var u=state.user;if(!u){showProfileScreen();return}
   if(u.profileMissing){renderCompleteProfile();return}
@@ -2790,14 +2965,17 @@ function renderProfile(){
      +(u.pin?'<div class="kv"><span>Shop location</span><b><a target="_blank" rel="noopener" href="'+mapsLink(u.pin.lat,u.pin.lng,u.name)+'">Saved pin on Google Maps</a></b></div>':""):"")
    +'<h3 style="margin:20px 0 8px">My ads ('+myAds.length+')</h3>'
    +(myAds.length?myAds.map(function(a){
-       return '<div class="my-ad"><img src="'+esc(a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
-        +'<span class="my-ad-info"><b>'+esc(a.title)+'</b><small>'+rs(a.price)+' · '+esc(locLabel(a))+'</small></span>'
+       maybeBackfillThumb(a);
+       return '<div class="my-ad"><img src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+        +'<span class="my-ad-info"><b>'+esc(a.title)+(a.sold?' <span class="sold-mini">SOLD</span>':"")+'</b><small>'+rs(a.price)+' · '+esc(locLabel(a))+'</small></span>'
         +'<span class="my-ad-acts"><button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View</button>'
+        +'<button class="btn ghost-violet" onclick="toggleSold('+jsArg(a.id)+',this)">'+(a.sold?"Mark Available":"Mark Sold")+'</button>'
         +'<button class="btn ghost-violet" onclick="askPriceEdit('+jsArg(a.id)+')">Change price</button>'
         +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">'
         +'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/><path d="M10 11v6M14 11v6"/></svg>'
         +'Delete</button></span></div>'}).join("")
      :'<p style="color:var(--muted);margin:0">No ads yet. Your first ad is free and posts with a live photo.</p>')
+   +favouritesHTML()
    +'<button class="btn primary" style="width:100%;padding:15px;margin-top:18px" onclick="openSell()">Post a free ad</button>'
    +'<button class="btn ghost-violet" style="width:100%;padding:13px;margin-top:10px" onclick="openChats()">My chats ('+myChats().length+')</button>'
    +notifButtonHTML()
@@ -3325,13 +3503,14 @@ async function publishAd(e){
     /* Picture compress karke data URL Firestore ad document mein save hoti hai,
        is liye sab buyers ko dikhti hai aur koi paid setup/card nahi chahiye. */
     var photoURL=state.photoFile?await withTimeout(compressImageToDataURL(state.photoFile),"photo"):"";
+    var thumbURL=state.photoFile?await makeThumbDataURL(state.photoFile):"";
     var videoURL="",videoSkipped=false;
     if(state.videoFile){
       if(state.videoFile.size>MAX_VIDEO_BYTES){videoSkipped=true}
       else{
         var candidate=await fileToDataURL(state.videoFile);
         var sellerPhoto=state.user.photoURL||"";
-        if(photoURL.length+sellerPhoto.length+candidate.length<=MAX_AD_DOC_CHARS)videoURL=candidate;
+        if(photoURL.length+thumbURL.length+sellerPhoto.length+candidate.length<=MAX_AD_DOC_CHARS)videoURL=candidate;
         else videoSkipped=true; /* picture + seller picture ke saath Firestore 1MB limit cross ho jati */
       }
     }
@@ -3344,7 +3523,7 @@ async function publishAd(e){
     await fbDb.collection("ads").add({
       cat:cat,title:$("sTitle").value.trim(),price:priceVal,
       area:$("sArea").value.trim(),city:city,lat:lat,lng:lng,
-      photoURL:photoURL,photoSource:(photoURL?(state.photoSource||"upload"):""),livePhoto:!!(photoURL&&state.photoSource==="live"),videoURL:videoURL,videoSource:(videoURL?(state.videoSource||"upload"):""),videoDuration:(videoURL?Math.round(state.videoDuration||0):0),cond:$("sCond").value,desc:$("sDesc").value.trim(),tags:tags,
+      photoURL:photoURL,thumbURL:thumbURL,sold:false,photoSource:(photoURL?(state.photoSource||"upload"):""),livePhoto:!!(photoURL&&state.photoSource==="live"),videoURL:videoURL,videoSource:(videoURL?(state.videoSource||"upload"):""),videoDuration:(videoURL?Math.round(state.videoDuration||0):0),cond:$("sCond").value,desc:$("sDesc").value.trim(),tags:tags,
       sellerUid:state.user.uid,sellerName:state.user.name,sellerMobile:state.user.mobile||"",sellerPhotoURL:state.user.photoURL||"",
       accountType:state.user.type,sellerRatingSum:Number(state.user.ratingSum)||0,sellerRatingCount:Number(state.user.ratingCount)||0,trust:trustFromRatings(state.user.ratingSum,state.user.ratingCount),
       createdAt:firebase.firestore.FieldValue.serverTimestamp(),
@@ -3805,6 +3984,63 @@ function playVoiceMessage(btn){
 }
 
 /* ================= chat / Firestore messages ================= */
+/* ================= unread messages =================
+   Chat document mein hi har bande ka unread count rehta hai
+   (unread.{uid}). Message bhejne wala dusre ka count +1 karta hai,
+   chat kholne par apna count 0 ho jata hai. Nayi collection nahi,
+   is liye chats wale maujooda rules (sirf participants update) se
+   hi chalta hai. Purani chats mein count nahi hoga — 0 se shuru. */
+function chatUnread(chat){
+  if(!chat||!state.user)return 0;
+  var u=chat.unread||{};
+  return Math.max(0,Number(u[state.user.uid])||0);
+}
+function totalUnread(){
+  return myChats().reduce(function(n,c){return n+chatUnread(c)},0);
+}
+function renderUnreadBadges(){
+  var total=totalUnread();
+  var label=total>99?"99+":String(total);
+  document.querySelectorAll(".unread-badge").forEach(function(el){
+    el.textContent=label;
+    el.classList.toggle("hidden",!total);
+  });
+}
+function markChatRead(chat){
+  if(!chat||!state.user||!fbDb)return;
+  if(!chatUnread(chat))return;
+  chat.unread=chat.unread||{};chat.unread[state.user.uid]=0;
+  renderUnreadBadges();
+  var upd={};upd["unread."+state.user.uid]=0;
+  fbDb.collection("chats").doc(chat.id).update(upd).catch(function(){});
+}
+/* ================= Scam Shield =================
+   Aane wale message mein advance/OTP/bank wali baat ho to usi
+   message ke neeche warning. Sirf dekhne wale ko dikhti hai,
+   bhejne wale ko roka nahi jata. Aam message par nahi aati. */
+var SCAM_PATTERNS=[
+  /\badvance\s*(payment|paisay|paise|money|token|booking|bhejo|send|de\s*do|kar\s*do)\b/i,
+  /\b(token|booking)\s*(money|amount|paisay|paise)\b/i,
+  /\b(pehle|pahle|first)\s+(paisay|paise|payment|token|advance)\b/i,
+  /\b(paisay|paise)\s+(bhejo|bhej\s*do|send|transfer)\b/i,
+  /\bsend\s+(money|payment|advance|token)\b/i,
+  /\bdelivery\s*charges?\s*(pehle|advance|first|bhejo|send)\b/i,
+  /\bcourier\s*charges?\s*(pehle|advance|first|bhejo|send)\b/i,
+  /\botp\b/i,
+  /\b(code|pin)\s*(bhejo|bhej\s*do|share|send|batao|bata\s*do)\b/i,
+  /\b(bank\s*)?account\s*(number|details?|no\b)\s*(bhejo|share|send|batao)?/i,
+  /\b(easypaisa|jazzcash|raast)\s*(par|per|mein|pe)?\s*(paisay|paise|payment|advance|bhejo|send|transfer)\b/i,
+  /ایڈوانس|او\s*ٹی\s*پی|پہلے\s*پیسے|پیسے\s*بھیجو|اکاؤنٹ\s*نمبر|کوڈ\s*بھیجو|ٹوکن\s*منی/
+];
+function scamWarning(text){
+  var t=String(text||"");
+  if(!t)return "";
+  for(var i=0;i<SCAM_PATTERNS.length;i++){
+    if(SCAM_PATTERNS[i].test(t))
+      return "Scam Shield: do not send advance payment or any code. Meet in public, check the item first, then pay.";
+  }
+  return "";
+}
 function listenChats(){
   if(!state.user||!fbDb)return;
   var uid=state.user.uid;
@@ -3821,7 +4057,7 @@ function listenChats(){
        if(isMyChat(d))state.chats.push(d)});
      state.chats.sort(function(a,b){return tsMillis(b.updatedAt)-tsMillis(a.updatedAt)});
      state.chatsLoaded=true;
-     notifyNewMessages();
+     notifyNewMessages();renderUnreadBadges();
      if(!$("chatList").classList.contains("hidden"))renderChatList();
      var r=currentRoute();
      if(r.name==="chat"&&state.chatId!==r.param){
@@ -3911,12 +4147,17 @@ function renderChatList(){
     var photos=chat.participantPhotos||{};
     ensureProfile(other.uid,{photoURL:photos[other.uid]||"",name:other.name});
     var latest=state.sellerProfiles[other.uid]||{};
-    return '<button class="chat-item" onclick="openChatById('+jsArg(chat.id)+')">'
+    var unread=chatUnread(chat);
+    var adForThumb=ADS.filter(function(a){return String(a.id)===String(chat.adId)})[0];
+    var adThumb=chat.adThumb||(adForThumb?(adForThumb.thumb||adForThumb.img):"");
+    return '<button class="chat-item'+(unread?' has-unread':'')+'" onclick="openChatById('+jsArg(chat.id)+')">'
      +avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:52px;height:52px;font-size:19px")
      +'<span class="ci-main"><span class="ci-top"><b>'+esc(other.name)+'</b>'
      +'<span class="ci-time">'+esc(fmtChatListTime(chat.updatedAt))+'</span></span>'
      +'<small class="ci-ad">'+esc(chat.adTitle||"Trust Sell ad")+(chat.adPrice?' · '+rs(chat.adPrice):'')+'</small>'
      +'<small class="ci-last">'+esc(chat.lastMessage||"Start chatting")+'</small></span>'
+     +(adThumb?'<img class="ci-thumb" src="'+esc(adThumb)+'" alt="" onerror="this.style.display=\'none\'">':"")
+     +(unread?'<span class="ci-unread" aria-label="'+unread+' unread messages">'+(unread>99?"99+":unread)+'</span>':"")
      +'</button>';
   }).join("");
 }
@@ -3929,6 +4170,7 @@ async function openChat(adId){
     openLogin("personal","login");return;
   }
   if(guardAccount("chat with sellers"))return;
+  if(ad.sold){toast("This item is sold — please choose another ad.");return}
   if(sellerBlocked(ad.sellerUid)){toast("This seller account is suspended by the admin, so chat cannot start.");return}
   if(ad.sellerUid===state.user.uid){toast("This is your own ad");return}
   if(!ad.sellerUid){toast("This ad has no seller account linked, so chat cannot start. Please choose another ad.");return}
@@ -3946,7 +4188,7 @@ async function openChat(adId){
   chat.participantPhotos[ad.sellerUid]=sellerTrust(ad).photoURL||"";
   try{
     await fbDb.collection("chats").doc(chatId).set({
-      adId:ad.id,adTitle:ad.title,adPrice:ad.price,buyerUid:chat.buyerUid,sellerUid:ad.sellerUid,
+      adId:ad.id,adTitle:ad.title,adPrice:ad.price,adThumb:ad.thumb||"",buyerUid:chat.buyerUid,sellerUid:ad.sellerUid,
       participants:chat.participants,participantNames:chat.participantNames,participantPhotos:chat.participantPhotos,
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
     },{merge:true});
@@ -4009,7 +4251,7 @@ function renderChatHead(chat,ad,other){
   var sub=chat.adTitle?esc(chat.adTitle)+(chat.adPrice?" · "+rs(chat.adPrice):""):role;
   var thumb="";
   if(chat.adId){
-    var img=ad?ad.img:"img/property.svg";
+    var img=ad?(ad.thumb||ad.img):(chat.adThumb||"img/property.svg");
     thumb='<button type="button" class="wa-ad-thumb" onclick="openAd('+jsArg(chat.adId)+')" title="View this ad" aria-label="View this ad">'
       +'<img src="'+esc(img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}"></button>';
   }
@@ -4071,6 +4313,8 @@ function renderChatMessages(){
         +msgTimeHTML(m)+'</div>';
     }else{
       html+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m)+'</div>';
+      if(!mine){var warn=scamWarning(m.text);
+        if(warn)html+='<div class="scam-warn" role="alert">⚠ '+esc(warn)+'</div>'}
     }
   });
   pending.forEach(function(m){
@@ -4094,6 +4338,7 @@ function openChatDoc(chat,ad){
       fbDb.collection("chats").doc(chat.id).set({participantPhotos:photos},{merge:true}).catch(function(){});
     }
   }
+  markChatRead(chat);
   state.chatAd=ad||ADS.filter(function(a){return String(a.id)===String(chat.adId)})[0]||null;
   $("chatTitle").textContent=other.name;
   setChatMode(false);
@@ -4111,6 +4356,8 @@ function openChatDoc(chat,ad){
      if(!state.user||state.user.uid!==chatUid||state.chatId!==chat.id)return;
      state.currentMessages=[];
      snap.forEach(function(doc){var m=doc.data()||{};m.id=doc.id;state.currentMessages.push(m)});
+     var liveChat=myChats().filter(function(c){return c.id===chat.id})[0];
+     if(liveChat)markChatRead(liveChat);
      renderChatMessages();
    },function(err){
      var message=fbErrorMessage(err,"firestore");
@@ -4126,10 +4373,17 @@ async function addChatMessage(data,lastMessage){
   data.senderUid=state.user.uid;data.senderName=state.user.name;
   data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
   await fbDb.collection("chats").doc(state.chatId).collection("messages").add(data);
-  await fbDb.collection("chats").doc(state.chatId).set({
-    lastMessage:lastMessage,lastSenderUid:state.user.uid,lastSenderName:state.user.name,
-    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  },{merge:true});
+  var otherUid=(state.currentChat.participants||[]).filter(function(x){return x!==state.user.uid})[0];
+  var upd={lastMessage:lastMessage,lastSenderUid:state.user.uid,lastSenderName:state.user.name,
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  if(otherUid&&firebase.firestore.FieldValue.increment)
+    upd["unread."+otherUid]=firebase.firestore.FieldValue.increment(1);
+  try{await fbDb.collection("chats").doc(state.chatId).update(upd)}
+  catch(e){
+    /* update na chale to purana merge wala rasta — message phir bhi jaye */
+    delete upd["unread."+otherUid];
+    await fbDb.collection("chats").doc(state.chatId).set(upd,{merge:true});
+  }
 }
 async function sendMsg(e){
   e.preventDefault();var input=$("chatInput"),v=input.value.trim();if(!v)return false;

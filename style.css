@@ -750,3 +750,22 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
 @media(max-width:900px){
   #ovChat .sheet.chat-sheet{padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
+
+/* ===== 6 features: thumbnail / unread / scam shield / share / sold / price alert ===== */
+.sold-tag{position:absolute;top:10px;left:10px;background:#111827;color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em;padding:6px 12px;border-radius:999px;z-index:2}
+.ad.is-sold .ph img{filter:grayscale(.85);opacity:.75}
+.ad.is-sold .price{color:var(--muted);text-decoration:line-through}
+.fav-drop-tag{top:auto;bottom:10px;left:10px;background:var(--good,#047857)}
+.sold-banner{background:#111827;color:#fff;font-weight:800;text-align:center;padding:12px 14px;border-radius:14px;margin-bottom:12px;line-height:1.45}
+.sold-mini{background:#111827;color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:999px;vertical-align:2px}
+.ci-thumb{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:0 0 auto}
+.ci-unread{background:#e11d48;color:#fff;font-size:12px;font-weight:800;min-width:24px;height:24px;padding:0 7px;border-radius:999px;display:grid;place-items:center;flex:0 0 auto}
+.chat-item.has-unread{border-color:#fda4af;background:#fff7f8}
+.chat-item.has-unread .ci-last{color:var(--ink);font-weight:700}
+.bottom-nav .nav-ic{position:relative}
+.unread-badge{position:absolute;top:-6px;right:-10px;background:#e11d48;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;padding:0 5px;border-radius:999px;display:grid;place-items:center;border:2px solid #fff;line-height:1}
+.unread-badge.hidden{display:none}
+.desk-nav{position:relative}
+.desk-nav .unread-badge{top:-8px;right:-14px}
+.scam-warn{align-self:flex-start;max-width:82%;background:#fff7ed;border:1.5px solid #fdba74;color:#9a3412;font-size:13px;font-weight:700;line-height:1.5;border-radius:12px;padding:9px 12px;margin-top:-2px}
+@media(max-width:480px){.ci-thumb{width:40px;height:40px}.scam-warn{max-width:92%}}
