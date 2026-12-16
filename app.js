@@ -166,7 +166,8 @@ function fmtDist(km){return km<1?Math.round(km*1000)+" m away":km.toFixed(1)+" k
    Google Maps kabhi dusri jagah resolve kar deta tha (Ahmed ka test
    2026-12-17: Agra Taj se share, pin kahin aur). Label param sirf purani
    calls ki compatibility ke liye hai, query mein nahi jata. */
-function mapsLink(lat,lng,label){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(Number(lat)+","+Number(lng))}
+function hasCoords(lat,lng){return lat!==null&&lat!==undefined&&lng!==null&&lng!==undefined&&lat!==""&&lng!==""&&isFinite(Number(lat))&&isFinite(Number(lng))&&(Number(lat)!==0||Number(lng)!==0)}
+function mapsLink(lat,lng,label){return "https://www.google.com/maps/search/?api=1&query="+Number(lat)+","+Number(lng)}
 var toastTimer;
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3400)}
 function setFbStatus(msg,kind){var el=$("firebaseStatus");if(!el)return;
@@ -5053,11 +5054,12 @@ function renderChatMessages(){
       var chatDealOpts=(chatDealAd&&chatDealAd.dealOptions)||chat.dealOptions;
       var locAcc=Math.round(Number(m.accuracy)||0);
       var locAccTxt=locAcc>0?(locAcc<=50?"Accurate to about "+locAcc+" m":"Approximate location \u2014 within about "+locAcc+" m"):"";
+      var locCopyTxt=hasCoords(m.lat,m.lng)?mapsLink(m.lat,m.lng):locLabelTxt;
       html+='<div class="msg loc-card'+(mine?' me':'')+'"><span class="loc-pin" aria-hidden="true">📍</span> <b>'+esc(locLabelTxt)+'</b>'
         +(locCoords?'<small class="loc-coords">'+esc(locCoords)+'</small>':"")
         +(locAccTxt?'<small class="loc-coords">'+esc(locAccTxt)+'</small>':"")
         +'<span class="loc-acts"><a target="_blank" rel="noopener" href="'+mapsLink(m.lat,m.lng,locLabelTxt)+'">Open in Maps</a>'
-        +'<button type="button" onclick="copyDeliveryText('+jsArg(locLabelTxt+(locCoords?" ("+locCoords+")":""))+',\'Location copied — paste it in Bykea / courier booking\')">Copy location</button></span>'
+        +'<button type="button" onclick="copyDeliveryText('+jsArg(locCopyTxt)+',\'Location link copied \u2014 paste it anywhere, exact pin will open\')">Copy location</button></span>'
         +(normalizeDealOptions(chatDealOpts).indexOf("delivery")>=0
           ?'<button type="button" class="loc-book-btn" onclick="openDeliveryChooser(\'chat\')">Book Delivery to this location</button>'
            +'<small class="loc-note">Delivery &amp; payment stay between buyer, seller and rider/courier — not Trust Sell.</small>'
@@ -5273,10 +5275,19 @@ function latestChatLocation(fromUid){
   return null;
 }
 function locText(label,lat,lng){
+  /* Sirf screen par parhne ke liye label + coordinates. Copy karne ke liye
+     ye kabhi istemal na karo: Google/Bykea search label ke alfaaz resolve
+     karke galat jagah le jata hai (Ahmed ka test 2026-12-17). */
   var t=label||"";
-  if(isFinite(Number(lat))&&isFinite(Number(lng)))
+  if(hasCoords(lat,lng))
     t+=(t?" ":"")+"("+Number(lat).toFixed(5)+", "+Number(lng).toFixed(5)+")";
   return t;
+}
+function locCopyText(label,lat,lng){
+  /* Copy hamesha exact Maps link jab coordinates hon, taake paste/search
+     kahin bhi ho pin wahi khule jo Open in Maps dikhata hai. Coordinates
+     na hon to sirf area label copy hota hai. */
+  return hasCoords(lat,lng)?mapsLink(lat,lng):(label||"");
 }
 function openDeliveryChooser(source,adId){
   var ad=null,chat=null;
@@ -5293,31 +5304,47 @@ function openDeliveryChooser(source,adId){
   var sellerName=ad?ad.seller:((chat&&chat.participantNames&&chat.participantNames[chat.sellerUid])||"Seller");
   var buyerName=chat?((chat.participantNames&&chat.participantNames[chat.buyerUid])||"Buyer"):"Buyer";
   var pickupLabel=ad?locLabel(ad):"Seller area";
-  var pickup=locText(pickupLabel,ad&&ad.lat,ad&&ad.lng);
+  /* Ad ke coordinates kabhi city-centre fallback hote hain (mapRealAd):
+     wo exact pin nahi, is liye unhein copy link na banao, area label hi
+     copy ho. Seller ki chat mein share ki hui location exact hoti hai. */
+  var pickupLat=null,pickupLng=null,pickupDisplayLabel=pickupLabel;
+  if(ad&&hasCoords(ad.lat,ad.lng)){
+    var cityCentre=CITIES[ad.city]||CITIES.Karachi;
+    if(!(Number(ad.lat)===cityCentre[0]&&Number(ad.lng)===cityCentre[1])){
+      pickupLat=ad.lat;pickupLng=ad.lng;
+    }
+  }
   var sellerLoc=chat?latestChatLocation(chat.sellerUid):null;
-  if(sellerLoc)pickup=locText(sellerLoc.label||pickupLabel,sellerLoc.lat,sellerLoc.lng);
+  if(sellerLoc&&hasCoords(sellerLoc.lat,sellerLoc.lng)){
+    pickupDisplayLabel=sellerLoc.label||pickupLabel;
+    pickupLat=sellerLoc.lat;pickupLng=sellerLoc.lng;
+  }
+  var pickup=locText(pickupDisplayLabel,pickupLat,pickupLng);
+  var pickupCopy=locCopyText(pickupLabel,pickupLat,pickupLng);
   var buyerLoc=chat?latestChatLocation(chat.buyerUid):null;
   var drop=buyerLoc?locText(buyerLoc.label||"Buyer location",buyerLoc.lat,buyerLoc.lng):"";
+  var dropCopy=buyerLoc?locCopyText(buyerLoc.label||"Buyer location",buyerLoc.lat,buyerLoc.lng):"";
   deliveryCtx={adId:ad?String(ad.id):"",chatId:chat?chat.id:"",
     adTitle:ad?ad.title:(chat?chat.adTitle:""),adPrice:ad?ad.price:(chat?chat.adPrice:0),
     sellerName:sellerName,buyerName:buyerName,pickup:pickup,drop:drop,
+    pickupCopy:pickupCopy,dropCopy:dropCopy,
     pickupLabel:pickupLabel,hasDrop:!!buyerLoc};
   var courierDetails="Item: "+deliveryCtx.adTitle+" ("+rs(deliveryCtx.adPrice||0)+")"
-    +"\nFrom (seller): "+sellerName+", "+pickup
-    +"\nTo (buyer): "+buyerName+(drop?", "+drop:", (buyer to share location/address in chat)")
+    +"\nFrom (seller): "+sellerName+", "+pickupCopy
+    +"\nTo (buyer): "+buyerName+(dropCopy?", "+dropCopy:", (buyer to share location/address in chat)")
     +"\nCash on delivery: "+rs(deliveryCtx.adPrice||0)+" + delivery charges (agree in chat)";
   deliveryCtx.courierDetails=courierDetails;
   $("deliveryBody").innerHTML=
     '<p class="delivery-sub">'+esc(deliveryCtx.adTitle)+' · '+rs(deliveryCtx.adPrice||0)+'</p>'
     +'<div class="delivery-locs">'
     +'<div class="delivery-loc"><span>Pickup — seller</span><b>'+esc(pickup)+'</b>'
-    +'<button type="button" onclick="copyDeliveryText(deliveryCtx.pickup,\'Pickup location copied \u2713\')">Copy</button></div>'
+    +'<button type="button" onclick="copyDeliveryText(deliveryCtx.pickupCopy,\'Pickup location link copied \u2713\')">Copy</button></div>'
     +'<div class="delivery-loc"><span>Drop — buyer</span><b>'
     +(drop?esc(drop):"Not shared yet — buyer: tap the pin button in chat to share your location")
-    +'</b>'+(drop?'<button type="button" onclick="copyDeliveryText(deliveryCtx.drop,\'Drop location copied \u2713\')">Copy</button>':"")
+    +'</b>'+(drop?'<button type="button" onclick="copyDeliveryText(deliveryCtx.dropCopy,\'Drop location link copied \u2713\')">Copy</button>':"")
     +'</div></div>'
     +'<div class="delivery-opt"><b>Bykea rider — same city, about 45 minutes</b>'
-    +'<p>Bykea booking happens in the Bykea app (no website booking). Tap below to open the app, then paste the pickup and drop locations copied above. Cash on delivery is paid to the rider for the seller.</p>'
+    +'<p>Bykea booking happens in the Bykea app (no website booking). Tap below to open the app, then paste the pickup and drop location links copied above (exact Maps pin). Cash on delivery is paid to the rider for the seller.</p>'
     +'<button type="button" class="btn primary delivery-open" onclick="openBykeaApp()">Open Bykea app</button>'
     +'<a class="delivery-alt" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.bykea.pk">No Bykea app? Get it on Google Play</a></div>'
     +'<div class="delivery-opt"><b>TCS / Leopards courier — another city, website booking</b>'
