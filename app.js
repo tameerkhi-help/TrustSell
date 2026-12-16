@@ -253,7 +253,7 @@ function mapRealAd(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES
     seller:d.sellerName||"Trust Sell seller",sellerUid:d.sellerUid||"",sellerMobile:d.sellerMobile||"",sellerPhotoURL:d.sellerPhotoURL||"",
     accountType:d.accountType||"personal",ratingSum:Number(d.sellerRatingSum)||0,ratingCount:Number(d.sellerRatingCount)||0,cond:d.cond||"Used — good",
     photoSource:(d.photoSource==="live"||d.livePhoto===true)?"live":(d.photoSource==="upload"?"upload":""),
-    live:(d.photoSource==="live"||d.livePhoto===true),hrs:hoursSince(d.createdAt),createdMs:d.createdAt?tsMillis(d.createdAt):0,tags:Array.isArray(d.tags)?d.tags.map(String):[],desc:d.desc||""}}
+    live:(d.photoSource==="live"||d.livePhoto===true),dealOptions:normalizeDealOptions(d.dealOptions),hrs:hoursSince(d.createdAt),createdMs:d.createdAt?tsMillis(d.createdAt):0,tags:Array.isArray(d.tags)?d.tags.map(String):[],desc:d.desc||""}}
 function mapRealShop(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES[city]||CITIES.Karachi;
   return{id:doc.id,uid:d.uid||doc.id,name:d.name||"Trust Sell shop",cat:d.cat||"Shop",area:d.area||city,
     addr:d.addr||city,lat:Number(d.lat)||c[0],lng:Number(d.lng)||c[1],img:d.img||"img/property.svg",
@@ -484,6 +484,7 @@ function adHaystack(ad){
   if(ad.market&&ad.price<ad.market)extra+=" bestdeal deal";
   if(String(ad.cond).indexOf("Used")===0)extra+=" secondhand used";
   if(ad.cat==="mobiles"&&String(ad.cond).indexOf("Used")===0)extra+=" usedmobile";
+  extra+=" "+dealLabels(ad).join(" ");
   return normText([ad.title,ad.desc,ad.area,ad.city,ad.cat,cat.name,cat.alias,ad.seller,ad.cond,(ad.tags||[]).join(" "),
     (ad.tags||[]).join("").toLowerCase(),extra].join(" "));
 }
@@ -576,6 +577,135 @@ function photoTagHTML(ad){
   if(ad.photoSource==="live"||ad.live)return '<span class="badge live-tag" title="Live picture taken with the camera">✓ LIVE</span>';
   if(ad.photoSource==="upload")return '<span class="badge upload-tag" title="Picture uploaded from gallery/computer">Uploaded</span>';
   return ""}
+/* ===== deal options: Face-to-face / Delivery / Pickup =====
+   Seller ad lagate waqt tick karta hai, ek ya zyada. Purani ads jin mein
+   ye field nahi, un par Face-to-face dikhta hai. */
+var DEAL_OPTS=[
+ {id:"face",short:"Face-to-face",label:"Face-to-face deal"},
+ {id:"delivery",short:"Delivery",label:"Delivery available"},
+ {id:"pickup",short:"Pickup",label:"Pickup — buyer collects"}];
+function normalizeDealOptions(v){
+  var out=[];
+  if(Array.isArray(v))DEAL_OPTS.forEach(function(o){if(v.indexOf(o.id)>=0)out.push(o.id)});
+  return out.length?out:["face"];
+}
+function dealLabels(ad,short){
+  var opts=normalizeDealOptions(ad&&ad.dealOptions);
+  return DEAL_OPTS.filter(function(o){return opts.indexOf(o.id)>=0})
+    .map(function(o){return short?o.short:o.label});
+}
+function dealBadgesHTML(ad){
+  return '<div class="deal-row">'+dealLabels(ad,true).map(function(t){
+    return '<span class="deal-pill'+(t==="Delivery"?" is-delivery":"")+'">'+esc(t)+'</span>'}).join("")+'</div>';
+}
+function selectedDealOptions(){
+  var boxes=document.querySelectorAll('input[name="dealOpt"]:checked'),out=[];
+  for(var i=0;i<boxes.length;i++)out.push(boxes[i].value);
+  return normalizeDealOptions(out);
+}
+function resetDealOptions(){
+  var boxes=document.querySelectorAll('input[name="dealOpt"]');
+  for(var i=0;i<boxes.length;i++)boxes[i].checked=(boxes[i].value==="face");
+}
+/* ===== category mashware: keyword likho, category neeche aaye ===== */
+function catSuggest(input,showAll){
+  var box=$("sCatSuggest");if(!box)return;
+  var q=normText(input.value);
+  var list=CATS.filter(function(c){return c.id!=="all"}).filter(function(c){
+    if(showAll&&(!q||q===normText(c.name)))return true;
+    if(!q)return true;
+    var words=normText(c.name+" "+c.s+" "+c.alias).split(" ");
+    return q.split(" ").every(function(t){return wordMatch(words,t)});
+  }).slice(0,7);
+  /* Subcategory keyword (mobile accessories, led tv) bhi usi category tak le jaye */
+  if(q&&list.length<7){
+    Object.keys(SUBCATS).forEach(function(k){
+      if(k==="all"||list.some(function(c){return c.id===k}))return;
+      var hit=SUBCATS[k].some(function(t){
+        var w=normText(t).split(" ");
+        return q.split(" ").every(function(x){return wordMatch(w,x)})});
+      if(hit&&list.length<7)list.push(catById(k));
+    });
+  }
+  if(!list.length){box.innerHTML='<div class="suggest-empty">No category matches — try “mobile”, “car” or “sofa”.</div>';box.classList.remove("hidden");return}
+  box.innerHTML=list.map(function(c){
+    return '<button type="button" onmousedown="event.preventDefault();pickCat(\''+c.id+'\')"><span>'+esc(c.name)+'</span><span class="kind">Category</span></button>';
+  }).join("");
+  box.classList.remove("hidden");
+}
+function pickCat(id){
+  $("sCat").value=id;$("sCatSearch").value=catById(id).name;hideCatSuggest();
+  var t=$("sTitle");if(t&&t.value.trim())titleSuggest(t);
+}
+function hideCatSuggest(){
+  var box=$("sCatSuggest");if(box)box.classList.add("hidden");
+  var inp=$("sCatSearch"),sel=$("sCat");
+  if(inp&&sel&&normText(inp.value)!==normText(catById(sel.value).name))
+    inp.value=catById(sel.value).name;
+}
+/* ===== title mashware: chhota lafz likho, poora title neeche aaye ===== */
+var TITLE_IDEAS=[
+ {k:"led tv smart television",cat:"electronics",t:["LED TV 32 Inch - Good Condition","Smart LED TV 43 Inch - Full HD, Remote Included","LED TV 40 Inch - Neat and Clean, Working Perfect"]},
+ {k:"mobile phone iphone samsung infinix tecno vivo oppo xiaomi realme smartphone",cat:"mobiles",t:["Mobile Phone - PTA Approved, Good Condition","iPhone - PTA Approved, Full Box","Samsung Mobile - Neat Condition, All OK","Infinix Mobile - Good Battery, PTA Approved"]},
+ {k:"bike motorcycle cg cd yamaha honda 125 70",cat:"bikes",t:["Honda CG 125 - Good Condition, Documents Clear","Honda CD 70 - Neat Condition, Documents Clear","Motorcycle - Good Engine, Ready to Ride"]},
+ {k:"car corolla civic mehran cultus alto wagon city fortuner suzuki toyota",cat:"cars",t:["Toyota Corolla - Good Condition, Documents Clear","Suzuki Mehran - Neat Condition, Family Used","Car - Automatic, Good Condition, Documents Clear"]},
+ {k:"fridge refrigerator freezer",cat:"appliances",t:["Fridge - Good Cooling, Neat Condition","Deep Freezer - Good Condition, Working Perfect"]},
+ {k:"ac air conditioner inverter split",cat:"appliances",t:["Split AC 1.5 Ton Inverter - Good Cooling","AC 1 Ton - Neat Condition, Working Perfect"]},
+ {k:"sofa bed furniture dining wardrobe almari table chair",cat:"furniture",t:["Sofa Set - Neat and Clean, Good Condition","Double Bed - Solid Wood, Good Condition","Dining Table Set - Neat Condition"]},
+ {k:"laptop macbook computer pc",cat:"electronics",t:["Laptop - Good Condition, Battery Backup Good","MacBook - Neat Condition, All OK","Gaming PC - Good Condition, Ready to Use"]},
+ {k:"washing machine",cat:"appliances",t:["Washing Machine - Good Condition, Working Perfect"]},
+ {k:"ps5 ps4 playstation gaming",cat:"electronics",t:["PS5 Console - Good Condition, Controller Included","PS4 Console - Neat Condition, Games Included"]},
+ {k:"flat house plot portion property rent",cat:"property",t:["Flat for Sale - Good Location","House for Sale - Neat Condition, Clear Documents","Plot for Sale - Good Location"]},
+ {k:"watch smartwatch gold ring chain jewellery",cat:"watches",t:["Watch - Neat Condition","Smart Watch - Good Condition, Box Included"]},
+ {k:"kurta suit shoes sneakers fashion dress",cat:"fashion",t:["Kurta - Neat Condition, Size Medium","Shoes - Good Condition"]},
+ {k:"goat cow bakra dog cat parrot pet",cat:"animals",t:["Goat - Healthy, Good Weight","Parrot - Healthy and Active"]},
+ {k:"cycle bicycle cricket dumbbell gym",cat:"books",t:["Bicycle - Good Condition, Ready to Ride","Cricket Bat - Good Condition","Dumbbells Set - Good Condition"]},
+ {k:"generator ups",cat:"electronics",t:["Generator - Good Condition, Working Perfect","UPS with Battery - Good Backup"]}
+];
+function titleSuggest(input){
+  var box=$("sTitleSuggest");if(!box)return;
+  var q=normText(input.value);
+  if(q.length<2){box.classList.add("hidden");box.innerHTML="";return}
+  var city=(state.user&&state.user.city)||state.city||"Karachi";
+  var condEl=$("sCond"),cond=condEl?condEl.value:"";
+  var catEl=$("sCat"),selCat=catEl?catEl.value:"";
+  var seen={},out=[];
+  function add(t){t=t.slice(0,80);if(!seen[t]&&normText(t)!==q){seen[t]=1;out.push(t)}}
+  TITLE_IDEAS.forEach(function(g){
+    var words=g.k.split(" ");
+    var hit=q.split(" ").some(function(t){return t.length>=2&&wordMatch(words,t)});
+    if(!hit)return;
+    g.t.forEach(add);
+  });
+  /* Category pehle se chuni ho to us ke aam title bhi */
+  if(selCat&&SUBCATS[selCat]){
+    SUBCATS[selCat].forEach(function(t){
+      var w=normText(t).split(" ");
+      if(q.split(" ").some(function(x){return x.length>=2&&wordMatch(w,x)}))
+        add(t+" - Good Condition");
+    });
+  }
+  /* Seller ke apne lafz se saaf title bana kar bhi do */
+  var own=input.value.trim().replace(/\s+/g," ");
+  if(own.length>=3&&own.length<=40){
+    var cap=own.charAt(0).toUpperCase()+own.slice(1);
+    add(cap+" - Good Condition");
+    if(cond&&cond.indexOf("Used")!==0)add(cap+" - "+cond);
+    add(cap+" - "+city);
+  }
+  out=out.slice(0,6);
+  if(!out.length){box.classList.add("hidden");box.innerHTML="";return}
+  box.innerHTML=out.map(function(t){
+    return '<button type="button" onmousedown="event.preventDefault();pickTitle(this)" data-title="'+esc(t)+'"><span>'+esc(t)+'</span><span class="kind">Title</span></button>';
+  }).join("");
+  box.classList.remove("hidden");
+}
+function pickTitle(btn){
+  var t=$("sTitle");if(!t||!btn)return;
+  t.value=btn.getAttribute("data-title")||btn.textContent.trim();
+  hideTitleSuggest();t.focus();
+}
+function hideTitleSuggest(){var b=$("sTitleSuggest");if(b)b.classList.add("hidden")}
 function renderAds(){
   var list=filteredAds();
   $("adsTitle").textContent=state.q?('Results for "'+state.q+'"'):(state.cat==="all"?"Ads near you":catById(state.cat).name+" near you");
@@ -617,6 +747,7 @@ function renderAds(){
     +'<h3>'+esc(ad.title)+'</h3>'
     +'<div class="meta">'+pinSvg()+' '+esc(locLabel(ad))+' · <span class="dist">'+fmtDist(adDist(ad))+'</span></div>'
     +'<div class="meta">'+esc(ad.cond)+' · '+(ad.hrs<24?ad.hrs+"h ago":Math.round(ad.hrs/24)+"d ago")+'</div>'
+    +dealBadgesHTML(ad)
     +sellerRowHTML(ad)
     +'</div></article>';
   }).join("")
@@ -817,6 +948,44 @@ async function savePriceEdit(){
   }catch(err){
     showFormError("priceEditError",fbErrorMessage(err,"firestore"));
   }finally{btn.disabled=false;btn.textContent="Save price"}
+}
+/* ================= seller: apni ad ke deal options badlein ================= */
+var dealEditAdId="";
+function askDealEdit(adId){
+  var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
+  dealEditAdId=String(ad.id);
+  var opts=normalizeDealOptions(ad.dealOptions);
+  $("dealEditTitle").textContent="Deal options — "+ad.title;
+  $("dealEditFace").checked=opts.indexOf("face")>=0;
+  $("dealEditDelivery").checked=opts.indexOf("delivery")>=0;
+  $("dealEditPickup").checked=opts.indexOf("pickup")>=0;
+  showFormError("dealEditError","");
+  $("dealEdit").classList.add("open");
+}
+function closeDealEdit(){$("dealEdit").classList.remove("open");dealEditAdId=""}
+async function saveDealEdit(){
+  if(guardAccount("change deal options")){closeDealEdit();return}
+  var ad=ADS.filter(function(a){return String(a.id)===dealEditAdId})[0];
+  if(!ad){closeDealEdit();return}
+  var opts=[];
+  if($("dealEditFace").checked)opts.push("face");
+  if($("dealEditDelivery").checked)opts.push("delivery");
+  if($("dealEditPickup").checked)opts.push("pickup");
+  opts=normalizeDealOptions(opts);
+  var btn=$("dealEditSaveBtn");btn.disabled=true;btn.textContent="Saving…";
+  try{
+    await ensureFirebase();
+    await withTimeout(fbDb.collection("ads").doc(ad.id).update({
+      dealOptions:opts,updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    }),"firestore");
+    ad.dealOptions=opts;
+    closeDealEdit();renderAds();
+    if(currentRoute().name==="profile")renderProfile();
+    if(currentRoute().name==="ad")showAd(ad.id,true);
+    toast("Deal options saved: "+dealLabels(ad,true).join(" · "));
+  }catch(err){
+    showFormError("dealEditError",fbErrorMessage(err,"firestore"));
+  }finally{btn.disabled=false;btn.textContent="Save deal options"}
 }
 /* ================= share ad =================
    Share dabane par ad ki picture wala professional card jata hai:
@@ -1402,9 +1571,11 @@ function showAd(id,force){
    +'<div class="meta" style="margin:7px 0 4px;font-size:14px">'+pinSvg()+' '+esc(locLabel(ad))+' · <span class="dist">'+fmtDist(adDist(ad))+'</span> · Posted '+(ad.hrs<24?ad.hrs+" hours ago":Math.round(ad.hrs/24)+" days ago")+'</div>'
    +'<div class="kv"><span>Condition</span><b>'+esc(ad.cond)+'</b></div>'
    +'<div class="kv"><span>Category</span><b>'+esc(catById(ad.cat).name)+'</b></div>'
-   +'<div class="kv"><span>Deal type</span><b>Face-to-face (Safe Deal coming soon)</b></div>'
+   +'<div class="kv"><span>Deal options</span><b>'+esc(dealLabels(ad).join(' · '))+'</b></div>'
+   +(normalizeDealOptions(ad.dealOptions).indexOf("delivery")>=0
+     ?'<div class="deal-note">Delivery is available on this ad — agree the courier/rider and charges with the seller in chat. Payment stays between buyer and seller.</div>':"")
    +'<h3 style="margin:19px 0 7px">Description</h3><p style="color:var(--muted);line-height:1.7;margin:0">'+esc(ad.desc)+'</p>'
-   +'<div class="notice"><b>Stay safe:</b> meet in a public place, inspect the item fully, and pay the seller directly. Safe Deal payment protection is not live yet — never send advance payment.</div>'
+   +'<div class="notice"><b>Stay safe:</b> inspect the item fully before paying, and never send advance payment. Trust Sell does not hold money yet.</div>'
    +'</div>'
    +'<aside class="seller-box"><div style="display:flex;gap:11px;align-items:center">'+avatarHTML(st.name,st.photoURL,"width:52px;height:52px;font-size:20px")
    +'<span><b style="display:flex;gap:5px;align-items:center">'+esc(st.name)+' '+verifiedBadge(16)+'</b><small style="color:var(--muted)">'+"Verified account seller"+'</small></span></div>'
@@ -1419,6 +1590,7 @@ function showAd(id,force){
      ?'<button class="btn" style="width:100%;margin-top:16px" disabled>This is your own ad</button>'
       +'<button class="btn '+(ad.sold?'primary':'ghost-violet')+'" style="width:100%;margin-top:9px" onclick="toggleSold('+jsArg(ad.id)+',this)">'+(ad.sold?"Mark as Available":"Mark as Sold")+'</button>'
       +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="askPriceEdit('+jsArg(ad.id)+')">Change price — buyers get notified on a drop</button>'
+      +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="askDealEdit('+jsArg(ad.id)+')">Deal options: '+esc(dealLabels(ad,true).join(' · '))+'</button>'
       +'<button class="btn danger" style="width:100%;margin-top:9px" onclick="askDeleteAd('+jsArg(ad.id)+')">'
       +'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/><path d="M10 11v6M14 11v6"/></svg>'
       +'Delete this ad</button>'
@@ -3377,6 +3549,7 @@ function renderProfile(){
         +'<span class="my-ad-acts"><button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View</button>'
         +'<button class="btn ghost-violet" onclick="toggleSold('+jsArg(a.id)+',this)">'+(a.sold?"Mark Available":"Mark Sold")+'</button>'
         +'<button class="btn ghost-violet" onclick="askPriceEdit('+jsArg(a.id)+')">Change price</button>'
+        +'<button class="btn ghost-violet" onclick="askDealEdit('+jsArg(a.id)+')">Deal options</button>'
         +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">'
         +'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/><path d="M10 11v6M14 11v6"/></svg>'
         +'Delete</button></span></div>'}).join("")
@@ -4027,7 +4200,7 @@ async function publishAd(e){
     await fbDb.collection("ads").add({
       cat:cat,title:$("sTitle").value.trim(),price:priceVal,
       area:$("sArea").value.trim(),city:city,lat:lat,lng:lng,
-      photoURL:photoURL,thumbURL:thumbURL,sold:false,photoSource:(photoURL?(state.photoSource||"upload"):""),livePhoto:!!(photoURL&&state.photoSource==="live"),videoURL:videoURL,videoSource:(videoURL?(state.videoSource||"upload"):""),videoDuration:(videoURL?Math.round(state.videoDuration||0):0),cond:$("sCond").value,desc:$("sDesc").value.trim(),tags:tags,
+      photoURL:photoURL,thumbURL:thumbURL,sold:false,photoSource:(photoURL?(state.photoSource||"upload"):""),livePhoto:!!(photoURL&&state.photoSource==="live"),videoURL:videoURL,videoSource:(videoURL?(state.videoSource||"upload"):""),videoDuration:(videoURL?Math.round(state.videoDuration||0):0),cond:$("sCond").value,dealOptions:selectedDealOptions(),desc:$("sDesc").value.trim(),tags:tags,
       sellerUid:state.user.uid,sellerName:state.user.name,sellerMobile:state.user.mobile||"",sellerPhotoURL:state.user.photoURL||"",
       accountType:state.user.type,sellerRatingSum:Number(state.user.ratingSum)||0,sellerRatingCount:Number(state.user.ratingCount)||0,trust:trustFromRatings(state.user.ratingSum,state.user.ratingCount),
       createdAt:firebase.firestore.FieldValue.serverTimestamp(),
@@ -4035,7 +4208,7 @@ async function publishAd(e){
     });
     state.cat="all";state.q="";state.sort="new";$("heroSearch").value="";$("hSearch").value="";
     var publishedSource=photoURL?(state.photoSource||"upload"):"";
-    $("sellForm").reset();resetUploadBoxes();navigate("#/");
+    $("sellForm").reset();resetUploadBoxes();resetDealOptions();syncCatSearch();hideTitleSuggest();navigate("#/");
     setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},80);
     toast("Your ad is live"+(publishedSource==="live"?" ✓ with the LIVE tag":publishedSource==="upload"?" with the Uploaded tag":"")
       +(videoSkipped?" — the video was not added due to the Firestore limit; the ad published with the picture":""));
@@ -4725,7 +4898,7 @@ async function openChat(adId){
   chat.participantPhotos[ad.sellerUid]=sellerTrust(ad).photoURL||"";
   try{
     await fbDb.collection("chats").doc(chatId).set({
-      adId:ad.id,adTitle:ad.title,adPrice:ad.price,adThumb:ad.thumb||"",buyerUid:chat.buyerUid,sellerUid:ad.sellerUid,
+      adId:ad.id,adTitle:ad.title,adPrice:ad.price,adThumb:ad.thumb||"",dealOptions:normalizeDealOptions(ad.dealOptions),buyerUid:chat.buyerUid,sellerUid:ad.sellerUid,
       participants:chat.participants,participantNames:chat.participantNames,participantPhotos:chat.participantPhotos,
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
     },{merge:true});
@@ -4777,7 +4950,8 @@ function msgTimeHTML(m,pending){
 }
 function dismissChatSafety(){
   try{localStorage.setItem("trustsellSafetyDismissed","1")}catch(e){}
-  var s=$("chatSafety");if(s)s.innerHTML="";
+  if(state.currentChat)renderChatHead(state.currentChat,state.chatAd,otherParticipant(state.currentChat));
+  else{var s=$("chatSafety");if(s)s.innerHTML=""}
 }
 function renderChatHead(chat,ad,other){
   var box=$("chatHead");if(!box)return;
@@ -4800,9 +4974,13 @@ function renderChatHead(chat,ad,other){
   if(safety){
     var dismissed=false;
     try{dismissed=localStorage.getItem("trustsellSafetyDismissed")==="1"}catch(e){}
-    safety.innerHTML=dismissed?""
-      :'<div class="chat-safety"><span aria-hidden="true">⚠</span><span>Never send advance payment — meet in public, check the item, then pay.</span>'
-      +'<button type="button" class="safety-x" onclick="dismissChatSafety()" aria-label="Hide safety message">✕</button></div>';
+    var dealAd=ad||ADS.filter(function(a){return String(a.id)===String(chat.adId)})[0];
+    var dealOpts=(dealAd&&dealAd.dealOptions)||chat.dealOptions;
+    var dealLine='<div class="chat-deal-line"><span>Deal:</span><b>'
+      +esc(dealLabels({dealOptions:dealOpts}).join(" · "))+'</b></div>';
+    safety.innerHTML=dealLine+(dismissed?""
+      :'<div class="chat-safety"><span aria-hidden="true">⚠</span><span>Never send advance payment — check the item, then pay.</span>'
+      +'<button type="button" class="safety-x" onclick="dismissChatSafety()" aria-label="Hide safety message">✕</button></div>');
   }
 }
 function renderChatMessages(){
@@ -5063,6 +5241,8 @@ function initServiceWorker(){
 /* ================= init ================= */
 $("year").textContent=new Date().getFullYear();
 $("sCat").innerHTML=CATS.filter(function(c){return c.id!=="all"}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("");
+function syncCatSearch(){var i=$("sCatSearch"),s=$("sCat");if(i&&s)i.value=catById(s.value).name}
+syncCatSearch();
 loadFavs();renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();applyRoute();initServiceWorker();initInstallApp();
 /* Home pehle render ho chuka hai; Firebase foran background mein load hota
    hai (scripts head se preload bhi hote hain) taake yaad rakha hua login,

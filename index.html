@@ -39,7 +39,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1800576000">
+<link rel="stylesheet" href="style.css?v=1800577000">
 </head>
 <body>
 <noscript><div style="background:#fff1f2;color:#be123c;padding:16px 20px;font-weight:700;text-align:center">Trust Sell needs JavaScript to show ads. Please enable JavaScript in your browser and reload this page.</div></noscript>
@@ -97,10 +97,10 @@
           <span>✓ Verified sellers</span>
         </div>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="hero-card hc1"><img src="img/cars.svg" alt="" width="640" height="480" fetchpriority="high" decoding="async"><span class="tag">Cars</span></div>
-        <div class="hero-card hc2"><img src="img/mobiles.svg" alt="" width="640" height="640" loading="lazy" decoding="async"><span class="tag">Mobiles</span></div>
-        <div class="hero-card hc3"><img src="img/bikes.svg" alt="" width="640" height="480" loading="lazy" decoding="async"><span class="tag">Bikes</span></div>
+      <div class="hero-art">
+        <button type="button" class="hero-card hc1" onclick="setCat('cars')" aria-label="See car ads"><img src="img/cars.svg" alt="" width="640" height="480" fetchpriority="high" decoding="async"><span class="tag">Cars</span></button>
+        <button type="button" class="hero-card hc2" onclick="setCat('mobiles')" aria-label="See mobile ads"><img src="img/mobiles.svg" alt="" width="640" height="640" loading="lazy" decoding="async"><span class="tag">Mobiles</span></button>
+        <button type="button" class="hero-card hc3" onclick="setCat('bikes')" aria-label="See bike ads"><img src="img/bikes.svg" alt="" width="640" height="480" loading="lazy" decoding="async"><span class="tag">Bikes</span></button>
       </div>
     </div>
   </div>
@@ -265,17 +265,28 @@
     <div class="sheet-head"><h2>Post your free ad</h2><button class="x" onclick="closeOv('ovSell')" aria-label="Back">←</button></div>
     <form id="sellForm" class="screen-card" onsubmit="return publishAd(event)">
       <div class="frow">
-        <div><label class="f" for="sCat">Category</label>
-          <select class="inp" id="sCat" required></select></div>
+        <div><label class="f" for="sCatSearch">Category</label>
+          <div class="combo"><input class="inp" id="sCatSearch" type="text" autocomplete="off" placeholder="Type to search — e.g. mob" aria-label="Category — type a keyword" oninput="catSuggest(this)" onfocus="catSuggest(this,true)" onblur="setTimeout(hideCatSuggest,180)">
+          <div class="suggest hidden" id="sCatSuggest"></div></div>
+          <select class="inp hidden" id="sCat" required tabindex="-1" aria-hidden="true"></select></div>
         <div><label class="f" for="sPrice">Price (Rs)</label><input class="inp" id="sPrice" type="number" min="1" placeholder="e.g. 45000" required></div>
       </div>
       <label class="f" for="sTitle">Ad title</label>
-      <input class="inp" id="sTitle" placeholder="e.g. iPhone 13 — 128GB, PTA approved, full box" required maxlength="80">
+      <div class="combo"><input class="inp" id="sTitle" autocomplete="off" placeholder="Start typing — e.g. LED, iPhone, CG 125" required maxlength="80" oninput="titleSuggest(this)" onfocus="titleSuggest(this)" onblur="setTimeout(hideTitleSuggest,180)">
+      <div class="suggest hidden" id="sTitleSuggest"></div></div>
+      <small class="field-hint">Ready titles appear below as you type — tap one, or write your own.</small>
       <div class="frow">
         <div><label class="f" for="sArea">Area / neighbourhood</label><input class="inp" id="sArea" placeholder="e.g. Gulshan-e-Iqbal" required maxlength="80"></div>
         <div><label class="f" for="sCond">Condition</label>
           <select class="inp" id="sCond"><option>Used — like new</option><option>Used — good</option><option>Brand new</option><option>For rent</option></select></div>
       </div>
+      <label class="f">How will the deal happen? <span style="color:var(--muted);font-weight:600">(tick any that apply)</span></label>
+      <div class="deal-opts" id="dealOpts">
+        <label class="deal-opt"><input type="checkbox" name="dealOpt" value="face" checked><span><b>Face-to-face deal</b><small>Meet the buyer and deal in person</small></span></label>
+        <label class="deal-opt"><input type="checkbox" name="dealOpt" value="delivery"><span><b>Delivery available</b><small>You can send it by courier / rider</small></span></label>
+        <label class="deal-opt"><input type="checkbox" name="dealOpt" value="pickup"><span><b>Pickup</b><small>Buyer comes and collects it</small></span></label>
+      </div>
+      <small class="field-hint">Tick one, two, or all three. Buyers see this on your ad. If none is ticked, Face-to-face is used.</small>
       <label class="f" for="sTags">Hashtags <span style="color:var(--muted);font-weight:600">(optional)</span></label>
       <input class="inp" id="sTags" placeholder="e.g. #iPhone #PTAApproved #Karachi" maxlength="120">
       <label class="f" for="sDesc">Description</label>
@@ -285,16 +296,16 @@
       <div class="upload-grid">
         <label class="upload" id="photoLiveBox">
           <svg class="up-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
-          <span>Direct live picture</span>
-          <small>Opens the camera — take the item's picture now.</small>
+          <span>Live picture</span>
+          <small>Camera now</small>
           <span class="opt-tag">✓ LIVE tag</span>
           <input type="file" id="sPhotoLive" accept="image/*" capture="environment" hidden onchange="previewFile(this,'photo','live')">
         </label>
         <label class="upload" id="photoUploadBox">
           <svg class="up-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m5 17 4.5-4 3 2.6L16 12l3 3"/></svg>
-          <span>Picture from gallery</span>
-          <small>Choose a saved picture.</small>
-          <span class="opt-tag grey">Uploaded — no LIVE tag</span>
+          <span>Gallery picture</span>
+          <small>Saved picture</small>
+          <span class="opt-tag grey">No LIVE tag</span>
           <input type="file" id="sPhotoUpload" accept="image/*" hidden onchange="previewFile(this,'photo','upload')">
         </label>
       </div>
@@ -303,16 +314,16 @@
       <div class="upload-grid">
         <label class="upload" id="videoLiveBox" onclick="liveVideoTap(event)">
           <svg class="up-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>
-          <span>Direct live video</span>
-          <small>Opens the camera — record any length up to 12 seconds, stop whenever you like.</small>
+          <span>Live video</span>
+          <small>Record up to 12 sec</small>
           <span class="opt-tag red">● LIVE VIDEO tag</span>
           <input type="file" id="sVideoLive" accept="video/*" capture="environment" hidden onchange="previewFile(this,'video','live')">
         </label>
         <label class="upload" id="videoUploadBox">
           <svg class="up-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="m10.5 9.5 4.5 2.5-4.5 2.5z" fill="currentColor" stroke="none"/></svg>
-          <span>Video from gallery</span>
-          <small>Choose a saved video — up to 12 seconds is used.</small>
-          <span class="opt-tag grey">▶ Video — no LIVE tag</span>
+          <span>Gallery video</span>
+          <small>Saved video, up to 12 sec</small>
+          <span class="opt-tag grey">▶ No LIVE tag</span>
           <input type="file" id="sVideo" accept="video/*" hidden onchange="previewFile(this,'video','upload')">
         </label>
       </div>
@@ -328,7 +339,7 @@
           <button type="button" class="btn video-act" onclick="closeVideoRecorder()">Cancel</button>
         </div>
       </div>
-      <div class="notice">Your ad is <b>free</b>. Deals are face-to-face for now — Safe Deal online payment protection is coming soon. Never ask buyers for advance payment.</div>
+      <div class="notice">Your ad is <b>free</b>. Payment stays between you and the buyer — Trust Sell does not hold money yet, so never ask for advance payment.</div>
       <div class="form-error" id="sellError" role="alert"></div>
       <button class="btn primary" id="publishBtn" style="width:100%;margin-top:18px;padding:15px" type="submit">Publish free ad</button>
     </form>
@@ -405,6 +416,23 @@
   </div>
 </div>
 
+<div class="confirm-backdrop" id="dealEdit" role="dialog" aria-modal="true" aria-labelledby="dealEditTitle">
+  <div class="confirm-box" style="text-align:left">
+    <h3 id="dealEditTitle">Deal options</h3>
+    <p>Tick how this deal can happen. Buyers see this on your ad card, ad page and in chat.</p>
+    <div class="deal-opts" id="dealEditOpts">
+      <label class="deal-opt"><input type="checkbox" id="dealEditFace" value="face"><span><b>Face-to-face deal</b><small>Meet the buyer and deal in person</small></span></label>
+      <label class="deal-opt"><input type="checkbox" id="dealEditDelivery" value="delivery"><span><b>Delivery available</b><small>You can send it by courier / rider</small></span></label>
+      <label class="deal-opt"><input type="checkbox" id="dealEditPickup" value="pickup"><span><b>Pickup</b><small>Buyer comes and collects it</small></span></label>
+    </div>
+    <div class="form-error" id="dealEditError" role="alert"></div>
+    <div class="c-acts">
+      <button class="btn" onclick="closeDealEdit()">Cancel</button>
+      <button class="btn primary" id="dealEditSaveBtn" onclick="saveDealEdit()">Save deal options</button>
+    </div>
+  </div>
+</div>
+
 <div class="confirm-backdrop" id="chatReportConfirm" role="alertdialog" aria-modal="true" aria-labelledby="chatReportTitle">
   <div class="confirm-box" style="text-align:left">
     <h3 id="chatReportTitle" style="text-align:center">Report this chat?</h3>
@@ -437,5 +465,5 @@
 
 
 
-<script src="app.js?v=1800576000"></script></body>
+<script src="app.js?v=1800577000"></script></body>
 </html>
