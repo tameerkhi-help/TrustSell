@@ -162,7 +162,11 @@ function distKm(a,b,c,d){var R=6371,t=Math.PI/180,x=(c-a)*t,y=(d-b)*t;
   return 2*R*Math.asin(Math.sqrt(h))}
 function adDist(ad){return distKm(state.lat,state.lng,ad.lat,ad.lng)}
 function fmtDist(km){return km<1?Math.round(km*1000)+" m away":km.toFixed(1)+" km away"}
-function mapsLink(lat,lng,label){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(label?label+" ":"")+Number(lat)+","+Number(lng)}
+/* Maps pin hamesha exact coordinates par: label text query mein dalne se
+   Google Maps kabhi dusri jagah resolve kar deta tha (Ahmed ka test
+   2026-12-17: Agra Taj se share, pin kahin aur). Label param sirf purani
+   calls ki compatibility ke liye hai, query mein nahi jata. */
+function mapsLink(lat,lng,label){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(Number(lat)+","+Number(lng))}
 var toastTimer;
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3400)}
 function setFbStatus(msg,kind){var el=$("firebaseStatus");if(!el)return;
@@ -1372,7 +1376,7 @@ function useMyLocation(){
     state.sort="near";
     var chips=document.querySelectorAll(".chip[data-sort]");for(var i=0;i<chips.length;i++)chips[i].classList.toggle("active",chips[i].getAttribute("data-sort")==="near");
     renderAds();renderShops();toast("Location on — nearest deals first");
-  },function(){toast("Location permission denied — showing "+state.city+" instead")},{timeout:10000});
+  },function(){toast("Location permission denied — showing "+state.city+" instead")},{enableHighAccuracy:true,maximumAge:0,timeout:15000});
 }
 
 /* ================= alag-alag pages (hash routes) =================
@@ -2968,7 +2972,7 @@ function pinShopLocation(btn){
     var note=$("pinNote");
     if(note)note.innerHTML='Pinned at your current spot. <a target="_blank" rel="noopener" href="'+mapsLink(state.shopPin.lat,state.shopPin.lng,"")+'">Check on Google Maps</a>';
     toast("Shop location saved");
-  },function(){btn.textContent="Pin my shop location (saved on map)";toast("Location permission denied — the city centre pin will be used")},{timeout:10000});
+  },function(){btn.textContent="Pin my shop location (saved on map)";toast("Location permission denied — the city centre pin will be used")},{enableHighAccuracy:true,maximumAge:0,timeout:15000});
 }
 function previewProfilePhoto(input){
   var f=input.files&&input.files[0];if(!f)return;
@@ -5047,8 +5051,11 @@ function renderChatMessages(){
         ?Number(m.lat).toFixed(5)+", "+Number(m.lng).toFixed(5):"";
       var chatDealAd=state.chatAd||ADS.filter(function(x){return String(x.id)===String(chat.adId)})[0];
       var chatDealOpts=(chatDealAd&&chatDealAd.dealOptions)||chat.dealOptions;
+      var locAcc=Math.round(Number(m.accuracy)||0);
+      var locAccTxt=locAcc>0?(locAcc<=50?"Accurate to about "+locAcc+" m":"Approximate location \u2014 within about "+locAcc+" m"):"";
       html+='<div class="msg loc-card'+(mine?' me':'')+'"><span class="loc-pin" aria-hidden="true">📍</span> <b>'+esc(locLabelTxt)+'</b>'
         +(locCoords?'<small class="loc-coords">'+esc(locCoords)+'</small>':"")
+        +(locAccTxt?'<small class="loc-coords">'+esc(locAccTxt)+'</small>':"")
         +'<span class="loc-acts"><a target="_blank" rel="noopener" href="'+mapsLink(m.lat,m.lng,locLabelTxt)+'">Open in Maps</a>'
         +'<button type="button" onclick="copyDeliveryText('+jsArg(locLabelTxt+(locCoords?" ("+locCoords+")":""))+',\'Location copied — paste it in Bykea / courier booking\')">Copy location</button></span>'
         +(normalizeDealOptions(chatDealOpts).indexOf("delivery")>=0
@@ -5173,6 +5180,41 @@ function nearestCityName(lat,lng){
     if(d<bestD){bestD=d;best=c}});
   return best;
 }
+/* Exact location ke liye kuch seconds watch karo aur sab se achhi
+   (sab se chhoti accuracy wali) fix bhejo. Pehli fix aksar purani/
+   network wali hoti hai — Ahmed ke dost ke phone se Agra Taj ki
+   jagah galat pin gaya tha (2026-12-17). maximumAge:0 = cached
+   location kabhi nahi. Accuracy 30 m ya behtar milte hi foran bhej
+   do, warna ~9 second mein best fix bhej do. */
+function bestPosition(onDone,onError,maxWaitMs){
+  var settled=false,best=null,lastErr=null,watchId=null,timer=null;
+  function finish(pos,err){
+    if(settled)return;settled=true;
+    if(timer)clearTimeout(timer);
+    if(watchId!==null&&navigator.geolocation.clearWatch)
+      try{navigator.geolocation.clearWatch(watchId)}catch(e){}
+    if(pos)onDone(pos);else onError(err||{code:3});
+  }
+  function onPos(pos){
+    var acc=Number(pos&&pos.coords&&pos.coords.accuracy);
+    if(!isFinite(acc)||acc<0)acc=Infinity;
+    if(!best||acc<best._acc){best=pos;best._acc=acc}
+    if(acc<=30)finish(best,null);
+  }
+  function onErr(err){
+    lastErr=err;
+    /* Permission denied par intezaar bekaar hai */
+    if(err&&err.code===1&&!best)finish(null,err);
+  }
+  var opts={enableHighAccuracy:true,maximumAge:0,timeout:15000};
+  if(navigator.geolocation.watchPosition){
+    watchId=navigator.geolocation.watchPosition(onPos,onErr,opts);
+    timer=setTimeout(function(){finish(best,lastErr)},maxWaitMs||9000);
+  }else{
+    navigator.geolocation.getCurrentPosition(function(pos){onPos(pos);finish(best,null)},function(err){finish(best,err)},opts);
+    timer=setTimeout(function(){finish(best,lastErr)},maxWaitMs||9000);
+  }
+}
 async function shareChatLocation(btn){
   if(locSharing)return;
   if(guardAccount("send messages"))return;
@@ -5180,25 +5222,32 @@ async function shareChatLocation(btn){
   if(!navigator.geolocation){toast("Location is not available on this device/browser");return}
   locSharing=true;
   if(btn)btn.disabled=true;
-  toast("Getting your location\u2026");
-  navigator.geolocation.getCurrentPosition(async function(pos){
+  toast("Getting your exact location\u2026");
+  var waitToast=setTimeout(function(){toast("Still finding your exact location \u2014 keep GPS on\u2026")},4000);
+  bestPosition(async function(pos){
+    clearTimeout(waitToast);
     var lat=pos.coords.latitude,lng=pos.coords.longitude;
+    var acc=Math.round(Number(pos.coords.accuracy)||0);
     var city=nearestCityName(lat,lng);
     var label="Shared location"+(city?" near "+city:"");
     try{
       await addChatMessage({type:"location",lat:lat,lng:lng,label:label,
-        accuracy:Math.round(pos.coords.accuracy||0),
-        text:"Location shared: "+label},"📍 Location shared");
-      toast("Location shared in this chat \u2713");
+        accuracy:acc,
+        text:"Location shared: "+label},"\uD83D\uDCCD Location shared");
+      if(acc>200)
+        toast("Location shared, but it may be approximate (about "+acc+" m). For the exact spot, turn GPS on and share again outdoors");
+      else
+        toast("Location shared in this chat \u2713");
     }catch(err){
       var message=fbErrorMessage(err,"firestore");setFbStatus(message,"err");toast(message);
     }finally{locSharing=false;if(btn)btn.disabled=false}
   },function(err){
+    clearTimeout(waitToast);
     locSharing=false;if(btn)btn.disabled=false;
-    if(err&&err.code===1)toast("Location permission denied — allow Location for this website in your browser settings, then tap the pin again");
-    else if(err&&err.code===3)toast("Location timed out — turn on phone GPS/location and try again");
-    else toast("Your location could not be found — turn on phone GPS/location and try again");
-  },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+    if(err&&err.code===1)toast("Location permission denied \u2014 allow Location for this website in your browser settings, then tap the pin again");
+    else if(err&&err.code===3)toast("Location timed out \u2014 turn on phone GPS/location and try again");
+    else toast("Your location could not be found \u2014 turn on phone GPS/location and try again");
+  },9000);
 }
 function copyDeliveryText(text,okMsg){
   function done(){toast(okMsg||"Copied \u2713")}
