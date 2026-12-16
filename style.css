@@ -49,15 +49,22 @@ header{position:sticky;top:0;z-index:60;background:var(--card);backdrop-filter:b
 .btn.danger{background:#fff1f2;color:#be123c;border-color:#fecdd3}
 .btn.danger:hover{background:#ffe4e6;border-color:#fda4af}
 .btn.danger-solid{background:#e11d48;color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(225,29,72,.28)}
-.my-ad{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line);min-width:0}
+/* My ads / favourites: picture + info upar, buttons HAMESHA neeche
+   poori width mein — mobile par kuch katay nahi, kuch bahar na jaye
+   (Pixel screenshot wala masla: buttons ek line mein screen se bahar
+   ja rahe thay aur price/location tang column mein kat rahi thi). */
+.my-ad{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px 12px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line);min-width:0;max-width:100%}
 .my-ad:last-child{border-bottom:0}
-.my-ad img{width:56px;height:56px;border-radius:13px;object-fit:cover;flex:none;background:var(--soft)}
-.my-ad .my-ad-info{flex:1;min-width:0}
-.my-ad .my-ad-info b{display:block;font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.my-ad .my-ad-info small{color:var(--muted);font-size:12.5px;font-weight:700}
-.my-ad .my-ad-acts{display:flex;gap:8px;flex:none}
-.my-ad .btn{min-height:40px;padding:8px 14px;font-size:13px}
-@media(max-width:480px){.my-ad{flex-wrap:wrap}.my-ad .my-ad-acts{width:100%}.my-ad .my-ad-acts .btn{flex:1}}
+.my-ad img{width:64px;height:64px;border-radius:13px;object-fit:cover;background:var(--soft)}
+.my-ad .my-ad-info{min-width:0}
+.my-ad .my-ad-info b{display:block;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}
+.my-ad .my-ad-info small{display:block;color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.5;margin-top:2px;overflow-wrap:anywhere}
+.my-ad .my-ad-acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;width:100%;min-width:0}
+.my-ad .btn{min-height:42px;padding:9px 10px;font-size:13px;width:100%;white-space:normal;text-align:center}
+@media(min-width:641px){.my-ad{grid-template-columns:64px minmax(0,1fr) auto}.my-ad .my-ad-acts{grid-column:auto;display:flex;width:auto}.my-ad .btn{width:auto;white-space:nowrap}}
+.pw-wrap{display:flex;gap:8px;align-items:stretch}
+.pw-wrap .inp{flex:1;min-width:0}
+.pw-toggle{flex:none;padding:0 16px;font-size:13px}
 .admin-sec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
 .admin-sec h3{margin:0 0 6px;font-size:17px}
 .admin-sec .admin-sub{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 12px}

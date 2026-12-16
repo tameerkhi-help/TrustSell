@@ -33,7 +33,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1800316800">
+<link rel="stylesheet" href="style.css?v=1800403200">
 </head>
 <body>
 <noscript><div style="background:#fff1f2;color:#be123c;padding:16px 20px;font-weight:700;text-align:center">Trust Sell needs JavaScript to show ads. Please enable JavaScript in your browser and reload this page.</div></noscript>
@@ -164,7 +164,7 @@
         <div class="how-card">
           <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></div>
           <h3>Live photo &amp; video ads</h3>
-          <p>Sellers take a live picture and can add a 5–10 second video — these ads carry a <b>LIVE VIDEO</b> badge with a preview right on the card. Before meeting, buyers can request a <b>live video proof</b> in chat and the seller records it live.</p>
+          <p>Sellers take a live picture and can add a short video (up to 12 seconds) — these ads carry a <b>LIVE VIDEO</b> badge with a preview right on the card. Before meeting, buyers can request a <b>live video proof</b> in chat and the seller records it live.</p>
         </div>
         <div class="how-card">
           <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
@@ -288,19 +288,19 @@
         </label>
       </div>
       <div class="photo-preview hidden" id="photoPreview"></div>
-      <label class="f">Item video <span style="color:var(--muted);font-weight:600">(optional, 5–10 seconds)</span></label>
+      <label class="f">Item video <span style="color:var(--muted);font-weight:600">(optional, up to 12 seconds)</span></label>
       <div class="upload-grid">
         <label class="upload" id="videoLiveBox" onclick="liveVideoTap(event)">
           <svg class="up-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>
           <span>Direct live video</span>
-          <small>Opens the camera — record a 5–10 second video now, no gallery needed.</small>
+          <small>Opens the camera — record any length up to 12 seconds, stop whenever you like.</small>
           <span class="opt-tag red">● LIVE VIDEO tag</span>
           <input type="file" id="sVideoLive" accept="video/*" capture="environment" hidden onchange="previewFile(this,'video','live')">
         </label>
         <label class="upload" id="videoUploadBox">
           <svg class="up-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="m10.5 9.5 4.5 2.5-4.5 2.5z" fill="currentColor" stroke="none"/></svg>
           <span>Video from gallery</span>
-          <small>Choose a saved 5–10 second video.</small>
+          <small>Choose a saved video — up to 12 seconds is used.</small>
           <span class="opt-tag grey">▶ Video — no LIVE tag</span>
           <input type="file" id="sVideo" accept="video/*" hidden onchange="previewFile(this,'video','upload')">
         </label>
@@ -308,7 +308,7 @@
       <div id="videoPreview"></div>
       <div id="recPanel" class="rec-panel hidden">
         <div class="rec-stage"><video id="recPreview" autoplay muted playsinline></video>
-        <div class="rec-clock" aria-hidden="true"><i class="rec-dot"></i><span id="recTimer">0:00</span><small>/ 0:10</small></div></div>
+        <div class="rec-clock" aria-hidden="true"><i class="rec-dot"></i><span id="recTimer">0:00</span><small>/ 0:12</small></div></div>
         <div class="rec-bar"><div class="rec-progress"><i id="recProgress"></i></div></div>
         <p class="rec-status" id="recStatus">Opening camera…</p>
         <div class="video-actions">
@@ -426,5 +426,5 @@
 
 
 
-<script src="app.js?v=1800316800"></script></body>
+<script src="app.js?v=1800403200"></script></body>
 </html>

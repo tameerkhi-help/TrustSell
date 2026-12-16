@@ -465,25 +465,60 @@ function adHaystack(ad){
   return normText([ad.title,ad.desc,ad.area,ad.city,ad.cat,cat.name,cat.alias,ad.seller,ad.cond,(ad.tags||[]).join(" "),
     (ad.tags||[]).join("").toLowerCase(),extra].join(" "));
 }
-function wordMatch(words,t){
-  for(var i=0;i<words.length;i++){
-    if(words[i]===t)return true;
-    if(t.length>=4&&words[i].indexOf(t)===0)return true;
+/* Fuzzy match: aadha lafz ("ca"), beech ke harf ghayab ("cr" -> car),
+   ya ek-do harf ki ghalti ("moble", "cra") — sab par ad milna chahiye.
+   Ahmed ne khaas kaha tha: Car hai to "CR" likhne par bhi foran mile.
+   Score jitna zyada, match utna pakka (exact sab se upar). */
+function editDist(a,b){
+  var m=a.length,n=b.length;
+  if(Math.abs(m-n)>2)return 99;
+  var d=[],i,j;
+  for(i=0;i<=m;i++){d[i]=[i]}
+  for(j=0;j<=n;j++)d[0][j]=j;
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++){
+    var cost=a.charAt(i-1)===b.charAt(j-1)?0:1;
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+cost);
+    if(i>1&&j>1&&a.charAt(i-1)===b.charAt(j-2)&&a.charAt(i-2)===b.charAt(j-1))
+      d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1); /* ultay harf: cra -> car */
   }
-  return false;
+  return d[m][n];
 }
+function isSubseq(t,w){
+  var i=0;
+  for(var j=0;j<w.length&&i<t.length;j++)if(w.charAt(j)===t.charAt(i))i++;
+  return i===t.length;
+}
+function wordMatchScore(words,t){
+  var best=0;
+  for(var i=0;i<words.length;i++){
+    var w=words[i];if(!w)continue;
+    if(w===t)return 10;
+    if(t.length>=2&&w.indexOf(t)===0)best=Math.max(best,8);          /* aadha lafz: ca -> car */
+    else if(t.length>=3&&w.indexOf(t)>0)best=Math.max(best,6);       /* beech mein: obil -> mobile */
+    else if(t.length>=2&&w.charAt(0)===t.charAt(0)&&w.length<=t.length+3&&isSubseq(t,w))
+      best=Math.max(best,6);                                          /* harf ghayab: cr -> car */
+    else if(t.length>=3&&w.charAt(0)===t.charAt(0)){
+      var d=editDist(t,w);
+      if(d===1)best=Math.max(best,5);                                 /* ek ghalti: moble */
+      else if(d===2&&t.length>=6)best=Math.max(best,4);               /* lambi lafz mein do ghalti */
+    }
+  }
+  return best;
+}
+function wordMatch(words,t){return wordMatchScore(words,t)>0}
 function searchScore(ad,q){
   var tokens=normTokens(q);if(!tokens.length)return 1;
   var words=adHaystack(ad).split(" "),titleW=normText(ad.title).split(" "),
-      tagW=normText((ad.tags||[]).join(" ")).split(" "),catW=normText(catById(ad.cat).name).split(" ");
+      tagW=normText((ad.tags||[]).join(" ")).split(" "),
+      catW=normText(catById(ad.cat).name+" "+catById(ad.cat).alias).split(" ");
   var score=0;
   for(var i=0;i<tokens.length;i++){
-    var t=tokens[i];
-    if(!wordMatch(words,t))return 0;            /* every word must match a whole word */
+    var t=tokens[i],base=wordMatchScore(words,t);
+    if(!base)return 0;            /* har lafz ka koi na koi match lazmi */
+    score+=base;
     if(wordMatch(titleW,t))score+=5;
     if(wordMatch(tagW,t))score+=4;
     if(ad.cat===t||wordMatch(catW,t))score+=3;
-    score+=1;
   }
   return score;
 }
@@ -924,14 +959,31 @@ function clearSearch(){state.adsShown=12;state.q="";state.cat="all";$("heroSearc
   renderCats();renderAds();
   setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60)}
 function hideSuggest(){var a=$("heroSuggest"),b=$("hSuggest");if(a)a.classList.add("hidden");if(b)b.classList.add("hidden")}
+var liveSearchTimer=null;
+function liveSearch(q){
+  /* Likhte hi foran natija — Search button dabane ka wait nahi.
+     Scroll nahi karte taake likhne wala pareshan na ho. */
+  clearTimeout(liveSearchTimer);
+  liveSearchTimer=setTimeout(function(){
+    if(currentRoute().name!=="home")return; /* dusre page se likha to Enter par search hoga */
+    state.adsShown=12;state.q=q;
+    renderAds();
+  },220);
+}
 function searchSuggest(input,boxId){
   var box=$(boxId);if(!box)return;
   var q=input.value.trim();
-  if(q.length<1){box.classList.add("hidden");box.innerHTML="";return}
+  if(q.length<1){box.classList.add("hidden");box.innerHTML="";
+    if(state.q){state.q="";state.adsShown=12;renderAds()}return}
+  liveSearch(q.replace(/^#+/,""));
   var nq=normText(q),items=[],seen={};
   function add(label,kind,value){var k=label.toLowerCase();if(seen[k]||items.length>=8)return;seen[k]=1;items.push({label:label,kind:kind,value:value||label})}
-  CATS.forEach(function(c){if(c.id!=="all"&&(normText(c.name).indexOf(nq)>=0||normText(c.alias).indexOf(nq)>=0))add(c.name,"Category",c.name)});
-  Object.keys(SUBCATS).forEach(function(k){SUBCATS[k].forEach(function(t){if(normText(t).indexOf(nq)>=0)add(t,"Search",t)})});
+  function fuzzyHit(text){
+    var ws=normText(text).split(" ");
+    return normTokens(q).every(function(t){return wordMatchScore(ws,t)>0});
+  }
+  CATS.forEach(function(c){if(c.id!=="all"&&fuzzyHit(c.name+" "+c.alias))add(c.name,"Category",c.name)});
+  Object.keys(SUBCATS).forEach(function(k){SUBCATS[k].forEach(function(t){if(fuzzyHit(t))add(t,"Search",t)})});
   ADS.forEach(function(ad){if(searchScore(ad,q)>0)add(ad.title,"Ad",ad.title)});
   if(!items.length){box.innerHTML='<button type="button" onclick="runSearch('+jsArg(q)+')">"'+esc(q)+'"<span class="kind">Search</span></button>';box.classList.remove("hidden");return}
   box.innerHTML=items.map(function(it){
@@ -950,7 +1002,7 @@ function focusSearch(){goHome();setTimeout(function(){var i=$("heroSearch");i.fo
    "iPhone", "gadi", "mobile" dono zubaanon mein chalte hain: Urdu script
    wale alfaaz (موبائل، گاڑی) Roman mein badal kar search hote hain, aur
    "mujhe ... chahiye / dikhao" jaisay filler alfaaz hat jate hain. */
-var voiceRec=null,voiceBtn=null,voiceInputId="",voiceAttempt=0,voiceGotResult=false,voiceStopping=false,voiceRetryPending=false;
+var voiceRec=null,voiceBtn=null,voiceInputId="",voiceAttempt=0,voiceGotResult=false,voiceStopping=false,voiceRetryPending=false,voiceWatchdog=null;
 var URDU_WORDS={
  "موبائل":"mobile","فون":"phone","گاڑی":"car","کار":"car","بائیک":"bike","موٹر":"motor","سائیکل":"cycle",
  "گھر":"property","فلیٹ":"flat","پلاٹ":"plot","کرایہ":"rent","زمین":"plot","صوفہ":"sofa","بیڈ":"bed",
@@ -991,6 +1043,7 @@ function setVoiceStatus(msg,listening){
   if(box){box.classList.remove("hidden");box.classList.toggle("listening",!!listening)}
 }
 function stopVoiceUI(){
+  clearTimeout(voiceWatchdog);voiceWatchdog=null;
   if(voiceBtn){voiceBtn.classList.remove("listening");voiceBtn.setAttribute("aria-label","Voice search — speak in Urdu or English")}
   voiceBtn=null;voiceRec=null;
 }
@@ -1065,7 +1118,7 @@ function startVoiceAttempt(SR,lang){
     }
     if(!voiceGotResult){
       var m3="Your voice was not clear. Tap the mic and speak clearly, or type your search.";
-      setVoiceStatus(m3,false);stopVoiceUI();
+      setVoiceStatus(m3,false);toast(m3);stopVoiceUI();
     }
   };
   rec.onend=function(){
@@ -1077,14 +1130,26 @@ function startVoiceAttempt(SR,lang){
       return;
     }
     if(voiceRec===rec&&voiceAttempt>=1&&!voiceGotResult&&!voiceStopping){
-      setVoiceStatus("Nothing heard. Tap the mic and speak in Urdu or English — e.g. \u201cmobile\u201d or \u201ccar\u201d.",false);
+      var m6="Nothing heard. Tap the mic and speak in Urdu or English — e.g. \u201cmobile\u201d or \u201ccar\u201d.";
+      setVoiceStatus(m6,false);toast(m6);
     }
     if(voiceRec===rec)stopVoiceUI();
   };
   try{rec.start()}catch(e){
     var m4="Voice search did not start. Wait a moment and tap the mic again.";
-    setVoiceStatus(m4,false);toast(m4);stopVoiceUI();
+    setVoiceStatus(m4,false);toast(m4);stopVoiceUI();return;
   }
+  /* Kuch phones par recognition chup chaap latak jata hai — na result,
+     na error, na end. 12 second mein kuch na ho to khud band karke
+     wajah batao, banda wait hi na karta rahe. */
+  clearTimeout(voiceWatchdog);
+  voiceWatchdog=setTimeout(function(){
+    if(voiceRec!==rec||voiceGotResult||voiceStopping)return;
+    try{rec.stop()}catch(e){}
+    if(voiceAttempt===0){voiceAttempt=1;startVoiceAttempt(SR,"en-US");return}
+    var m5="Nothing was heard. Tap the mic and speak clearly in Urdu or English — e.g. \u201cmobile\u201d or \u201ccar\u201d — or type your search.";
+    setVoiceStatus(m5,false);toast(m5);stopVoiceUI();
+  },12000);
 }
 
 function setCity(city){state.city=city;var c=CITIES[city];if(c){state.lat=c[0];state.lng=c[1];state.located=false}
@@ -1496,7 +1561,7 @@ function renderAdminLogin(){
     +'<p>Enter the admin email and password to open the panel. This login is for the admin only — regular users have no access.</p>'
     +'<form id="adminLoginForm" onsubmit="return submitAdminAuth(event)">'
     +'<label class="f" for="aEmail">Admin email</label>'
-    +'<input class="inp" id="aEmail" type="email" placeholder="you@example.com" required autocomplete="email">'
+    +'<input class="inp" id="aEmail" type="email" placeholder="you@example.com" required autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email">'
     +'<label class="f" for="aPassword">Password</label>'
     +'<input class="inp" id="aPassword" type="password" placeholder="At least 6 characters" required minlength="6" autocomplete="current-password">'
     +'<div class="form-error" id="adminAuthError" role="alert"></div>'
@@ -1509,7 +1574,7 @@ function renderAdminLogin(){
     +'</div>';
 }
 async function adminForgotPassword(btn){
-  var email=$("aEmail")?$("aEmail").value.trim():"";
+  var email=$("aEmail")?$("aEmail").value.trim().toLowerCase():"";
   if(!email){showFormError("adminAuthError","Enter the admin email first, then tap this.");return}
   btn.disabled=true;btn.textContent="Sending reset email…";
   try{await withTimeout(ensureFirebase(),"sdk");
@@ -1521,7 +1586,7 @@ async function adminForgotPassword(btn){
 }
 async function submitAdminAuth(e){
   e.preventDefault();
-  var email=$("aEmail").value.trim(),password=$("aPassword").value,btn=$("adminAuthBtn");
+  var email=$("aEmail").value.trim().toLowerCase(),password=$("aPassword").value,btn=$("adminAuthBtn");
   showFormError("adminAuthError","");
   btn.disabled=true;btn.textContent="Connecting to Firebase…";
   try{await withTimeout(ensureFirebase(),"sdk");await waitPersistence()}
@@ -2375,10 +2440,13 @@ async function signInWithGoogle(context,btn){
   var provider=new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({prompt:"select_account"});
   state.authBusy=true;
-  /* Phone (Samsung S23 समेत) par popup bharosay ke qabil nahi: naya tab
-     khulta hai, wapas result gum ho jata hai. Mobile par seedha
-     redirect; computer par popup, fail ho to redirect fallback. */
-  if(isMobileLikeBrowser()){await googleRedirect(provider,context,btn,errId);return}
+  /* Popup PEHLE, har phone/computer par. Wajah: website github.io par
+     hai aur Firebase ka auth page dusri domain (firebaseapp.com) par —
+     naye Chrome mein redirect wala login wapas aakar result kho deta
+     hai (third-party storage band ho gaya hai), is liye dost ke Pixel
+     par login hi nahi ho raha tha. Popup mein result seedha isi page
+     ko milta hai. Popup band/block ho jaye to neeche redirect
+     fallback khud chal jata hai. */
   try{
     var cred=await Promise.race([
       fbAuth.signInWithPopup(provider),
@@ -2454,6 +2522,13 @@ async function loadOrCreateGoogleProfile(fbUser,context){
   }
   return profile;
 }
+function togglePasswordVisibility(btn){
+  var inp=$("lPassword");if(!inp)return;
+  var show=inp.type==="password";
+  inp.type=show?"text":"password";
+  if(btn){btn.textContent=show?"Hide":"Show";btn.setAttribute("aria-label",show?"Hide password":"Show password")}
+  inp.focus();
+}
 function renderLogin(){
   var creating=state.authMode==="create";
   $("loginTitle").textContent=creating?"Create your account":"Seller Login";
@@ -2467,8 +2542,9 @@ function renderLogin(){
    +(creating?accountTypeTabs():"")
    +'<form onsubmit="return submitAuth(event)">'
    +(creating?profileFields(null):"")
-   +'<label class="f">Email</label><input class="inp" id="lEmail" type="email" placeholder="you@example.com" required autocomplete="email">'
-   +'<label class="f">Password</label><input class="inp" id="lPassword" type="password" placeholder="At least 6 characters" required minlength="6" autocomplete="'+(creating?"new-password":"current-password")+'">'
+   +'<label class="f">Email</label><input class="inp" id="lEmail" type="email" placeholder="you@example.com" required autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email">'
+   +'<label class="f">Password</label><div class="pw-wrap"><input class="inp" id="lPassword" type="password" placeholder="At least 6 characters" required minlength="6" autocomplete="'+(creating?"new-password":"current-password")+'">'
+   +'<button type="button" class="btn pw-toggle" onclick="togglePasswordVisibility(this)" aria-label="Show password">Show</button></div>'
    +'<div class="form-error" id="authError" role="alert"></div>'
    +'<button class="btn primary" id="authBtn" style="width:100%;margin-top:19px;padding:15px" type="submit">'
    +(creating?(state.loginType==="shop"?"Create free shop account":"Create personal account"):"Login")+'</button>'
@@ -2521,7 +2597,15 @@ var MAX_PHOTO_DATAURL=95*1024;   /* halki picture = ads list tez load hoti hai, 
 var MAX_VIDEO_BYTES=470*1024;        /* ad video: picture ke saath 1MB doc ke andar */
 var MAX_PROOF_VIDEO_BYTES=720*1024;  /* chat proof: base64 ~960KB chars, 1MB doc ke andar */
 var AD_VIDEO_MAX_DIM=720,PROOF_VIDEO_MAX_DIM=854;
-var AD_VIDEO_BPS=320000,PROOF_VIDEO_BPS=500000,VIDEO_AUDIO_BPS=32000;
+/* Video ki hadd: zyada se zyada 12 second, kam se kam koi majboori nahi —
+   banda 2, 3, 5, 10 second par khud rok kar bhej sakta hai. Bitrate is
+   hisab se rakha hai ke 12 second ki poori video bhi size ki hadd ke
+   andar rahe (proof 420+24kbps x 12s = ~666KB < 720KB; ad 272+24 x 12s
+   = ~444KB < 470KB), taake compress ka wait aur fail dono na hon.
+   Pehle 500kbps par 10 second ki video hadd se barh jati thi aur
+   compress fail honay par video jaati hi nahi thi (Pixel wala masla). */
+var MAX_VIDEO_SECONDS=12;
+var AD_VIDEO_BPS=272000,PROOF_VIDEO_BPS=420000,VIDEO_AUDIO_BPS=24000;
 var MAX_AD_DOC_CHARS=950*1024;
 function loadImageBitmap(file){
   if(window.createImageBitmap){
@@ -2842,7 +2926,7 @@ function runPendingAction(){
 }
 async function submitAuth(e){
   e.preventDefault();
-  var email=$("lEmail").value.trim(),password=$("lPassword").value,btn=$("authBtn");
+  var email=$("lEmail").value.trim().toLowerCase(),password=$("lPassword").value,btn=$("authBtn");
   showFormError("authError","");btn.disabled=true;
   btn.textContent="Step 1/3: Connecting to Firebase\u2026";
   try{await withTimeout(ensureFirebase(),"sdk");await waitPersistence()}
@@ -2921,7 +3005,7 @@ function renderLoginKeepError(){
   if(btn)btn.textContent=state.authMode==="create"?(state.loginType==="shop"?"Create free shop account":"Create personal account"):"Login";
 }
 async function forgotPassword(btn){
-  var email=$("lEmail")?$("lEmail").value.trim():"";
+  var email=$("lEmail")?$("lEmail").value.trim().toLowerCase():"";
   if(!email){showFormError("authError","Enter your email first, then tap Forgot password.");return}
   if(btn){btn.disabled=true;btn.textContent="Sending reset email\u2026"}
   try{await withTimeout(ensureFirebase(),"sdk");
@@ -3304,12 +3388,35 @@ function mediaPlayError(el){
   if(el.parentNode)el.parentNode.insertBefore(d,el);
   el.style.display="none";
 }
-function pickVideoMime(){
-  if(typeof MediaRecorder==="undefined")return "";
+function videoMimeCandidates(){
+  if(typeof MediaRecorder==="undefined")return [];
   var types=["video/mp4","video/mp4;codecs=avc1.42E01E,mp4a.40.2",
              "video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
-  for(var i=0;i<types.length;i++){try{if(MediaRecorder.isTypeSupported(types[i]))return types[i]}catch(e){}}
-  return "";
+  return types.filter(function(t){try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}});
+}
+function pickVideoMime(){var c=videoMimeCandidates();return c.length?c[0]:""}
+/* Kuch phones par isTypeSupported "haan" kehta hai lekin recorder
+   start karte hi error de deta hai — pehle ye khamoshi se fail hota
+   tha, banda ko pata hi nahi chalta tha voice/video kyun nahi gayi.
+   Ab har format ek ek karke asal mein start karke dekho, jo chal
+   jaye wahi istemal karo, aakhir mein browser ka apna default. */
+function tryStartRecorder(stream,candidates,options,onData,onStop){
+  var list=(candidates||[]).concat([null]);
+  for(var i=0;i<list.length;i++){
+    var rec=null;
+    try{
+      var opts={};for(var k in options)opts[k]=options[k];
+      if(list[i])opts.mimeType=list[i];
+      rec=new MediaRecorder(stream,opts);
+      rec.ondataavailable=onData;
+      (function(r,cand){r.onstop=function(){onStop(r.mimeType||cand||"")}})(rec,list[i]);
+      rec.start(250);
+      return rec;
+    }catch(e){
+      try{if(rec&&rec.state!=="inactive")rec.stop()}catch(ignore){}
+    }
+  }
+  return null;
 }
 /* Direct live video: mobile par capture wala input phone ka camera seedha
    kholta hai (gallery nahi aati, phone mein pehle se video hona lazmi nahi).
@@ -3393,9 +3500,15 @@ function compressVideoBlob(blob,duration,onProgress,opts){
     var settled=false;
     function fail(msg){if(settled)return;settled=true;URL.revokeObjectURL(url);reject(new Error(msg))}
     v.onerror=function(){fail("video could not be read")};
+    /* Metadata hi na aaye to hamesha atke rehne ke bajaye saaf fail —
+       caller halki setting se dobara koshish karega. */
+    setTimeout(function(){if(!settled&&!v.videoWidth)fail("video could not be read")},6000);
     v.onloadedmetadata=function(){
-      var dur=duration||(isFinite(v.duration)?v.duration:0);
-      if(!dur||dur>11){fail("video is longer than 10 seconds");return}
+      var rawDur=duration||(isFinite(v.duration)?v.duration:0);
+      if(!rawDur){fail("video could not be read");return}
+      /* Hadd se lambi video reject nahi — pehle 12 second le kar baaki
+         kaat dete hain, taake banda ki video har haal mein jaye. */
+      var dur=Math.min(rawDur,MAX_VIDEO_SECONDS);
       var scale=Math.min(1,maxDim/Math.max(v.videoWidth||maxDim,v.videoHeight||240));
       var canvas=document.createElement("canvas");
       canvas.width=evenDim((v.videoWidth||maxDim)*scale);
@@ -3413,8 +3526,8 @@ function compressVideoBlob(blob,duration,onProgress,opts){
       }catch(e){v.muted=true}
       /* Budget ka 92% target rakho taake encoder ke thore overshoot ke
          bawajood file hadd ke andar rahe aur dobara koshish na karni pade. */
-      var targetBits=maxBytes*0.92*8;
-      var vbps=Math.max(160000,Math.min(maxBps,Math.round(targetBits/dur)-VIDEO_AUDIO_BPS));
+      var targetBits=maxBytes*(opts.targetFrac||0.92)*8;
+      var vbps=Math.max(120000,Math.min(maxBps,Math.round(targetBits/dur)-VIDEO_AUDIO_BPS));
       var recorder;
       try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:vbps,audioBitsPerSecond:VIDEO_AUDIO_BPS})}
       catch(e){fail("video cannot be compressed in this browser");return}
@@ -3434,7 +3547,7 @@ function compressVideoBlob(blob,duration,onProgress,opts){
            quality girti hai, is liye draw ko ~25fps par rakho. */
         if(!ts||ts-lastDraw>=40){lastDraw=ts||0;ctx.drawImage(v,0,0,canvas.width,canvas.height)}
         if(onProgress)onProgress(Math.min(1,v.currentTime/dur));
-        if(!v.ended&&Date.now()-startedAt<(dur+2)*1000)raf=requestAnimationFrame(draw);
+        if(!v.ended&&v.currentTime<dur&&Date.now()-startedAt<(dur+3)*1000)raf=requestAnimationFrame(draw);
         else if(recorder.state!=="inactive")recorder.stop();
       }
       v.onended=function(){if(recorder.state!=="inactive")setTimeout(function(){if(recorder.state!=="inactive")recorder.stop()},150)};
@@ -3449,6 +3562,26 @@ function compressVideoBlob(blob,duration,onProgress,opts){
     };
   });
 }
+/* Compress ek koshish mein fail ho jaye ya file phir bhi bari rahe to
+   halki setting (kam bitrate, chhota size) se dobara — video har haal
+   mein jani chahiye, khamoshi se fail nahi. */
+async function compressVideoWithRetries(blob,duration,onProgress,opts){
+  opts=opts||{};
+  var maxBytes=opts.maxBytes||MAX_VIDEO_BYTES;
+  var attempts=[{targetFrac:0.92,dimScale:1},{targetFrac:0.72,dimScale:0.85},{targetFrac:0.52,dimScale:0.7}];
+  var lastErr=null;
+  for(var i=0;i<attempts.length;i++){
+    try{
+      var out=await compressVideoBlob(blob,duration,onProgress,{
+        maxBytes:maxBytes,maxBps:opts.maxBps||750000,
+        maxDim:Math.round((opts.maxDim||AD_VIDEO_MAX_DIM)*attempts[i].dimScale),
+        targetFrac:attempts[i].targetFrac});
+      if(out.size<=maxBytes)return out;
+      lastErr=new Error("video is still "+fmtKB(out.size)+" after compression");
+    }catch(err){lastErr=err}
+  }
+  throw lastErr||new Error("video could not be compressed");
+}
 async function handleVideoSelection(file,source){
   if(state.videoBusy){toast("Video is still processing, please wait a moment");return}
   closeVideoRecorder();
@@ -3458,20 +3591,16 @@ async function handleVideoSelection(file,source){
   state.videoBusy=true;
   try{
     var duration=await probeVideoDuration(file);
-    if(duration>11){
-      state.videoFile=null;state.videoSource="";state.videoDuration=0;markVideoTiles();
-      var longMsg="This video is "+Math.round(duration)+" seconds. Only a 5–10 second video can be added — "
-        +(src==="live"?"record a shorter video with Direct live video.":"choose a shorter video from the gallery.")
-        +" The ad can still publish with the picture.";
-      setVideoNote(esc(longMsg));showFormError("sellError",longMsg);
-      return;
-    }
+    /* Hadd se lambi video reject nahi hoti — pehle 12 second le liye
+       jate hain (compress ke waqt kaat kar), baaki hissa chhoot jata
+       hai. Chhoti video (2-3 second) bhi bilkul chalegi. */
+    var tooLong=duration>MAX_VIDEO_SECONDS+0.5;
     /* Chhoti video bhi agar WebM/OGG hai aur ye browser MP4 record
        kar sakta hai to convert karo, warna iPhone wale buyer ko ad
        ki video nahi chalegi. Convert fail ho jaye to asal video hi
        lag jati hai (catch mein), ad rukta nahi. */
     var needsConvert=/webm|ogg/i.test(file.type||"")&&pickVideoMime().indexOf("mp4")>=0;
-    if(file.size<=MAX_VIDEO_BYTES&&!needsConvert){
+    if(file.size<=MAX_VIDEO_BYTES&&!needsConvert&&!tooLong){
       attachVideo(file,src,duration,(src==="live"?"Live video":"Video")+" added ✓ ("+fmtKB(file.size)+") — "+tagNote+" Buyers can watch it below the ad picture.");
       return;
     }
@@ -3480,11 +3609,10 @@ async function handleVideoSelection(file,source){
       ?"Preparing video so it plays on every phone (including iPhone)… <b id=\"videoCompressPct\">0%</b>"
       :"Video is "+mb+" MB — compressing it in the browser before saving. "
       +"This takes a few seconds, please keep the page open… <b id=\"videoCompressPct\">0%</b>");
-    var small=await compressVideoBlob(file,duration,function(frac){
+    var small=await compressVideoWithRetries(file,duration,function(frac){
       var pct=$("videoCompressPct");if(pct)pct.textContent=Math.round(frac*100)+"%";
     });
-    if(small.size>MAX_VIDEO_BYTES)throw new Error("video is still "+fmtKB(small.size)+" after compression");
-    attachVideo(small,src,duration,(src==="live"?"Live video":"Video")+" compressed ✓ ("+mb+" MB → "+fmtKB(small.size)+") — "+tagNote+" Buyers can watch it below the ad picture.");
+    attachVideo(small,src,Math.min(duration||MAX_VIDEO_SECONDS,MAX_VIDEO_SECONDS),(src==="live"?"Live video":"Video")+" compressed ✓ ("+mb+" MB → "+fmtKB(small.size)+") — "+tagNote+" Buyers can watch it below the ad picture.");
     toast("Video compressed and added ✓");
   }catch(err){
     if(typeof needsConvert!=="undefined"&&needsConvert&&file.size<=MAX_VIDEO_BYTES){
@@ -3493,7 +3621,7 @@ async function handleVideoSelection(file,source){
     }
     state.videoFile=null;state.videoSource="";state.videoDuration=0;markVideoTiles();
     var msg="Video could not be saved: "+((err&&err.message)||err)+". "
-      +"Try recording a 5–10 second video with Direct live video, or choose a shorter video from the gallery. "
+      +"Try recording a short video (up to 12 seconds) with Direct live video, or choose a video from the gallery. "
       +"The ad can still publish with the picture; video is optional.";
     setVideoNote(esc(msg));showFormError("sellError",msg);
   }finally{state.videoBusy=false}
@@ -3528,8 +3656,8 @@ async function openVideoRecorder(){
     return;
   }finally{recOpening=false}
   var preview=$("recPreview");
-  if(preview){preview.srcObject=recStream;preview.play().catch(function(){})}
-  if(status)status.textContent="Show the item to the camera, then tap Record. The video stops automatically at 10 seconds.";
+  if(preview){preview.srcObject=recStream;(function(){var pp=preview.play();if(pp&&pp.catch)pp.catch(function(){})})()}
+  if(status)status.textContent="Show the item to the camera, then tap Record. Stop whenever you like — 2, 3, 5 or up to 12 seconds.";
   var startBtn=$("recStartBtn"),stopBtn=$("recStopBtn");
   if(startBtn)startBtn.classList.remove("hidden");
   if(stopBtn)stopBtn.classList.add("hidden");
@@ -3554,15 +3682,14 @@ function startVideoRecording(){
     })();
   }else stream=recStream;
   recChunks=[];recDiscard=false;
-  try{
-    recRecorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:AD_VIDEO_BPS,audioBitsPerSecond:VIDEO_AUDIO_BPS});
-  }catch(e){
+  recRecorder=tryStartRecorder(stream,videoMimeCandidates(),
+    {videoBitsPerSecond:AD_VIDEO_BPS,audioBitsPerSecond:VIDEO_AUDIO_BPS},
+    function(ev){if(ev.data&&ev.data.size)recChunks.push(ev.data)},
+    function(m){finishVideoRecording(m||mime)});
+  if(!recRecorder){
     var msg="Video cannot be recorded in this browser. Choose a video from the gallery; the ad can publish with the picture.";
     closeVideoRecorder();setVideoNote(esc(msg));showFormError("sellError",msg);return;
   }
-  recRecorder.ondataavailable=function(ev){if(ev.data&&ev.data.size)recChunks.push(ev.data)};
-  recRecorder.onstop=function(){finishVideoRecording(mime)};
-  recRecorder.start(250);
   recStartAt=Date.now();
   var startBtn=$("recStartBtn"),stopBtn=$("recStopBtn"),status=$("recStatus");
   if(startBtn)startBtn.classList.add("hidden");
@@ -3573,9 +3700,9 @@ function startVideoRecording(){
   recTimerInt=setInterval(function(){
     var elapsed=(Date.now()-recStartAt)/1000;
     var timer=$("recTimer"),bar=$("recProgress");
-    if(timer)timer.textContent="0:"+String(Math.min(10,Math.floor(elapsed))).padStart(2,"0");
-    if(bar)bar.style.width=Math.min(100,elapsed*10)+"%";
-    if(elapsed>=10)stopVideoRecording();
+    if(timer)timer.textContent="0:"+String(Math.min(MAX_VIDEO_SECONDS,Math.floor(elapsed))).padStart(2,"0");
+    if(bar)bar.style.width=Math.min(100,elapsed*(100/MAX_VIDEO_SECONDS))+"%";
+    if(elapsed>=MAX_VIDEO_SECONDS)stopVideoRecording();
   },100);
 }
 function stopVideoRecording(){
@@ -3583,11 +3710,12 @@ function stopVideoRecording(){
   if(recRecorder&&recRecorder.state!=="inactive")recRecorder.stop();
 }
 async function finishVideoRecording(mime){
-  var duration=Math.min(10,Math.max(1,(Date.now()-recStartAt)/1000));
+  var duration=Math.min(MAX_VIDEO_SECONDS,Math.max(0,(Date.now()-recStartAt)/1000));
   var blob=new Blob(recChunks,{type:mime.split(";")[0]});
   var discard=recDiscard;
   closeVideoRecorder();
   if(discard||!blob.size)return;
+  if(duration<1){toast("Video was too short — record at least 1 second, then tap Stop");return}
   if(blob.size<=MAX_VIDEO_BYTES){
     attachVideo(blob,"live",duration,"Live video added ✓ ("+fmtKB(blob.size)+") — your ad will show the ● LIVE VIDEO tag; buyers can watch it below the ad picture.");
     toast("Live video added ✓");
@@ -3596,14 +3724,13 @@ async function finishVideoRecording(mime){
   state.videoBusy=true;
   try{
     setVideoNote("Live video is a little large ("+fmtKB(blob.size)+") — compressing it in the browser… <b id=\"videoCompressPct\">0%</b>");
-    var small=await compressVideoBlob(blob,duration,function(frac){
+    var small=await compressVideoWithRetries(blob,duration,function(frac){
       var pct=$("videoCompressPct");if(pct)pct.textContent=Math.round(frac*100)+"%";
     });
-    if(small.size>MAX_VIDEO_BYTES)throw new Error("video is still "+fmtKB(small.size)+" after compression");
     attachVideo(small,"live",duration,"Live video compressed and added ✓ ("+fmtKB(small.size)+") — your ad will show the ● LIVE VIDEO tag.");
     toast("Live video added ✓");
   }catch(err){
-    var msg="Live video could not be saved: "+((err&&err.message)||err)+". Please record a shorter 5-second video. "
+    var msg="Live video could not be saved: "+((err&&err.message)||err)+". Please try recording again (up to 12 seconds). "
       +"The ad can still publish with the picture; video is optional.";
     setVideoNote(esc(msg));showFormError("sellError",msg);
   }finally{state.videoBusy=false}
@@ -3823,7 +3950,7 @@ async function requestVideoProof(btn){
   if(btn)btn.disabled=true;
   try{
     await addChatMessage({type:"proof-request",
-      text:"Please send a live video proof of this item (5–10 seconds, recorded live)."},
+      text:"Please send a live video proof of this item (recorded live, up to 12 seconds — stop whenever you like)."},
       "Video proof requested");
     toast("Request sent — the seller will send a live video proof in this chat");
   }catch(err){
@@ -3841,12 +3968,12 @@ async function openProofRecorder(){
   var panel=$("proofPanel");if(!panel)return;
   panel.innerHTML='<div class="rec-panel">'
     +'<div class="rec-stage"><video id="proofPreview" autoplay muted playsinline></video>'
-    +'<div class="rec-clock" aria-hidden="true"><i class="rec-dot"></i><span id="proofTimer">0:00</span><small>/ 0:10</small></div></div>'
+    +'<div class="rec-clock" aria-hidden="true"><i class="rec-dot"></i><span id="proofTimer">0:00</span><small>/ 0:12</small></div></div>'
     +'<div class="rec-bar"><div class="rec-progress"><i id="proofProgress"></i></div></div>'
     +'<p class="rec-status" id="proofStatus">Opening camera… tap Allow if asked.</p>'
     +'<div class="video-actions">'
     +'<button type="button" id="proofStartBtn" class="btn primary video-act hidden" onclick="startProofRecording()">● Start recording</button>'
-    +'<button type="button" id="proofStopBtn" class="btn video-act hidden" onclick="stopProofRecording()" disabled>Stop &amp; send</button>'
+    +'<button type="button" id="proofStopBtn" class="btn video-act hidden" onclick="stopProofRecording()">■ Stop &amp; send</button>'
     +'<button type="button" id="proofCancelBtn" class="btn video-act" onclick="cancelProofRecorder()">Cancel</button>'
     +'</div></div>';
   panel.scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -3867,9 +3994,9 @@ async function openProofRecorder(){
   }
   proofOpening=false;
   var preview=$("proofPreview");
-  if(preview){preview.srcObject=proofStream;preview.play().catch(function(){})}
+  if(preview){preview.srcObject=proofStream;(function(){var pp=preview.play();if(pp&&pp.catch)pp.catch(function(){})})()}
   var status=$("proofStatus");
-  if(status)status.textContent="Show the item slowly in good light, then tap Start recording. Record 5–10 seconds — it stops automatically at 10.";
+  if(status)status.textContent="Show the item slowly in good light, then tap Start recording. Stop whenever you like — 2, 3, 5 or up to 12 seconds.";
   var startBtn=$("proofStartBtn");if(startBtn)startBtn.classList.remove("hidden");
 }
 function startProofRecording(){
@@ -3890,30 +4017,28 @@ function startProofRecording(){
     })();
   }else stream=proofStream;
   proofChunks=[];proofDiscard=false;
-  try{
-    proofRecorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:PROOF_VIDEO_BPS,audioBitsPerSecond:VIDEO_AUDIO_BPS});
-  }catch(e){
+  proofRecorder=tryStartRecorder(stream,videoMimeCandidates(),
+    {videoBitsPerSecond:PROOF_VIDEO_BPS,audioBitsPerSecond:VIDEO_AUDIO_BPS},
+    function(ev){if(ev.data&&ev.data.size)proofChunks.push(ev.data)},
+    function(m){finishProofRecording(m||mime)});
+  if(!proofRecorder){
     closeProofRecorder();
-    toast("Video recording is not supported in this browser. Please try a recent Chrome, Edge or Safari browser.");
+    toast("Video recording could not start in this browser. Please try a recent Chrome, Edge or Safari browser.");
     return;
   }
-  proofRecorder.ondataavailable=function(ev){if(ev.data&&ev.data.size)proofChunks.push(ev.data)};
-  proofRecorder.onstop=function(){finishProofRecording(mime)};
-  proofRecorder.start(250);
   proofStartAt=Date.now();
   var startBtn=$("proofStartBtn"),stopBtn=$("proofStopBtn"),status=$("proofStatus");
   if(startBtn)startBtn.classList.add("hidden");
-  if(stopBtn){stopBtn.classList.remove("hidden");stopBtn.disabled=true;stopBtn.textContent="Keep recording…"}
+  if(stopBtn){stopBtn.classList.remove("hidden");stopBtn.disabled=false;stopBtn.textContent="■ Stop & send"}
   if(status)status.textContent="● Recording live — turn the item around and show it working.";
   var proofPanelEl=$("proofPanel");if(proofPanelEl)proofPanelEl.classList.add("recording");
   clearInterval(proofTimerInt);
   proofTimerInt=setInterval(function(){
     var elapsed=(Date.now()-proofStartAt)/1000;
     var timer=$("proofTimer"),bar=$("proofProgress"),stop=$("proofStopBtn");
-    if(timer)timer.textContent="0:"+String(Math.min(10,Math.floor(elapsed))).padStart(2,"0");
-    if(bar)bar.style.width=Math.min(100,elapsed*10)+"%";
-    if(stop&&elapsed>=5&&stop.disabled){stop.disabled=false;stop.textContent="■ Stop & send"}
-    if(elapsed>=10)stopProofRecording();
+    if(timer)timer.textContent="0:"+String(Math.min(MAX_VIDEO_SECONDS,Math.floor(elapsed))).padStart(2,"0");
+    if(bar)bar.style.width=Math.min(100,elapsed*(100/MAX_VIDEO_SECONDS))+"%";
+    if(elapsed>=MAX_VIDEO_SECONDS)stopProofRecording();
   },100);
 }
 function stopProofRecording(){
@@ -3935,13 +4060,14 @@ function closeProofRecorder(){
   if(state.currentChat)renderChatTools(state.currentChat);
 }
 async function finishProofRecording(mime){
-  var duration=Math.min(10,Math.max(1,(Date.now()-proofStartAt)/1000));
+  var duration=Math.min(MAX_VIDEO_SECONDS,Math.max(0,(Date.now()-proofStartAt)/1000));
   var blob=new Blob(proofChunks,{type:mime.split(";")[0]});
   var discard=proofDiscard;proofDiscard=false;
   if(proofRaf)cancelAnimationFrame(proofRaf);proofRaf=null;
   proofRecorder=null;
   if(proofStream){proofStream.getTracks().forEach(function(t){t.stop()});proofStream=null}
   if(discard||!blob.size){closeProofRecorder();return}
+  if(duration<1){closeProofRecorder();toast("Video was too short — record at least 1 second, then tap Stop & send");return}
   proofBusy=true;
   var targetChatId=state.chatId;
   var panel=$("proofPanel");
@@ -3951,10 +4077,9 @@ async function finishProofRecording(mime){
     if(out.size>MAX_PROOF_VIDEO_BYTES){
       var st=$("proofStatus");
       if(st)st.innerHTML="Compressing video so it stays light… <b id=\"proofPct\">0%</b>";
-      out=await compressVideoBlob(blob,duration,function(frac){
+      out=await compressVideoWithRetries(blob,duration,function(frac){
         var pct=$("proofPct");if(pct)pct.textContent=Math.round(frac*100)+"%";
       },{maxBytes:MAX_PROOF_VIDEO_BYTES,maxDim:PROOF_VIDEO_MAX_DIM,maxBps:1000000});
-      if(out.size>MAX_PROOF_VIDEO_BYTES)throw new Error("video is still "+fmtKB(out.size)+" after compression");
     }
     var st2=$("proofStatus");if(st2)st2.textContent="Sending live video proof…";
     if(state.chatId!==targetChatId)throw new Error("chat changed while sending");
@@ -3966,7 +4091,7 @@ async function finishProofRecording(mime){
       "● Live Video Proof ("+Math.round(duration)+" sec)");
     toast("Live video proof sent ✓");
   }catch(err){
-    toast("Video proof could not be sent: "+((err&&err.message)||err)+". Please record a shorter 5-second video and try again.");
+    toast("Video proof could not be sent: "+((err&&err.message)||err)+". Please try again — any length up to 12 seconds works.");
   }finally{
     proofBusy=false;
     closeProofRecorder();
@@ -3982,17 +4107,17 @@ var MAX_VOICE_SECONDS=60,MAX_VOICE_BYTES=340*1024; /* MP4/AAC ke liye jagah; bas
 var voiceStream=null,voiceRecorder=null,voiceChunks=[],voiceTimerInt=null,
     voiceStartAt=0,voiceDiscard=false,voiceBusy=false,voiceOpening=false;
 var currentVoiceAudio=null,currentVoiceBtn=null;
-function pickAudioMime(){
-  if(typeof MediaRecorder==="undefined")return "";
+function audioMimeCandidates(){
+  if(typeof MediaRecorder==="undefined")return [];
   /* Voice bhi MP4 (AAC) pehle — iPhone Safari WebM/Opus awaz nahi
      chala sakta. WebM/OGG sirf un purane browsers ke liye fallback
      hai jin mein MP4 record nahi hota. */
   var list=["audio/mp4","audio/mp4;codecs=mp4a.40.2",
             "audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/ogg"];
-  for(var i=0;i<list.length;i++)
-    if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(list[i]))return list[i];
-  return "";
+  return list.filter(function(t){
+    try{return !!(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))}catch(e){return false}});
 }
+function pickAudioMime(){var c=audioMimeCandidates();return c.length?c[0]:""}
 function fmtVoiceDur(sec){
   sec=Math.max(0,Math.round(Number(sec)||0));
   return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
@@ -4034,26 +4159,31 @@ async function toggleVoiceRecord(){
   try{
     voiceStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
   }catch(err){
-    voiceOpening=false;
-    toast("Mic permission was not given, so voice message cannot be recorded. Allow the microphone in your browser settings and try again.");
-    return;
-  }
-  voiceOpening=false;
-  var mime=pickAudioMime();
-  voiceChunks=[];voiceDiscard=false;
-  try{
-    voiceRecorder=new MediaRecorder(voiceStream,{mimeType:mime,audioBitsPerSecond:16000});
-  }catch(e){
-    try{voiceRecorder=new MediaRecorder(voiceStream)}catch(e2){
-      if(voiceStream){voiceStream.getTracks().forEach(function(t){t.stop()});voiceStream=null}
-      toast("Voice recording is not supported in this browser. Please try a recent Chrome, Edge or Safari browser.");
+    if(err&&err.name==="NotAllowedError"){
+      voiceOpening=false;
+      toast("Mic permission was not given, so voice message cannot be recorded. Allow the microphone in your browser settings and try again.");
+      return;
+    }
+    /* Kuch phones par echoCancellation wali setting mic kholne hi nahi
+       deti — seedhi saada setting se dobara koshish karo. */
+    try{voiceStream=await navigator.mediaDevices.getUserMedia({audio:true})}
+    catch(err2){
+      voiceOpening=false;
+      toast("Microphone could not be opened ("+((err2&&err2.name)||"error")+"). Allow the microphone in your browser settings, close other apps using the mic, and try again.");
       return;
     }
   }
-  voiceRecorder.ondataavailable=function(ev){if(ev.data&&ev.data.size)voiceChunks.push(ev.data)};
-  var actualMime=voiceRecorder.mimeType||mime;
-  voiceRecorder.onstop=function(){finishVoiceRecord(actualMime)};
-  voiceRecorder.start(250);
+  voiceOpening=false;
+  voiceChunks=[];voiceDiscard=false;
+  voiceRecorder=tryStartRecorder(voiceStream,audioMimeCandidates(),
+    {audioBitsPerSecond:16000},
+    function(ev){if(ev.data&&ev.data.size)voiceChunks.push(ev.data)},
+    function(m){finishVoiceRecord(m||"audio/webm")});
+  if(!voiceRecorder){
+    if(voiceStream){voiceStream.getTracks().forEach(function(t){t.stop()});voiceStream=null}
+    toast("Voice recording could not start in this browser. Please try a recent Chrome, Edge or Safari browser.");
+    return;
+  }
   voiceStartAt=Date.now();
   renderVoiceRecPanel("recording");
   var mic=$("chatMicBtn");if(mic)mic.setAttribute("aria-label","Stop and send voice message");
@@ -4087,10 +4217,11 @@ async function finishVoiceRecord(mime){
   if(voiceStream){voiceStream.getTracks().forEach(function(t){t.stop()});voiceStream=null}
   var mic=$("chatMicBtn");if(mic)mic.setAttribute("aria-label","Record a voice message");
   if(discard||!blob.size){renderVoiceRecPanel("");return}
-  if(duration<1){renderVoiceRecPanel("");toast("Voice message was too short — hold and speak a little longer");return}
+  if(duration<0.6){renderVoiceRecPanel("");toast("Voice message was too short — speak for at least 1 second, then tap Send voice");return}
   if(blob.size>MAX_VOICE_BYTES){
     renderVoiceRecPanel("");
-    toast("Voice message is too large for the free database ("+fmtKB(blob.size)+"). Please record a shorter message (under 1 minute) and try again.");
+    var maxSec=Math.max(5,Math.floor(duration*MAX_VOICE_BYTES/blob.size));
+    toast("Voice message is too large for the free database ("+fmtKB(blob.size)+"). Please record under "+maxSec+" seconds and try again.");
     return;
   }
   voiceBusy=true;
@@ -4128,7 +4259,7 @@ function playVoiceMessage(btn){
   if(!/^data:audio\//.test(src)){toast("This voice message cannot be played");return}
   if(!mediaPlayable(src)){toast("This voice message was recorded in an older format that this phone cannot play. Please ask the sender to send a new voice message.");return}
   if(currentVoiceBtn===btn&&currentVoiceAudio){
-    if(currentVoiceAudio.paused)currentVoiceAudio.play().catch(function(){});
+    if(currentVoiceAudio.paused)(function(){var pp=currentVoiceAudio.play();if(pp&&pp.catch)pp.catch(function(){})})();
     else currentVoiceAudio.pause();
     return;
   }
@@ -4147,7 +4278,7 @@ function playVoiceMessage(btn){
   };
   audio.onended=function(){if(currentVoiceBtn===btn)stopVoicePlayback()};
   audio.onerror=function(){toast("This voice message could not be played on this phone. Please ask the sender to send a new voice message.");stopVoicePlayback()};
-  audio.play().catch(function(){toast("Tap play again to listen")});
+  (function(){var pp=audio.play();if(pp&&pp.catch)pp.catch(function(){toast("Tap play again to listen")})})();
 }
 
 /* ================= chat / Firestore messages ================= */
@@ -4458,7 +4589,7 @@ function renderChatMessages(){
     daySep(m.createdAt);
     if(m.type==="proof-request"){
       html+='<div class="msg'+(mine?' me':'')+'"><b>Video Proof Request</b><br>'
-        +esc(m.text||"Please send a live video proof of this item (5–10 seconds, recorded live).")
+        +esc(m.text||"Please send a live video proof of this item (recorded live, up to 12 seconds).")
         +(!mine&&chatRole(chat)==="seller"?'<br><small>Tap “Send Live Video Proof” below to record it live.</small>':"")
         +msgTimeHTML(m)+'</div>';
     }else if(m.type==="proof-video"&&/^data:video\//.test(m.videoURL||"")){
