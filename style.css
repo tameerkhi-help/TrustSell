@@ -787,3 +787,29 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
 .media-fallback{background:var(--soft);border:1.5px dashed var(--violet2);color:var(--ink);
   border-radius:14px;padding:14px 16px;font-weight:700;font-size:13.5px;line-height:1.55;margin:6px 0}
 .msg .media-fallback{margin:8px 0 2px}
+
+/* ===== Ads hadd (20 + Show More) aur admin Featured order ===== */
+.ads-more{grid-column:1/-1;text-align:center;padding:14px 0 4px}
+.ads-more p{margin:0 0 10px;color:var(--muted);font-size:13px;font-weight:700}
+.ads-more .btn{padding:13px 34px;min-height:48px}
+.ads-more .ads-more-end{margin:0}
+.badge.featured-tag{top:52px;left:auto;right:8px;background:var(--grad);
+  font-size:10.5px;letter-spacing:.02em;padding:4px 8px;z-index:2;
+  box-shadow:0 4px 12px rgba(109,40,217,.35)}
+.featured-pill{display:inline-block;background:var(--grad);color:#fff;font-size:10.5px;
+  font-weight:800;letter-spacing:.02em;padding:2px 8px;border-radius:999px;vertical-align:2px;white-space:nowrap}
+.featured-pill.sold-pill{background:#111827}
+.admin-order-acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;max-width:100%}
+.admin-order-acts .btn{min-height:38px;padding:7px 12px;font-size:12.5px;white-space:nowrap}
+.admin-pos-wrap{display:inline-flex;gap:7px;align-items:stretch;max-width:100%}
+.admin-pos-input{width:64px;min-height:38px;border:1.5px solid var(--line);border-radius:12px;
+  padding:7px 9px;font-size:14px;font-weight:800;color:var(--ink);background:var(--card);
+  text-align:center;outline:none}
+.admin-pos-input:focus{border-color:var(--violet2)}
+@media(max-width:680px){
+  .admin-order-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .admin-order-acts .btn{min-height:42px;padding:9px 8px;font-size:12.5px;white-space:normal}
+  .admin-pos-wrap{grid-column:1/-1}
+  .admin-pos-input{flex:0 0 76px;min-height:42px}
+  .admin-pos-wrap .btn{flex:1}
+}

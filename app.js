@@ -79,9 +79,10 @@ var PAGES={
 
 
 /* ================= state ================= */
-var REAL_ADS=[],REAL_SHOPS=[];
+var REAL_ADS=[],REAL_SHOPS=[],FEATURED_ADS=[];
+var ADS_PAGE_SIZE=20; /* main page par ek dafa mein itni ads; Show More par agle 20 */
 var state={cat:"all",q:"",sort:"near",city:"Karachi",lat:CITIES.Karachi[0],lng:CITIES.Karachi[1],located:false,
-  adsShown:12,adsLoaded:false,user:null,loginType:"personal",authMode:"create",pendingAction:null,pendingProfile:null,favs:{},
+  adsShown:ADS_PAGE_SIZE,adsLoaded:false,user:null,loginType:"personal",authMode:"create",pendingAction:null,pendingProfile:null,favs:{},
   chatWith:null,chatAd:null,chatId:null,chatOtherUid:null,chats:[],chatsOwnerUid:"",chatsLoaded:false,unsubMessages:null,unsubChats:null,pendingMsgs:[],publishBusy:false,nameBusy:false,
   photoURL:"",videoURL:"",photoFile:null,videoFile:null,photoSource:"",videoSource:"",videoDuration:0,videoBusy:false,shopPin:null,fbReady:false,fbListeners:false,
   pendingProfilePhotoFile:null,pendingProfilePhotoURL:"",photoBusy:false,unsubProfile:null,authResolved:false,currentChat:null,sellerProfiles:{},myRatings:{},priceAlerts:{},unsubPriceAlerts:null,chatSeen:{},chatsFirstLoad:true,favPrices:{},priceDropMarks:{},thumbBackfill:{}};
@@ -235,12 +236,20 @@ function fbErrorMessage(err,service){
 function tsMillis(v){if(!v)return Date.now();if(typeof v.toMillis==="function")return v.toMillis();
   if(v.seconds)return v.seconds*1000;var n=Number(v);return isNaN(n)?Date.now():n}
 function hoursSince(v){return Math.max(0,Math.round((Date.now()-tsMillis(v))/3600000))}
-function syncAds(){ADS=REAL_ADS.slice()}
+function syncAds(){
+  /* Newest 60 + admin ki upar ki hui (featured) ads mila kar ek list.
+     Ek hi ad dono mein ho to featured wali copy rakho (us ka adminRank
+     sab se taza hota hai). */
+  var byId={};
+  REAL_ADS.forEach(function(a){byId[String(a.id)]=a});
+  FEATURED_ADS.forEach(function(a){byId[String(a.id)]=a});
+  ADS=Object.keys(byId).map(function(k){return byId[k]});
+}
 function syncShops(){SHOPS=REAL_SHOPS.slice()}
 function mapRealAd(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES[city]||CITIES.Karachi;
   return{id:doc.id,cat:d.cat||"mobiles",title:d.title||"Untitled ad",price:Number(d.price)||0,prevPrice:Number(d.prevPrice)||0,market:Number(d.market)||0,
     area:d.area||city,city:city,lat:Number(d.lat)||c[0],lng:Number(d.lng)||c[1],
-    img:d.photoURL||CAT_IMG[d.cat]||"img/property.svg",thumb:d.thumbURL||"",sold:d.sold===true,videoURL:d.videoURL||"",videoSource:d.videoSource||"",videoDuration:Number(d.videoDuration)||0,
+    img:d.photoURL||CAT_IMG[d.cat]||"img/property.svg",thumb:d.thumbURL||"",sold:d.sold===true,adminRank:(typeof d.adminRank==="number"&&isFinite(d.adminRank)&&d.adminRank>0)?d.adminRank:null,videoURL:d.videoURL||"",videoSource:d.videoSource||"",videoDuration:Number(d.videoDuration)||0,
     seller:d.sellerName||"Trust Sell seller",sellerUid:d.sellerUid||"",sellerMobile:d.sellerMobile||"",sellerPhotoURL:d.sellerPhotoURL||"",
     accountType:d.accountType||"personal",ratingSum:Number(d.sellerRatingSum)||0,ratingCount:Number(d.sellerRatingCount)||0,cond:d.cond||"Used — good",
     photoSource:(d.photoSource==="live"||d.livePhoto===true)?"live":(d.photoSource==="upload"?"upload":""),
@@ -289,6 +298,19 @@ function listenRealAds(){
     setFbStatus("");
   },function(err){state.adsLoaded=true;renderAds();setFbStatus(fbErrorMessage(err,"firestore"),"err")});
 }
+function listenFeaturedAds(){
+  /* Admin ne jin ads ko upar kiya hai (adminRank) wo alag se bhi aati
+     hain, taake purani ad newest-60 se bahar ho tab bhi main page ke
+     upar dikhe. Hadd 20 hai — pehla page bharne ke liye kaafi hai. */
+  fbDb.collection("ads").where("adminRank",">",0).orderBy("adminRank","asc").limit(20)
+  .onSnapshot(function(snap){
+    FEATURED_ADS=[];snap.forEach(function(doc){FEATURED_ADS.push(mapRealAd(doc))});
+    syncAds();scheduleRenderAds();fetchSellerProfiles();maybeShowRoutedAd();
+  },function(err){
+    /* Featured query fail ho jaye to main ads waisi hi chalti rahein. */
+    try{console.error("[TrustSell] featured ads",err&&err.code,err&&err.message)}catch(e){}
+  });
+}
 function listenRealShops(){
   fbDb.collection("shops").orderBy("createdAt","desc").limit(30).onSnapshot(function(snap){
     REAL_SHOPS=[];snap.forEach(function(doc){REAL_SHOPS.push(mapRealShop(doc))});
@@ -326,7 +348,7 @@ function startFbListeners(){
     if($("authError"))showFormError("authError",msg);
     if($("adminAuthError"))showFormError("adminAuthError",msg);
   });
-  listenRealAds();listenRealShops();
+  listenRealAds();listenFeaturedAds();listenRealShops();
 }
 function initFirebase(){
   if(state.fbReady)return true;
@@ -436,11 +458,11 @@ function toggleCats(btn){
   btn.setAttribute("aria-expanded",open?"true":"false");
   btn.querySelector("span").textContent=open?"Show less":"View all";
 }
-function setCat(id){state.adsShown=12;state.cat=id;state.q="";$("heroSearch").value="";$("hSearch").value="";hideSuggest();
+function setCat(id){state.adsShown=ADS_PAGE_SIZE;state.cat=id;state.q="";$("heroSearch").value="";$("hSearch").value="";hideSuggest();
   if(currentRoute().name!=="home")navigate("#/");
   renderCats();renderAds();
   setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60)}
-function setSort(s,btn){state.adsShown=12;state.sort=s;
+function setSort(s,btn){state.adsShown=ADS_PAGE_SIZE;state.sort=s;
   var chips=document.querySelectorAll(".chip[data-sort]");for(var i=0;i<chips.length;i++)chips[i].classList.toggle("active",chips[i]===btn);
   renderAds()}
 var SYNONYMS={gadi:"car",gaari:"car",vehicle:"car",motorbike:"bike",motorcycle:"bike",cell:"mobile",phone:"mobile",smartphone:"mobile",
@@ -535,6 +557,13 @@ function filteredAds(){
   });
   scored.sort(function(x,y){
     if(!!x.ad.sold!==!!y.ad.sold)return x.ad.sold?1:-1;   /* sold ads sab se peeche */
+    var xr=(typeof x.ad.adminRank==="number")?x.ad.adminRank:null,
+        yr=(typeof y.ad.adminRank==="number")?y.ad.adminRank:null;
+    if(xr!==null||yr!==null){
+      if(xr===null)return 1;    /* admin ki upar ki hui ad pehle */
+      if(yr===null)return -1;
+      if(xr!==yr)return xr-yr;  /* featured ads admin wali tartib mein */
+    }
     if(state.q&&y.score!==x.score)return y.score-x.score;   /* best match first */
     var a=x.ad,b=y.ad;
     if(state.sort==="low")return a.price-b.price;
@@ -551,6 +580,8 @@ function renderAds(){
   var list=filteredAds();
   $("adsTitle").textContent=state.q?('Results for "'+state.q+'"'):(state.cat==="all"?"Ads near you":catById(state.cat).name+" near you");
   $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?"nearest first, with distance":state.sort==="low"?"lowest price first":state.sort==="trust"?"highest Trust Score first":"newest first"):"The nearest seller is always on top.";
+  if(list.some(function(a){return typeof a.adminRank==="number"&&!a.sold}))
+    $("adsSub").textContent="Featured first · "+$("adsSub").textContent;
   var bar=$("activeSearch");
   if(state.q||state.cat!=="all"){bar.className="active-search on";
     bar.innerHTML='<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+(state.q&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+' — '+list.length+' ads found</span><button onclick="clearSearch()">✕ Show all ads</button>';
@@ -573,6 +604,7 @@ function renderAds(){
     +'<div class="ph"><img src="'+esc(ad.thumb||ad.img)+'" alt="'+esc(ad.title)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
     +(ad.videoURL?'<video class="card-video" muted loop playsinline preload="none" poster="'+esc(ad.thumb||ad.img)+'" data-src="'+esc(ad.videoURL)+'" aria-hidden="true"></video>':"")
     +(ad.sold?'<span class="sold-tag">SOLD</span>':photoTagHTML(ad))
+    +(!ad.sold&&typeof ad.adminRank==="number"?'<span class="badge featured-tag">★ Featured</span>':"")
     +(state.priceDropMarks[ad.id]?'<span class="badge fav-drop-tag">↓ Price dropped for you</span>':"")
     +(dropped?'<span class="badge price-drop-tag" style="top:'+(photoTagHTML(ad)?"40px":"10px")+'">↓ Price dropped · was '+rs(ad.prevPrice)+'</span>':"")
     +(deal>=8&&!dropped?'<span class="badge deal" style="top:'+(topBadges?"40px":"10px")+'">'+deal+'% below market</span>':"")
@@ -588,12 +620,16 @@ function renderAds(){
     +sellerRowHTML(ad)
     +'</div></article>';
   }).join("")
-  +(list.length>state.adsShown
-    ?'<div style="grid-column:1/-1;text-align:center;padding:8px 0 2px"><button class="btn ghost-violet" style="padding:13px 28px" onclick="showMoreAds()">Show more ads ('+(list.length-state.adsShown)+' more)</button></div>'
+  +(list.length>ADS_PAGE_SIZE
+    ?'<div class="ads-more"><p>Showing '+Math.min(state.adsShown,list.length)+' of '+list.length+' ads</p>'
+      +(list.length>state.adsShown
+        ?'<button class="btn ghost-violet" onclick="showMoreAds()">Show more ads</button>'
+        :'<p class="ads-more-end">You have seen all '+list.length+' ads</p>')
+      +'</div>'
     :"");
   observeCardVideos();
 }
-function showMoreAds(){state.adsShown+=12;renderAds()}
+function showMoreAds(){state.adsShown+=ADS_PAGE_SIZE;renderAds()}
 function sellerRowHTML(ad){
   var t=sellerTrust(ad);
   var right=t.count>0
@@ -944,7 +980,7 @@ function shopAds(name){state.q=name;state.cat="all";
 
 /* ================= search & location ================= */
 function runSearch(q){
-  state.adsShown=12;state.q=String(q||"").trim().replace(/^#+/,"");
+  state.adsShown=ADS_PAGE_SIZE;state.q=String(q||"").trim().replace(/^#+/,"");
   $("heroSearch").value=state.q;$("hSearch").value=state.q;hideSuggest();
   if(currentRoute().name!=="home")navigate("#/");
   renderAds();
@@ -954,7 +990,7 @@ function doSearch(e,form){e.preventDefault();
   var input=form?form.querySelector("input[type=search]"):null;
   runSearch(input?input.value:($("heroSearch").value||$("hSearch").value));
   return false}
-function clearSearch(){state.adsShown=12;state.q="";state.cat="all";$("heroSearch").value="";$("hSearch").value="";
+function clearSearch(){state.adsShown=ADS_PAGE_SIZE;state.q="";state.cat="all";$("heroSearch").value="";$("hSearch").value="";
   renderCats();renderAds();
   setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60)}
 function hideSuggest(){var a=$("heroSuggest"),b=$("hSuggest");if(a)a.classList.add("hidden");if(b)b.classList.add("hidden")}
@@ -965,7 +1001,7 @@ function liveSearch(q){
   clearTimeout(liveSearchTimer);
   liveSearchTimer=setTimeout(function(){
     if(currentRoute().name!=="home")return; /* dusre page se likha to Enter par search hoga */
-    state.adsShown=12;state.q=q;
+    state.adsShown=ADS_PAGE_SIZE;state.q=q;
     renderAds();
   },220);
 }
@@ -973,7 +1009,7 @@ function searchSuggest(input,boxId){
   var box=$(boxId);if(!box)return;
   var q=input.value.trim();
   if(q.length<1){box.classList.add("hidden");box.innerHTML="";
-    if(state.q){state.q="";state.adsShown=12;renderAds()}return}
+    if(state.q){state.q="";state.adsShown=ADS_PAGE_SIZE;renderAds()}return}
   liveSearch(q.replace(/^#+/,""));
   var nq=normText(q),items=[],seen={};
   function add(label,kind,value){var k=label.toLowerCase();if(seen[k]||items.length>=8)return;seen[k]=1;items.push({label:label,kind:kind,value:value||label})}
@@ -1924,12 +1960,194 @@ function reportedChatHTML(report){
     +'Baaki aam chats ki private baatein admin ko nahi dikhti. Video/voice ka data copy nahi hota, sirf nishani aati hai.</p>'
     +'<div class="rep-msgs">'+body+'</div></div>';
 }
+
+/* ===== Admin ad order: upar / neeche / number wali jagah =====
+   adminRank wala ad "Featured" hai aur main page par sab se pehle,
+   adminRank ki tartib mein dikhta hai. Baghair adminRank wali ads
+   aam tartib mein (nearby / search / sort) us ke baad aati hain.
+   Sold ad featured ho tab bhi sab se peeche rehta hai.
+   Payment/subscription abhi nahi hai — ye sirf admin ka order hai.
+   Firestore Rules mein admin ko ads update ki ijazat lazmi hai, aur
+   seller apni ad ka adminRank khud na badal sakay (warna har seller
+   khud ko Featured kar lega). */
+var adminOrderBusy=false;
+function adminAllAds(){
+  var byId={};
+  adminAdsCache.forEach(function(a){byId[String(a.id)]=a});
+  FEATURED_ADS.forEach(function(a){if(!byId[String(a.id)])byId[String(a.id)]=a});
+  return Object.keys(byId).map(function(k){return byId[k]});
+}
+function adminRankedAds(list){
+  return (list||adminAllAds()).filter(function(a){return typeof a.adminRank==="number"})
+    .sort(function(a,b){return a.adminRank-b.adminRank});
+}
+function adminSortedAds(list){
+  return list.slice().sort(function(a,b){
+    var ar=(typeof a.adminRank==="number")?a.adminRank:null,
+        br=(typeof b.adminRank==="number")?b.adminRank:null;
+    if(ar!==null||br!==null){
+      if(ar===null)return 1;
+      if(br===null)return -1;
+      if(ar!==br)return ar-br;
+    }
+    return (b.createdMs||0)-(a.createdMs||0);
+  });
+}
+function adminAdPositions(){
+  var pos={};
+  adminRankedAds().forEach(function(a,i){pos[String(a.id)]=i+1});
+  return pos;
+}
+function setLocalAdminRank(id,rank){
+  [adminAdsCache,REAL_ADS,FEATURED_ADS].forEach(function(list){
+    list.forEach(function(a){if(String(a.id)===String(id))a.adminRank=rank});
+  });
+  if(rank===null){
+    /* Sirf featured query se aayi purani ad ab main list se bhi hat jaye */
+    var inReal=REAL_ADS.some(function(a){return String(a.id)===String(id)});
+    if(!inReal)FEATURED_ADS=FEATURED_ADS.filter(function(a){return String(a.id)!==String(id)});
+  }else{
+    var known=REAL_ADS.concat(FEATURED_ADS).some(function(a){return String(a.id)===String(id)});
+    if(!known){
+      var src=adminAdsCache.filter(function(a){return String(a.id)===String(id)})[0];
+      if(src)FEATURED_ADS.push(src);
+    }
+  }
+  syncAds();
+}
+function adminOrderError(err){
+  var code=(err&&err.code)||"";
+  if(code==="permission-denied"||code==="firestore/permission-denied")
+    return "Ad order was not saved — Firestore Rules do not allow the admin to update ads yet. Publish the ads rule (admin email allowed to update) in Firebase Console, then try again.";
+  return "Ad order was not saved: "+fbErrorMessage(err,"firestore")+" Please try again.";
+}
+async function adminSaveAdRank(id,rank,successMsg){
+  var ad=adminAllAds().filter(function(a){return String(a.id)===String(id)})[0];
+  var prevRank=ad?ad.adminRank:null;
+  var prevFeatured=FEATURED_ADS.slice();
+  adminOrderBusy=true;
+  setLocalAdminRank(id,rank);
+  renderAds();renderAdminContent();
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    var data={adminRank:rank===null
+      ?firebase.firestore.FieldValue.delete():rank};
+    await withTimeout(fbDb.collection("ads").doc(String(id)).update(data),"admin-order");
+    adminOrderBusy=false;
+    renderAds();renderAdminContent();
+    toast(successMsg);
+  }catch(err){
+    FEATURED_ADS=prevFeatured;
+    setLocalAdminRank(id,prevRank);
+    adminOrderBusy=false;
+    renderAds();renderAdminContent();
+    toast(adminOrderError(err));
+  }
+}
+async function adminRenumberFeatured(orderedIds,targetId,successMsg){
+  /* Rank bohat qareeb ho jayein to saari featured ads ko 1,2,3… kar do.
+     Batch hai: ya sab save honge ya koi nahi, aadha order nahi bachega. */
+  var prev={};
+  orderedIds.forEach(function(id){
+    var a=adminAllAds().filter(function(x){return String(x.id)===String(id)})[0];
+    prev[String(id)]=a?a.adminRank:null;
+  });
+  var prevFeatured=FEATURED_ADS.slice();
+  adminOrderBusy=true;
+  orderedIds.forEach(function(id,i){setLocalAdminRank(id,i+1)});
+  renderAds();renderAdminContent();
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    var batch=fbDb.batch();
+    orderedIds.forEach(function(id,i){
+      batch.update(fbDb.collection("ads").doc(String(id)),{adminRank:i+1});
+    });
+    await withTimeout(batch.commit(),"admin-order");
+    adminOrderBusy=false;
+    renderAds();renderAdminContent();
+    toast(successMsg);
+  }catch(err){
+    FEATURED_ADS=prevFeatured;
+    orderedIds.forEach(function(id){setLocalAdminRank(id,prev[String(id)])});
+    adminOrderBusy=false;
+    renderAds();renderAdminContent();
+    toast(adminOrderError(err));
+  }
+}
+function adminMoveAdToPosition(id,targetPos){
+  var rankedExcl=adminRankedAds().filter(function(a){return String(a.id)!==String(id)});
+  targetPos=Math.max(1,Math.min(Math.round(targetPos)||1,rankedExcl.length+1));
+  var prev=rankedExcl[targetPos-2]||null,next=rankedExcl[targetPos-1]||null;
+  var msg="Ad moved to Featured position "+targetPos+" ✓ It will show there on the main page";
+  if(!prev&&!next){adminSaveAdRank(id,1,msg);return}
+  if(!prev){
+    if(next.adminRank>0.000001){adminSaveAdRank(id,next.adminRank/2,msg);return}
+  }else if(!next){
+    adminSaveAdRank(id,prev.adminRank+1,msg);return;
+  }else if(next.adminRank-prev.adminRank>0.000001){
+    adminSaveAdRank(id,(prev.adminRank+next.adminRank)/2,msg);return;
+  }
+  var ordered=rankedExcl.map(function(a){return String(a.id)});
+  ordered.splice(targetPos-1,0,String(id));
+  adminRenumberFeatured(ordered,id,msg);
+}
+function adminMoveAd(id,action){
+  if(!isAdmin()||adminOrderBusy)return;
+  var ranked=adminRankedAds();
+  var pos=0;
+  ranked.forEach(function(a,i){if(String(a.id)===String(id))pos=i+1});
+  if(action==="remove"){
+    if(!pos){toast("This ad is already in normal position");return}
+    adminSaveAdRank(id,null,"Ad removed from Featured ✓ It is back in normal position");
+    return;
+  }
+  if(action==="top"){
+    if(pos===1){toast("This ad is already at the top");return}
+    adminMoveAdToPosition(id,1);return;
+  }
+  if(action==="up"){
+    if(pos===1){toast("This ad is already at the top");return}
+    /* Normal ad upar karo to Featured ke aakhir mein aa jata hai */
+    adminMoveAdToPosition(id,pos?pos-1:ranked.length+1);return;
+  }
+  if(action==="down"){
+    if(!pos){toast("This ad is already in normal position — use Move to top or Up to feature it");return}
+    if(pos>=ranked.length){
+      adminSaveAdRank(id,null,"Ad moved down to normal position ✓");
+      return;
+    }
+    adminMoveAdToPosition(id,pos+1);return;
+  }
+}
+function adminSetAdPosition(btn,id){
+  if(!isAdmin()||adminOrderBusy)return;
+  var wrap=btn&&btn.parentNode;
+  var input=wrap?wrap.querySelector(".admin-pos-input"):null;
+  var value=input?parseInt(input.value,10):NaN;
+  if(!value||value<1){toast("Write a position number first — 1 means the very top");if(input)input.focus();return}
+  adminMoveAdToPosition(id,value);
+}
+function adminOrderHTML(a,pos){
+  var dis=adminOrderBusy?" disabled":"";
+  return '<span class="admin-order-acts">'
+    +'<button class="btn ghost-violet"'+dis+' onclick="adminMoveAd('+jsArg(a.id)+',\'top\')">Move to top</button>'
+    +'<button class="btn ghost-violet"'+dis+' aria-label="Move up" onclick="adminMoveAd('+jsArg(a.id)+',\'up\')">↑ Up</button>'
+    +'<button class="btn ghost-violet"'+dis+' aria-label="Move down" onclick="adminMoveAd('+jsArg(a.id)+',\'down\')">↓ Down</button>'
+    +'<span class="admin-pos-wrap"><input class="admin-pos-input" type="number" min="1" inputmode="numeric"'
+    +' placeholder="No." value="'+(pos||"")+'" aria-label="Featured position number for '+esc(a.title)+'"'
+    +' onkeydown="if(event.key===\'Enter\'){event.preventDefault();adminSetAdPosition(this.nextElementSibling,'+jsArg(a.id)+')}">'
+    +'<button class="btn ghost-violet"'+dis+' onclick="adminSetAdPosition(this,'+jsArg(a.id)+')">Set position</button></span>'
+    +(pos?'<button class="btn"'+dis+' onclick="adminMoveAd('+jsArg(a.id)+',\'remove\')">Remove from top</button>':"")
+    +'</span>';
+}
+
 function renderAdminContent(){
   var box=$("adminContent");
   if(!box||currentRoute().name!=="admin"||!isAdmin())return;
   var counts=adminData.counts;
   var users=adminData.users.filter(function(u){return adminMatch((u.name||"")+" "+(u.email||"")+" "+(u.city||"")+" "+(u.type||""))});
-  var ads=adminAdsCache.filter(function(a){return adminMatch(a.title+" "+a.seller+" "+a.city+" "+a.area+" "+catById(a.cat).name)});
+  var adminPos=adminAdPositions();
+  var ads=adminSortedAds(adminAllAds()).filter(function(a){return adminMatch(a.title+" "+a.seller+" "+a.city+" "+a.area+" "+catById(a.cat).name)});
   var chats=adminData.chats.filter(function(c){
     var names=c.participantNames||{};
     var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);
@@ -1993,7 +2211,7 @@ function renderAdminContent(){
 
   if(show("ads")){
     html+='<div class="admin-sec"><h3>Ads ('+ads.length+')</h3>'
-      +'<p class="admin-sub">Who posted each ad, with price and city. Wrong ads can be deleted from here.</p>'
+      +'<p class="admin-sub">Who posted each ad, with price and city. Use <b>Move to top</b>, <b>↑ Up</b>, <b>↓ Down</b> or write a number and tap <b>Set position</b> — Featured ads show first on the main page in this order (position 1 is the very top), normal ads follow after them. Wrong ads can be deleted from here.</p>'
       +errLine("ads");
     if(!ads.length&&!adminData.errors.ads)
       html+=emptyLine(adminData.loaded.ads,adminSearchQ?"No ad matches this search.":"No ads yet.");
@@ -2001,25 +2219,33 @@ function renderAdminContent(){
       html+='<table class="admin-table"><thead><tr><th>Ad</th><th>Price</th><th>City</th><th>Action</th></tr></thead><tbody>'
       +ads.map(function(a){
         var seller=adminPerson(a.sellerUid,null);
-        return '<tr><td><span class="t-main">'+esc(a.title)+'</span><span class="t-sub">Seller: '+esc(a.seller||seller.name)
+        return '<tr><td><span class="t-main">'+esc(a.title)
+          +(adminPos[String(a.id)]?' <span class="featured-pill">★ Featured #'+adminPos[String(a.id)]+'</span>':'')
+          +(a.sold?' <span class="featured-pill sold-pill">SOLD</span>':'')
+          +'</span><span class="t-sub">Seller: '+esc(a.seller||seller.name)
           +(seller.email?' · '+esc(seller.email):"")
           +' · '+esc(catById(a.cat).name)+' · '+(a.hrs<24?a.hrs+"h ago":Math.round(a.hrs/24)+" days ago")+'</span></td>'
           +'<td style="white-space:nowrap;font-weight:800">'+rs(a.price)+'</td>'
           +'<td>'+esc(locLabel(a))+'</td>'
           +'<td><span class="t-acts"><button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View</button>'
-          +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">Delete</button></span></td></tr>';
+          +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">Delete</button></span>'
+          +adminOrderHTML(a,adminPos[String(a.id)])+'</td></tr>';
       }).join("")+'</tbody></table>';
       /* Mobile card list */
       html+='<div class="admin-cards">'+ads.map(function(a){
         var seller=adminPerson(a.sellerUid,null);
-        return '<div class="admin-card"><div class="c-main">'+esc(a.title)+'</div>'
+        return '<div class="admin-card"><div class="c-main">'+esc(a.title)
+          +(adminPos[String(a.id)]?' <span class="featured-pill">★ Featured #'+adminPos[String(a.id)]+'</span>':'')
+          +(a.sold?' <span class="featured-pill sold-pill">SOLD</span>':'')
+          +'</div>'
           +'<div class="c-price">'+rs(a.price)+'</div>'
           +'<div class="c-email">Seller: '+esc(a.seller||seller.name)+(seller.email?'<br>'+esc(seller.email):"")+'</div>'
           +'<div class="c-meta"><span class="c-pill">'+esc(catById(a.cat).name)+'</span>'
           +'<span class="c-pill">'+esc(locLabel(a))+'</span>'
           +'<span class="c-pill">'+(a.hrs<24?a.hrs+"h ago":Math.round(a.hrs/24)+" days ago")+'</span></div>'
           +'<div class="c-acts"><button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View</button>'
-          +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">Delete</button></div></div>';
+          +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">Delete</button></div>'
+          +adminOrderHTML(a,adminPos[String(a.id)])+'</div>';
       }).join("")+'</div>';
     }
     html+='</div>';
