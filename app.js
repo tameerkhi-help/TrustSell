@@ -47,22 +47,23 @@ var SHOPS=[];
 var PAGES={
  terms:{t:"Terms of Use",b:'<p class="sub">Please read these terms before using Trust Sell. By posting or responding to an ad, you agree to them.</p>'+
   '<h3>1. What Trust Sell is</h3><p>Trust Sell is an online marketplace that connects buyers and sellers in Pakistan. Posting ads and opening a shop account are free. Trust Sell is not the seller of any item listed by users.</p>'+
-  '<h3>2. Face-to-face deals (current)</h3><p>Our Safe Deal payment-protection service is <b>not available yet</b> and is coming soon. Until it launches, all deals are face-to-face: the buyer meets the seller, inspects the item, and pays the seller directly. <b>Trust Sell is not responsible for any payment, item, or loss arising from a face-to-face deal between users.</b> Never send advance payment to a seller.</p>'+
+  '<h3>2. Deals, delivery and payment</h3><p>Trust Sell is only a connecting platform (a zariya) between buyers and sellers. Deals happen face-to-face, by pickup, or by delivery where the seller has ticked \u201cDelivery available\u201d on the ad. For delivery, the buyer/seller book a Bykea rider (same city) or a TCS / Leopards courier (another city) directly with that company.</p><p><b>Delivery and payment are between the buyer, seller and Bykea/courier only. Trust Sell does not take, hold, transfer or guarantee any payment, does not book or carry any parcel, and is not responsible for delivery, delays, damage, returns or any loss arising from a deal between users.</b> Cash on delivery is paid to the rider/courier for the seller \u2014 never to Trust Sell. Never send advance payment to a seller.</p>'+
   '<h3>3. Seller responsibilities</h3><ul><li>Create your account with a correct email address and give correct details.</li><li>Post only items you own, with your own live photos and honest descriptions.</li><li>Do not post stolen, illegal, counterfeit or prohibited items.</li><li>Honour the price and condition stated in your ad.</li></ul>'+
   '<h3>4. Buyer responsibilities</h3><ul><li>Inspect the item, documents and IMEI / chassis numbers before paying.</li><li>Meet in a public place, preferably in daylight.</li><li>Report suspicious ads or users to us immediately.</li></ul>'+
   '<h3>5. Accounts</h3><p>Personal and shop accounts are free. We may suspend accounts that post fake ads, spam, or attempt fraud. Your Trust Score is built only from star ratings buyers give you after a deal; new sellers show as "New seller" until their first rating.</p>'+
-  '<h3>6. Changes</h3><p>When Safe Deal launches, updated terms for protected payments will be published here before the service goes live.</p>'},
+  '<h3>6. Changes</h3><p>If delivery or payment arrangements change in future, updated terms will be published here before any such service goes live.</p>'},
  privacy:{t:"Privacy Policy",b:'<p class="sub">Your data belongs to you. This policy explains, in plain words, what we collect and why.</p>'+
-  '<h3>What we collect</h3><ul><li>Your name, email, city and optional mobile number when you create a seller or shop account.</li><li>Your shop name, address, timings and the shop location pin you save.</li><li>Photos, videos and descriptions you post in ads.</li><li>Your device location — only when you tap “Use my location”, and only to show nearest ads first.</li></ul>'+
-  '<h3>What we never do</h3><ul><li>We never sell your email, mobile number or personal data.</li><li>Buyers can browse everything without any account.</li><li>Your exact live location is never shown to other users.</li></ul>'+
+  '<h3>What we collect</h3><ul><li>Your name, email, city and optional mobile number when you create a seller or shop account.</li><li>Your shop name, address, timings and the shop location pin you save.</li><li>Photos, videos and descriptions you post in ads.</li><li>Your device location — only when you tap \u201cUse my location\u201d to show nearest ads first, or when you tap the location button in a chat to share it with that buyer/seller for delivery.</li></ul>'+
+  '<h3>What we never do</h3><ul><li>We never sell your email, mobile number or personal data.</li><li>Buyers can browse everything without any account.</li><li>Your exact location is shown to another user only when you yourself share it inside that chat.</li></ul>'+
   '<h3>Your control</h3><p>You can edit or delete your ads and shop details anytime from your profile, and ask us to delete your account and data.</p>'},
  safety:{t:"Safety Tips",b:'<p class="sub">Follow these simple rules and almost every scam fails before it starts.</p>'+
-  '<h3>For buyers</h3><ul><li><b>Never pay in advance.</b> Safe Deal is not live yet — anyone asking for advance, token or delivery charges first is a red flag.</li><li>Meet in a public, busy place in daylight. Take someone with you for big deals.</li><li>Check IMEI on mobiles (dial *#06#), chassis/engine numbers and papers on vehicles.</li><li>Prefer sellers with a high Trust Score and a ✓ LIVE tag.</li></ul>'+
+  '<h3>For buyers</h3><ul><li><b>Never pay in advance.</b> Trust Sell never takes or holds payment — anyone asking for advance, token or delivery charges first, or claiming to collect money for Trust Sell, is a red flag.</li><li>For delivery, share your location in chat and pay cash on delivery to the rider/courier only.</li><li>Meet in a public, busy place in daylight. Take someone with you for big deals.</li><li>Check IMEI on mobiles (dial *#06#), chassis/engine numbers and papers on vehicles.</li><li>Prefer sellers with a high Trust Score and a ✓ LIVE tag.</li></ul>'+
   '<h3>For sellers</h3><ul><li>Meet buyers in a public place; do not share your home address in the ad.</li><li>Confirm cash / bank transfer in your own account before handing over the item.</li><li>Use chat to agree on a safe public meeting point, and ask for a live video proof before you go.</li></ul>'+
   '<h3>Report</h3><p>If an ad or user looks fake, stop the deal and report it. Your report protects the next person too.</p>'},
- safedeal:{t:"Safe Deal — Coming Soon",b:'<p class="sub">Safe Deal is Trust Sell’s payment-protection service. It is <b>not available yet</b>.</p>'+
-  '<h3>How it will work</h3><ul><li>The buyer pays Trust Sell’s protected account instead of paying the seller directly.</li><li>The seller sends / hands over the item.</li><li>The buyer checks the item and confirms in the app.</li><li>Only then is the money released to the seller.</li></ul>'+
-  '<h3>Until then</h3><p>All deals are face-to-face. Meet, inspect, then pay the seller directly. If anyone claims Safe Deal is already live and asks you to send money, it is a scam — report it.</p>'},
+ delivery:{t:"Delivery & Payment",b:'<p class="sub">Trust Sell only connects buyers and sellers. Delivery and payment stay between the buyer, seller and Bykea/courier \u2014 Trust Sell never takes or holds your money.</p>'+
+  '<h3>Same city \u2014 Bykea rider</h3><ul><li>The seller ticks \u201cDelivery available\u201d on the ad.</li><li>The buyer shares their location in chat (pin button).</li><li>Tap <b>Book Delivery</b> and choose Bykea \u2014 the Bykea app opens; paste the pickup and drop locations we show you.</li><li>The rider collects the item from the seller, delivers it, and cash on delivery is paid to the rider for the seller.</li></ul>'+
+  '<h3>Another city \u2014 TCS / Leopards courier</h3><ul><li>Tap <b>Book Delivery</b> and choose TCS or Leopards \u2014 their website opens, no app download needed.</li><li>The seller books the pickup on the courier website using the buyer details shown.</li><li>The courier collects the parcel, the buyer pays cash on delivery, and the courier pays the seller.</li></ul>'+
+  '<h3>Important</h3><p><b>Delivery and payment are between the buyer, seller and Bykea/courier only. Trust Sell does not take, hold or guarantee any payment and is not responsible for delivery.</b> Never send advance payment to anyone, and never pay anyone claiming to collect money for Trust Sell \u2014 that is a scam, report it.</p>'},
  trustscore:{t:"Trust Score",b:'<p class="sub">Trust Score is built only from buyer ratings. A new seller gets no automatic number — they show as <b>New seller</b>.</p>'+
   '<h3>How the score is built</h3><ul><li>After a deal, the buyer rates the seller 1 to 5 stars — on the ad page or in chat.</li><li>Score = average stars ÷ 5 × 100. Example: 5-star average = 100/100, 4 stars = 80/100.</li><li>Each buyer can rate an ad only once, so the score stays genuine.</li><li>The more ratings a seller has, the more reliable the score.</li></ul>'+
   '<h3>What “New seller” means</h3><p>No buyer has rated this seller yet. It does not mean the seller is bad — just rate them after your first deal to help other buyers.</p>'+
@@ -70,11 +71,11 @@ var PAGES={
  founder:{t:"Founder",b:'<div class="founder-hero"><img class="founder-avatar" src="img/founder.svg" alt="Ahmed Raza" width="560" height="719"><div><span class="f-tag">FOUNDER</span><h2>Ahmed Raza</h2><p class="f-role">Founder, Trust Sell · Web Developer</p></div></div>'+
   '<p class="sub">Assalam-o-Alaikum! I am Ahmed Raza, the founder of Trust Sell. I built this website myself, and a lot of time, effort and dedication went into it.</p>'+
   '<h3>Why I built Trust Sell</h3><p>The biggest barrier to buying and selling online in Pakistan is trust — fake ads, old pictures and advance-payment fraud have destroyed people&#39;s confidence. My goal is a marketplace where every seller is verified, every ad shows a live photo and video of the real item, and the nearest deal always comes first.</p>'+
-  '<h3>Improving it every day</h3><p>Trust Sell is not a one-day project. I work on making it better every day — new features, stronger safety and easier use — so an ordinary buyer and a small shopkeeper can both deal here without fear. Safe Deal payment protection is also coming, keeping your money safe until the deal is complete.</p>'+
+  '<h3>Improving it every day</h3><p>Trust Sell is not a one-day project. I work on making it better every day — new features, stronger safety and easier use — so an ordinary buyer and a small shopkeeper can both deal here without fear. Delivery through Bykea riders and TCS / Leopards couriers is now available where sellers offer it, with payment always staying between buyer, seller and rider/courier.</p>'+
   '<h3>My promise to you</h3><p>Free ads and free shop accounts will always stay free, and anything that is not available yet will be stated clearly — no false claims. Thank you from the heart for your trust; that trust is this website&#39;s real strength.</p>'},
  about:{t:"About Trust Sell",b:'<p class="sub">Trust Sell is a Pakistani marketplace built on one idea: people will buy and sell happily when they can trust the person on the other side.</p>'+
   '<p>Buyers browse freely with no account. Sellers create an account with email and password — personal account for individuals, and a completely free shop account with a map location for shop owners. Ads can carry a live photo and a short video of the real item, every seller has a visible Trust Score, and the nearest deals always come first.</p>'+
-  '<p>We are launching city by city, starting with Karachi. Safe Deal payment protection is coming soon; until then, deals are face-to-face and our safety guidance is on every ad.</p>'}
+  '<p>We are launching city by city, starting with Karachi. Deals are face-to-face, by pickup, or by Bykea/courier delivery where the seller offers it \u2014 payment always stays between buyer, seller and rider/courier, never with Trust Sell.</p>'}
 };
 
 
@@ -1467,7 +1468,7 @@ function goBack(){
   if(navPos>0)navGo(-1);
   else goBackTo("#/");
 }
-function renderPage(key){var p=PAGES[key];if(!p)return;
+function renderPage(key){if(key==="safedeal")key="delivery";var p=PAGES[key];if(!p)return;
   $("pageBody").innerHTML="<h1>"+p.t+"</h1>"+p.b;
   $("view-home").classList.add("hidden");$("view-page").classList.remove("hidden");window.scrollTo(0,0)}
 function showPage(key){navigate("#/"+key)}
@@ -1514,6 +1515,7 @@ document.addEventListener("keydown",function(e){
   if($("deleteConfirm").classList.contains("open")){closeDeleteConfirm();return}
   if($("reportConfirm").classList.contains("open")){closeReportConfirm();return}
   if($("priceEdit").classList.contains("open")){closePriceEdit();return}
+  if($("deliveryChooser")&&$("deliveryChooser").classList.contains("open")){closeDeliveryChooser();return}
   if($("chatReportConfirm").classList.contains("open")){closeChatReport();return}
   if($("adminActionConfirm").classList.contains("open")){closeAdminAction();return}
   if(currentRoute().name!=="home")goBack();
@@ -1529,6 +1531,9 @@ $("priceEdit").addEventListener("click",function(e){
 });
 $("chatReportConfirm").addEventListener("click",function(e){
   if(e.target===this)closeChatReport();
+});
+if($("deliveryChooser"))$("deliveryChooser").addEventListener("click",function(e){
+  if(e.target===this)closeDeliveryChooser();
 });
 $("adminActionConfirm").addEventListener("click",function(e){
   if(e.target===this)closeAdminAction();
@@ -1573,9 +1578,9 @@ function showAd(id,force){
    +'<div class="kv"><span>Category</span><b>'+esc(catById(ad.cat).name)+'</b></div>'
    +'<div class="kv"><span>Deal options</span><b>'+esc(dealLabels(ad).join(' · '))+'</b></div>'
    +(normalizeDealOptions(ad.dealOptions).indexOf("delivery")>=0
-     ?'<div class="deal-note">Delivery is available on this ad — agree the courier/rider and charges with the seller in chat. Payment stays between buyer and seller.</div>':"")
+     ?'<div class="deal-note"><b>Delivery available.</b> Chat with the seller, share your location, then tap Book Delivery: Bykea rider in the same city, or TCS / Leopards courier for another city. Delivery and payment are between the buyer, seller and Bykea/courier only. Trust Sell only connects you \u2014 it does not take, hold or guarantee any payment and is not responsible for delivery.</div>':"")
    +'<h3 style="margin:19px 0 7px">Description</h3><p style="color:var(--muted);line-height:1.7;margin:0">'+esc(ad.desc)+'</p>'
-   +'<div class="notice"><b>Stay safe:</b> inspect the item fully before paying, and never send advance payment. Trust Sell does not hold money yet.</div>'
+   +'<div class="notice"><b>Stay safe:</b> inspect the item fully before paying, and never send advance payment. Trust Sell never takes or holds money.</div>'
    +'</div>'
    +'<aside class="seller-box"><div style="display:flex;gap:11px;align-items:center">'+avatarHTML(st.name,st.photoURL,"width:52px;height:52px;font-size:20px")
    +'<span><b style="display:flex;gap:5px;align-items:center">'+esc(st.name)+' '+verifiedBadge(16)+'</b><small style="color:var(--muted)">'+"Verified account seller"+'</small></span></div>'
@@ -1596,7 +1601,11 @@ function showAd(id,force){
       +'Delete this ad</button>'
      :(ad.sold
        ?'<button class="btn" style="width:100%;margin-top:16px" disabled>Sold — no longer available</button>'
-       :'<button class="btn primary" style="width:100%;margin-top:16px" onclick="openChat('+jsArg(ad.id)+')">Chat with seller</button>')
+       :'<button class="btn primary" style="width:100%;margin-top:16px" onclick="openChat('+jsArg(ad.id)+')">Chat with seller</button>'
+        +(normalizeDealOptions(ad.dealOptions).indexOf("delivery")>=0
+          ?'<button class="btn delivery-btn" style="width:100%;margin-top:9px" onclick="openDeliveryChooser(\'ad\','+jsArg(ad.id)+')">Book Delivery — Bykea / TCS / Leopards</button>'
+           +'<small style="display:block;color:var(--muted);text-align:center;margin-top:7px;line-height:1.5">Same city: Bykea rider. Another city: TCS / Leopards website booking. Payment stays between buyer, seller and rider/courier.</small>'
+          :""))
       +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="togglePriceAlert('+jsArg(ad.id)+',this)">'
       +(state.priceAlerts[String(ad.id)]?"✓ Price alert on — turn off":"Set price-drop alert")
       +'</button>'
@@ -4333,11 +4342,12 @@ function chatRole(chat){
 }
 function applyChatBlockUI(){
   var block=myAccountBlock();
-  var input=$("chatInput"),mic=$("chatMicBtn"),send=$("chatSendBtn");
+  var input=$("chatInput"),mic=$("chatMicBtn"),send=$("chatSendBtn"),loc=$("chatLocBtn");
   if(input){input.disabled=!!block;
     input.placeholder=block?"Messaging is "+block.status+" — see the reason above":"Type a message…"}
   if(mic)mic.disabled=!!block;
   if(send)send.disabled=!!block;
+  if(loc)loc.disabled=!!block;
   if(block&&typeof cancelVoiceRecord==="function")cancelVoiceRecord(true);
 }
 function renderChatTools(chat){
@@ -4345,14 +4355,19 @@ function renderChatTools(chat){
   var cam='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>';
   var flag='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>';
   var reportBtn='<button type="button" class="report-btn" onclick="askChatReport()" title="Report this chat to the admin" aria-label="Report chat">'+flag+'<span>Report</span></button>';
+  var dealAd=state.chatAd||ADS.filter(function(x){return String(x.id)===String(chat&&chat.adId)})[0];
+  var dealOpts=(dealAd&&dealAd.dealOptions)||(chat&&chat.dealOptions);
+  var truck='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h12v11h-12zM14.5 10h4l3 3.5V17h-7"/><circle cx="6.5" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/></svg>';
+  var deliveryBtn=(!myAccountBlock()&&normalizeDealOptions(dealOpts).indexOf("delivery")>=0)
+    ?'<button type="button" class="delivery-chat-btn" onclick="openDeliveryChooser(\'chat\')" title="Book Bykea / TCS / Leopards delivery">'+truck+'<span>Book Delivery</span></button>':"";
   if(myAccountBlock()){
     box.innerHTML='<div style="flex:1;min-width:200px">'+statusBannerHTML()+'</div>'+reportBtn;
   }else if(chatRole(chat)==="seller"){
     box.innerHTML='<button class="proof-btn" id="proofBtn" onclick="openProofRecorder()">'+cam
-      +'<span>Send Live Video Proof</span></button>'+reportBtn;
+      +'<span>Send Live Video Proof</span></button>'+deliveryBtn+reportBtn;
   }else{
     box.innerHTML='<button class="proof-btn" id="proofBtn" onclick="requestVideoProof(this)">'+cam
-      +'<span>Request Video Proof</span></button>'+reportBtn;
+      +'<span>Request Video Proof</span></button>'+deliveryBtn+reportBtn;
   }
   applyChatBlockUI();
 }
@@ -5027,7 +5042,19 @@ function renderChatMessages(){
     }else if(m.type==="videocall"){
       html+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m)+'</div>';
     }else if(m.type==="location"){
-      html+='<div class="msg'+(mine?' me':'')+'">📍 <b>'+esc(m.label||"Location")+'</b><br><a target="_blank" rel="noopener" href="'+mapsLink(m.lat,m.lng,m.label||"")+'">Open in Google Maps — get directions</a>'
+      var locLabelTxt=m.label||"Shared location";
+      var locCoords=(isFinite(Number(m.lat))&&isFinite(Number(m.lng)))
+        ?Number(m.lat).toFixed(5)+", "+Number(m.lng).toFixed(5):"";
+      var chatDealAd=state.chatAd||ADS.filter(function(x){return String(x.id)===String(chat.adId)})[0];
+      var chatDealOpts=(chatDealAd&&chatDealAd.dealOptions)||chat.dealOptions;
+      html+='<div class="msg loc-card'+(mine?' me':'')+'"><span class="loc-pin" aria-hidden="true">📍</span> <b>'+esc(locLabelTxt)+'</b>'
+        +(locCoords?'<small class="loc-coords">'+esc(locCoords)+'</small>':"")
+        +'<span class="loc-acts"><a target="_blank" rel="noopener" href="'+mapsLink(m.lat,m.lng,locLabelTxt)+'">Open in Maps</a>'
+        +'<button type="button" onclick="copyDeliveryText('+jsArg(locLabelTxt+(locCoords?" ("+locCoords+")":""))+',\'Location copied — paste it in Bykea / courier booking\')">Copy location</button></span>'
+        +(normalizeDealOptions(chatDealOpts).indexOf("delivery")>=0
+          ?'<button type="button" class="loc-book-btn" onclick="openDeliveryChooser(\'chat\')">Book Delivery to this location</button>'
+           +'<small class="loc-note">Delivery &amp; payment stay between buyer, seller and rider/courier — not Trust Sell.</small>'
+          :"")
         +msgTimeHTML(m)+'</div>';
     }else{
       html+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m)+'</div>';
@@ -5123,6 +5150,151 @@ async function sendMsg(e){
   }
   input.focus();
   return false;
+}
+
+
+/* ================= delivery: location share + Book Delivery =================
+   Ahmed ka asool (2026-12-16): Trust Sell sirf zariya hai. Paisay kabhi
+   Trust Sell/Ahmed ke paas nahi aate — buyer, seller aur Bykea rider /
+   TCS / Leopards courier aapas mein deal karte hain, COD rider/courier
+   seller ko deta hai. Do option Ahmed ne approve kiye:
+   (a) Bykea — sheher ke andar, app khulti hai (website booking nahi hai),
+       pickup/drop copy karke paste karna pad sakta hai, saaf likha hai.
+   (b) TCS / Leopards — dusre sheher ke liye website booking, app download
+       nahi karni padti, seller un ki website par khud book karta hai.
+   Location sirf chat ke dono bandon ko dikhti hai (messages participants-
+   only hain); type:"location" purani rendering/report mein pehle se tha. */
+var DELIVERY_DISCLAIMER="Delivery and payment are between the buyer, seller and Bykea/courier only. Trust Sell only connects you \u2014 it does not take, hold or guarantee any payment and is not responsible for delivery.";
+var deliveryCtx=null,locSharing=false;
+function nearestCityName(lat,lng){
+  var best="",bestD=1e18;
+  Object.keys(CITIES).forEach(function(c){
+    var d=distKm(lat,lng,CITIES[c][0],CITIES[c][1]);
+    if(d<bestD){bestD=d;best=c}});
+  return best;
+}
+async function shareChatLocation(btn){
+  if(locSharing)return;
+  if(guardAccount("send messages"))return;
+  if(!state.user||!state.chatId||!state.currentChat){toast("Open a chat first, then share your location");return}
+  if(!navigator.geolocation){toast("Location is not available on this device/browser");return}
+  locSharing=true;
+  if(btn)btn.disabled=true;
+  toast("Getting your location\u2026");
+  navigator.geolocation.getCurrentPosition(async function(pos){
+    var lat=pos.coords.latitude,lng=pos.coords.longitude;
+    var city=nearestCityName(lat,lng);
+    var label="Shared location"+(city?" near "+city:"");
+    try{
+      await addChatMessage({type:"location",lat:lat,lng:lng,label:label,
+        accuracy:Math.round(pos.coords.accuracy||0),
+        text:"Location shared: "+label},"📍 Location shared");
+      toast("Location shared in this chat \u2713");
+    }catch(err){
+      var message=fbErrorMessage(err,"firestore");setFbStatus(message,"err");toast(message);
+    }finally{locSharing=false;if(btn)btn.disabled=false}
+  },function(err){
+    locSharing=false;if(btn)btn.disabled=false;
+    if(err&&err.code===1)toast("Location permission denied — allow Location for this website in your browser settings, then tap the pin again");
+    else if(err&&err.code===3)toast("Location timed out — turn on phone GPS/location and try again");
+    else toast("Your location could not be found — turn on phone GPS/location and try again");
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+}
+function copyDeliveryText(text,okMsg){
+  function done(){toast(okMsg||"Copied \u2713")}
+  function fallback(){
+    try{
+      var ta=document.createElement("textarea");ta.value=text;
+      ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.select();
+      document.execCommand("copy");document.body.removeChild(ta);done();
+    }catch(e){toast("Copy did not work — long-press the text to copy it")}
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  else fallback();
+}
+function latestChatLocation(fromUid){
+  var msgs=state.currentMessages||[];
+  for(var i=msgs.length-1;i>=0;i--){
+    var m=msgs[i];
+    if(m.type==="location"&&isFinite(Number(m.lat))&&isFinite(Number(m.lng))
+       &&(!fromUid||m.senderUid===fromUid))return m;
+  }
+  return null;
+}
+function locText(label,lat,lng){
+  var t=label||"";
+  if(isFinite(Number(lat))&&isFinite(Number(lng)))
+    t+=(t?" ":"")+"("+Number(lat).toFixed(5)+", "+Number(lng).toFixed(5)+")";
+  return t;
+}
+function openDeliveryChooser(source,adId){
+  var ad=null,chat=null;
+  if(source==="chat"){
+    chat=state.currentChat;
+    ad=state.chatAd||ADS.filter(function(x){return String(x.id)===String(chat&&chat.adId)})[0]||null;
+  }else{
+    ad=ADS.filter(function(x){return String(x.id)===String(adId)})[0]||null;
+  }
+  if(!ad&&!chat){toast("Ad not found — refresh and try again");return}
+  var dealOpts=(ad&&ad.dealOptions)||(chat&&chat.dealOptions);
+  if(normalizeDealOptions(dealOpts).indexOf("delivery")<0){
+    toast("This seller has not offered delivery on this ad");return}
+  var sellerName=ad?ad.seller:((chat&&chat.participantNames&&chat.participantNames[chat.sellerUid])||"Seller");
+  var buyerName=chat?((chat.participantNames&&chat.participantNames[chat.buyerUid])||"Buyer"):"Buyer";
+  var pickupLabel=ad?locLabel(ad):"Seller area";
+  var pickup=locText(pickupLabel,ad&&ad.lat,ad&&ad.lng);
+  var sellerLoc=chat?latestChatLocation(chat.sellerUid):null;
+  if(sellerLoc)pickup=locText(sellerLoc.label||pickupLabel,sellerLoc.lat,sellerLoc.lng);
+  var buyerLoc=chat?latestChatLocation(chat.buyerUid):null;
+  var drop=buyerLoc?locText(buyerLoc.label||"Buyer location",buyerLoc.lat,buyerLoc.lng):"";
+  deliveryCtx={adId:ad?String(ad.id):"",chatId:chat?chat.id:"",
+    adTitle:ad?ad.title:(chat?chat.adTitle:""),adPrice:ad?ad.price:(chat?chat.adPrice:0),
+    sellerName:sellerName,buyerName:buyerName,pickup:pickup,drop:drop,
+    pickupLabel:pickupLabel,hasDrop:!!buyerLoc};
+  var courierDetails="Item: "+deliveryCtx.adTitle+" ("+rs(deliveryCtx.adPrice||0)+")"
+    +"\nFrom (seller): "+sellerName+", "+pickup
+    +"\nTo (buyer): "+buyerName+(drop?", "+drop:", (buyer to share location/address in chat)")
+    +"\nCash on delivery: "+rs(deliveryCtx.adPrice||0)+" + delivery charges (agree in chat)";
+  deliveryCtx.courierDetails=courierDetails;
+  $("deliveryBody").innerHTML=
+    '<p class="delivery-sub">'+esc(deliveryCtx.adTitle)+' · '+rs(deliveryCtx.adPrice||0)+'</p>'
+    +'<div class="delivery-locs">'
+    +'<div class="delivery-loc"><span>Pickup — seller</span><b>'+esc(pickup)+'</b>'
+    +'<button type="button" onclick="copyDeliveryText(deliveryCtx.pickup,\'Pickup location copied \u2713\')">Copy</button></div>'
+    +'<div class="delivery-loc"><span>Drop — buyer</span><b>'
+    +(drop?esc(drop):"Not shared yet — buyer: tap the pin button in chat to share your location")
+    +'</b>'+(drop?'<button type="button" onclick="copyDeliveryText(deliveryCtx.drop,\'Drop location copied \u2713\')">Copy</button>':"")
+    +'</div></div>'
+    +'<div class="delivery-opt"><b>Bykea rider — same city, about 45 minutes</b>'
+    +'<p>Bykea booking happens in the Bykea app (no website booking). Tap below to open the app, then paste the pickup and drop locations copied above. Cash on delivery is paid to the rider for the seller.</p>'
+    +'<button type="button" class="btn primary delivery-open" onclick="openBykeaApp()">Open Bykea app</button>'
+    +'<a class="delivery-alt" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.bykea.pk">No Bykea app? Get it on Google Play</a></div>'
+    +'<div class="delivery-opt"><b>TCS / Leopards courier — another city, website booking</b>'
+    +'<p>No app download needed. The seller books pickup on the courier website and pastes the details below. The courier collects the parcel, buyer pays cash on delivery, courier pays the seller. Trust Sell does not book it for you.</p>'
+    +'<div class="delivery-courier-btns">'
+    +'<a class="btn primary delivery-open" target="_blank" rel="noopener" href="https://www.tcsexpress.com/schedulePickUp">Book on TCS website</a>'
+    +'<a class="btn ghost-violet delivery-open" target="_blank" rel="noopener" href="https://www.leopardscourier.com/">Book on Leopards website</a></div>'
+    +'<button type="button" class="btn delivery-copy-all" onclick="copyDeliveryText(deliveryCtx.courierDetails,\'Booking details copied — paste them on the courier website \u2713\')">Copy booking details</button></div>'
+    +'<p class="delivery-disclaimer">'+esc(DELIVERY_DISCLAIMER)+'</p>';
+  $("deliveryChooser").classList.add("open");
+}
+function closeDeliveryChooser(){
+  var m=$("deliveryChooser");if(m)m.classList.remove("open");
+}
+function openBykeaApp(){
+  var ua=navigator.userAgent||"";
+  if(/android/i.test(ua)){
+    var fallback=encodeURIComponent("https://play.google.com/store/apps/details?id=com.bykea.pk");
+    location.href="intent://#Intent;action=android.intent.action.MAIN;"
+      +"category=android.intent.category.LAUNCHER;package=com.bykea.pk;"
+      +"S.browser_fallback_url="+fallback+";end";
+    toast("Opening Bykea — paste the pickup and drop locations there");
+  }else{
+    window.open("https://bykea.com/","_blank","noopener");
+    toast("Bykea booking is in the Bykea app — install it, then paste the pickup and drop locations");
+  }
 }
 
 /* ================= install app + service worker =================

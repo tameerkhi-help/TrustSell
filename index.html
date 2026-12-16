@@ -39,7 +39,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1800577000">
+<link rel="stylesheet" href="style.css?v=1800578000">
 </head>
 <body>
 <noscript><div style="background:#fff1f2;color:#be123c;padding:16px 20px;font-weight:700;text-align:center">Trust Sell needs JavaScript to show ads. Please enable JavaScript in your browser and reload this page.</div></noscript>
@@ -148,14 +148,14 @@
 
     <div class="banner safe">
       <div>
-        <span class="soon">SAFE DEAL · COMING SOON</span>
-        <h2>Online payment protection is not available yet</h2>
-        <p>Right now every deal on Trust Sell is <b>face-to-face</b>: meet the seller, check the item yourself, then pay the seller directly. Our Safe Deal service — where your money stays protected until you confirm the item — is coming soon. Until it launches, never send advance payment to anyone.</p>
+        <span class="soon">DELIVERY · BYKEA &amp; COURIER</span>
+        <h2>Delivery available — payment stays between buyer and seller</h2>
+        <p>Meet face-to-face, or where the seller offers <b>delivery</b>, book a <b>Bykea</b> rider in the same city or a <b>TCS / Leopards</b> courier for another city. Trust Sell only connects buyer and seller — it <b>never takes or holds your money</b> and is not responsible for delivery or payment. Never send advance payment to anyone.</p>
       </div>
       <div class="steps">
-        <div class="step"><b class="n">1</b><span><b>Meet in a public place</b> — a market, mall or busy road, in daylight.</span></div>
-        <div class="step"><b class="n">2</b><span><b>Check the item fully</b> — IMEI, papers, condition, everything.</span></div>
-        <div class="step"><b class="n">3</b><span><b>Pay the seller directly</b> only when you are satisfied.</span></div>
+        <div class="step"><b class="n">1</b><span><b>Chat first</b> — check the live video proof and share your location in chat.</span></div>
+        <div class="step"><b class="n">2</b><span><b>Book delivery</b> — Bykea rider in your city, TCS / Leopards courier for another city.</span></div>
+        <div class="step"><b class="n">3</b><span><b>Pay on delivery</b> — cash goes to the rider/courier for the seller, never to Trust Sell.</span></div>
       </div>
     </div>
 
@@ -217,7 +217,7 @@
       <div>
         <h4>Trust &amp; Safety</h4>
         <button onclick="showPage('safety')">Safety tips</button>
-        <button onclick="showPage('safedeal')">Safe Deal (coming soon)</button>
+        <button onclick="showPage('delivery')">Delivery &amp; payment</button>
         <button onclick="showPage('trustscore')">Trust Score</button>
       </div>
       <div>
@@ -230,7 +230,7 @@
     </div>
     <div class="foot-base">
       <span>© <span id="year"></span> Trust Sell. Made for Pakistan.</span>
-      <span>Deals are face-to-face until Safe Deal launches.</span>
+      <span>Delivery &amp; payment stay between buyer, seller and Bykea/courier.</span>
     </div>
   </div>
 </footer>
@@ -339,7 +339,7 @@
           <button type="button" class="btn video-act" onclick="closeVideoRecorder()">Cancel</button>
         </div>
       </div>
-      <div class="notice">Your ad is <b>free</b>. Payment stays between you and the buyer — Trust Sell does not hold money yet, so never ask for advance payment.</div>
+      <div class="notice">Your ad is <b>free</b>. Payment stays between you and the buyer — Trust Sell never takes or holds money, so never ask for advance payment.</div>
       <div class="form-error" id="sellError" role="alert"></div>
       <button class="btn primary" id="publishBtn" style="width:100%;margin-top:18px;padding:15px" type="submit">Publish free ad</button>
     </form>
@@ -370,6 +370,7 @@
     <div id="proofPanel"></div>
     <div class="voice-rec" id="voiceRecPanel" role="status" aria-live="polite"></div>
     <form class="chat-send" id="chatForm" onsubmit="return sendMsg(event)">
+      <button type="button" class="chat-loc-btn" id="chatLocBtn" onclick="shareChatLocation(this)" aria-label="Share my location" title="Share my location"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></button>
       <input class="inp" id="chatInput" placeholder="Type a message…" autocomplete="off" maxlength="2000">
       <button type="button" class="chat-mic-btn" id="chatMicBtn" onclick="toggleVoiceRecord()" aria-label="Record a voice message" title="Voice message"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
       <button class="chat-send-btn" type="submit" id="chatSendBtn" aria-label="Send message" title="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 16-8-5.5 16-3.2-6.3L4 12Z"/><path d="M11.3 13.7 20 4"/></svg></button>
@@ -461,9 +462,19 @@
   </div>
 </div>
 
+<div class="confirm-backdrop" id="deliveryChooser" role="dialog" aria-modal="true" aria-labelledby="deliveryTitle">
+  <div class="confirm-box delivery-box" style="text-align:left">
+    <h3 id="deliveryTitle" style="text-align:center">Book Delivery</h3>
+    <div id="deliveryBody"></div>
+    <div class="c-acts" style="grid-template-columns:1fr">
+      <button class="btn" onclick="closeDeliveryChooser()">Close</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 
 
-<script src="app.js?v=1800577000"></script></body>
+<script src="app.js?v=1800578000"></script></body>
 </html>

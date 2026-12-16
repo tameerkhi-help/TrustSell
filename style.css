@@ -848,3 +848,59 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
 .upload .opt-tag{margin-top:3px;font-size:9.5px;padding:2px 7px}
 .upload .up-ico{width:20px;height:20px;margin:0 auto 2px}
 .media-hint{font-size:12px;margin-bottom:8px}
+
+/* ===== 2026-12-16 evening: delivery (Bykea + TCS/Leopards) + chat location ===== */
+.delivery-btn{background:#e7f8f1;color:#047857;border:1.5px solid #bfe9d6;font-weight:800}
+.delivery-btn:hover{background:#d3f2e3}
+.chat-loc-btn{width:50px;height:50px;border-radius:50%;flex:none;border:1px solid var(--line);
+  background:var(--card);color:var(--violet);display:grid;place-items:center;padding:0;
+  box-shadow:0 2px 10px rgba(76,29,149,.08)}
+.chat-loc-btn:active{background:var(--grad);color:#fff}
+.chat-loc-btn[disabled]{opacity:.55}
+#ovChat .chat-tools .delivery-chat-btn{background:#e7f8f1;color:#047857;border-color:#bfe9d6}
+#ovChat .chat-tools .proof-btn{min-width:0}
+#ovChat .chat-tools .proof-btn span{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){
+  #ovChat .chat-tools{gap:6px;padding:6px 8px 2px}
+  #ovChat .chat-tools button{padding:7px 10px;font-size:12px}
+  #ovChat .chat-tools .proof-btn{padding:8px 11px;font-size:12.5px}
+  #ovChat .chat-tools .proof-btn span{font-size:12.5px}
+  #ovChat .chat-tools .report-btn span{display:none}
+  #ovChat .chat-loc-btn,#ovChat .chat-mic-btn,#ovChat .chat-send-btn{width:46px;height:46px}
+  #ovChat .chat-send{gap:6px;margin-left:8px;margin-right:8px}
+  #ovChat .chat-send input{padding:11px 13px;min-height:46px}
+}
+.msg.loc-card{min-width:min(260px,82%)}
+.loc-coords{display:block;font-size:12px;font-weight:700;opacity:.75;margin-top:2px}
+.loc-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.loc-acts a,.loc-acts button{border:1.5px solid var(--line);background:var(--card);color:var(--violet);
+  border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;text-decoration:none;cursor:pointer}
+.msg.me .loc-acts a,.msg.me .loc-acts button{color:var(--violet)}
+.loc-book-btn{display:block;width:100%;margin-top:9px;border:0;border-radius:999px;padding:10px 14px;
+  background:#047857;color:#fff;font-weight:800;font-size:13px;cursor:pointer}
+.loc-note{display:block;font-size:11px;font-weight:700;opacity:.8;margin-top:7px;line-height:1.45}
+.delivery-box{width:min(480px,100%);max-height:min(88dvh,760px);overflow-y:auto;overscroll-behavior:contain}
+.delivery-sub{text-align:center;font-weight:800;color:var(--ink)!important;margin:-2px 0 14px!important}
+.delivery-locs{display:grid;gap:8px;margin-bottom:14px}
+.delivery-loc{display:flex;align-items:center;gap:9px;background:var(--bg);border:1.5px solid var(--line);
+  border-radius:13px;padding:10px 12px;min-width:0}
+.delivery-loc span{flex:none;font-size:11px;font-weight:800;letter-spacing:.02em;color:var(--muted);
+  text-transform:uppercase;max-width:74px;line-height:1.3}
+.delivery-loc b{flex:1;min-width:0;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+.delivery-loc button{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--violet);
+  border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;cursor:pointer;min-height:36px}
+.delivery-opt{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:var(--card)}
+.delivery-opt>b{font-size:15px}
+.delivery-opt p{font-size:13px;line-height:1.6;margin:7px 0 12px}
+.delivery-open{width:100%;padding:12px;min-height:46px;display:flex;align-items:center;justify-content:center;
+  text-decoration:none;text-align:center}
+.delivery-alt{display:block;text-align:center;margin-top:10px;font-size:13px;font-weight:800;color:var(--violet)}
+.delivery-courier-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.delivery-copy-all{width:100%;margin-top:9px;padding:11px;min-height:44px}
+.delivery-disclaimer{background:var(--soft);border:1px solid var(--line);border-radius:12px;
+  padding:11px 13px;font-size:12.5px!important;font-weight:700;line-height:1.6;color:var(--ink)!important}
+@media(max-width:480px){
+  .delivery-courier-btns{grid-template-columns:1fr}
+  .delivery-loc{flex-wrap:wrap}
+  .delivery-loc span{max-width:none}
+}
