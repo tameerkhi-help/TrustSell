@@ -10,13 +10,17 @@
      naya URL = nayi file. Cache-first sirf in versioned files par.
    - Naya service worker aate hi purane saare cache saaf ho jate
      hain (activate) aur skipWaiting se foran lag jata hai. */
-var CACHE_NAME = "trustsell-v1800403200";
+var CACHE_NAME = "trustsell-v1800489600";
 var CORE_FILES = [
   "./",
   "./index.html",
-  "./style.css?v=1800403200",
-  "./app.js?v=1800403200",
-  "./img/favicon.svg"
+  "./style.css?v=1800489600",
+  "./app.js?v=1800489600",
+  "./img/favicon.svg",
+  "./manifest.json",
+  "./img/icon-192.svg",
+  "./img/icon-512.svg",
+  "./img/icon-maskable-512.svg"
 ];
 
 self.addEventListener("install", function (event) {
@@ -97,6 +101,24 @@ self.addEventListener("fetch", function (event) {
         return res;
       }).catch(function () { return cached; });
       return cached || network;
+    })
+  );
+});
+
+/* Notification par tap: app kholo / wahi chat ya ad par le jao */
+self.addEventListener("notificationclick", function (event) {
+  event.notification.close();
+  var target = (event.notification.data && event.notification.data.url) || "./";
+  var targetUrl = new URL(target, self.registration.scope).href;
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].url.indexOf(self.registration.scope) === 0 && "focus" in list[i]) {
+          if ("navigate" in list[i]) list[i].navigate(targetUrl);
+          return list[i].focus();
+        }
+      }
+      return clients.openWindow(targetUrl);
     })
   );
 });

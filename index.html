@@ -6,6 +6,12 @@
 <meta name="color-scheme" content="light">
 <meta name="description" content="Trust Sell — Pakistan's verified marketplace. Buy and sell mobiles, cars, bikes, property and more, near you. Free ads for everyone, free shop accounts for shop owners.">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Trust Sell">
+<script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__tsInstallPrompt=e;});</script>
 <meta name="theme-color" content="#6d28d9">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Trust Sell">
@@ -33,7 +39,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1800403200">
+<link rel="stylesheet" href="style.css?v=1800489600">
 </head>
 <body>
 <noscript><div style="background:#fff1f2;color:#be123c;padding:16px 20px;font-weight:700;text-align:center">Trust Sell needs JavaScript to show ads. Please enable JavaScript in your browser and reload this page.</div></noscript>
@@ -191,6 +197,11 @@
 
 <footer>
   <div class="wrap">
+    <div class="install-app-box">
+      <button type="button" class="install-app-btn" id="installAppBtn" onclick="installTrustSellApp(this)">Install &amp; Test App</button>
+      <button type="button" class="install-notif-btn" id="footerNotifBtn" onclick="enableNotifications(this)">Turn on notifications</button>
+      <p class="install-help" id="installHelp">Install Trust Sell on your phone for a faster, app-like experience. On iPhone, notifications work in the installed app (iOS 16.4 or newer).</p>
+    </div>
     <div class="foot">
       <div>
         <div class="logo-name" style="color:#fff;font-size:22px">Trust<span>Sell</span></div>
@@ -426,5 +437,5 @@
 
 
 
-<script src="app.js?v=1800403200"></script></body>
+<script src="app.js?v=1800489600"></script></body>
 </html>

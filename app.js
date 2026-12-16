@@ -687,8 +687,7 @@ function priceDropNotify(ad,was){
   var msg="Price dropped: "+ad.title+" is now "+rs(ad.price)+" (was "+rs(was)+")";
   toast(msg);
   if(notifSupported()&&Notification.permission==="granted"){
-    try{var n=new Notification("Trust Sell — price dropped",{body:msg,tag:"trustsell-price-"+ad.id});
-      n.onclick=function(){window.focus();n.close();openAd(ad.id)}}catch(e){}
+    showTrustNotification("Trust Sell — price dropped",msg,"trustsell-price-"+ad.id,"#/ad/"+ad.id);
   }
   scheduleRenderAds();
   if(currentRoute().name==="profile")renderProfile();
@@ -3832,6 +3831,25 @@ async function publishAd(e){
    HAD: website bilkul band ho to notification nahi aayegi — uske liye
    service worker + push server setup chahiye, jo baad ka kaam hai. */
 function notifSupported(){return "Notification" in window}
+/* Notification asal mein dikhana: Android/installed app par
+   new Notification() aksar fail ho jata hai, service worker ka
+   showNotification wahan sahi chalta hai. Pehle SW, phir aam tareeqa. */
+function showTrustNotification(title,body,tag,hash){
+  var opts={body:body,tag:tag,icon:"img/icon-192.svg",badge:"img/icon-192.svg",
+    data:{url:"./"+(hash||"")}};
+  function fallback(){
+    try{
+      var n=new Notification(title,opts);
+      n.onclick=function(){window.focus();n.close();if(hash)location.hash=hash};
+    }catch(e){}
+  }
+  if("serviceWorker" in navigator&&navigator.serviceWorker.ready){
+    navigator.serviceWorker.ready.then(function(reg){
+      if(reg&&reg.showNotification)return reg.showNotification(title,opts);
+      fallback();
+    }).catch(fallback);
+  }else fallback();
+}
 function isIOSDevice(){
   return /iPhone|iPad|iPod/.test(navigator.userAgent)
     ||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -3839,7 +3857,7 @@ function isIOSDevice(){
 function notifStatusText(){
   if(!notifSupported()){
     if(isIOSDevice())
-      return "Message notifications are not available in the iPhone browser yet. Keep Trust Sell open to see new messages as they arrive, and check your chats here.";
+      return "On iPhone, notifications work in the installed app (iOS 16.4 or newer). Tap Share, then Add to Home Screen, open Trust Sell from the home screen icon, and turn on notifications there.";
     return "Notifications are not supported in this browser. Please try a recent Chrome or Edge browser to get notified about new messages.";
   }
   if(Notification.permission==="granted")return "Notifications are on ✓ — you will be notified about new messages while Trust Sell is open or in a background tab. If it is fully closed, no notification can arrive yet (push setup comes later).";
@@ -3870,16 +3888,14 @@ async function enableNotifications(btn){
     if(btn)btn.disabled=false;
     if(currentRoute().name==="profile")renderProfile();
     if(currentRoute().name==="chats")renderChatList();
+    updateInstallUI();
   }
 }
 function testNotification(){
   if(!notifSupported()||Notification.permission!=="granted"){toast(notifStatusText());return}
-  try{
-    var n=new Notification("Trust Sell — notifications are on",{
-      body:"This is how new message alerts will look, with the ad name. Click to open the chat.",
-      tag:"trustsell-test"});
-    n.onclick=function(){window.focus();n.close();openChats()};
-  }catch(e){toast("Notification could not be sent — check your browser settings")}
+  showTrustNotification("Trust Sell — notifications are on",
+    "This is how new message alerts will look, with the ad name. Tap to open your chats.",
+    "trustsell-test","#/chats");
 }
 function notifyNewMessages(){
   var first=state.chatsFirstLoad;
@@ -3895,13 +3911,10 @@ function notifyNewMessages(){
       toast("New message: "+(chat.lastSenderName||"Buyer/Seller")+" — "+(chat.adTitle||"Trust Sell ad"));
       return;
     }
-    try{
-      var n=new Notification("Trust Sell — new message",{
-        body:(chat.lastSenderName||"Someone")+" sent you a message"+(chat.adTitle?" · Ad: "+chat.adTitle:"")
-          +(chat.lastMessage?"\n"+String(chat.lastMessage).slice(0,90):""),
-        tag:"trustsell-chat-"+chat.id});
-      n.onclick=function(){window.focus();n.close();openChatById(chat.id)};
-    }catch(e){}
+    showTrustNotification("Trust Sell — new message",
+      (chat.lastSenderName||"Someone")+" sent you a message"+(chat.adTitle?" \u00b7 Ad: "+chat.adTitle:"")
+        +(chat.lastMessage?"\n"+String(chat.lastMessage).slice(0,90):""),
+      "trustsell-chat-"+chat.id,"#/chat/"+chat.id);
   });
   state.chatsFirstLoad=false;
 }
@@ -4708,15 +4721,103 @@ async function sendMsg(e){
   return false;
 }
 
-/* ================= service worker (tez khulna) =================
-   Ahmed ka faisla (2026-12-16): install/download wala system abhi
-   NAHI rakhna — log abhi trust nahi karenge, Play Store ke baad
-   hoga. Is liye install banner, install hidayat aur manifest
-   sab hata diye hain; user ko kuch install jaisa nazar nahi aata.
-   Peeche sirf service worker rehta hai: site ki apni files cache
-   hokar dobara tez khulti hain, user ko kuch dikhai nahi deta.
+/* ================= install app + service worker =================
+   Ahmed ki hidayat (2026-12-16): install wala system wapas lagao,
+   lekin koi tang karne wala banner nahi — sirf page ke sab se
+   neeche, Founder links se bilkul upar, ek bara
+   "Install & Test App" button hai. Jo chahe dabaye.
+   Android Chrome par browser ka asal install prompt aata hai;
+   iPhone Safari par Share -> Add to Home Screen ki hidayat aati
+   hai. Browser ka apna install/permission prompt website chhupa
+   nahi sakti — ye browser ki hifazat hai. Is ke ilawa koi extra
+   warning ya baar baar popup nahi hai.
+   Service worker sirf site ki apni files cache karta hai,
    Firebase data cache NAHI hota. Page network-first hai aur
    CSS/JS par ?v= version hai, is liye naya version chipakta nahi. */
+var deferredInstallPrompt=window.__tsInstallPrompt||null;
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault();
+  deferredInstallPrompt=e;
+  updateInstallUI();
+});
+window.addEventListener("appinstalled",function(){
+  deferredInstallPrompt=null;
+  window.__tsInstallPrompt=null;
+  updateInstallUI();
+  toast("Trust Sell installed — open it from your home screen");
+});
+function isInstalledApp(){
+  return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)
+    ||window.navigator.standalone===true;
+}
+function updateInstallUI(){
+  var btn=document.getElementById("installAppBtn");
+  if(btn){
+    if(isInstalledApp()){btn.textContent="App installed \u2713";btn.disabled=true}
+    else{btn.textContent="Install & Test App";btn.disabled=false}
+  }
+  var nb=document.getElementById("footerNotifBtn");
+  if(nb){
+    if(notifSupported()&&Notification.permission==="granted")
+      nb.textContent="Notifications on \u2713";
+    else if(notifSupported()&&Notification.permission==="denied")
+      nb.textContent="Notifications blocked — allow in browser settings";
+    else
+      nb.textContent="Turn on notifications";
+  }
+}
+function setInstallHelp(text){
+  var el=document.getElementById("installHelp");
+  if(el)el.textContent=text;
+}
+async function installTrustSellApp(btn){
+  if(isInstalledApp()){toast("Trust Sell is already installed on this phone");updateInstallUI();return}
+  if(deferredInstallPrompt){
+    var promptEvent=deferredInstallPrompt;
+    deferredInstallPrompt=null;
+    window.__tsInstallPrompt=null;
+    try{
+      promptEvent.prompt();
+      var choice=await promptEvent.userChoice;
+      if(choice&&choice.outcome==="accepted"){
+        toast("Installing Trust Sell…");
+        setInstallHelp("Trust Sell is being installed. After it finishes, open it from your home screen icon.");
+        /* Install ke saath notification permission bhi maango */
+        if(notifSupported()&&Notification.permission==="default")
+          enableNotifications(document.getElementById("footerNotifBtn"));
+      }else{
+        setInstallHelp("Install was cancelled. You can tap Install & Test App again any time.");
+      }
+    }catch(e){
+      setInstallHelp("Install could not start here. Open the browser menu and tap Install app or Add to Home screen.");
+    }
+    updateInstallUI();
+    return;
+  }
+  if(isIOSDevice()){
+    setInstallHelp("On iPhone: tap the Share button in Safari, then tap Add to Home Screen. Trust Sell will be added like an app. Notifications work in the installed app (iOS 16.4 or newer) — open it from the home screen and tap Turn on notifications.");
+    toast("Tap Share, then Add to Home Screen");
+    return;
+  }
+  setInstallHelp("To install: open the browser menu (three dots) and tap Install app or Add to Home screen. If you just opened the site, wait a few seconds and tap Install & Test App again.");
+  toast("Open the browser menu and tap Install app");
+}
+function initInstallApp(){
+  updateInstallUI();
+  /* iPhone home-screen icon ke liye manifest ke andar wali PNG */
+  if(isIOSDevice()&&window.fetch){
+    fetch("manifest.json").then(function(r){return r.json()}).then(function(m){
+      var icons=(m&&m.icons)||[],png=null;
+      for(var i=0;i<icons.length;i++){
+        if(icons[i].type==="image/png"&&String(icons[i].src).indexOf("data:")===0){png=icons[i].src;break}
+      }
+      if(!png)return;
+      var link=document.createElement("link");
+      link.rel="apple-touch-icon";link.href=png;
+      document.head.appendChild(link);
+    }).catch(function(){});
+  }
+}
 function initServiceWorker(){
   if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
   navigator.serviceWorker.register("sw.js").then(function(reg){
@@ -4736,7 +4837,7 @@ function initServiceWorker(){
 /* ================= init ================= */
 $("year").textContent=new Date().getFullYear();
 $("sCat").innerHTML=CATS.filter(function(c){return c.id!=="all"}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("");
-loadFavs();renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();applyRoute();initServiceWorker();
+loadFavs();renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();applyRoute();initServiceWorker();initInstallApp();
 /* Home pehle render ho chuka hai; Firebase foran background mein load hota
    hai (scripts head se preload bhi hote hain) taake yaad rakha hua login,
    profile aur ads bina intezar ke aa jayen. */
