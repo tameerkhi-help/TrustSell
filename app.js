@@ -463,24 +463,33 @@ function adIdQuery(q){
 /* ===== Advertisement slot (Ahmed 2026-12-18 01:33) =====
    OLX ki tarah khaali jagah par advertisement ki jagah: ad page par
    seller card ke neeche + home par sections ke darmiyan. Admin panel
-   "Ad Slot" se title/text/link/picture badal sakta hai (settings/promo
-   doc). Rules ijazat na dein to hamari apni Trust Sell promo dikhti
-   hai — jhooti bahar ki ad kabhi nahi. */
-var DEFAULT_PROMO={enabled:true,title:"Sell your item on Trust Sell",
-  text:"Post an ad with a live photo — buyers near you will chat with you here.",
-  cta:"Post an ad",link:"#sell",image:""};
+   "Ad Slot" se brand banner lagta hai (settings/promo doc). Ye jagah
+   SIRF bahar ki brand/company/property marketing ke liye hai — hamari
+   apni Post an ad promo yahan kabhi nahi. Brand ad na ho to
+   "Advertise here / Your brand here" placeholder, button Contact
+   support par jata hai. */
+var DEFAULT_PROMO={enabled:true,title:"Advertise here",
+  text:"Your brand here — reach buyers and sellers across Pakistan on Trust Sell.",
+  cta:"Contact support",link:"#/contact",image:""};
 var promoState=null,promoDraft=null;
 function sanitizePromo(d){
   d=d||{};
+  var title=String(d.title||"").trim();
+  var ownPromo=/sell your item on trust sell/i.test(title)
+    ||String(d.link||"").trim()==="#sell"
+    ||/^post an ad$/i.test(String(d.cta||"").trim());
+  if(ownPromo)return{enabled:d.enabled!==false,title:DEFAULT_PROMO.title,
+    text:DEFAULT_PROMO.text,cta:DEFAULT_PROMO.cta,link:DEFAULT_PROMO.link,image:"",placeholder:true};
   var link=String(d.link||"").trim();
-  if(link&&!/^(https?:\/\/|#)/i.test(link))link="";
+  if(link&&!/^(https:\/\/|#\/contact$)/i.test(link))link="";
   var image=String(d.image||"").trim();
   if(image&&!/^(https:\/\/|img\/)/i.test(image))image="";
+  var placeholder=!title||title===DEFAULT_PROMO.title;
   return{enabled:d.enabled!==false,
-    title:String(d.title||DEFAULT_PROMO.title).slice(0,90),
+    title:(title||DEFAULT_PROMO.title).slice(0,90),
     text:String(d.text||DEFAULT_PROMO.text).slice(0,220),
     cta:String(d.cta||DEFAULT_PROMO.cta).slice(0,32),
-    link:link||DEFAULT_PROMO.link,image:image};
+    link:link||DEFAULT_PROMO.link,image:placeholder?"":image,placeholder:placeholder};
 }
 function currentPromo(){return promoState||sanitizePromo(DEFAULT_PROMO)}
 function promoKey(p){return adNoFromId(p.title+"|"+p.link+"|"+p.text)}
@@ -496,10 +505,10 @@ function dismissPromo(){
 function promoSlotHTML(place){
   var p=currentPromo();
   if(!p.enabled||promoDismissed(p))return "";
-  var external=/^https?:\/\//i.test(p.link);
-  var cta=external
-    ?'<a class="promo-cta" href="'+esc(p.link)+'" target="_blank" rel="noopener sponsored">'+esc(p.cta)+'</a>'
-    :'<button type="button" class="promo-cta" onclick="promoGo('+jsArg(p.link)+')">'+esc(p.cta)+'</button>';
+  var external=/^https:\/\//i.test(p.link);
+  var cta=(p.placeholder||!external)
+    ?'<button type="button" class="promo-cta" onclick="openSupport()">'+esc(p.placeholder?p.cta:"Contact support")+'</button>'
+    :'<a class="promo-cta" href="'+esc(p.link)+'" target="_blank" rel="noopener sponsored">'+esc(p.cta)+'</a>';
   return '<aside class="promo-slot'+(place==="detail"?" dt-promo":"")+'" aria-label="Advertisement">'
     +'<span class="promo-label">Advertisement</span>'
     +(place==="admin"?"":'<button type="button" class="promo-x" aria-label="Hide this advertisement" onclick="dismissPromo()">✕</button>')
@@ -509,8 +518,7 @@ function promoSlotHTML(place){
     +'</div></aside>';
 }
 function promoGo(link){
-  if(link==="#sell"){openSell();return}
-  if(link&&link.charAt(0)==="#"){navigate(link);return}
+  if(link==="#/contact"){openSupport();return}
   goHome();
 }
 function renderPromoSlots(){
@@ -552,14 +560,14 @@ async function savePromo(){
   }catch(err){
     toast("Ad slot was not saved — Firestore Rules do not allow the settings/promo document yet. "
       +"Allow public read and admin write for settings/promo in Firebase Console → Firestore → Rules, then save again. "
-      +"Until then the Trust Sell promo keeps showing. (code: "+((err&&err.code)||"error")+")");
+      +"Until then the Advertise here placeholder keeps showing. (code: "+((err&&err.code)||"error")+")");
   }finally{
     if(btn){btn.disabled=false;btn.textContent="Save advertisement"}
   }
 }
 function resetPromoDraft(){
   promoDraft=sanitizePromo(DEFAULT_PROMO);renderAdminContent();
-  toast("Default Trust Sell promo filled — tap Save advertisement to apply it");
+  toast("Advertise here placeholder filled — tap Save advertisement to apply it");
 }
 function adminPromoHTML(){
   var p=promoDraft||currentPromo();
@@ -570,18 +578,18 @@ function adminPromoHTML(){
   }
   return '<div class="admin-sec"><h3>Advertisement Slot</h3>'
     +'<p class="admin-sub">This banner shows on the home page between sections and on every ad page below the seller card, labelled <b>Advertisement</b>. '
-    +'Write your own promo or a paid advertiser banner here. Link can be a website (https://…) or an inside page (#sell, #/chats). '
-    +'Picture link must be https. Saving needs the Firestore Rules allowance for <b>settings/promo</b> (public read, admin write) — until then the Trust Sell promo keeps showing.</p>'
+    +'This space is only for an outside brand, company or property advertisement (paid marketing) — never for Trust Sell own Post an ad promo. Link must be the advertiser website (https://…). '
+    +'Picture link must be https. Saving needs the Firestore Rules allowance for <b>settings/promo</b> (public read, admin write) — until a brand ad is saved, the Advertise here placeholder shows.</p>'
     +'<div class="promo-form">'
-    +field("promoTitle","Title",p.title,"Sell your item on Trust Sell")
+    +field("promoTitle","Brand / company title",p.title,"Advertise here")
     +'<label class="promo-field"><span>Text</span><textarea id="promoText" rows="2" maxlength="220" '
       +'placeholder="Short line under the title" oninput="capturePromoDraft()">'+esc(p.text)+'</textarea></label>'
-    +field("promoCta","Button text",p.cta,"Post an ad")
-    +field("promoLink","Link",p.link,"#sell or https://example.com")
+    +field("promoCta","Button text",p.cta,"Visit website")
+    +field("promoLink","Advertiser website link",p.link,"https://example.com")
     +field("promoImage","Picture link (optional)",p.image,"https://…/banner.jpg","url")
     +'<label class="promo-check"><input id="promoEnabled" type="checkbox"'+(p.enabled?" checked":"")+' onchange="capturePromoDraft()"> Show this advertisement</label>'
     +'<div class="promo-acts"><button class="btn primary" id="promoSaveBtn" onclick="savePromo()">Save advertisement</button>'
-    +'<button class="btn" onclick="resetPromoDraft()">Use Trust Sell default</button></div>'
+    +'<button class="btn" onclick="resetPromoDraft()">Use Advertise here placeholder</button></div>'
     +'</div><p class="admin-sub" style="margin-top:14px"><b>Preview</b></p>'
     +'<div class="promo-preview">'+promoSlotHTML("admin")+'</div></div>';
 }
@@ -1086,6 +1094,8 @@ function renderSellCats(){
   box.innerHTML=CATS.filter(function(c){return c.id!=="all"}).map(function(c){
     return '<button type="button" class="sell-cat'+(sel===c.id?" active":"")+'" style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="pickCat(\''+c.id+'\')" aria-pressed="'+(sel===c.id)+'"><span class="cic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg></span><span>'+esc(c.s||c.name)+'</span></button>';
   }).join("");
+  var act=box.querySelector(".sell-cat.active");
+  if(act&&act.scrollIntoView)act.scrollIntoView({block:"nearest",inline:"nearest"});
 }
 function pickCat(id){
   $("sCat").value=id;$("sCatSearch").value=catById(id).name;hideCatSuggest();renderSellCats();

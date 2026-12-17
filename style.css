@@ -1915,3 +1915,28 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
   .hero .hero-art{min-height:228px}
   .hero .hc1{top:38px}
 }
+
+
+/* ===== Ad slot brand-only + Sell categories all visible (Ahmed 2026-12-18 01:41) ===== */
+#sellForm .sell-cats-wrap{grid-column:1/-1;position:relative;min-width:0}
+#sellForm .sell-cats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;overflow:visible;padding:10px 0 4px}
+#sellForm .sell-cat{min-width:0;width:100%;padding:10px 4px}
+#sellForm .sell-cat span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sellForm .sell-cat.active{border-color:var(--violet);background:#f5f0ff;color:var(--violet);box-shadow:0 0 0 2px rgba(124,58,237,.35),0 6px 16px rgba(124,58,237,.18)}
+.sell-cats-arrow{display:none}
+@media(max-width:900px){
+  #sellForm .sell-cats{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  #sellForm .sell-cats{display:flex;overflow-x:auto;overflow-y:hidden;padding:10px 34px 8px 2px;
+    scrollbar-width:thin;-webkit-overflow-scrolling:touch;
+    -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent 100%);
+    mask-image:linear-gradient(90deg,#000 88%,transparent 100%)}
+  #sellForm .sell-cats::-webkit-scrollbar{display:block;height:4px}
+  #sellForm .sell-cats::-webkit-scrollbar-thumb{background:#c4b5fd;border-radius:999px}
+  #sellForm .sell-cat{flex:0 0 auto;min-width:72px;width:auto;padding:10px 8px}
+  .sell-cats-arrow{display:grid;place-items:center;position:absolute;right:0;top:50%;transform:translateY(-50%);
+    width:28px;height:44px;border-radius:999px;background:linear-gradient(90deg,rgba(255,255,255,.55),#fff);
+    color:var(--violet);font-size:26px;font-weight:900;line-height:1;pointer-events:none;
+    box-shadow:-8px 0 14px rgba(255,255,255,.9)}
+}
