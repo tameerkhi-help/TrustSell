@@ -572,7 +572,7 @@ function toggleCats(btn){
   var box=$("catsAll"),open=box.classList.toggle("hidden")===false;
   btn.classList.toggle("open",open);
   btn.setAttribute("aria-expanded",open?"true":"false");
-  btn.querySelector("span").textContent=open?"Show less":"View all";
+  btn.querySelector("span").textContent=open?"Band karein":"Sab dekhein";
 }
 function setCat(id){state.adsShown=ADS_PAGE_SIZE;state.cat=id;state.q="";$("heroSearch").value="";$("hSearch").value="";hideSuggest();
   if(currentRoute().name!=="home")navigate("#/");
@@ -828,7 +828,7 @@ function adCardHTML(ad){
     var dropped=ad.prevPrice&&ad.price<ad.prevPrice;
     return '<article class="ad'+(ad.sold?' is-sold':'')+'" onclick="openAd('+jsArg(ad.id)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openAd('+jsArg(ad.id)+')}" role="button" tabindex="0" aria-label="'+esc(ad.title)+'"'
     +(ad.videoURL?' onmouseenter="previewCardVideo(this,true)" onmouseleave="previewCardVideo(this,false)" onfocus="previewCardVideo(this,true)" onblur="previewCardVideo(this,false)"':"")+'>'
-    +'<div class="ph"><img src="'+esc(ad.thumb||ad.img)+'" alt="'+esc(ad.title)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+    +'<div class="ph"><img class="ph-bg" src="'+esc(ad.thumb||ad.img)+'" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.style.display=\'none\'"><img class="ph-main" src="'+esc(ad.thumb||ad.img)+'" alt="'+esc(ad.title)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
     +(ad.videoURL?'<video class="card-video" muted loop playsinline preload="none" poster="'+esc(ad.thumb||ad.img)+'" data-src="'+esc(ad.videoURL)+'" aria-hidden="true"></video>':"")
     +(ad.sold?'<span class="sold-tag">SOLD</span>':"")
     +(!ad.sold&&typeof ad.adminRank==="number"?'<span class="badge featured-tag">★ Featured</span>':"")
@@ -1875,7 +1875,7 @@ function openImgViewer(adId){
   var v=$("imgViewer");if(!v)return;
   $("imgViewerImg").src=ad.img;
   $("imgViewerImg").alt=ad.title||"Ad picture";
-  $("imgViewerCap").textContent=ad.title||"";
+  $("imgViewerCap").textContent=(ad.title||"")+(ad.price?"  ·  "+rs(ad.price):"");
   v.classList.add("open");document.body.classList.add("img-viewer-open");
   try{history.pushState({tsImgViewer:1},"");imgViewerPushed=true}catch(e){imgViewerPushed=false}
   var c=$("imgViewerClose");if(c)c.focus({preventScroll:true});

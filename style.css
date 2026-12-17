@@ -1399,3 +1399,38 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
   .home-intro h1{font-size:21px}
   .home-intro p{font-size:13.5px}
 }
+
+/* ===== Whole picture, no crop/stretch (Ahmed 2026-12-18 01:02) =====
+   Guitar/laptop card picture kat ti thi (cover). Ab poori picture contain,
+   peeche usi picture ka blurred soft fill, card heights barabar. Detail aur
+   full-screen viewer bhi poori picture, smooth professional transition. */
+.grid>.ad>.ph{background:linear-gradient(160deg,#efe9fd,#f7f5fd);isolation:isolate}
+.grid>.ad>.ph>img.ph-bg{position:absolute;inset:-18px;width:calc(100% + 36px);height:calc(100% + 36px);object-fit:cover;filter:blur(18px) saturate(1.15);opacity:.42;z-index:0;pointer-events:none}
+.grid>.ad>.ph>img.ph-main{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;z-index:1}
+.grid>.ad>.ph>video.card-video{object-fit:contain;z-index:2}
+.grid>.ad>.ph .badge,.grid>.ad>.ph .fav,.grid>.ad>.ph .sold-tag{z-index:3}
+.ad{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.ad:active{transform:scale(.985)}
+.shop .ph{background:linear-gradient(160deg,#efe9fd,#f7f5fd)}
+.shop .ph img{object-fit:contain}
+.pf-ad img,.my-ad img{object-fit:contain;background:var(--soft)}
+/* detail: poori picture, saaf frame, smooth aana */
+.detail-img{border:1px solid var(--line);box-shadow:0 14px 34px rgba(76,29,149,.14);animation:tsFadeUp .28s ease both}
+.detail-img-main{animation:tsFadeIn .3s ease both}
+@keyframes tsFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes tsFadeIn{from{opacity:0}to{opacity:1}}
+/* full-screen viewer smooth */
+.img-viewer{opacity:0;transition:opacity .22s ease}
+.img-viewer.open{opacity:1}
+.img-viewer-stage img{animation:tsZoomIn .26s ease both}
+@keyframes tsZoomIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.ad,.detail-img,.detail-img-main,.img-viewer,.img-viewer-stage img{animation:none;transition:none}}
+
+/* ===== Category purana nice system restored (Ahmed 2026-12-18 01:03) =====
+   Colourful chhote gol icon, ek line scroll, Sab dekhein = poori list. */
+.cats{border-bottom:0;padding-bottom:6px}
+.cat .cic{width:54px;height:54px;background:var(--tint,var(--soft))!important;color:var(--tintc,var(--violet))!important;box-shadow:inset 0 0 0 1px rgba(28,18,51,.05)}
+.cat.active .cic{background:var(--grad)!important;color:#fff!important;box-shadow:0 10px 20px rgba(147,51,234,.35)}
+.cat-all-btn{background:var(--soft);border-radius:999px;padding:8px 14px}
+.cats-all{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 10px 12px;margin-top:8px;box-shadow:var(--shadow)}
+@media(max-width:430px){.cat .cic{width:52px;height:52px}}
