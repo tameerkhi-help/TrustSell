@@ -4,15 +4,16 @@ try{if(/^#\/?admin/i.test(location.hash))document.documentElement.classList.add(
 "use strict";
 /* ================= data ================= */
 var CITIES={Karachi:[24.8607,67.0011],Lahore:[31.5497,74.3436],Islamabad:[33.7294,73.0931],Rawalpindi:[33.5651,73.0169],
-Faisalabad:[31.4504,73.1350],Multan:[30.1575,71.5249],Peshawar:[34.0151,71.5249],Hyderabad:[25.3960,68.3578]};
+Faisalabad:[31.4504,73.1350],Multan:[30.1575,71.5249],Peshawar:[34.0151,71.5249],Hyderabad:[25.3960,68.3578],
+Quetta:[30.1798,66.9750],Gujranwala:[32.1877,74.1945],Sialkot:[32.4945,74.5229]};
 var CATS=[
  {id:"all",name:"All Ads",s:"All Ads",alias:"sab everything all",tint:"#efe9fd",tintc:"#6d28d9",icon:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'},
  {id:"mobiles",name:"Mobiles",s:"Mobiles",alias:"mobile phone smartphone cell",tint:"#e3edff",tintc:"#2563eb",icon:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5.2h3"/><circle cx="12" cy="18.4" r=".6" fill="currentColor"/>'},
  {id:"cars",name:"Cars",s:"Cars",alias:"car gadi gaari vehicle",tint:"#ffe8ec",tintc:"#d81b4c",icon:'<path d="M2.5 16.5v-2.3c0-.8.5-1.5 1.3-1.7l2.2-.6 2-3.1A2 2 0 0 1 9.7 7.9h4.1a2 2 0 0 1 1.7.9l2.1 3.1 2.3.7c.8.2 1.3.9 1.3 1.7v2.2"/><path d="M8.1 11.9l1.7-2.7h2v2.7M12.8 11.9V9.2h1.1l1.8 2.7"/><path d="M2.5 16.5h2.7M9.2 16.5h5.6M18.8 16.5h2.7"/><circle cx="7.2" cy="16.8" r="1.9"/><circle cx="16.8" cy="16.8" r="1.9"/>'},
  {id:"bikes",name:"Bikes",s:"Bikes",alias:"bike motorcycle motorbike",tint:"#fff1d6",tintc:"#b45309",icon:'<circle cx="5" cy="17" r="3.2"/><circle cx="19" cy="17" r="3.2"/><path d="M5 17l4.2-6.5h3.6L15.5 15M9.2 10.5 7.8 6.5H5.4M12.8 10.5l1.6-4h2.2M9.5 17h5"/>'},
  {id:"property",name:"Property",s:"Property",alias:"ghar house flat plot rent kiraya zameen apartment",tint:"#dcf5ec",tintc:"#047857",icon:'<path d="m3.5 11 8.5-7.5L20.5 11"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.8 20v-5.2h4.4V20"/>'},
- {id:"electronics",name:"Electronics",s:"Electronics",alias:"tv computer gaming camera electronics",tint:"#e6e9ff",tintc:"#4338ca",icon:'<rect x="2.5" y="4.5" width="19" height="12.5" rx="2"/><path d="M10.2 8.3l4.3 2.5-4.3 2.5z"/><path d="M8.5 21h7M12 17v4"/>'},
- {id:"appliances",name:"Home Appliances",s:"Appliances",alias:"fridge refrigerator washing machine freezer geyser appliances",tint:"#dff4fb",tintc:"#0369a1",icon:'<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 9.5h12M9 5.6v1.9M9 12v3.2"/>'},
+ {id:"electronics",name:"Electronics",s:"Electronics",alias:"tv computer gaming camera electronics breaker mcb electrical switch wire inverter solar",tint:"#e6e9ff",tintc:"#4338ca",icon:'<rect x="2.5" y="4.5" width="19" height="12.5" rx="2"/><path d="M10.2 8.3l4.3 2.5-4.3 2.5z"/><path d="M8.5 21h7M12 17v4"/>'},
+ {id:"appliances",name:"Home Appliances",s:"Appliances",alias:"fridge refrigerator washing machine freezer geyser appliances fan ceiling pedestal exhaust iron kettle oven dryer",tint:"#dff4fb",tintc:"#0369a1",icon:'<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 9.5h12M9 5.6v1.9M9 12v3.2"/>'},
  {id:"fashion",name:"Fashion & Beauty",s:"Fashion",alias:"kapre jootay dress beauty makeup fashion",tint:"#fde7f3",tintc:"#be185d",icon:'<path d="M8.5 3.5 3.5 7 6 10.5l2-1.2V20.5h8V9.3l2 1.2L20.5 7l-5-3.5a3.8 3.8 0 0 1-7 0Z"/>'},
  {id:"furniture",name:"Furniture",s:"Furniture",alias:"sofa bed table chair almari dining",tint:"#ffedd5",tintc:"#c2410c",icon:'<path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><path d="M3 13.5A2.5 2.5 0 0 1 8 13v2h8v-2a2.5 2.5 0 0 1 5 .5V18H3z"/><path d="M5 18v2.5M19 18v2.5"/>'},
  {id:"jobs",name:"Jobs",s:"Jobs",alias:"nokri naukri job kaam employment vacancy",tint:"#ece9f7",tintc:"#5b4b8a",icon:'<rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M9 7.5V6a3 3 0 0 1 6 0v1.5M3 13h18M10.5 13h3v2.2h-3z"/>'},
@@ -21,7 +22,8 @@ var CATS=[
  {id:"kids",name:"Kids & Toys",s:"Kids",alias:"bachay toys khilonay baby pram cycle kids",tint:"#ffe4e6",tintc:"#be123c",icon:'<circle cx="6.8" cy="6.8" r="2.3"/><circle cx="17.2" cy="6.8" r="2.3"/><circle cx="12" cy="10.5" r="4.6"/><ellipse cx="12" cy="12" rx="1.9" ry="1.4"/><path d="M8.6 14.6c-.9 1.3-1.4 2.8-1.4 4.4h9.6c0-1.6-.5-3.1-1.4-4.4"/>'},
  {id:"books",name:"Books & Sports",s:"Books",alias:"kitab book cricket bat gym dumbbell sports cycle",tint:"#f3e8ff",tintc:"#7e22ce",icon:'<path d="M12 6.2C10.5 4.7 8 4.2 5 4.2v14c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2v-14c-3 0-5.5.5-7 2Z"/><path d="M12 6.2v14"/>'},
  {id:"business",name:"Business & Farming",s:"Business",alias:"dukan shop business tractor agriculture machinery farming",tint:"#f5e6d3",tintc:"#92400e",icon:'<path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9.5H4z"/><path d="M9.5 19.5v-5h5v5"/>'},
- {id:"watches",name:"Watches & Jewellery",s:"Watches",alias:"watch ghari gold sona jewellery ring chain",tint:"#fef3c7",tintc:"#a16207",icon:'<circle cx="12" cy="12" r="5.2"/><path d="M12 9.2V12l1.9 1.3M9.6 3.6 10.1 6.9M14.4 3.6 13.9 6.9M9.6 20.4l.5-3.3M14.4 20.4l-.5-3.3"/>'}
+ {id:"watches",name:"Watches & Jewellery",s:"Watches",alias:"watch ghari gold sona jewellery ring chain",tint:"#fef3c7",tintc:"#a16207",icon:'<circle cx="12" cy="12" r="5.2"/><path d="M12 9.2V12l1.9 1.3M9.6 3.6 10.1 6.9M14.4 3.6 13.9 6.9M9.6 20.4l.5-3.3M14.4 20.4l-.5-3.3"/>'},
+ {id:"other",name:"Other",s:"Other",alias:"other miscellaneous general items",tint:"#ece9f7",tintc:"#5b4b8a",icon:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>'}
 ];
 var SUBCATS={
  all:["iPhone","Samsung","Corolla","Civic","CG 125","PS5","Sofa","Fridge","Smart TV","MacBook","Kurta","Watch","Flat","Shoes"],
@@ -29,8 +31,8 @@ var SUBCATS={
  cars:["Corolla","Civic","Mehran","Cultus","Alto","Wagon R","City","Fortuner","Automatic Car","Suzuki","Toyota","Honda"],
  bikes:["CG 125","CD 70","Yamaha","Suzuki Bike","Road Prince","Unique","Honda Bike","70cc","125cc","Heavy Bike"],
  property:["Flat for Sale","Flat for Rent","House for Sale","House for Rent","Plot","Portion","Shop for Rent","Office","DHA","Gulshan","Nazimabad"],
- electronics:["Smart TV","LED TV","Laptop","MacBook","PS5","PS4","Gaming PC","Camera","AC","Generator","UPS","AirPods"],
- appliances:["Fridge","Deep Freezer","Washing Machine","AC","Microwave","Geyser","Water Dispenser","Air Cooler"],
+ electronics:["Smart TV","LED TV","Laptop","MacBook","PS5","PS4","Gaming PC","Camera","Generator","UPS","AirPods","Breaker","MCB Breaker","Electrical Switch","Wire","Inverter","Solar Panel"],
+ appliances:["Fridge","Deep Freezer","Washing Machine","AC","Microwave","Geyser","Water Dispenser","Air Cooler","Ceiling Fan","Pedestal Fan","Exhaust Fan","Iron","Electric Kettle","Oven","Clothes Dryer"],
  fashion:["Kurta","Shalwar Kameez","Shoes","Sneakers","Ladies Suit","Abaya","Watch","Sunglasses","Handbag","Makeup"],
  furniture:["Sofa Set","Double Bed","Dining Table","Wardrobe","Almari","Study Table","Office Chair","Dressing Table"],
  jobs:["Sales Job","Delivery Rider","Office Job","Accountant","Driver Job","Teacher","Data Entry","Part Time"],
@@ -39,7 +41,8 @@ var SUBCATS={
  kids:["Baby Pram","Kids Cycle","Toys","Baby Cot","School Bag","Kids Shoes"],
  books:["Cricket Bat","Dumbbells","Gym Equipment","Bicycle","Books","Novels","Football"],
  business:["Tractor","Shop for Sale","Machinery","Generator","Restaurant Equipment","Farming"],
- watches:["Watch","Smart Watch","Gold Ring","Gold Chain","Bracelet","Sunglasses"]
+ watches:["Watch","Smart Watch","Gold Ring","Gold Chain","Bracelet","Sunglasses"],
+ other:["Other Items","General Items"]
 };
 /* Sirf asal seller ads/shops (Firebase) dikhte hain. */
 var ADS=[];
@@ -422,10 +425,11 @@ function syncAds(){
 function syncShops(){SHOPS=REAL_SHOPS.slice()}
 function mapRealAd(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES[city]||CITIES.Karachi;
   var approx=d.locApprox===true||d.pinSet===false||!hasCoords(d.lat,d.lng)||isCentreCoords(d.lat,d.lng,city);
-  return{id:doc.id,cat:d.cat||"mobiles",title:d.title||"Untitled ad",price:Number(d.price)||0,prevPrice:Number(d.prevPrice)||0,market:Number(d.market)||0,
+  var ncat=normalizeCat(d.cat,d.title,d.desc,d.tags);
+  return{id:doc.id,cat:ncat,title:d.title||"Untitled ad",price:Number(d.price)||0,prevPrice:Number(d.prevPrice)||0,market:Number(d.market)||0,
     area:d.area||city,city:city,lat:hasCoords(d.lat,d.lng)?Number(d.lat):c[0],lng:hasCoords(d.lat,d.lng)?Number(d.lng):c[1],
     locApprox:approx,pinSet:!approx,
-    img:d.photoURL||CAT_IMG[d.cat]||"img/property.svg",thumb:d.thumbURL||"",sold:d.sold===true,adminRank:(typeof d.adminRank==="number"&&isFinite(d.adminRank)&&d.adminRank>0)?d.adminRank:null,videoURL:d.videoURL||"",videoSource:d.videoSource||"",videoDuration:Number(d.videoDuration)||0,
+    img:d.photoURL||CAT_IMG[ncat]||"img/property.svg",thumb:d.thumbURL||"",sold:d.sold===true,adminRank:(typeof d.adminRank==="number"&&isFinite(d.adminRank)&&d.adminRank>0)?d.adminRank:null,videoURL:d.videoURL||"",videoSource:d.videoSource||"",videoDuration:Number(d.videoDuration)||0,
     seller:d.sellerName||"Trust Sell seller",sellerUid:d.sellerUid||"",sellerMobile:d.sellerMobile||"",sellerPhotoURL:d.sellerPhotoURL||"",
     accountType:d.accountType||"personal",ratingSum:Number(d.sellerRatingSum)||0,ratingCount:Number(d.sellerRatingCount)||0,cond:d.cond||"Used — good",
     photoSource:(d.photoSource==="live"||d.livePhoto===true)?"live":(d.photoSource==="upload"?"upload":""),
@@ -665,7 +669,35 @@ function renderTrust(){
     return '<div class="trust-item"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+t[2]+'</svg></span><span><b>'+t[0]+'</b><small>'+t[1]+'</small></span></div>';
   }).join("");
 }
-function catById(id){for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)return CATS[i];return CATS[0]}
+function catById(id){for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)return CATS[i];
+  for(var j=0;j<CATS.length;j++)if(CATS[j].id==="other")return CATS[j];return CATS[0]}
+/* Har ad kisi na kisi category mein lazmi aaye: purani/ghalat category
+   wali ad (breaker, fan waghaira) title se sahi category mein jaye,
+   pehchan na ho to Other — koi ad category filter se ghayab na ho. */
+var CAT_ALIASES={mobile:"mobiles",phone:"mobiles",smartphone:"mobiles",car:"cars",vehicle:"cars",
+ bike:"bikes",motorcycle:"bikes",home:"appliances",homeliving:"appliances","home-living":"appliances",
+ appliance:"appliances",electronic:"electronics",electrical:"electronics",fashionbeauty:"fashion",
+ pet:"animals",pets:"animals",toy:"kids",book:"books",sport:"books",sports:"books",
+ watch:"watches",jewellery:"watches",jewelry:"watches",misc:"other",general:"other"};
+function normalizeCat(raw,title,desc,tags){
+  var id=String(raw||"").trim().toLowerCase().replace(/\s+/g,"");
+  if(CAT_ALIASES[id])id=CAT_ALIASES[id];
+  var text=" "+normText([title||"",desc||"",Array.isArray(tags)?tags.join(" "):""].join(" "))+" ";
+  /* Mazboot pehchan: breaker hamesha Electronics, fan hamesha Home
+     Appliances — chahe seller ne koi aur category chuni ho. */
+  if(/ (breaker|mcb) /.test(text))return "electronics";
+  if(/ (ceiling fan|pedestal fan|exhaust fan|fan) /.test(text))return "appliances";
+  for(var i=0;i<CATS.length;i++)if(CATS[i].id===id&&id!=="all")return id;
+  var rules=[["appliances",/ (fridge|refrigerator|freezer|washing machine|geyser|microwave|air cooler|kettle) /],
+   ["electronics",/ (led tv|smart tv|laptop|macbook|ps5|ps4|generator|ups|inverter|solar panel|camera) /],
+   ["mobiles",/ (iphone|samsung|infinix|tecno|smartphone|mobile phone) /],
+   ["cars",/ (corolla|civic|mehran|cultus|alto|fortuner) /],
+   ["bikes",/ (cg 125|cd 70|motorcycle|motorbike) /],
+   ["furniture",/ (sofa|dining table|wardrobe|almari) /],
+   ["property",/ (flat|plot|portion|house for) /]];
+  for(var r=0;r<rules.length;r++)if(rules[r][1].test(text))return rules[r][0];
+  return "other";
+}
 function catBtn(c,full){
   var n=c.id==="all"?ADS.length:ADS.filter(function(a){return a.cat===c.id}).length;
   return '<button class="cat'+(state.cat===c.id?" active":"")+'" style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="setCat(\''+c.id+'\')" aria-label="'+esc(c.name)+'"><span class="cic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg></span><span class="cname">'+esc(full?c.name:(c.s||c.name))+'</span>'+(full&&n?'<span class="ccount">'+n+(n===1?" ad":" ads")+'</span>':"")+'</button>';
@@ -870,8 +902,15 @@ function catSuggest(input,showAll){
   }).join("");
   box.classList.remove("hidden");
 }
+function renderSellCats(){
+  var box=$("sellCats");if(!box)return;
+  var sel=$("sCat")?$("sCat").value:"";
+  box.innerHTML=CATS.filter(function(c){return c.id!=="all"}).map(function(c){
+    return '<button type="button" class="sell-cat'+(sel===c.id?" active":"")+'" style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="pickCat(\''+c.id+'\')" aria-pressed="'+(sel===c.id)+'"><span class="cic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg></span><span>'+esc(c.s||c.name)+'</span></button>';
+  }).join("");
+}
 function pickCat(id){
-  $("sCat").value=id;$("sCatSearch").value=catById(id).name;hideCatSuggest();
+  $("sCat").value=id;$("sCatSearch").value=catById(id).name;hideCatSuggest();renderSellCats();
   var t=$("sTitle");if(t&&t.value.trim())titleSuggest(t);
 }
 function hideCatSuggest(){
@@ -897,7 +936,8 @@ var TITLE_IDEAS=[
  {k:"kurta suit shoes sneakers fashion dress",cat:"fashion",t:["Kurta - Neat Condition, Size Medium","Shoes - Good Condition"]},
  {k:"goat cow bakra dog cat parrot pet",cat:"animals",t:["Goat - Healthy, Good Weight","Parrot - Healthy and Active"]},
  {k:"cycle bicycle cricket dumbbell gym",cat:"books",t:["Bicycle - Good Condition, Ready to Ride","Cricket Bat - Good Condition","Dumbbells Set - Good Condition"]},
- {k:"generator ups",cat:"electronics",t:["Generator - Good Condition, Working Perfect","UPS with Battery - Good Backup"]}
+ {k:"generator ups breaker mcb electrical switch wire",cat:"electronics",t:["Generator - Good Condition, Working Perfect","UPS with Battery - Good Backup","Breaker - Good Condition, Working Perfect"]},
+ {k:"fan ceiling pedestal exhaust",cat:"appliances",t:["Ceiling Fan - Good Condition, Working Perfect","Pedestal Fan - Neat Condition, Working Perfect"]} 
 ];
 function titleSuggest(input){
   var box=$("sTitleSuggest");if(!box)return;
@@ -1376,8 +1416,8 @@ async function toggleSold(adId,btn){
 function renderCatSections(){
   var box=$("catSections");if(!box)return;
   if(state.q||state.cat!=="all"||!ADS.length){box.innerHTML="";return}
-  var order=["mobiles","cars","bikes","property","electronics","furniture"];
-  var names={mobiles:"Mobile Phones",cars:"Cars",bikes:"Bikes",property:"Property",electronics:"Electronics",furniture:"Furniture"};
+  var order=["mobiles","cars","bikes","property","electronics","appliances","furniture"];
+  var names={mobiles:"Mobile Phones",cars:"Cars",bikes:"Bikes",property:"Property",electronics:"Electronics",appliances:"Home Appliances",furniture:"Furniture"};
   var html="";
   order.forEach(function(id){
     var list=filteredAdsForCat(id);
@@ -1394,36 +1434,69 @@ function filteredAdsForCat(id){
 }
 /* ===== Location selector: Pakistan / city tap -> neeche list ===== */
 var CITY_AREAS={
- Karachi:["Agra Taj Colony","Lyari","Gulshan-e-Iqbal","North Nazimabad","Clifton","DHA","Korangi","Malir","Saddar","Orangi Town"],
- Lahore:["DHA","Gulberg","Johar Town","Model Town","Wapda Town","Cantt"],
- Islamabad:["F-6","F-7","F-10","G-9","G-11","I-8","DHA Islamabad"],
- Rawalpindi:["Saddar","Bahria Town","Satellite Town","Chaklala"],
- Faisalabad:["Madina Town","Peoples Colony","D Ground"],
- Multan:["Cantt","Bosan Road","Shah Rukn-e-Alam"],
- Peshawar:["Hayatabad","University Town","Saddar"],
- Hyderabad:["Latifabad","Qasimabad","Cantt"]
+ Karachi:["Agra Taj Colony","Lyari","Gulshan-e-Iqbal","North Nazimabad","Nazimabad","Clifton","DHA","Korangi","Malir","Saddar","Orangi Town","PECHS","Bahadurabad","Gulistan-e-Johar","Shah Faisal Colony","Landhi","Kharadar","Burns Road"],
+ Lahore:["DHA","Gulberg","Johar Town","Model Town","Wapda Town","Cantt","Bahria Town","Valencia Town","Iqbal Town","Shadman","Faisal Town","Garden Town"],
+ Islamabad:["F-6","F-7","F-8","F-10","F-11","G-6","G-9","G-10","G-11","G-13","I-8","I-10","E-11","DHA Islamabad","Bahria Town","B-17"],
+ Rawalpindi:["Saddar","Bahria Town","Satellite Town","Chaklala","Westridge","Adiala Road","PWD","Gulraiz"],
+ Faisalabad:["Madina Town","Peoples Colony","D Ground","Kohinoor City","Ghulam Muhammad Abad"],
+ Multan:["Cantt","Bosan Road","Shah Rukn-e-Alam","Gulgasht Colony","New Multan"],
+ Peshawar:["Hayatabad","University Town","Saddar","Warsak Road","Ring Road"],
+ Hyderabad:["Latifabad","Qasimabad","Cantt","Hirabad"],
+ Quetta:["Cantt","Satellite Town","Jinnah Town","Brewery Road"],
+ Gujranwala:["Cantt","Satellite Town","DC Colony","Model Town"],
+ Sialkot:["Cantt","Paris Road","Kashmir Road","Daska Road"]
 };
+/* Location hierarchy (Ahmed): pehle sirf bare sheher, sheher tap karo
+   to us ke areas neeche, back se wapas shehron par. Search har jagah. */
+var locCityView="";
 function locationListHTML(q){
   q=normText(q||"");
-  var html='<button type="button" class="loc-item loc-all" onclick="pickLocation(\'Pakistan\',\'\')"><span>Pakistan</span><small>All cities</small></button>';
-  Object.keys(CITIES).forEach(function(city){
-    var areas=CITY_AREAS[city]||[];
-    var cityHit=!q||normText(city).indexOf(q)>=0;
-    var areaHits=areas.filter(function(a){return !q||normText(a).indexOf(q)>=0||cityHit});
-    if(!cityHit&&!areaHits.length)return;
-    html+='<button type="button" class="loc-item" onclick="pickLocation('+jsArg(city)+',\'\')"><span>'+esc(city)+'</span><small>City</small></button>';
-    areaHits.forEach(function(a){
+  if(q){
+    var hits='<button type="button" class="loc-item loc-all" onclick="pickLocation(\'Pakistan\',\'\')"><span>Pakistan</span><small>All cities</small></button>';
+    var found=0;
+    Object.keys(CITIES).forEach(function(city){
+      if(normText(city).indexOf(q)>=0){found++;
+        hits+='<button type="button" class="loc-item" onclick="pickLocation('+jsArg(city)+',\'\')"><span>'+esc(city)+'</span><small>City</small></button>';}
+      (CITY_AREAS[city]||[]).forEach(function(a){
+        if(normText(a).indexOf(q)>=0){found++;
+          hits+='<button type="button" class="loc-item loc-area" onclick="pickLocation('+jsArg(city)+','+jsArg(a)+')"><span>'+esc(a)+'</span><small>'+esc(city)+'</small></button>';}
+      });
+    });
+    return found?hits:'<div class="loc-empty">No city or area matches. Try Karachi, Lahore or Islamabad.</div>';
+  }
+  if(locCityView&&CITIES[locCityView]){
+    var city=locCityView;
+    var html='<button type="button" class="loc-item loc-back" onclick="showLocationCities()"><span>← All cities</span><small>Pakistan</small></button>'
+      +'<button type="button" class="loc-item loc-all" onclick="pickLocation('+jsArg(city)+',\'\')"><span>All '+esc(city)+'</span><small>Whole city</small></button>';
+    (CITY_AREAS[city]||[]).forEach(function(a){
       html+='<button type="button" class="loc-item loc-area" onclick="pickLocation('+jsArg(city)+','+jsArg(a)+')"><span>'+esc(a)+'</span><small>'+esc(city)+'</small></button>';
     });
+    return html;
+  }
+  var out='<button type="button" class="loc-item loc-all" onclick="pickLocation(\'Pakistan\',\'\')"><span>Pakistan</span><small>All cities</small></button>';
+  Object.keys(CITIES).forEach(function(city){
+    out+='<button type="button" class="loc-item loc-city" onclick="showLocationAreas('+jsArg(city)+')"><span>'+esc(city)+'</span><small>'+(CITY_AREAS[city]||[]).length+' areas ›</small></button>';
   });
-  return html;
+  return out;
+}
+function showLocationAreas(city){
+  locCityView=city;
+  var inp=$("locSearch");if(inp)inp.value="";
+  var list=$("locList");if(list)list.innerHTML=locationListHTML("");
+  var head=$("locPanelTitle");if(head)head.textContent=city+" — choose area";
+}
+function showLocationCities(){
+  locCityView="";
+  var inp=$("locSearch");if(inp)inp.value="";
+  var list=$("locList");if(list)list.innerHTML=locationListHTML("");
+  var head=$("locPanelTitle");if(head)head.textContent="Choose location";
 }
 function toggleLocationPanel(e){
   if(e)e.stopPropagation();
   var panel=$("locPanel");if(!panel)return;
   var open=panel.classList.toggle("hidden")===false;
   var btn=$("locBtn");if(btn)btn.setAttribute("aria-expanded",open?"true":"false");
-  if(open){$("locList").innerHTML=locationListHTML("");
+  if(open){locCityView="";var _h=$("locPanelTitle");if(_h)_h.textContent="Choose location";$("locList").innerHTML=locationListHTML("");
     var inp=$("locSearch");if(inp){inp.value="";setTimeout(function(){inp.focus()},50)}}
 }
 function closeLocationPanel(){
@@ -1448,6 +1521,7 @@ function pickLocation(city,area){
     runSearch(area);
     toast("Showing ads near "+area+", "+city);
   }else{
+    $("locLabel").textContent=city;
     state.q="";$("heroSearch").value="";$("hSearch").value="";renderAds();
     toast("Showing ads in "+city);
   }
@@ -5440,7 +5514,7 @@ function resetUploadBoxes(){
 var CAT_IMG={mobiles:"img/mobiles.svg",cars:"img/cars.svg",bikes:"img/bikes.svg",property:"img/property.svg",
  electronics:"img/electronics.svg",appliances:"img/appliances.svg",fashion:"img/fashion.svg",furniture:"img/furniture.svg",
  jobs:"img/jobs.svg",services:"img/jobs.svg",animals:"img/property.svg",kids:"img/kids.svg",
- books:"img/jobs.svg",business:"img/property.svg",watches:"img/watches.svg"};
+ books:"img/jobs.svg",business:"img/property.svg",watches:"img/watches.svg",other:"img/property.svg"};
 async function publishAd(e){
   e.preventDefault();
   if(state.publishBusy)return false;
@@ -5471,7 +5545,7 @@ async function publishAd(e){
       }
     }
     btn.textContent="Publishing ad…";
-    var cat=$("sCat").value,city=state.user.city||state.city,center=CITIES[city]||CITIES.Karachi;
+    var cat=normalizeCat($("sCat").value,$("sTitle").value,$("sDesc").value,[]),city=state.user.city||state.city,center=CITIES[city]||CITIES.Karachi;
     /* Exact pin sirf asal GPS/shop pin se. Na ho to centre sirf sorting
        ke liye + locApprox flag; UI/copy/share exact pin claim nahi karega.
        Shop bina pin ke ad laga sakti hai lekin area-only dikhega aur
@@ -7014,7 +7088,7 @@ function initServiceWorker(){
 $("year").textContent=new Date().getFullYear();
 $("sCat").innerHTML=CATS.filter(function(c){return c.id!=="all"}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("");
 function syncCatSearch(){var i=$("sCatSearch"),s=$("sCat");if(i&&s)i.value=catById(s.value).name}
-syncCatSearch();
+syncCatSearch();renderSellCats();
 loadFavs();
 var cachedUser=readCachedUser();
 if(cachedUser){state.user=cachedUser;state.loginType=cachedUser.type||"personal";

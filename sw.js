@@ -14,8 +14,8 @@ var CACHE_NAME = "trustsell-v1802300000";
 var CORE_FILES = [
   "./",
   "./index.html",
-  "./style.css?v=1802400000",
-  "./app.js?v=1802400000",
+  "./style.css?v=1802500000",
+  "./app.js?v=1802500000",
   "./img/favicon.svg",
   "./manifest.json",
   "./img/icon-192.svg",

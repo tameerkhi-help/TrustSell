@@ -1757,3 +1757,46 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
   body.chat-listmode .chat-right .wa-top{display:none}
   .chat-right{background:var(--bg)}
 }
+
+/* ===== Hero restored VIP + category/location hierarchy (Ahmed 2026-12-18 01:23) ===== */
+.home-intro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:26px;align-items:center;padding:30px 32px}
+.hero-copy{position:relative;z-index:1;min-width:0}
+.hero-eyebrow{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.14em;color:#fda4af;margin-bottom:10px}
+.home-intro h1{font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.025em}
+.home-intro h1 em{font-style:normal;background:linear-gradient(90deg,#fda4af,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+.home-intro p{font-size:15.5px;line-height:1.55;max-width:520px}
+.hero-points{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hero-points span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:999px}
+.home-intro .hero-art{min-height:252px;position:relative;z-index:1}
+.home-intro .hc1{width:57%;height:196px;left:0;top:26px}
+.home-intro .hc2{width:52%;height:164px;right:0;top:0}
+.home-intro .hc3{width:46%;height:142px;right:10%;bottom:0}
+.sell-cats{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sell-cats::-webkit-scrollbar{display:none}
+.sell-cat{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:72px;padding:10px 8px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-size:11.5px;font-weight:800;color:var(--ink);cursor:pointer}
+.sell-cat .cic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--tintc)}
+.sell-cat.active{border-color:var(--violet);background:#f5f0ff;box-shadow:0 6px 16px rgba(124,58,237,.18)}
+.sell-cat.active .cic{background:var(--grad);color:#fff}
+.loc-city small,.loc-back small{color:var(--violet)}
+.loc-back{color:var(--violet)}
+.loc-empty{padding:16px 4px;color:var(--muted);font-weight:700}
+@media(max-width:680px){
+  .home-intro{grid-template-columns:minmax(0,1fr) minmax(0,.82fr);gap:12px;padding:18px 16px}
+  .home-intro h1{font-size:24px}
+  .home-intro p{display:block;font-size:12px;line-height:1.45}
+  .hero-eyebrow{font-size:9.5px;margin-bottom:6px}
+  .hero-points{margin-top:10px;gap:5px}
+  .hero-points span{font-size:10px;padding:5px 8px}
+  .home-intro .hero-art{min-height:168px}
+  .home-intro .hc1{height:124px;top:20px}
+  .home-intro .hc2{height:104px}
+  .home-intro .hc3{height:92px}
+  .loc-list{grid-template-columns:1fr}
+}
+@media(max-width:380px){
+  .home-intro h1{font-size:21px}
+  .home-intro .hero-art{min-height:148px}
+  .home-intro .hc1{height:108px}
+  .home-intro .hc2{height:92px}
+  .home-intro .hc3{height:80px}
+}

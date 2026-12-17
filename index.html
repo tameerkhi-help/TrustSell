@@ -49,7 +49,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1802400000">
+<link rel="stylesheet" href="style.css?v=1802500000">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://tameerkhi-help.github.io/TrustSell/#organization","name":"Trust Sell","url":"https://tameerkhi-help.github.io/TrustSell/","logo":"https://tameerkhi-help.github.io/TrustSell/img/icon-512.svg","description":"Pakistan marketplace for buying and selling used and new items with live-photo ads and shop accounts.","areaServed":{"@type":"Country","name":"Pakistan"},"founder":{"@type":"Person","name":"Ahmed Raza"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://tameerkhi-help.github.io/TrustSell/#/contact","availableLanguage":["en","ur"]}},
@@ -90,7 +90,7 @@
   </div>
   <div class="loc-panel hidden" id="locPanel" role="dialog" aria-label="Choose location">
     <div class="wrap loc-panel-in">
-      <div class="loc-panel-head"><b>Choose location</b><button type="button" class="loc-x" onclick="closeLocationPanel()" aria-label="Close location">✕</button></div>
+      <div class="loc-panel-head"><b id="locPanelTitle">Choose location</b><button type="button" class="loc-x" onclick="closeLocationPanel()" aria-label="Close location">✕</button></div>
       <input class="loc-search" id="locSearch" type="search" placeholder="Search city or area…" aria-label="Search city or area" oninput="filterLocations(this.value)">
       <div class="loc-quick">
         <button type="button" onclick="closeLocationPanel();useMyLocation()">◎ Use my current location</button>
@@ -104,8 +104,17 @@
 <main id="view-home">
   <div id="notifPrompt" class="hidden" style="max-width:1180px;margin:14px auto 0;padding:0 16px"></div>
   <div class="wrap home-intro">
-    <h1>Buy &amp; sell in Pakistan</h1>
-    <p>Live photo ads, Trust Score from buyer ratings, nearest deals first.</p>
+    <div class="hero-copy">
+      <span class="hero-eyebrow">TRUST SELL · PAKISTAN</span>
+      <h1>Buy &amp; sell in <em>Pakistan</em></h1>
+      <p>Live photo ads, Trust Score from buyer ratings, nearest deals first.</p>
+      <div class="hero-points"><span>● Live pic ads</span><span>★ Trust Score</span><span>◎ Nearest first</span></div>
+    </div>
+    <div class="hero-art" aria-label="Popular categories">
+      <button type="button" class="hero-card hc1" onclick="setCat('cars')" aria-label="See Cars"><img src="img/cars.svg" alt="Cars for sale in Pakistan"><span class="tag">Cars</span></button>
+      <button type="button" class="hero-card hc2" onclick="setCat('mobiles')" aria-label="See Mobiles"><img src="img/mobiles.svg" alt="Mobile phones for sale in Pakistan"><span class="tag">Mobiles</span></button>
+      <button type="button" class="hero-card hc3" onclick="setCat('bikes')" aria-label="See Bikes"><img src="img/bikes.svg" alt="Bikes for sale in Pakistan"><span class="tag">Bikes</span></button>
+    </div>
     <input id="heroSearch" type="hidden" value="">
     <div class="suggest hidden" id="heroSuggest"></div>
     <div class="voice-status hidden" id="voiceStatus" role="status" aria-live="polite"><span class="vdot" aria-hidden="true"></span><span id="voiceStatusText"></span></div>
@@ -302,6 +311,7 @@
           <div class="combo"><input class="inp" id="sCatSearch" type="text" autocomplete="off" placeholder="Type to search — e.g. mob" aria-label="Category — type a keyword" oninput="catSuggest(this)" onfocus="catSuggest(this,true)" onblur="setTimeout(hideCatSuggest,180)">
           <div class="suggest hidden" id="sCatSuggest"></div></div>
           <select class="inp hidden" id="sCat" required tabindex="-1" aria-hidden="true"></select></div>
+      <div class="sell-cats" id="sellCats" aria-label="Choose a category"></div>
         <div><label class="f" for="sPrice">Price (Rs)</label><input class="inp" id="sPrice" type="number" min="1" placeholder="e.g. 45000" required></div>
       </div>
       <label class="f" for="sTitle">Ad title</label>
@@ -544,5 +554,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1802400000"></script></body>
+<script src="app.js?v=1802500000"></script></body>
 </html>
