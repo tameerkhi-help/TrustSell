@@ -1335,3 +1335,67 @@ footer{background:#f7f7f7;color:#3c4043;border-top:1px solid #e3e3e3;margin-top:
   section.block{padding:20px 0 2px}
 }
 @media(max-width:380px){.grid>.ad>.ph{height:140px}.loc-btn #locLabel{max-width:70px}}
+
+/* ===== Purple VIP identity restored (Ahmed 2026-12-18 01:01) =====
+   Ahmed: purple design professional/VIP tha, poora look change nahi karna tha.
+   Balance: saaf white/lavender base + rich purple header/hero band + purple
+   accents. Clean structure barkarar: bara search, location selector, saaf
+   cards full picture, categories, footer. Purana clutter (pills/blocks) nahi. */
+:root{--bg:#faf9fe;--line:#e7e1f5;--muted:#6b6480;--ink:#1c1233;--soft:#efe9fd;--shadow:0 10px 30px rgba(76,29,149,.12)}
+body{background:var(--bg)}
+header{background:linear-gradient(120deg,#3b0764 0%,#5b21b6 42%,#7c3aed 78%,#9333ea 100%);border-bottom:0;box-shadow:0 10px 28px rgba(59,7,100,.35)}
+.logo-name{color:#fff}
+.logo-name span{background:linear-gradient(90deg,#fda4af,#fb7185);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo-sub{color:#ddd6fe}
+.logo-mark{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.loc-btn{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4);color:#fff;border-radius:12px}
+.loc-btn svg{stroke:#fda4af}
+.loc-chev{color:#ddd6fe}
+.hsearch{background:#fff;border:0;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.hsearch>button[type=submit]{background:var(--grad);border-radius:9px;color:#fff}
+.desk-nav{color:#fff}
+.btn.login-btn{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45)}
+.sell-btn{background:linear-gradient(120deg,#f43f5e,#fb7185)!important;color:#fff!important;box-shadow:0 10px 22px rgba(244,63,94,.4)}
+.icon-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}
+.icon-btn.has-photo{border-color:#fda4af}
+/* hero band: premium purple card, ek line intro, koi clutter nahi */
+.home-intro{margin-top:16px;background:linear-gradient(120deg,#4c1d95,#6d28d9 55%,#9333ea);border-radius:20px;padding:24px 26px;box-shadow:0 16px 36px rgba(76,29,149,.3);position:relative;overflow:hidden}
+.home-intro::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(244,63,94,.45),transparent 70%);pointer-events:none}
+.home-intro h1{color:#fff;font-size:28px;position:relative;z-index:1}
+.home-intro p{color:#e9e2ff;font-size:14.5px;position:relative;z-index:1}
+.home-intro .voice-status{color:#fff;position:relative;z-index:1}
+/* categories + sections purple accents, saaf */
+.cat .cic{background:var(--soft)!important;color:var(--violet)!important}
+.cat.active .cic{background:var(--grad)!important;color:#fff!important;box-shadow:0 8px 18px rgba(147,51,234,.35)}
+.sec-head h2,.cat-head h2{color:var(--ink)}
+.near-bar{background:#fff;border-color:var(--line);box-shadow:var(--shadow);border-radius:14px}
+.near-bar .pin{background:var(--grad)}
+.chip.active{background:var(--violet);color:#fff;border-color:var(--violet)}
+/* cards premium saaf */
+.ad{border-color:var(--line);border-radius:14px;background:#fff}
+.ad:hover{box-shadow:0 14px 32px rgba(76,29,149,.16);border-color:#c4b5fd}
+.ad .price{color:#4c1d95}
+.shop{border-color:var(--line);border-radius:14px;background:#fff}
+.banner.safe{background:linear-gradient(120deg,#4c1d95,#6d28d9 60%,#7c3aed);border:0;color:#fff;border-radius:18px;box-shadow:0 16px 36px rgba(76,29,149,.28)}
+.banner.safe h2,.banner.safe p,.banner.safe .step span{color:#fff}
+.banner.safe p{color:#e9e2ff}
+.banner.safe .soon{background:rgba(255,255,255,.16);color:#fda4af}
+.banner.safe .step{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.how-card{background:#fff;border:1px solid var(--line);border-radius:16px}
+.how-card .ic{background:var(--grad)}
+.cta{background:linear-gradient(120deg,#3b0764,#6d28d9 60%,#9333ea);color:#fff;border-radius:18px;box-shadow:0 16px 36px rgba(76,29,149,.3)}
+.cta p{color:#e9e2ff}
+.cta .btn{background:#fff;color:#5b21b6}
+/* footer deep purple VIP */
+footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-top:0}
+.foot h4{color:#fff}
+.foot button,.foot a{color:#ddd6fe}
+.foot button:hover,.foot a:hover{color:#fda4af}
+.foot-base{border-top:1px solid rgba(255,255,255,.16);color:#c4b5fd}
+.follow-row button{border-color:rgba(255,255,255,.5);color:#fff;background:rgba(255,255,255,.1)}
+.install-app-box{border-bottom:1px solid rgba(255,255,255,.16)}
+@media(max-width:560px){
+  .home-intro{margin-top:12px;padding:18px 18px;border-radius:16px}
+  .home-intro h1{font-size:21px}
+  .home-intro p{font-size:13.5px}
+}
