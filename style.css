@@ -389,10 +389,27 @@ body.screen-open #view-home,body.screen-open #view-page,body.screen-open footer{
 .sheet-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
 .sheet-head h2{margin:0;font-size:clamp(21px,3.4vw,27px);letter-spacing:-.02em;font-weight:800}
 .x{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none;font-size:19px;font-weight:800;color:var(--violet);box-shadow:0 4px 14px rgba(76,29,149,.08);order:-1}
-/* Detail picture POORI dikhe — pehle 16/10 box + cover portrait picture ko
-   aadha kaat deta tha. Ab contain: kuch kata nahi, side par halka rang. */
-.detail-img{border-radius:18px;overflow:hidden;background:linear-gradient(160deg,var(--soft),#f3efff);position:relative;display:grid;place-items:center;min-height:220px;aspect-ratio:4/3}
-.detail-img img{width:100%;height:100%;max-height:min(72dvh,640px);object-fit:contain;object-position:center;display:block}
+/* Detail picture POORI dikhe, apni asal shakl mein (Ahmed 2026-12-18:
+   fixed 4/3 wide box mein portrait fan/wallet aadha gayab lag raha tha,
+   side par khaali patti). Ab box picture ke natural aspect ke hisaab
+   se banta hai: portrait lamba, landscape chaura, kuch kata nahi.
+   Boht lambi picture par height cap + peeche usi picture ka halka
+   blurred rang, khaali safed patti nahi. */
+.detail-img{border-radius:18px;overflow:hidden;background:linear-gradient(160deg,var(--soft),#f3efff);position:relative;display:grid;place-items:center;min-height:240px;cursor:zoom-in;isolation:isolate}
+.detail-img-bg{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(22px) saturate(1.15);opacity:.38;z-index:0;pointer-events:none}
+.detail-img-main{position:relative;z-index:1;display:block;width:auto;height:auto;max-width:100%;max-height:min(68dvh,560px);object-fit:contain;object-position:center}
+.detail-img .badge{z-index:2}
+.detail-img-hint{position:absolute;right:10px;bottom:10px;z-index:2;background:rgba(28,18,51,.78);color:#fff;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;pointer-events:none}
+@media(min-width:681px){.detail-img-main{max-height:min(72dvh,640px)}}
+/* Full-screen picture viewer */
+.img-viewer{position:fixed;inset:0;z-index:400;background:rgba(12,7,26,.97);display:none;flex-direction:column}
+.img-viewer.open{display:flex}
+body.img-viewer-open{overflow:hidden}
+.img-viewer-stage{flex:1;min-height:0;display:grid;place-items:center;padding:14px}
+.img-viewer-stage img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;border-radius:8px}
+.img-viewer-bar{flex:none;display:flex;align-items:center;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));color:#fff}
+.img-viewer-bar b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.img-viewer-close{flex:none;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;font-size:19px;font-weight:800;display:grid;place-items:center;cursor:pointer}
 .detail-grid{display:grid;grid-template-columns:1fr 290px;gap:22px;margin-top:18px}
 @media(max-width:680px){.detail-grid{grid-template-columns:1fr}}
 .seller-box{border:1.5px solid var(--line);border-radius:18px;padding:17px;height:fit-content}
@@ -987,7 +1004,6 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
 }
 
 /* ===== Profile page premium clean (2026-12-18) ===== */
-@media(min-width:681px){.detail-img{aspect-ratio:16/10}}
 .pf-hero{background:var(--grad);border-radius:24px;padding:22px 20px 18px;color:#fff;box-shadow:0 16px 34px rgba(124,58,237,.28);overflow:hidden;position:relative}
 .pf-hero-top{display:flex;gap:16px;align-items:center;min-width:0}
 .pf-avatar-btn{position:relative;flex:none;background:none;border:0;padding:0;border-radius:50%;cursor:pointer}

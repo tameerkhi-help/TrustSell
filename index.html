@@ -42,7 +42,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1801000000">
+<link rel="stylesheet" href="style.css?v=1801100000">
 </head>
 <body>
 <noscript><div style="background:#fff1f2;color:#be123c;padding:16px 20px;font-weight:700;text-align:center">Trust Sell needs JavaScript to show ads. Please enable JavaScript in your browser and reload this page.</div></noscript>
@@ -477,6 +477,11 @@
   </div>
 </div>
 
+<div class="img-viewer" id="imgViewer" role="dialog" aria-modal="true" aria-label="Full picture" onclick="if(event.target===this||event.target.classList.contains('img-viewer-stage'))closeImgViewer()">
+  <div class="img-viewer-stage"><img id="imgViewerImg" alt="Ad picture"></div>
+  <div class="img-viewer-bar"><b id="imgViewerCap"></b><button type="button" class="img-viewer-close" id="imgViewerClose" onclick="closeImgViewer()" aria-label="Close full picture">✕</button></div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 
@@ -489,5 +494,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1801000000"></script></body>
+<script src="app.js?v=1801100000"></script></body>
 </html>

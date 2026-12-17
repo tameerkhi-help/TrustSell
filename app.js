@@ -160,8 +160,11 @@ function sellerBlocked(uid){
 function distKm(a,b,c,d){var R=6371,t=Math.PI/180,x=(c-a)*t,y=(d-b)*t;
   var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*t)*Math.cos(c*t)*Math.sin(y/2)*Math.sin(y/2);
   return 2*R*Math.asin(Math.sqrt(h))}
-function adDist(ad){return distKm(state.lat,state.lng,ad.lat,ad.lng)}
-function fmtDist(km){return km<1?Math.round(km*1000)+" m away":km.toFixed(1)+" km away"}
+function fmtDist(km){
+  if(!isFinite(km))return "";
+  if(km<0.1)return "Here \u00b7 <100 m away";
+  if(km<1)return Math.max(100,Math.round(km*1000/10)*10)+" m away";
+  return km.toFixed(1)+" km away"}
 /* Maps pin hamesha exact coordinates par: label text query mein dalne se
    Google Maps kabhi dusri jagah resolve kar deta tha (Ahmed ka test
    2026-12-17: Agra Taj se share, pin kahin aur). Label param sirf purani
@@ -181,12 +184,47 @@ function isCentreCoords(lat,lng,city){
 function realPin(pin,city){
   return (pin&&hasCoords(pin.lat,pin.lng)&&!isCentreCoords(pin.lat,pin.lng,city))
     ?{lat:Number(pin.lat),lng:Number(pin.lng),accuracy:Number(pin.accuracy)||0}:null}
-function locIsApprox(o){
-  if(!o)return true;
-  if(o.locApprox===true||o.pinSet===false)return true;
-  if(o.locApprox===false&&o.pinSet!==false&&hasCoords(o.lat,o.lng)&&!isCentreCoords(o.lat,o.lng,o.city))return false;
-  return !hasCoords(o.lat,o.lng)||isCentreCoords(o.lat,o.lng,o.city)}
-function exactLatLng(o){return locIsApprox(o)?null:{lat:Number(o.lat),lng:Number(o.lng)}}
+function ownExactLatLng(o){
+  if(!o||o.locApprox===true||o.pinSet===false)return null;
+  return (hasCoords(o.lat,o.lng)&&!isCentreCoords(o.lat,o.lng,o.city))
+    ?{lat:Number(o.lat),lng:Number(o.lng)}:null}
+/* Ad purani ho aur us par centre/approx coords hon, lekin seller ki shop
+   ka asal pin save ho chuka ho to wahi pin ad ki location hai (Ahmed:
+   shop pin karne ke baad bhi apni ad 2.1 km / exact-not-pinned dikha
+   rahi thi). Read-time join: shops list, seller profile pin, ya apna
+   cached pin — jo pehle mile. */
+function shopPinForUid(uid,city){
+  if(!uid)return null;
+  var sh=(typeof SHOPS!=="undefined"?SHOPS:[]).filter(function(s){return s.uid===uid})[0];
+  var p=sh?ownExactLatLng(sh):null;if(p)return p;
+  var pr=state.sellerProfiles&&state.sellerProfiles[uid];
+  p=pr?realPin(pr.pin,city):null;if(p)return p;
+  if(state.user&&state.user.uid===uid)
+    return realPin(state.shopPin,city)||realPin(state.user.pin,city);
+  return null}
+function exactLatLng(o){
+  var own=ownExactLatLng(o);if(own)return own;
+  if(o&&o.sellerUid)return shopPinForUid(o.sellerUid,o.city);
+  return null}
+function locIsApprox(o){return !exactLatLng(o)}
+function isOwnAd(ad){return !!(state.user&&ad&&ad.sellerUid&&ad.sellerUid===state.user.uid)}
+function isOwnShop(s){return !!(state.user&&s&&s.uid&&s.uid===state.user.uid)}
+/* Distance sirf viewer ki asal GPS se. Location on na ho to centre se
+   jhooti km kabhi nahi — khaali label, caller area/prompt dikhata hai.
+   Apni ad/shop par hamesha Your ad/Your shop, pin ke paas ho to Here. */
+function distLabelFor(o,kind){
+  var ex=exactLatLng(o);
+  var own=kind==="shop"?isOwnShop(o):isOwnAd(o);
+  if(own){
+    if(state.located&&ex&&distKm(state.lat,state.lng,ex.lat,ex.lng)<0.1)
+      return kind==="shop"?"Your shop \u2014 you are here":"Your ad \u2014 you are here";
+    return kind==="shop"?"Your shop":"Your ad"}
+  if(!state.located)return "";
+  if(!ex)return "exact location not pinned yet";
+  return fmtDist(distKm(state.lat,state.lng,ex.lat,ex.lng))}
+function adDist(ad){
+  var ex=exactLatLng(ad);
+  return distKm(state.lat,state.lng,ex?ex.lat:ad.lat,ex?ex.lng:ad.lng)}
 function approxAreaText(o){
   var city=(o&&o.city)||state.city||"Karachi";
   var area=o&&o.area&&o.area!==city?o.area+", "+city:city;
@@ -334,13 +372,14 @@ function ensureProfile(uid,fallback){
   if(!uid||!fbDb||state.sellerProfiles[uid])return;
   fallback=fallback||{};
   state.sellerProfiles[uid]={loading:true,ratingSum:fallback.ratingSum||0,ratingCount:fallback.ratingCount||0,
-    photoURL:fallback.photoURL||"",name:fallback.name||"",status:fallback.status||""};
+    photoURL:fallback.photoURL||"",name:fallback.name||"",status:fallback.status||"",pin:fallback.pin||null};
   fbDb.collection("profiles").doc(uid).get().then(function(doc){
     if(doc.exists){var d=doc.data()||{};
       state.sellerProfiles[uid]={ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
-        photoURL:d.photoURL||fallback.photoURL||"",name:d.name||fallback.name||"",status:d.status||""};
+        photoURL:d.photoURL||fallback.photoURL||"",name:d.name||fallback.name||"",status:d.status||"",
+        pin:realPin(d.pin,d.city)};
     }else state.sellerProfiles[uid]={ratingSum:fallback.ratingSum||0,ratingCount:fallback.ratingCount||0,
-      photoURL:fallback.photoURL||"",name:fallback.name||"",status:""};
+      photoURL:fallback.photoURL||"",name:fallback.name||"",status:"",pin:fallback.pin||null};
     scheduleRenderAds();renderShops();
     if(currentRoute().name==="ad"){
       var shown=ADS.filter(function(a){return String(a.id)===String(currentRoute().param)})[0];
@@ -386,7 +425,8 @@ function listenFeaturedAds(){
 function listenRealShops(){
   fbDb.collection("shops").orderBy("createdAt","desc").limit(30).onSnapshot(function(snap){
     REAL_SHOPS=[];snap.forEach(function(doc){REAL_SHOPS.push(mapRealShop(doc))});
-    syncShops();renderShops();
+    syncShops();renderShops();scheduleRenderAds();
+    if(currentRoute().name==="ad")maybeShowRoutedAd();
   },function(err){setFbStatus(fbErrorMessage(err,"firestore"),"err")});
 }
 var fbPersistenceReady=null,fbPersistenceDone=false;
@@ -783,7 +823,7 @@ function hideTitleSuggest(){var b=$("sTitleSuggest");if(b)b.classList.add("hidde
 function renderAds(){
   var list=filteredAds();
   $("adsTitle").textContent=state.q?('Results for "'+state.q+'"'):(state.cat==="all"?"Ads near you":catById(state.cat).name+" near you");
-  $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?"nearest first, with distance":state.sort==="low"?"lowest price first":state.sort==="trust"?"highest Trust Score first":"newest first"):"The nearest seller is always on top.";
+  $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?(state.located?"nearest first, with distance":"nearest first \u2014 turn location on for distance"):state.sort==="low"?"lowest price first":state.sort==="trust"?"highest Trust Score first":"newest first"):"The nearest seller is always on top.";
   if(list.some(function(a){return typeof a.adminRank==="number"&&!a.sold}))
     $("adsSub").textContent="Featured first · "+$("adsSub").textContent;
   var bar=$("activeSearch");
@@ -815,11 +855,11 @@ function renderAds(){
     +(ad.videoURL?(ad.videoSource==="live"
         ?'<span class="badge live-video-tag"><i></i>LIVE VIDEO'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'
         :'<span class="badge video-tag">▶ Video'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'):"")
-    +(locIsApprox(ad)?"":'<span class="badge dist-tag">'+fmtDist(adDist(ad))+'</span>')
+    +(distLabelFor(ad,"ad")?'<span class="badge dist-tag">'+esc(distLabelFor(ad,"ad"))+'</span>':"")
     +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button></div>'
     +'<div class="bd"><div class="price">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div>'
     +'<h3>'+esc(ad.title)+'</h3>'
-    +'<div class="meta">'+pinSvg()+' '+esc(locLabel(ad))+(locIsApprox(ad)?' · <span class="dist">exact location not pinned yet</span>':' · <span class="dist">'+fmtDist(adDist(ad))+'</span>')+'</div>'
+    +'<div class="meta">'+pinSvg()+' '+esc(locLabel(ad))+(distLabelFor(ad,"ad")?' \u00b7 <span class="dist">'+esc(distLabelFor(ad,"ad"))+'</span>':' \u00b7 <span class="dist">Use my location for distance</span>')+'</div>'
     +'<div class="meta">'+esc(ad.cond)+' · '+(ad.hrs<24?ad.hrs+"h ago":Math.round(ad.hrs/24)+"d ago")+'</div>'
     +dealBadgesHTML(ad)
     +sellerRowHTML(ad)
@@ -1202,21 +1242,24 @@ function renderShops(){
   SHOPS.forEach(function(sh){ensureProfile(sh.uid,{name:sh.name,photoURL:sh.photoURL||""})});
   var visibleShops=SHOPS.filter(function(sh){return isAdmin()||!sellerBlocked(sh.uid)});
   if(!visibleShops.length){$("shopsGrid").innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span><b>No shops yet — open the first one</b>Shop accounts are completely free — shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your free shop</button></div>';return}
-  var shops=visibleShops.slice().sort(function(a,b){return distKm(state.lat,state.lng,a.lat,a.lng)-distKm(state.lat,state.lng,b.lat,b.lng)});
+  var shops=visibleShops.slice().sort(function(a,b){
+    var ea=exactLatLng(a),eb=exactLatLng(b);
+    return distKm(state.lat,state.lng,ea?ea.lat:a.lat,ea?ea.lng:a.lng)
+          -distKm(state.lat,state.lng,eb?eb.lat:b.lat,eb?eb.lng:b.lng)});
   $("shopsGrid").innerHTML=shops.map(function(s){
-    var d=distKm(state.lat,state.lng,s.lat,s.lng);
+    var sEx=exactLatLng(s),sLabel=distLabelFor(s,"shop");
     var shopAdsCount=REAL_ADS.filter(function(a){return a.sellerUid===s.uid}).length;
     return '<article class="shop"><div class="ph"><img src="'+esc(s.img)+'" alt="'+esc(s.name)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}"><span class="badge">VERIFIED SHOP</span></div>'
     +'<div class="bd"><h3>'+esc(s.name)+' '+verifiedBadge(17)+' <span class="free-tag">FREE SHOP</span></h3>'
     +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+' live ads · '+(s.ratingCount>0?'Trust Score <b style="color:var(--good)">'+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b> ('+s.ratingCount+' ratings)':'<b class="new-seller">New shop</b> — no ratings yet')+'</div>'
     +(locIsApprox(s)
       ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(approxAreaText(s))+'</span></span></div>'
-      :'<a class="row" style="text-decoration:none" href="'+mapsLink(s.lat,s.lng)+'" target="_blank" rel="noopener">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+fmtDist(d)+'</span> · Tap to open in Google Maps</span></a>')
+      :'<a class="row" style="text-decoration:none" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(sLabel||"Use my location to see distance")+'</span> \u00b7 Tap to open in Google Maps</span></a>')
     +'<div class="row"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>'+esc(s.timing)+'</span></div>'
     +'<div class="acts"><button class="btn primary" onclick="shopAds('+jsArg(s.name)+')">View shop ads</button>'
     +(locIsApprox(s)
       ?'<button class="btn ghost-violet" onclick="copyDeliveryText('+jsArg(approxAreaText(s))+',\'Shop area copied \u2014 exact location is not pinned yet\')">Copy area</button>'
-      :'<a class="btn ghost-violet" href="'+mapsLink(s.lat,s.lng)+'" target="_blank" rel="noopener">Directions</a>')+'</div>'
+      :'<a class="btn ghost-violet" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">Directions</a>')+'</div>'
     +'</div></article>';
   }).join("");
 }
@@ -1449,7 +1492,9 @@ function useMyLocation(){
     $("nearSub").textContent="Location is on — nearest ads and shops first, including in search.";
     state.sort="near";
     var chips=document.querySelectorAll(".chip[data-sort]");for(var i=0;i<chips.length;i++)chips[i].classList.toggle("active",chips[i].getAttribute("data-sort")==="near");
-    renderAds();renderShops();toast("Location on — nearest deals first");
+    renderAds();renderShops();
+    if(currentRoute().name==="ad")showAd(currentRoute().param,true);
+    toast("Location on \u2014 nearest deals first");
   },function(){toast("Location permission denied — showing "+state.city+" instead")},9000);
 }
 
@@ -1693,6 +1738,7 @@ function closeOv(id){
 }
 document.addEventListener("keydown",function(e){
   if(e.key!=="Escape")return;
+  if($("imgViewer")&&$("imgViewer").classList.contains("open")){closeImgViewer();return}
   hideSuggest();
   if($("deleteConfirm").classList.contains("open")){closeDeleteConfirm();return}
   if($("reportConfirm").classList.contains("open")){closeReportConfirm();return}
@@ -1723,6 +1769,34 @@ $("adminActionConfirm").addEventListener("click",function(e){
 
 /* ================= ad detail ================= */
 function openAd(id){navigate("#/ad/"+encodeURIComponent(id))}
+/* Full-screen picture: poori picture, kuch kata nahi. Back button,
+   bahar tap, X ya Escape — sab se band ho kar wapas ad par. */
+var imgViewerPushed=false;
+function openImgViewer(adId){
+  var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];
+  if(!ad)return;
+  var v=$("imgViewer");if(!v)return;
+  $("imgViewerImg").src=ad.img;
+  $("imgViewerImg").alt=ad.title||"Ad picture";
+  $("imgViewerCap").textContent=ad.title||"";
+  v.classList.add("open");document.body.classList.add("img-viewer-open");
+  try{history.pushState({tsImgViewer:1},"");imgViewerPushed=true}catch(e){imgViewerPushed=false}
+  var c=$("imgViewerClose");if(c)c.focus({preventScroll:true});
+}
+function hideImgViewer(){
+  var v=$("imgViewer");if(v)v.classList.remove("open");
+  document.body.classList.remove("img-viewer-open");
+  var im=$("imgViewerImg");if(im)im.removeAttribute("src");
+}
+function closeImgViewer(){
+  if(imgViewerPushed){imgViewerPushed=false;history.back();return}
+  hideImgViewer();
+}
+window.addEventListener("popstate",function(){
+  if($("imgViewer")&&$("imgViewer").classList.contains("open")){
+    imgViewerPushed=false;hideImgViewer();
+  }
+});
 function maybeShowRoutedAd(){var r=currentRoute();if(r.name==="ad")showAd(r.param)}
 function showAd(id,force){
   if(!force&&state.shownAdId===String(id)&&$("ovDetail").classList.contains("open"))return;
@@ -1743,8 +1817,11 @@ function showAd(id,force){
   maybeBackfillThumb(ad);prepareShareCard(ad);
   $("detailBody").innerHTML=
    (ad.sold?'<div class="sold-banner">SOLD — this item has been sold. Please do not message the seller for it.</div>':"")
-   +'<div class="detail-img"><img src="'+esc(ad.img)+'" alt="'+esc(ad.title)+'" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+   +'<div class="detail-img" role="button" tabindex="0" aria-label="View full picture" title="Tap to view full picture" onclick="openImgViewer('+jsArg(ad.id)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openImgViewer('+jsArg(ad.id)+')}">'
+   +'<img class="detail-img-bg" src="'+esc(ad.img)+'" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">'
+   +'<img class="detail-img-main" src="'+esc(ad.img)+'" alt="'+esc(ad.title)+'" fetchpriority="high" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\';var b=this.parentNode.querySelector(\'.detail-img-bg\');if(b)b.src=\'img/property.svg\'}">'
    +photoTagHTML(ad)
+   +'<span class="detail-img-hint">Tap to view full picture</span>'
    +'</div>'
    +(ad.videoURL?'<div class="detail-video"><h3>'+(ad.videoSource==="live"?"● Seller LIVE video — the real item":"Item video")+'</h3>'
      +(mediaPlayable(ad.videoURL)
@@ -1755,7 +1832,7 @@ function showAd(id,force){
    +'<div class="price" style="font-size:27px">'+rs(ad.price)
    +(ad.prevPrice&&ad.price<ad.prevPrice?' <small style="color:var(--good);font-size:14px">↓ Price dropped — was '+rs(ad.prevPrice)+'</small>'
      :deal? ' <small style="color:var(--good);font-size:14px">'+deal+'% below market ('+rs(ad.market)+')</small>':"")+'</div>'
-   +'<div class="meta" style="margin:7px 0 4px;font-size:14px">'+pinSvg()+' '+esc(locLabel(ad))+(locIsApprox(ad)?' · <span class="dist">exact location not pinned yet</span>':' · <span class="dist">'+fmtDist(adDist(ad))+'</span>')+' · Posted '+(ad.hrs<24?ad.hrs+" hours ago":Math.round(ad.hrs/24)+" days ago")+'</div>'
+   +'<div class="meta" style="margin:7px 0 4px;font-size:14px">'+pinSvg()+' '+esc(locLabel(ad))+(distLabelFor(ad,"ad")?' \u00b7 <span class="dist">'+esc(distLabelFor(ad,"ad"))+'</span>':' \u00b7 <span class="dist">Use my location to see distance</span>')+' \u00b7 Posted '+(ad.hrs<24?ad.hrs+" hours ago":Math.round(ad.hrs/24)+" days ago")+'</div>'
    +'<div class="kv"><span>Condition</span><b>'+esc(ad.cond)+'</b></div>'
    +'<div class="kv"><span>Category</span><b>'+esc(catById(ad.cat).name)+'</b></div>'
    +'<div class="kv"><span>Deal options</span><b>'+esc(dealLabels(ad).join(' · '))+'</b></div>'
@@ -3146,6 +3223,21 @@ function renderLogin(){
    +'</form>';
 }
 var shopPinBusy=false;
+async function updateOwnAdsPin(pin){
+  if(!state.user||!fbDb||!pin)return 0;
+  var uid=state.user.uid;
+  [REAL_ADS,FEATURED_ADS,ADS].forEach(function(list){
+    (list||[]).forEach(function(a){if(a.sellerUid===uid){
+      a.lat=pin.lat;a.lng=pin.lng;a.locApprox=false;a.pinSet=true}})});
+  var snap=await fbDb.collection("ads").where("sellerUid","==",uid).get();
+  if(!snap.size)return 0;
+  var batch=fbDb.batch(),n=0;
+  snap.forEach(function(doc){batch.update(doc.ref,{lat:pin.lat,lng:pin.lng,
+    pinSet:true,locApprox:false,
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()});n++});
+  await batch.commit();
+  return n;
+}
 function pinShopLocation(btn){
   if(shopPinBusy)return;
   if(!navigator.geolocation){toast("Location not available on this device");return}
@@ -3163,8 +3255,13 @@ function pinShopLocation(btn){
        mein save karo. Signup form mein account bante hi save hoga. */
     if(state.user&&state.user.uid&&state.user.type==="shop"&&!state.user.profileMissing){
       try{await ensureFirebase();await saveProfileToFirebase(state.user);saved=true;
-        renderShops();if(currentRoute().name==="profile")renderProfile();
+        /* Purani apni ads par bhi naya shop pin lagao, taake wo centre/
+           approx na rahein. Rules mana kare to bhi read-time shop-pin
+           join display theek rakhta hai — pin save fail nahi hota. */
+        try{await updateOwnAdsPin(pin)}catch(ignore){}
+        renderAds();renderShops();if(currentRoute().name==="profile")renderProfile();
         if(currentRoute().name==="sell")renderSellPinBox();
+        if(currentRoute().name==="ad")showAd(currentRoute().param,true);
       }catch(err){saveErr=err}
     }
     shopPinBusy=false;
@@ -3456,7 +3553,7 @@ function listenMyProfile(uid){
       if((u[k]||"")!==v){u[k]=v;changed=true;statusChanged=true}});
     if(!changed)return;
     u.profileSaved=true;u.profileMissing=false;
-    state.sellerProfiles[uid]={ratingSum:u.ratingSum||0,ratingCount:u.ratingCount||0,photoURL:u.photoURL||"",name:u.name||"",status:u.status||""};
+    state.sellerProfiles[uid]={ratingSum:u.ratingSum||0,ratingCount:u.ratingCount||0,photoURL:u.photoURL||"",name:u.name||"",status:u.status||"",pin:realPin(u.pin,u.city)};
     $("sellerBtn").textContent=((u.name||"Account").split(" ")[0]+" \u2713");
     cacheUserProfile(u);
     renderHeaderAvatar();renderAds();renderShops();
@@ -3493,7 +3590,7 @@ function applyUser(profile){
   state.user=profile;
   if(profile&&profile.uid){
     state.sellerProfiles[profile.uid]={ratingSum:profile.ratingSum||0,ratingCount:profile.ratingCount||0,
-      photoURL:profile.photoURL||"",name:profile.name||"",status:profile.status||""};
+      photoURL:profile.photoURL||"",name:profile.name||"",status:profile.status||"",pin:realPin(profile.pin,profile.city)};
     listenMyProfile(profile.uid);
   }else if(state.unsubProfile){state.unsubProfile();state.unsubProfile=null}
   if(profile&&profile.type)state.loginType=profile.type;
@@ -4080,7 +4177,7 @@ async function saveProfilePhotoFile(f){
     var url=await makeProfilePhotoDataURL(f);
     /* Foran dikhao: header corner, bottom nav, profile aur ads — save se pehle hi */
     state.user.photoURL=url;state.user.photoError="";
-    state.sellerProfiles[state.user.uid]={ratingSum:state.user.ratingSum||0,ratingCount:state.user.ratingCount||0,photoURL:url,name:state.user.name||""};
+    state.sellerProfiles[state.user.uid]={ratingSum:state.user.ratingSum||0,ratingCount:state.user.ratingCount||0,photoURL:url,name:state.user.name||"",pin:realPin(state.user.pin,state.user.city)};
     renderHeaderAvatar();renderAds();
     if(currentRoute().name==="profile")renderProfile();
     await withTimeout(ensureFirebase(),"sdk");
