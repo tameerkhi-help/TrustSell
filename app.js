@@ -106,10 +106,10 @@ function rs(n){return "Rs "+Number(n).toLocaleString("en-IN")}
 function trustFromRatings(sum,count){count=Number(count)||0;sum=Number(sum)||0;
   return count>0?Math.round((sum/count)/5*100):0}
 function sellerTrust(ad){var pr=state.sellerProfiles[ad.sellerUid];
-  if(pr)return{sum:pr.ratingSum,count:pr.ratingCount,score:trustFromRatings(pr.ratingSum,pr.ratingCount),photoURL:pr.photoURL||ad.sellerPhotoURL||"",name:pr.name||ad.seller,tick:hasVerifiedTick(pr)};
+  if(pr)return{sum:pr.ratingSum,count:pr.ratingCount,score:trustFromRatings(pr.ratingSum,pr.ratingCount),photoURL:pr.photoURL||ad.sellerPhotoURL||"",name:pr.name||ad.seller,tick:hasVerifiedTick(pr),memberMs:pr.memberMs||0};
   if(state.user&&ad.sellerUid===state.user.uid)
-    return{sum:state.user.ratingSum||0,count:state.user.ratingCount||0,score:trustFromRatings(state.user.ratingSum,state.user.ratingCount),photoURL:state.user.photoURL||ad.sellerPhotoURL||"",name:state.user.name||ad.seller,tick:hasVerifiedTick(state.user)};
-  return{sum:ad.ratingSum||0,count:ad.ratingCount||0,score:trustFromRatings(ad.ratingSum,ad.ratingCount),photoURL:ad.sellerPhotoURL||"",name:ad.seller,tick:ad.sellerVerifiedTick===true}}
+    return{sum:state.user.ratingSum||0,count:state.user.ratingCount||0,score:trustFromRatings(state.user.ratingSum,state.user.ratingCount),photoURL:state.user.photoURL||ad.sellerPhotoURL||"",name:state.user.name||ad.seller,tick:hasVerifiedTick(state.user),memberMs:state.user.createdMs||0};
+  return{sum:ad.ratingSum||0,count:ad.ratingCount||0,score:trustFromRatings(ad.ratingSum,ad.ratingCount),photoURL:ad.sellerPhotoURL||"",name:ad.seller,tick:ad.sellerVerifiedTick===true,memberMs:0}}
 /* ================= account status: suspend / lock / delete =================
    Admin profiles/{uid} par status likhta hai: "suspended" | "locked" |
    "deleted" (+ statusReason). Suspended banda ad post aur chat nahi kar
@@ -378,7 +378,7 @@ function ensureProfile(uid,fallback){
     if(doc.exists){var d=doc.data()||{};
       state.sellerProfiles[uid]={ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
         photoURL:d.photoURL||fallback.photoURL||"",name:d.name||fallback.name||"",status:d.status||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",
-        pin:realPin(d.pin,d.city)};
+        pin:realPin(d.pin,d.city),memberMs:d.createdAt?tsMillis(d.createdAt):0};
     }else state.sellerProfiles[uid]={ratingSum:fallback.ratingSum||0,ratingCount:fallback.ratingCount||0,
       photoURL:fallback.photoURL||"",name:fallback.name||"",status:"",pin:fallback.pin||null};
     scheduleRenderAds();renderShops();
@@ -1966,6 +1966,146 @@ window.addEventListener("popstate",function(){
   }
 });
 function maybeShowRoutedAd(){var r=currentRoute();if(r.name==="ad")showAd(r.param)}
+
+/* ===== Ad detail professional layout (Ahmed 2026-12-18 01:18) =====
+   Desktop: big gallery + details/description left, sticky price+seller
+   card right. Mobile: picture, price/title, seller, details, related,
+   sticky Chat/Call bar above the round nav. Own identity, not a copy. */
+function dtWaLink(ad){
+  var d=String(ad.sellerMobile||"").replace(/\D/g,"");
+  if(d.indexOf("0")===0)d="92"+d.slice(1);
+  if(d.length<10)return "";
+  return "https://wa.me/"+d+"?text="+encodeURIComponent("Assalamualaikum, I saw your ad on Trust Sell: "+ad.title+" ("+rs(ad.price)+"). Is it still available?");
+}
+function dtPosted(ad){
+  if(ad.createdMs)return new Date(ad.createdMs).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+  return ad.hrs<24?ad.hrs+" hours ago":Math.round(ad.hrs/24)+" days ago";
+}
+function dtShowMedia(kind,btn){
+  var img=$("dtMainImg"),vid=$("dtMainVideo");
+  if(img)img.classList.toggle("hidden",kind!=="img");
+  if(vid){vid.classList.toggle("hidden",kind!=="video");
+    var v=vid.querySelector("video");
+    if(v){if(kind==="video"){try{v.play()}catch(e){}}else{try{v.pause()}catch(e){}}}}
+  var thumbs=document.querySelectorAll(".dt-thumb");
+  for(var i=0;i<thumbs.length;i++)thumbs[i].classList.toggle("on",thumbs[i]===btn);
+}
+function detailHTML(ad,st,deal){
+  var own=state.user&&ad.sellerUid===state.user.uid;
+  var delivery=normalizeDealOptions(ad.dealOptions).indexOf("delivery")>=0;
+  var wa=dtWaLink(ad);
+  var activeAds=ADS.filter(function(a){return a.sellerUid===ad.sellerUid&&!a.sold}).length;
+  var member=st.memberMs?new Date(st.memberMs).toLocaleDateString("en-GB",{month:"short",year:"numeric"}):"";
+  var related=ADS.filter(function(a){return String(a.id)!==String(ad.id)&&a.cat===ad.cat&&!sellerBlocked(a.sellerUid)})
+    .sort(function(a,b){return (a.sold?1:0)-(b.sold?1:0)||a.hrs-b.hrs}).slice(0,8);
+  var priceNote=ad.prevPrice&&ad.price<ad.prevPrice
+    ?'<span class="dt-drop">↓ Price dropped · was '+rs(ad.prevPrice)+'</span>'
+    :deal?'<span class="dt-drop">'+deal+'% below market ('+rs(ad.market)+')</span>':"";
+  var h="";
+  h+='<div class="dt-layout"><div class="dt-main">';
+  /* gallery */
+  h+='<section class="dt-gallery">'
+    +'<div class="dt-stage" id="dtMainImg" role="button" tabindex="0" aria-label="View full picture" title="Tap to view full picture" onclick="openImgViewer('+jsArg(ad.id)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openImgViewer('+jsArg(ad.id)+')}">'
+    +'<img src="'+esc(ad.img)+'" alt="'+esc(ad.title)+'" fetchpriority="high" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+    +(ad.sold?'<span class="dt-soldtag">SOLD</span>':"")
+    +'<span class="dt-hint">Tap to view full picture</span></div>';
+  if(ad.videoURL){
+    h+='<div class="dt-stage dt-video hidden" id="dtMainVideo">'
+      +(mediaPlayable(ad.videoURL)
+        ?'<video src="'+esc(ad.videoURL)+'" poster="'+esc(ad.img)+'" controls playsinline preload="metadata" onerror="mediaPlayError(this)"></video>'
+        :mediaFallbackHTML("video"))
+      +'<span class="dt-vidtag">'+(ad.videoSource==="live"?"● Seller LIVE video":"Item video")+'</span></div>';
+  }
+  h+='<div class="dt-thumbs">'
+    +'<button type="button" class="dt-thumb on" onclick="dtShowMedia(\'img\',this)" aria-label="Picture"><img src="'+esc(ad.thumb||ad.img)+'" alt=""></button>'
+    +(ad.videoURL?'<button type="button" class="dt-thumb dt-thumb-vid" onclick="dtShowMedia(\'video\',this)" aria-label="Video"><img src="'+esc(ad.thumb||ad.img)+'" alt=""><span>▶'+(ad.videoSource==="live"?" LIVE":" Video")+'</span></button>':"")
+    +'<span class="dt-thumbs-note">'+photoTagHTML(ad)+'</span></div></section>';
+  /* details */
+  h+='<section class="dt-card dt-details"><h3>Details</h3><div class="dt-table">'
+    +'<div><span>Category</span><b>'+esc(catById(ad.cat).name)+'</b></div>'
+    +'<div><span>Condition</span><b>'+esc(ad.cond||"Used")+'</b></div>'
+    +'<div><span>Location</span><b>'+esc(locLabel(ad))+'</b></div>'
+    +'<div><span>Deal options</span><b>'+esc(dealLabels(ad).join(" · "))+'</b></div>'
+    +'<div><span>Posted</span><b>'+esc(dtPosted(ad))+'</b></div>'
+    +'</div></section>';
+  /* description */
+  h+='<section class="dt-card dt-desc"><h3>Description</h3><p>'+esc(ad.desc||"No description added by the seller. Ask in chat for full details.")+'</p>'
+    +(delivery?'<p class="dt-delivery-note"><b>Delivery available.</b> Same city by Bykea rider, another city by TCS / Leopards. Payment stays between buyer, seller and rider/courier — Trust Sell only connects you.</p>':"")
+    +'</section>';
+  h+='<p class="dt-safety">Stay safe: inspect the item before paying and never send advance payment. Trust Sell never takes or holds money.</p>';
+  h+='</div><aside class="dt-side">';
+  /* price card */
+  h+='<section class="dt-card dt-pricecard">'
+    +'<div class="dt-price">'+rs(ad.price)+priceNote+'</div>'
+    +'<h1 class="dt-title">'+esc(ad.title)+'</h1>'
+    +'<div class="dt-loc">'+pinSvg()+'<span>'+esc(locLabel(ad))
+    +(distLabelFor(ad,"ad")?' · '+esc(distLabelFor(ad,"ad")):"")
+    +' · '+esc(dtPosted(ad))+'</span></div></section>';
+  /* seller card */
+  h+='<section class="dt-card dt-seller">'
+    +'<div class="dt-seller-head">'+avatarHTML(st.name,st.photoURL,"width:54px;height:54px;font-size:20px")
+    +'<span class="dt-seller-id"><b>'+esc(st.name)+(st.tick?' '+verifiedBadge(16):'')+'</b>'
+    +'<small>'+(st.tick?"Verified by Trust Sell":"Seller on Trust Sell")+'</small>'
+    +'<small>'+(member?"Member since "+esc(member)+" · ":"")+activeAds+(activeAds===1?" active ad":" active ads")+'</small></span></div>'
+    +(st.count>0
+      ?'<div class="dt-trust"><span>Trust Score</span><b>'+st.score+'/100</b></div>'
+       +'<div class="meter"><i style="width:'+st.score+'%"></i></div>'
+       +'<small class="dt-trust-note">'+st.count+(st.count===1?" buyer":" buyers")+' rated after a confirmed deal · average '+(st.sum/st.count).toFixed(1)+' stars</small>'
+      :'<div class="dt-trust"><span>Trust Score</span><b class="new-seller">New seller</b></div>'
+       +'<small class="dt-trust-note">No buyer rating yet. The score starts with the first confirmed-deal rating.</small>')
+    +ratingBoxHTML(ad);
+  if(own){
+    h+='<details class="dt-own"><summary>Manage your ad</summary><div class="dt-own-body">'
+      +'<button class="btn '+(ad.sold?'primary':'ghost-violet')+'" onclick="toggleSold('+jsArg(ad.id)+',this)">'+(ad.sold?"Mark as Available":"Mark as Sold")+'</button>'
+      +'<button class="btn ghost-violet" onclick="askPriceEdit('+jsArg(ad.id)+')">Change price</button>'
+      +'<button class="btn ghost-violet" onclick="askDealEdit('+jsArg(ad.id)+')">Deal options: '+esc(dealLabels(ad,true).join(" · "))+'</button>'
+      +(state.user.type==="shop"?shopPinButtonHTML(state.user,"profile"):"")
+      +'<button class="btn danger" onclick="askDeleteAd('+jsArg(ad.id)+')">Delete this ad</button>'
+      +'</div></details>';
+  }else if(ad.sold){
+    h+='<button class="btn dt-wide" disabled>Sold — no longer available</button>';
+  }else{
+    h+='<button class="btn primary dt-wide dt-chatbtn" onclick="openChat('+jsArg(ad.id)+')">Chat with seller</button>'
+      +'<div class="dt-btnrow">'
+      +'<button class="btn ghost-violet" onclick="showNumber(this,'+jsArg(ad.id)+')">Show phone number</button>'
+      +(wa?'<a class="btn dt-wa" target="_blank" rel="noopener" href="'+esc(wa)+'">WhatsApp</a>':"")
+      +'</div>'
+      +(ad.sellerMobile?'<small class="num-note">Number not verified yet — confirm in chat before any deal.</small>':"")
+      +(delivery?'<button class="btn delivery-btn dt-wide" onclick="openDeliveryChooser(\'ad\','+jsArg(ad.id)+')">Book Delivery</button>':"");
+  }
+  if(!own){
+    h+='<div class="dt-links">'
+      +'<button type="button" onclick="togglePriceAlert('+jsArg(ad.id)+',this)">'+(state.priceAlerts[String(ad.id)]?"✓ Price alert on":"Price-drop alert")+'</button>'
+      +'<button type="button" onclick="shareAd('+jsArg(ad.id)+')">Share</button>'
+      +'<button type="button" class="dt-report" onclick="askReportAd('+jsArg(ad.id)+')">Report ad</button></div>';
+  }else{
+    h+='<div class="dt-links"><button type="button" onclick="shareAd('+jsArg(ad.id)+')">Share</button></div>';
+  }
+  if(locIsApprox(ad)){
+    h+='<p class="dt-locnote">'+esc(approxAreaText(ad))+'. Ask the seller in chat for the exact location. '
+      +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(approxAreaText(ad))+',\'Seller area copied — exact location is not pinned yet\')">Copy area</button></p>';
+  }else{
+    h+='<p class="dt-locnote"><a target="_blank" rel="noopener" href="'+mapsLink(ad.lat,ad.lng)+'">Seller exact location on Google Maps</a> · '
+      +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(mapsLink(ad.lat,ad.lng))+',\'Location link copied — exact pin will open\')">Copy link</button></p>';
+  }
+  h+='<p class="dt-adid">Ad ID: '+esc(String(ad.id).slice(0,14))+'</p>';
+  h+='</aside></div>';
+  /* related */
+  if(related.length){
+    h+='<section class="dt-related"><div class="dt-related-head"><h3>Related ads</h3>'
+      +'<button type="button" onclick="setCat('+jsArg(ad.cat)+')">View all</button></div>'
+      +'<div class="dt-related-row">'+related.map(adCardHTML).join("")+'</div></section>';
+  }
+  /* mobile sticky bar */
+  if(!own&&!ad.sold){
+    h+='<div class="dt-stickybar">'
+      +(ad.sellerMobile?'<a class="btn ghost-violet" href="tel:'+esc(String(ad.sellerMobile).replace(/[^0-9+]/g,""))+'">Call</a>':"")
+      +'<button class="btn primary" onclick="openChat('+jsArg(ad.id)+')">Chat with seller</button>'
+      +(wa?'<a class="btn dt-wa" target="_blank" rel="noopener" href="'+esc(wa)+'">WhatsApp</a>':"")
+      +'</div>';
+  }
+  return h;
+}
 function showAd(id,force){
   if(!force&&state.shownAdId===String(id)&&$("ovDetail").classList.contains("open"))return;
   var ad=ADS.filter(function(a){return String(a.id)===String(id)})[0];
@@ -1983,72 +2123,7 @@ function showAd(id,force){
   $("dTitle").textContent=ad.title;
   var deal=ad.market&&ad.price<ad.market?Math.round((1-ad.price/ad.market)*100):0;
   maybeBackfillThumb(ad);prepareShareCard(ad);
-  $("detailBody").innerHTML=
-   (ad.sold?'<div class="sold-banner">SOLD — this item has been sold. Please do not message the seller for it.</div>':"")
-   +'<div class="detail-img" role="button" tabindex="0" aria-label="View full picture" title="Tap to view full picture" onclick="openImgViewer('+jsArg(ad.id)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openImgViewer('+jsArg(ad.id)+')}">'
-   +'<img class="detail-img-main" src="'+esc(ad.img)+'" alt="'+esc(ad.title)+'" fetchpriority="high" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
-   +'<span class="detail-img-hint">Tap to view full picture</span>'
-   +'</div>'
-   +(ad.videoURL?'<div class="detail-video"><h3>'+(ad.videoSource==="live"?"● Seller LIVE video — the real item":"Item video")+'</h3>'
-     +(mediaPlayable(ad.videoURL)
-       ?'<video src="'+esc(ad.videoURL)+'" poster="'+esc(ad.img)+'" controls playsinline preload="metadata" onerror="mediaPlayError(this)"></video>'
-       :mediaFallbackHTML("video"))
-     +'</div>':"")
-   +'<div class="detail-grid"><div>'
-   +'<div class="price-row detail-price-row"><div class="price" style="font-size:27px">'+rs(ad.price)
-   +(ad.prevPrice&&ad.price<ad.prevPrice?' <small style="color:var(--good);font-size:14px">↓ Price dropped — was '+rs(ad.prevPrice)+'</small>'
-     :deal? ' <small style="color:var(--good);font-size:14px">'+deal+'% below market ('+rs(ad.market)+')</small>':"")+'</div>'+photoTagHTML(ad)+'</div>'
-   +'<div class="meta" style="margin:7px 0 4px;font-size:14px">'+pinSvg()+' '+esc(locLabel(ad))+(distLabelFor(ad,"ad")?' \u00b7 <span class="dist">'+esc(distLabelFor(ad,"ad"))+'</span>':' \u00b7 <span class="dist">Tap Near me for distance</span>')+' \u00b7 Posted '+(ad.hrs<24?ad.hrs+" hours ago":Math.round(ad.hrs/24)+" days ago")+'</div>'
-   +'<div class="kv"><span>Condition</span><b>'+esc(ad.cond)+'</b></div>'
-   +'<div class="kv"><span>Category</span><b>'+esc(catById(ad.cat).name)+'</b></div>'
-   +'<div class="kv"><span>Deal options</span><b>'+esc(dealLabels(ad).join(' · '))+'</b></div>'
-   +(normalizeDealOptions(ad.dealOptions).indexOf("delivery")>=0
-     ?'<div class="deal-note"><b>Delivery available.</b> Chat with the seller, share your location, then tap Book Delivery: Bykea rider in the same city, or TCS / Leopards courier for another city. Delivery and payment are between the buyer, seller and Bykea/courier only. Trust Sell only connects you \u2014 it does not take, hold or guarantee any payment and is not responsible for delivery.</div>':"")
-   +'<h3 style="margin:19px 0 7px">Description</h3><p style="color:var(--muted);line-height:1.7;margin:0">'+esc(ad.desc)+'</p>'
-   +'<div class="notice"><b>Stay safe:</b> inspect the item fully before paying, and never send advance payment. Trust Sell never takes or holds money.</div>'
-   +'</div>'
-   +'<aside class="seller-box"><div style="display:flex;gap:11px;align-items:center">'+avatarHTML(st.name,st.photoURL,"width:52px;height:52px;font-size:20px")
-   +'<span><b style="display:flex;gap:5px;align-items:center">'+esc(st.name)+(st.tick?' '+verifiedBadge(16):'')+'</b><small style="color:var(--muted)">'+(st.tick?"Verified by Trust Sell · ":"")+"Seller account · Trust Score from buyer ratings"+'</small></span></div>'
-   +(st.count>0
-      ?'<div style="margin-top:15px;font-size:13px;font-weight:800">Trust Score · <span style="color:var(--good)">'+st.score+'/100</span></div>'
-       +'<div class="meter"><i style="width:'+st.score+'%"></i></div>'
-       +'<small style="color:var(--muted)">'+st.count+(st.count===1?' buyer':' buyers')+' rated after a deal · average '+(st.sum/st.count).toFixed(1)+' stars</small>'
-      :'<div style="margin-top:15px;font-size:13px;font-weight:800">Trust Score · <span class="new-seller">New seller</span></div>'
-       +'<small style="color:var(--muted)">No buyer has rated this seller yet. The score starts with the first buyer rating.</small>')
-   +ratingBoxHTML(ad)
-   +(state.user&&ad.sellerUid===state.user.uid
-     ?'<button class="btn" style="width:100%;margin-top:16px" disabled>This is your own ad</button>'
-      +'<button class="btn '+(ad.sold?'primary':'ghost-violet')+'" style="width:100%;margin-top:9px" onclick="toggleSold('+jsArg(ad.id)+',this)">'+(ad.sold?"Mark as Available":"Mark as Sold")+'</button>'
-      +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="askPriceEdit('+jsArg(ad.id)+')">Change price — buyers get notified on a drop</button>'
-      +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="askDealEdit('+jsArg(ad.id)+')">Deal options: '+esc(dealLabels(ad,true).join(' · '))+'</button>'
-      +'<button class="btn danger" style="width:100%;margin-top:9px" onclick="askDeleteAd('+jsArg(ad.id)+')">'
-      +'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/><path d="M10 11v6M14 11v6"/></svg>'
-      +'Delete this ad</button>'
-     :(ad.sold
-       ?'<button class="btn" style="width:100%;margin-top:16px" disabled>Sold — no longer available</button>'
-       :'<button class="btn primary" style="width:100%;margin-top:16px" onclick="openChat('+jsArg(ad.id)+')">Chat with seller</button>'
-        +(normalizeDealOptions(ad.dealOptions).indexOf("delivery")>=0
-          ?'<button class="btn delivery-btn" style="width:100%;margin-top:9px" onclick="openDeliveryChooser(\'ad\','+jsArg(ad.id)+')">Book Delivery — Bykea / TCS / Leopards</button>'
-           +'<small style="display:block;color:var(--muted);text-align:center;margin-top:7px;line-height:1.5">Same city: Bykea rider. Another city: TCS / Leopards website booking. Payment stays between buyer, seller and rider/courier.</small>'
-          :""))
-      +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="togglePriceAlert('+jsArg(ad.id)+',this)">'
-      +(state.priceAlerts[String(ad.id)]?"✓ Price alert on — turn off":"Set price-drop alert")
-      +'</button>'
-      +'<small style="display:block;color:var(--muted);text-align:center;margin-top:7px;line-height:1.5">'
-      +(state.priceAlerts[String(ad.id)]?"We will notify you here as soon as the price drops below "+rs(ad.price)+".":"If the seller lowers the price, we will notify you here — no need to check daily.")
-      +'</small>')
-   +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="shareAd('+jsArg(ad.id)+')">Share this ad</button>'
-   +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="showNumber(this,'+jsArg(ad.id)+')">Show phone number</button>'
-   +(ad.sellerMobile?'<small class="num-note">Number not verified yet — confirm in chat before any deal, and never send advance payment.</small>':"")
-   +(locIsApprox(ad)
-     ?'<div class="notice" style="margin-top:9px">'+esc(approxAreaText(ad))+'. Ask the seller in chat to share their exact location.</div>'
-      +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="copyDeliveryText('+jsArg(approxAreaText(ad))+',\'Seller area copied \u2014 exact location is not pinned yet\')">Copy seller area</button>'
-      +(state.user&&ad.sellerUid===state.user.uid&&state.user.type==="shop"?shopPinButtonHTML(state.user,"profile"):"")
-     :'<a class="btn" style="width:100%;margin-top:9px" target="_blank" rel="noopener" href="'+mapsLink(ad.lat,ad.lng)+'">Seller exact location on Google Maps</a>'
-      +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="copyDeliveryText('+jsArg(mapsLink(ad.lat,ad.lng))+',\'Location link copied \u2014 paste it anywhere, exact pin will open\')">Copy location link</button>')
-   +(!(state.user&&ad.sellerUid===state.user.uid)
-     ?'<button class="btn" style="width:100%;margin-top:9px;color:var(--warn)" onclick="askReportAd('+jsArg(ad.id)+')">Report this ad</button>' : "")
-   +'</aside></div>';
+  $("detailBody").innerHTML=(ad.sold?'<div class="sold-banner">SOLD — this item has been sold. Please do not message the seller for it.</div>':"")+detailHTML(ad,st,deal);
   loadMyRating(ad.sellerUid,ad.id);
 }
 function starsHTML(sellerUid,adId,current,disabled){
@@ -5949,7 +6024,7 @@ function setChatMode(listMode){
     if(typeof stopVoicePlayback==="function")stopVoicePlayback()}
   document.body.classList.toggle("chat-single",!listMode);
   document.body.classList.toggle("chat-listmode",listMode);
-  $("chatList").classList.toggle("hidden",!listMode);
+  if($("chatEmptyPane"))$("chatEmptyPane").classList.toggle("hidden",!listMode);
   if($("chatHead"))$("chatHead").classList.toggle("hidden",listMode);
   if($("chatSafety"))$("chatSafety").classList.toggle("hidden",listMode);
   if($("chatRating"))$("chatRating").classList.toggle("hidden",listMode);
@@ -5971,7 +6046,7 @@ function showChatsScreen(){
   state.currentChat=null;state.pendingMsgs=[];
   $("chatTitle").textContent="My Chats";
   $("chatRating").innerHTML="";if($("chatHead"))$("chatHead").innerHTML="";
-  setChatMode(true);renderChatList();showScreen("ovChat");setActiveNav("chats");
+  state.chatId="";setChatMode(true);renderChatList();showScreen("ovChat");setActiveNav("chats");
 }
 function showChatRoute(chatId){
   if(!state.user&&!state.authResolved){showAuthLoading("Chat","chats");return}
@@ -6011,9 +6086,14 @@ function setChatListHTML(html){
   if(html===_chatListHTML)return;
   _chatListHTML=html;$("chatList").innerHTML=html;
 }
+function filterChats(q){state.chatSearch=String(q||"").trim().toLowerCase();_chatListHTML=null;renderChatList()}
 function renderChatList(){
   if(!state.user){setChatListHTML("");return}
   var mine=myChats();
+  if(state.chatSearch){var q=state.chatSearch;
+    mine=mine.filter(function(c){var o=otherParticipant(c);
+      return (o.name+" "+(c.adTitle||"")+" "+(c.lastMessage||"")).toLowerCase().indexOf(q)>=0});
+    if(!mine.length){setChatListHTML('<div class="empty"><b>No chat found</b>Try another name or ad title.</div>');return}}
   var notifBanner=statusBannerHTML()+'<p class="chat-list-note">Only your own chats are shown here.</p>';
   if(notifSupported()&&Notification.permission==="default")
     notifBanner+='<div class="vcall-incoming" style="background:var(--soft);border-color:var(--line)"><span><b>Want new message alerts?</b><small>Turn on notifications — alerts arrive even when the website is in a background tab. Not when it is fully closed.</small></span><span class="acts"><button class="btn primary" style="min-height:42px" onclick="enableNotifications(this)">Turn on notifications</button></span></div>';
@@ -6408,6 +6488,7 @@ function openChatDoc(chat,ad){
   renderChatHead(chat,state.chatAd,other);
   renderChatTools(chat);
   $("chatBox").innerHTML='<div class="chat-empty"><b>Loading messages…</b>One moment.</div>';
+  renderChatList();
   showScreen("ovChat");setActiveNav("chats");
   renderChatRating(chat);
   loadMyRating(chat.sellerUid,chat.adId);

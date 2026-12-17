@@ -1615,3 +1615,145 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
   .loc-mini,.sort-btn{min-height:36px;padding:6px 11px;font-size:12.5px}
   .sort-menu{min-width:200px}
 }
+
+/* ===== Ad detail professional layout (Ahmed 2026-12-18 01:18) =====
+   OLX se behtar, copy nahi: purple VIP pehchan, bara gallery left,
+   sticky price+seller card right, saaf details table, related ads.
+   Mobile: picture, price/title, seller, details, sticky Chat/Call bar. */
+#ovDetail .sheet{width:min(1180px,100%);padding-top:14px}
+#ovDetail .sheet-head{margin-bottom:12px}
+#ovDetail .sheet-head h2{font-size:17px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.dt-main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.dt-side{display:flex;flex-direction:column;gap:16px;position:sticky;top:14px;min-width:0}
+.dt-gallery{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 14px 34px rgba(76,29,149,.10)}
+.dt-stage{position:relative;border-radius:13px;overflow:hidden;background:#fff;aspect-ratio:4/3;display:grid;place-items:center;cursor:zoom-in}
+.dt-stage.hidden{display:none}
+.dt-stage>img{width:100%;height:100%;object-fit:contain;background:#fff;display:block}
+.dt-stage.dt-video{cursor:default;background:#14101f}
+.dt-stage.dt-video video{width:100%;height:100%;object-fit:contain;display:block}
+.dt-hint{position:absolute;right:10px;bottom:10px;background:rgba(28,18,51,.78);color:#fff;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;pointer-events:none}
+.dt-soldtag{position:absolute;left:12px;top:12px;background:#dc2626;color:#fff;font-weight:900;font-size:13px;letter-spacing:.06em;padding:6px 12px;border-radius:8px}
+.dt-vidtag{position:absolute;left:12px;top:12px;background:rgba(220,38,38,.94);color:#fff;font-weight:800;font-size:11.5px;padding:6px 11px;border-radius:999px;pointer-events:none}
+.dt-thumbs{display:flex;gap:9px;align-items:center;margin-top:11px}
+.dt-thumb{width:76px;height:56px;flex:none;border:2px solid var(--line);border-radius:10px;overflow:hidden;padding:0;background:#fff;cursor:pointer;position:relative}
+.dt-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.dt-thumb.on{border-color:var(--violet);box-shadow:0 0 0 2px rgba(147,51,234,.25)}
+.dt-thumb-vid span{position:absolute;inset:auto 0 0 0;background:rgba(20,10,40,.78);color:#fff;font-size:10px;font-weight:800;padding:3px 0;text-align:center}
+.dt-thumbs-note{margin-left:auto}
+.dt-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 28px rgba(76,29,149,.07)}
+.dt-card h3{margin:0 0 12px;font-size:17px;letter-spacing:-.01em}
+.dt-table{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+.dt-table>div{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #f0ebfa;font-size:14px}
+.dt-table span{color:var(--muted)}
+.dt-table b{text-align:right}
+.dt-desc p{margin:0;color:var(--muted);line-height:1.7;white-space:pre-line}
+.dt-delivery-note{margin-top:13px!important;padding:11px 13px;background:#f5f0ff;border-radius:11px;font-size:13.5px}
+.dt-safety{margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;padding:0 4px}
+.dt-price{font-size:32px;font-weight:900;letter-spacing:-.03em;color:var(--violet);display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.dt-drop{font-size:12.5px;font-weight:800;color:var(--good);background:#e9f9f0;padding:4px 9px;border-radius:999px;letter-spacing:0}
+.dt-title{margin:7px 0 8px;font-size:20px;line-height:1.32;letter-spacing:-.01em}
+.dt-loc{display:flex;gap:6px;align-items:flex-start;color:var(--muted);font-size:13.5px;line-height:1.5}
+.dt-loc svg{flex:none;margin-top:2px}
+.dt-seller-head{display:flex;gap:12px;align-items:center}
+.dt-seller-id{display:flex;flex-direction:column;gap:1px;min-width:0}
+.dt-seller-id b{display:flex;gap:5px;align-items:center;font-size:16.5px}
+.dt-seller-id small{color:var(--muted);font-size:12.5px}
+.dt-trust{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13.5px;font-weight:800}
+.dt-trust b{color:var(--good)}
+.dt-seller .meter{width:100%;height:8px;margin:8px 0 5px}
+.dt-trust-note{color:var(--muted);font-size:12.5px;line-height:1.5;display:block}
+.dt-seller .rate-box{margin-top:14px}
+.dt-wide{width:100%;margin-top:14px;min-height:50px;font-size:15.5px}
+.dt-chatbtn{font-size:16px}
+.dt-btnrow{display:flex;gap:9px;margin-top:9px}
+.dt-btnrow .btn{flex:1;min-height:48px}
+.dt-wa{background:#1faa55!important;color:#fff!important;border-color:#1faa55!important;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800}
+.dt-wa:hover{filter:brightness(1.07)}
+.dt-seller .num-note{display:block;margin-top:8px}
+.dt-links{display:flex;gap:4px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #f0ebfa}
+.dt-links button{background:none;border:0;color:var(--violet);font-weight:800;font-size:13px;padding:7px 9px;border-radius:8px;cursor:pointer;min-height:36px}
+.dt-links button:hover{background:#f5f0ff}
+.dt-links .dt-report{color:var(--warn);margin-left:auto}
+.dt-locnote{margin:11px 0 0;font-size:13px;color:var(--muted);line-height:1.55}
+.dt-locnote a{color:var(--violet);font-weight:800}
+.dt-inline{background:none;border:0;color:var(--violet);font-weight:800;font-size:13px;padding:2px;cursor:pointer}
+.dt-adid{margin:10px 0 0;font-size:11.5px;color:#a79fc0;letter-spacing:.02em}
+.dt-own{margin-top:14px;border:1.5px solid var(--line);border-radius:13px;overflow:hidden}
+.dt-own summary{padding:13px 15px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.dt-own summary::-webkit-details-marker{display:none}
+.dt-own summary::after{content:"▾";color:var(--violet)}
+.dt-own[open] summary::after{content:"▴"}
+.dt-own-body{display:flex;flex-direction:column;gap:9px;padding:0 13px 13px}
+.dt-own-body .btn{width:100%;min-height:46px}
+.dt-related{margin-top:24px}
+.dt-related-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.dt-related-head h3{margin:0;font-size:19px;letter-spacing:-.01em}
+.dt-related-head button{background:#f5f0ff;border:0;color:var(--violet);font-weight:800;font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:38px}
+.dt-related-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(205px,235px);gap:14px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.dt-stickybar{display:none}
+@media(max-width:900px){
+  #ovDetail .sheet{padding:10px 12px calc(190px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .dt-layout{display:flex;flex-direction:column;gap:13px}
+  .dt-main,.dt-side{display:contents}
+  .dt-gallery{order:1;padding:8px;border-radius:15px}
+  .dt-pricecard{order:2}
+  .dt-seller{order:3}
+  .dt-details{order:4}
+  .dt-desc{order:5}
+  .dt-safety{order:6}
+  .dt-card{padding:15px;border-radius:15px}
+  .dt-price{font-size:26px}
+  .dt-title{font-size:18px}
+  .dt-table{grid-template-columns:1fr}
+  .dt-thumb{width:64px;height:48px}
+  .dt-related-row{grid-auto-columns:minmax(158px,172px);gap:10px}
+  .dt-stickybar{display:flex;gap:9px;position:fixed;left:10px;right:10px;z-index:85;
+    bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border:1px solid var(--line);
+    border-radius:16px;padding:9px;box-shadow:0 14px 36px rgba(46,16,101,.22)}
+  .dt-stickybar .btn{flex:1;min-height:50px;font-size:15px}
+  .dt-stickybar .btn.primary{flex:1.6}
+}
+
+/* ===== Desktop chats WhatsApp-Web style, better (Ahmed 2026-12-18 01:19) =====
+   Upar wala header/search desktop par gayab nahi hoga. Left chat list +
+   right conversation side by side, search chats, selected highlight,
+   empty right state logo ke saath. Mobile: list -> chat, back + home. */
+.chat-layout{display:flex;flex-direction:column;height:100%;min-height:0}
+.chat-left{display:flex;flex-direction:column;min-height:0;flex:1;background:var(--card)}
+.chat-right{display:flex;flex-direction:column;min-height:0;flex:1;min-width:0}
+.chat-left-head{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;
+  padding-top:calc(8px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);background:var(--card)}
+.chat-left-head h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;flex:1}
+.chat-home-btn{width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:var(--violet);
+  display:grid;place-items:center;cursor:pointer;flex:none}
+.chat-home-btn:hover{background:#e9e2ff}
+.chat-search{flex:none;display:flex;align-items:center;gap:8px;margin:10px 12px 4px;padding:0 13px;
+  min-height:44px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);color:var(--muted)}
+.chat-search input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:14.5px;color:var(--ink)}
+.chat-empty-pane{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;text-align:center;padding:30px;color:var(--muted)}
+.chat-empty-pane.hidden{display:none}
+.chat-empty-pane b{font-size:21px;color:var(--ink);letter-spacing:-.01em}
+.chat-empty-pane p{margin:0;max-width:420px;line-height:1.65;font-size:14.5px}
+#ovChat .chat-item.selected{background:#f1eaff;box-shadow:inset 3px 0 0 var(--violet)}
+#ovChat .chat-item.selected:hover{background:#e9e2ff}
+@media(max-width:900px){
+  body.chat-listmode .chat-right{display:none}
+  body.chat-single .chat-left{display:none}
+  body.chat-single .chat-right{display:flex}
+}
+@media(min-width:901px){
+  /* header/search hamesha dikhe: chat us ke neeche khulta hai */
+  body.chat-open header{display:block!important;z-index:95}
+  #ovChat.open{top:77px}
+  #ovChat .sheet.chat-sheet{width:min(1280px,100%);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  .chat-layout{flex-direction:row}
+  .chat-left{flex:0 0 380px;border-right:1px solid var(--line)}
+  .chat-left-head{padding-top:12px}
+  .chat-left-head .wa-back{display:none}
+  .chat-right .wa-back{display:none}
+  body.chat-listmode .chat-right .wa-top{display:none}
+  .chat-right{background:var(--bg)}
+}

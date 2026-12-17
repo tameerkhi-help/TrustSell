@@ -49,7 +49,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1802200000">
+<link rel="stylesheet" href="style.css?v=1802300000">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://tameerkhi-help.github.io/TrustSell/#organization","name":"Trust Sell","url":"https://tameerkhi-help.github.io/TrustSell/","logo":"https://tameerkhi-help.github.io/TrustSell/img/icon-512.svg","description":"Pakistan marketplace for buying and selling used and new items with live-photo ads and shop accounts.","areaServed":{"@type":"Country","name":"Pakistan"},"founder":{"@type":"Person","name":"Ahmed Raza"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://tameerkhi-help.github.io/TrustSell/#/contact","availableLanguage":["en","ur"]}},
@@ -391,6 +391,17 @@
 <!-- Chat -->
 <div class="overlay" id="ovChat" role="dialog" aria-modal="true">
   <div class="sheet chat-sheet">
+   <div class="chat-layout">
+    <aside class="chat-left">
+      <div class="chat-left-head">
+        <button class="x wa-back" onclick="closeOv('ovChat')" aria-label="Back">←</button>
+        <h2>My Chats</h2>
+        <button class="chat-home-btn" onclick="goHome()" aria-label="Home" title="Home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 11 8-7 8 7v9H4z"/></svg></button>
+      </div>
+      <div class="chat-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="chatSearch" type="search" placeholder="Search chats" autocomplete="off" oninput="filterChats(this.value)" aria-label="Search chats"></div>
+      <div class="chat-list" id="chatList"></div>
+    </aside>
+    <section class="chat-right">
     <div class="wa-top">
       <button class="x wa-back" onclick="closeOv('ovChat')" aria-label="Back">←</button>
       <h2 id="chatTitle">Chat</h2>
@@ -398,7 +409,11 @@
     </div>
     <div id="chatSafety"></div>
     <div id="chatRating"></div>
-    <div class="chat-list hidden" id="chatList"></div>
+    <div class="chat-empty-pane" id="chatEmptyPane">
+      <span class="chat-empty-logo big" aria-hidden="true"><svg width="54" height="54" viewBox="0 0 24 24" fill="none"><path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.4 7.5 10.5C16.3 19.4 19.5 15.8 19.5 11V5L12 2.5Z" fill="#7c3aed" opacity=".16"/><path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.4 7.5 10.5C16.3 19.4 19.5 15.8 19.5 11V5L12 2.5Z" stroke="#7c3aed" stroke-width="1.6" stroke-linejoin="round"/><path d="m8.6 11.8 2.4 2.4 4.4-4.7" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <b>Trust Sell Chats</b>
+      <p>Select a chat on the left. Buyer and seller talk here — with live video proof, voice notes and location sharing for delivery.</p>
+    </div>
     <div class="chat-box" id="chatBox"></div>
     <div class="chat-tools" id="chatTools"></div>
     <div id="proofPanel"></div>
@@ -409,6 +424,8 @@
       <button type="button" class="chat-mic-btn" id="chatMicBtn" onclick="toggleVoiceRecord()" aria-label="Record a voice message" title="Voice message"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
       <button class="chat-send-btn" type="submit" id="chatSendBtn" aria-label="Send message" title="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 16-8-5.5 16-3.2-6.3L4 12Z"/><path d="M11.3 13.7 20 4"/></svg></button>
     </form>
+    </section>
+   </div>
   </div>
 </div>
 
@@ -527,5 +544,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1802200000"></script></body>
+<script src="app.js?v=1802300000"></script></body>
 </html>
