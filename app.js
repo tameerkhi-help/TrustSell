@@ -206,7 +206,7 @@ function cacheUserProfile(profile){
       name:profile.name||"Seller",type:profile.type||"personal",city:profile.city||state.city,
       mobile:profile.mobile||"",addr:profile.addr||"",timing:profile.timing||"",pin:pin,
       photoURL:photo,ratingSum:Number(profile.ratingSum)||0,ratingCount:Number(profile.ratingCount)||0,
-      status:profile.status||"",statusReason:profile.statusReason||""}));
+      status:profile.status||"",statusReason:profile.statusReason||"",createdMs:Number(profile.createdMs)||0}));
   }catch(e){}}
 function readCachedUser(){
   try{var raw=localStorage.getItem(USER_CACHE_KEY);if(!raw)return null;
@@ -216,7 +216,7 @@ function readCachedUser(){
       pin:realPin(d.pin,d.city),photoURL:d.photoURL||"",photoError:"",
       ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
       profileSaved:true,profileMissing:false,profileError:"",
-      status:d.status||"",statusReason:d.statusReason||"",cachedUser:true};
+      status:d.status||"",statusReason:d.statusReason||"",createdMs:Number(d.createdMs)||0,cachedUser:true};
   }catch(e){return null}}
 function clearCachedUser(){try{localStorage.removeItem(USER_CACHE_KEY)}catch(e){}}
 function shopPinButtonHTML(u,context){
@@ -1477,6 +1477,37 @@ function syncRouteChrome(name){
    stack yaad rakhte hain: jis route par jana hai wo peeche pehle se hai to
    nayi entry banane ke bajaye history.go() se wahi wapas chale jate hain. */
 var navStack=[],navPos=-1,navSeq=0,navPending=false;
+/* ---- Scroll ka hisaab (Ahmed video 2026-12-18) ----
+   Pehle html par scroll-behavior:smooth tha, is liye har
+   window.scrollTo(0,0) purani jagah se dheere dheere chalta tha aur
+   ad detail beech se khulta tha (picture upar reh jati thi). Ab:
+   - Nayi screen hamesha foran top se (picture pehle), smooth nahi.
+   - Back dabane par wahi purani jagah wapas jahan se tap kiya tha.
+   - Bottom menu / button se nayi screen = top. Phone back = restore.
+   - Chat exception: messages neeche latest par (WhatsApp jaisa). */
+var scrollMem={},chatListScrollMem=0,lastAppliedHash=null;
+var navDirection="push",navIntent=null,lastScreenId=null,lastScrollGestureAt=0;
+try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(e){}
+function instantScrollTo(y){
+  try{window.scrollTo({top:y,left:0,behavior:"instant"})}catch(e){window.scrollTo(0,y)}
+}
+function hashRouteName(h){
+  var p=String(h||"").replace(/^#\/?/,"").split("/").filter(Boolean);
+  return String(p[0]||"home").toLowerCase();
+}
+function saveScrollFor(hash){
+  if(!hash)return;
+  var rn=hashRouteName(hash);
+  if(rn==="chat")return;
+  if(rn==="chats"){var cl=$("chatList");if(cl)chatListScrollMem=cl.scrollTop||0;return}
+  scrollMem[hash]=window.scrollY||document.documentElement.scrollTop||0;
+}
+window.addEventListener("scroll",function(){
+  if(lastAppliedHash&&navHash()===lastAppliedHash)saveScrollFor(lastAppliedHash);
+},{passive:true});
+["touchmove","wheel"].forEach(function(ev){
+  window.addEventListener(ev,function(){lastScrollGestureAt=Date.now()},{passive:true});
+});
 function navHash(){return location.hash||"#/"}
 function navStamp(route){
   try{history.replaceState({tsNav:navStack[navPos].seq},"",route||navHash())}catch(e){}
@@ -1486,12 +1517,16 @@ function navInit(){
 }
 function navOnHashChange(){
   navPending=false;
+  var oldPos=navPos;
   var st=null;try{st=history.state}catch(e){}
   if(st&&typeof st.tsNav==="number"){
     for(var i=0;i<navStack.length;i++){
-      if(navStack[i].seq===st.tsNav){navPos=i;navStack[i].hash=navHash();return}
+      if(navStack[i].seq===st.tsNav){
+        navDirection=i<oldPos?"back":i>oldPos?"forward":"same";
+        navPos=i;navStack[i].hash=navHash();return}
     }
   }
+  navDirection="push";
   /* Nayi entry (location.hash se bani): aage wali purani entries khatam */
   navStack=navStack.slice(0,navPos+1);
   navStack.push({seq:++navSeq,hash:navHash()});navPos++;
@@ -1505,7 +1540,8 @@ function navGo(delta){
 }
 /* route peeche stack mein hai to utne qadam peeche jao, warna current
    entry ko hi us route se badal do — nayi bekaar entry kabhi nahi banti. */
-function goBackTo(route){
+function goBackTo(route,intent){
+  navIntent=intent||"back";
   if(location.hash===route){applyRoute();return}
   for(var i=navPos-1;i>=0;i--){
     if(navStack[i].hash===route){navGo(i-navPos);return}
@@ -1518,6 +1554,7 @@ function replaceHash(route){
   catch(e){location.hash=route}
 }
 function navigate(route){
+  navIntent="ui";
   if(location.hash===route){applyRoute();return}
   /* Target pehle se peeche hai (maslan chat se "#/chats", kahin se "#/"):
      nayi entry mat banao, wapas usi entry par jao. Isi se phone ka back
@@ -1533,10 +1570,18 @@ function setActiveNav(name){
   for(var i=0;i<btns.length;i++)btns[i].classList.toggle("active",btns[i].getAttribute("data-nav")===name);
 }
 function showScreen(id){
+  var changed=id!==lastScreenId;lastScreenId=id;
   ["ovDetail","ovLogin","ovSell","ovChat","ovAdmin"].forEach(function(x){$(x).classList.toggle("open",x===id)});
   document.body.classList.toggle("screen-open",!!id);
   document.body.classList.toggle("chat-open",id==="ovChat");
-  if(id)window.scrollTo(0,0);
+  /* Nayi screen = foran top (picture pehle). Wahi screen dobara render
+     ho (snapshot update) to jagah mat hilao. Back par applyRoute is ke
+     baad purani jagah restore kar deta hai. */
+  if(id&&changed){
+    var ov=$(id);
+    if(ov){ov.scrollTop=0;var sh=ov.querySelector(".sheet");if(sh)sh.scrollTop=0}
+    if(id!=="ovChat")instantScrollTo(0);
+  }
   if(id==="ovChat")stabilizeChatLayout();
 }
 /* Chat khulte hi neeche wala hissa (tools + Type a message + gol menu)
@@ -1557,18 +1602,59 @@ window.addEventListener("resize",stabilizeChatLayout);
 window.addEventListener("orientationchange",stabilizeChatLayout);
 if(window.visualViewport)window.visualViewport.addEventListener("resize",stabilizeChatLayout);
 function goHome(){
-  if(currentRoute().name==="home"){showScreen(null);$("view-page").classList.add("hidden");$("view-home").classList.remove("hidden");setActiveNav("home");window.scrollTo({top:0,behavior:"smooth"});return}
-  goBackTo("#/");
+  if(currentRoute().name==="home"){showScreen(null);$("view-page").classList.add("hidden");$("view-home").classList.remove("hidden");setActiveNav("home");scrollMem[navHash()]=0;window.scrollTo({top:0,behavior:"smooth"});return}
+  goBackTo("#/","ui");
 }
 function goBack(){
+  navIntent="back";
   if(navPos>0)navGo(-1);
-  else goBackTo("#/");
+  else goBackTo("#/","back");
 }
 function renderPage(key){if(key==="safedeal")key="delivery";var p=PAGES[key];if(!p)return;
   $("pageBody").innerHTML="<h1>"+p.t+"</h1>"+p.b;
-  $("view-home").classList.add("hidden");$("view-page").classList.remove("hidden");window.scrollTo(0,0)}
+  $("view-home").classList.add("hidden");$("view-page").classList.remove("hidden")}
 function showPage(key){navigate("#/"+key)}
 function applyRoute(){
+  var hash=navHash(),prev=lastAppliedHash,intent=navIntent,dir=navDirection;
+  navIntent=null;navDirection="push";
+  if(prev&&prev!==hash)saveScrollFor(prev);
+  applyRouteInner();
+  var nowHash=navHash(),r=currentRoute();
+  if(nowHash===prev&&hash===prev){
+    /* Wahi route dobara (auth/snapshot/hashchange duplicate): jagah
+       mat hilao. Sirf bottom-menu dobara tap ho to top. */
+    if((intent==="ui"||intent==="top")&&r.name!=="chat"){
+      if(r.name==="chats"){var cl0=$("chatList");if(cl0)cl0.scrollTop=0;chatListScrollMem=0}
+      else{scrollMem[nowHash]=0;instantScrollTo(0)}
+    }
+    lastAppliedHash=nowHash;return;
+  }
+  lastAppliedHash=nowHash;
+  if(r.name==="chat")return; /* messages latest par neeche — chat ka apna hisaab */
+  var restore=intent==="back"||(!intent&&(dir==="back"||dir==="forward"));
+  if(r.name==="chats"){
+    var lt=restore?chatListScrollMem:0;
+    if(!restore)chatListScrollMem=0;
+    instantScrollTo(0);
+    var applyList=function(){var cl=$("chatList");if(cl&&currentRoute().name==="chats")cl.scrollTop=lt};
+    applyList();
+    if(window.requestAnimationFrame)requestAnimationFrame(applyList);
+    return;
+  }
+  var target=(restore&&typeof scrollMem[nowHash]==="number")?scrollMem[nowHash]:0;
+  if(!restore)scrollMem[nowHash]=0;
+  instantScrollTo(target);
+  /* Async render/image se height badle to ek dafa phir wahi jagah —
+     lekin banda khud scroll kar chuka ho to usay mat roko. */
+  var appliedAt=Date.now();
+  var reapply=function(){
+    if(navHash()!==nowHash||lastScrollGestureAt>appliedAt)return;
+    if(Math.abs((window.scrollY||0)-target)>2)instantScrollTo(target);
+  };
+  if(window.requestAnimationFrame)requestAnimationFrame(reapply);
+  setTimeout(reapply,140);
+}
+function applyRouteInner(){
   var r=currentRoute();
   if(r.name!=="chat"&&typeof proofStream!=="undefined"&&(proofStream||proofRecorder))cancelProofRecorder();
   if(r.name!=="chat"&&typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
@@ -1577,7 +1663,7 @@ function applyRoute(){
   if(r.name==="home"){
     var wasScreen=document.body.classList.contains("screen-open")||!$("view-page").classList.contains("hidden");
     showScreen(null);$("view-page").classList.add("hidden");$("view-home").classList.remove("hidden");
-    setActiveNav("home");if(wasScreen)window.scrollTo(0,0);return;
+    setActiveNav("home");return;
   }
   if(PAGES[r.name]){showScreen(null);renderPage(r.name);setActiveNav("");return}
   if(r.name==="sell"){showSellScreen();return}
@@ -3465,7 +3551,7 @@ async function handleAuthState(fbUser){
       var doc=await withTimeout(fbDb.collection("profiles").doc(fbUser.uid).get(),"firestore");
       if(doc.exists){var d=doc.data();profile={uid:fbUser.uid,email:fbUser.email,type:d.type||"personal",
         name:d.name||fbUser.displayName||"Seller",city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",
-        timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||""}}
+        timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",createdMs:d.createdAt?tsMillis(d.createdAt):0,ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||""}}
     }catch(err){profileError=fbErrorMessage(err,"firestore");setFbStatus(profileError,"err")}
   }
   if(!profile&&isGoogleUser(fbUser)){
@@ -3666,81 +3752,266 @@ function showProfileScreen(){
 }
 function favouritesHTML(){
   var favAds=REAL_ADS.filter(function(a){return state.favs[a.id]});
-  if(!favAds.length)return "";
-  return '<h3 style="margin:20px 0 8px">My favourites ('+favAds.length+')</h3>'
-   +'<small style="display:block;color:var(--muted);margin-bottom:4px">Price-drop alert is on for these ads — if the seller lowers the price, you will be notified here.</small>'
-   +favAds.map(function(a){
-      return '<div class="my-ad"><img src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
-       +'<span class="my-ad-info"><b>'+esc(a.title)+(a.sold?' <span class="sold-mini">SOLD</span>':"")+'</b>'
-       +'<small>'+rs(a.price)+' · '+esc(locLabel(a))
-       +(state.priceDropMarks[a.id]?' · <b style="color:var(--good)">↓ Price dropped</b>':"")+'</small></span>'
-       +'<span class="my-ad-acts"><button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View</button></span></div>';
-    }).join("");
+  if(!favAds.length)return '<h3 class="pf-group-title" id="pfFavs">My Favourites (0)</h3>'
+    +'<div class="pf-empty"><b>No favourites yet</b><span>Tap the heart on any ad to save it here — price-drop alert turns on automatically.</span></div>';
+  return '<h3 class="pf-group-title" id="pfFavs">My Favourites ('+favAds.length+')</h3>'
+   +'<small class="pf-note" style="display:block;margin:-4px 2px 10px">Price-drop alert is on for these ads — if the seller lowers the price, you will be notified here.</small>'
+   +'<div class="pf-ads">'+favAds.map(function(a){
+      return '<div class="pf-ad"><img src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+       +'<div class="pf-ad-main"><b>'+esc(a.title)+(a.sold?' <span class="sold-mini">SOLD</span>':"")+'</b>'
+       +'<div class="pf-ad-price">'+rs(a.price)+'</div>'
+       +'<small>'+esc(locLabel(a))
+       +(state.priceDropMarks[a.id]?' · <b style="color:var(--good)">\u2193 Price dropped</b>':"")+'</small></div>'
+       +'<div class="pf-ad-acts"><button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View ad</button></div></div>';
+    }).join("")+'</div>';
+}
+/* ================= profile page (premium clean, 2026-12-18) ================= */
+function pfIcon(name){
+  var p={
+    ads:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+    chat:'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/>',
+    heart:'<path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    bell:'<path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>',
+    download:'<path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19h16"/>',
+    shield:'<path d="M12 3 5 5.5V11c0 4.6 3 8 7 9.5C16 19 19 15.6 19 11V5.5L12 3Z"/><path d="m9 11.5 2.2 2.2L15.5 9.5"/>',
+    truck:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
+    doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+    lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+    admin:'<path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/>',
+    edit:'<path d="M16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4L16.5 4.5Z"/>',
+    logout:'<path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+    pin:'<path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/>',
+    camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>'
+  }[name]||"";
+  return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+}
+function pfRow(icon,title,sub,onclick,badge,danger){
+  return '<button type="button" class="pf-row'+(danger?" danger":"")+'" onclick="'+onclick+'">'
+    +'<span class="pf-row-ic">'+pfIcon(icon)+'</span>'
+    +'<span class="pf-row-main"><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':"")+'</span>'
+    +(badge?'<span class="pf-badge">'+esc(badge)+'</span>':"")
+    +'<span class="pf-chev" aria-hidden="true">›</span></button>';
+}
+function pfStars(u){
+  if(!(u.ratingCount>0))return '<span class="pf-new-seller">New seller</span>';
+  var avg=u.ratingSum/u.ratingCount,full=Math.round(avg),out="";
+  for(var i=1;i<=5;i++)out+='<span class="pf-star'+(i<=full?" on":"")+'">★</span>';
+  return '<span class="pf-stars" aria-label="Rated '+avg.toFixed(1)+' out of 5">'+out+'</span>'
+    +'<span class="pf-trust-txt">Trust Score '+trustFromRatings(u.ratingSum,u.ratingCount)+'/100 · '
+    +u.ratingCount+(u.ratingCount===1?" buyer rating":" buyer ratings")+'</span>';
+}
+function pfScrollTo(id){
+  var el=$(id);if(!el)return;
+  var y=el.getBoundingClientRect().top+(window.scrollY||0)-76;
+  try{window.scrollTo({top:Math.max(0,y),behavior:"smooth"})}catch(e){window.scrollTo(0,Math.max(0,y))}
+}
+function profileNotifTap(btn){
+  if(notifSupported()&&Notification.permission==="granted"){testNotification();return}
+  enableNotifications(btn);
+}
+function captureProfileDraft(){
+  if(!$("pfName"))return;
+  state.profileDraft={name:$("pfName").value,mobile:$("pfMobile")?$("pfMobile").value:"",
+    city:$("pfCity")?$("pfCity").value:"",addr:$("pfAddr")?$("pfAddr").value:"",
+    timing:$("pfTiming")?$("pfTiming").value:""};
+}
+function toggleProfileEdit(close){
+  state.profileEditOpen=close?false:!state.profileEditOpen;
+  if(close)state.profileDraft=null;
+  var box=$("profileEditBox");
+  if(box){box.classList.toggle("hidden",!state.profileEditOpen);
+    if(state.profileEditOpen){showFormError("pfEditError","");
+      setTimeout(function(){pfScrollTo("profileEditBox")},30)}}
+  else renderProfile();
+}
+async function saveProfileEdit(){
+  var u=state.user;if(!u||state.profileBusy)return;
+  var block=myAccountBlock();
+  if(block&&block.status!=="suspended"){toast(accountBlockText(block,"change your profile"));return}
+  captureProfileDraft();
+  var d=state.profileDraft||{};
+  var name=String(d.name||"").trim(),mobile=String(d.mobile||"").trim(),
+      city=d.city||u.city,addr=String(d.addr||"").trim(),timing=String(d.timing||"").trim();
+  function fail(msg,focusId){showFormError("pfEditError",msg);
+    var el=focusId&&$(focusId);if(el)el.focus()}
+  if(name.length<2){fail(u.type==="shop"?"Write your shop name (at least 2 characters).":"Write your full name (at least 2 characters).","pfName");return}
+  if(mobile&&!/^[0-9+\- ]{7,15}$/.test(mobile)){fail("Write a correct mobile number, or leave it empty.","pfMobile");return}
+  if(u.type==="shop"&&addr.length<3){fail("Write your shop address (shop no, market, area).","pfAddr");return}
+  if(u.type==="shop"&&timing.length<3){fail("Write your shop timing, e.g. 11 AM – 10 PM.","pfTiming");return}
+  var old={name:u.name,mobile:u.mobile||"",city:u.city,addr:u.addr||"",timing:u.timing||""};
+  var nameChanged=name!==old.name;
+  state.profileBusy=true;
+  var btn=$("pfSaveBtn");if(btn){btn.disabled=true;btn.textContent="Saving…"}
+  u.name=name;u.mobile=mobile;u.city=city;u.addr=u.type==="shop"?addr:(u.addr||"");
+  u.timing=u.type==="shop"?timing:(u.timing||"");
+  if(state.sellerProfiles[u.uid])state.sellerProfiles[u.uid].name=name;
+  renderHeaderAvatar();renderAds();renderShops();
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    /* profiles/{uid} merge write; shop ho to shops/{uid} bhi wahi rasta.
+       Rules owner-write allow karte hain; whitelist ho to error yahin
+       saaf dikhega, purani values wapas aa jayengi. */
+    await saveProfileToFirebase(u);
+    var doc=await withTimeout(fbDb.collection("profiles").doc(u.uid).get(),"firestore");
+    var saved=doc.exists?(doc.data()||{}):{};
+    if(saved.name!==name||(saved.mobile||"")!==mobile||saved.city!==city
+       ||(u.type==="shop"&&((saved.addr||"")!==addr||(saved.timing||"")!==timing))){
+      var ve=new Error("Profile save could not be confirmed");ve.code="trustsell/profile-verify";throw ve}
+    state.profileBusy=false;state.profileEditOpen=false;state.profileDraft=null;
+    state.photoSyncKey="";syncMyPhotoToAds();
+    if(nameChanged){try{var myC=myChats();if(myC.length){
+      var batch=fbDb.batch();
+      myC.forEach(function(c){var names=c.participantNames||{};names[u.uid]=name;
+        batch.set(fbDb.collection("chats").doc(c.id),{participantNames:names},{merge:true})});
+      await batch.commit()}}catch(ignore){}}
+    toast("Profile saved ✓");
+    renderProfile();
+  }catch(err){
+    state.profileBusy=false;
+    u.name=old.name;u.mobile=old.mobile;u.city=old.city;u.addr=old.addr;u.timing=old.timing;
+    if(state.sellerProfiles[u.uid])state.sellerProfiles[u.uid].name=old.name;
+    renderHeaderAvatar();renderAds();renderShops();
+    var message=fbErrorMessage(err,"firestore");
+    if(err&&err.code==="trustsell/profile-verify")
+      message="The profile could not be confirmed as saved. Check your internet and try again.";
+    setFbStatus(message,"err");
+    state.profileEditOpen=true;
+    renderProfile();
+    showFormError("pfEditError","Profile was not saved: "+message);
+    toast("Profile was not saved — the reason is shown in Edit Profile");
+  }
 }
 function renderProfile(){
   var u=state.user;if(!u){showProfileScreen();return}
   if(u.profileMissing){renderCompleteProfile();return}
   $("loginTitle").textContent="Your Profile";
   var myAds=REAL_ADS.filter(function(a){return a.sellerUid===u.uid});
+  var soldCount=myAds.filter(function(a){return a.sold}).length;
+  var chats=myChats();
+  var unreadTotal=chats.reduce(function(n,c){return n+chatUnread(c)},0);
+  var favCount=REAL_ADS.filter(function(a){return state.favs[a.id]}).length;
   var block=myAccountBlock();
+  var shop=u.type==="shop";
+  var memberSince=u.createdMs?new Date(u.createdMs).toLocaleDateString("en-GB",{month:"short",year:"numeric"}):"";
+  var notifSub=!notifSupported()?"Not supported in this browser"
+    :Notification.permission==="granted"?"On — tap to send a test notification"
+    :Notification.permission==="denied"?"Blocked — tap for how to allow"
+    :"Off — tap to turn on new message alerts";
+  var draft=state.profileDraft||{};
+  var dv=function(k,fallback){return draft[k]!=null?draft[k]:(fallback||"")};
+  var editOpen=!!state.profileEditOpen;
   $("loginBody").innerHTML=statusBannerHTML()
-   +'<div class="profile-card">'+avatarHTML(u.name,u.photoURL,"width:64px;height:64px;font-size:24px")
-   +'<div style="flex:1;min-width:190px"><b style="font-size:19px;display:flex;gap:7px;align-items:center;flex-wrap:wrap">'+esc(u.name)+' '+verifiedBadge(18)+'</b>'
-   +'<div style="color:var(--muted);font-size:13.5px;margin-top:3px">'+(u.type==="shop"?"Shop account · FREE":"Personal account")+' · '+esc(u.city)+' · '+esc(u.email)+(u.mobile?' · '+esc(u.mobile):"")+'</div>'
-   +'<div style="margin-top:9px;display:flex;gap:7px;flex-wrap:wrap">'
-   +(block?'<span class="admin-status '+block.status+'">Account '+statusLabel(block.status)+'</span>'
-          :'<span class="chip-verified">✓ Account Active</span>')+' '
-   +(u.ratingCount>0?'<span class="chip-verified">Trust Score '+trustFromRatings(u.ratingSum,u.ratingCount)+'/100 · '+u.ratingCount+(u.ratingCount===1?' buyer rating':' buyer ratings')+'</span>'
-                     :'<span class="chip-verified" style="background:var(--soft);color:var(--violet)">New seller — no ratings yet</span>')
-   +'</div><small style="display:block;color:var(--muted);margin-top:8px;line-height:1.55">Trust Score is not given automatically — when a buyer rates you after a deal, your score is built and grows from that rating.</small></div></div>'
+   /* ---- header card ---- */
+   +'<div class="pf-hero"><div class="pf-hero-top">'
+   +'<button type="button" class="pf-avatar-btn" aria-label="Change '+(shop?"shop picture":"profile picture")+'" '
+   +((state.photoBusy||(block&&block.status!=="suspended"))?"disabled ":"")
+   +'onclick="captureProfileDraft();document.getElementById(\'profilePhotoInput\').click()">'
+   +avatarHTML(u.name,u.photoURL,"width:84px;height:84px;font-size:32px")
+   +'<span class="pf-cam">'+pfIcon("camera")+'</span></button>'
+   +'<input type="file" id="profilePhotoInput" accept="image/*" hidden onchange="changeProfilePhoto(this)">'
+   +'<div class="pf-hero-main"><h3>'+esc(u.name)+' '+verifiedBadge(19)+'</h3>'
+   +'<div class="pf-pills"><span class="pf-pill">'+(shop?"Shop account · FREE":"Personal account")+'</span>'
+   +'<span class="pf-pill ghost">'+pfIcon("pin")+esc(u.city)+'</span>'
+   +(memberSince?'<span class="pf-pill ghost">Member since '+esc(memberSince)+'</span>':"")
+   +(block?'<span class="pf-pill warn">Account '+esc(statusLabel(block.status))+'</span>'
+          :'<span class="pf-pill ok">✓ Verified member</span>')
+   +'</div>'
+   +'<div class="pf-trust">'+pfStars(u)+'</div>'
+   +(shop&&u.addr?'<div class="pf-shop-line">'+esc(u.addr)+(u.timing?' · '+esc(u.timing):"")+'</div>':"")
+   +'</div></div>'
+   +'<div class="pf-stats">'
+   +'<div><b>'+myAds.length+'</b><small>My ads</small></div>'
+   +'<div><b>'+soldCount+'</b><small>Sold</small></div>'
+   +'<div><b>'+chats.length+'</b><small>Chats</small></div>'
+   +'<div><b>'+(u.ratingCount>0?(u.ratingSum/u.ratingCount).toFixed(1)+" ★":"New")+'</b><small>Rating</small></div>'
+   +'</div></div>'
+   +'<div class="pf-actions">'
+   +'<button type="button" class="btn primary" onclick="toggleProfileEdit()">'+pfIcon("edit")+' Edit Profile</button>'
+   +'<button type="button" class="btn ghost-violet" onclick="openSell()">'+pfIcon("plus")+' Post a free ad</button>'
+   +'</div>'
    +(u.profileError?'<div class="form-error on">'+esc(u.profileError)+'</div><button class="btn ghost-violet" style="width:100%;margin-top:10px" onclick="retrySaveProfile(this)">Save profile again</button>':"")
    +(u.photoError?'<div class="form-error on">'+esc(u.photoError)+'</div>'
      +(state.pendingProfilePhotoFile?'<button class="btn primary" style="width:100%;padding:13px;margin-top:10px" onclick="retryProfilePhoto()">Save picture again</button>':""):"")
-   +(state.photoBusy?'<div class="notice" style="margin-top:12px">Saving picture\u2026 one second.</div>':"")
-   +'<button type="button" class="btn ghost-violet" style="width:100%;padding:13px;margin-top:12px" '+((state.photoBusy||(block&&block.status!=="suspended"))?"disabled":"")
-   +' onclick="document.getElementById(\'profilePhotoInput\').click()">'
-   +(u.photoURL?(u.type==="shop"?"Change shop picture / logo":"Change profile picture")
-               :(u.type==="shop"?"Add shop picture / logo (optional)":"Add profile picture (optional)"))+'</button>'
-   +'<input type="file" id="profilePhotoInput" accept="image/*" hidden onchange="changeProfilePhoto(this)">'
-   +(u.photoURL?'<button class="btn" style="width:100%;padding:11px;margin-top:9px" onclick="removeProfilePhoto()">Remove picture</button>':"")
-   +'<small style="display:block;color:var(--muted);text-align:center;margin-top:8px">A picture is optional — without one, the first letter of your name shows in the round avatar.</small>'
-   +'<button type="button" class="btn ghost-violet" style="width:100%;padding:13px;margin-top:12px" '
-   +((state.nameBusy||(block&&block.status!=="suspended"))?"disabled":"")
-   +' onclick="toggleNameEdit()">'+(u.type==="shop"?"Edit shop name":"Edit name")+'</button>'
-   +'<div id="nameEditBox" class="name-edit hidden">'
-   +'<label class="f" for="nameEditInput">'+(u.type==="shop"?"Shop name":"Your name")+'</label>'
-   +'<input class="inp" id="nameEditInput" maxlength="60" autocomplete="name" value="'+esc(u.name)+'" onkeydown="if(event.key===\'Enter\'){event.preventDefault();saveNameEdit()}">'
-   +'<div class="form-error" id="nameEditError" role="alert"></div>'
-   +'<div class="ne-acts"><button type="button" class="btn" onclick="toggleNameEdit(true)">Cancel</button>'
-   +'<button type="button" class="btn primary" id="nameSaveBtn" onclick="saveNameEdit()">Save name</button></div>'
-   +'<small style="display:block;color:var(--muted);margin-top:9px;line-height:1.55">The new name will show on your profile, your ads'+(u.type==="shop"?", your shop page":"")+' and in chats.</small></div>'
-   +(u.type==="shop"?'<div class="kv"><span>Shop address</span><b>'+esc(u.addr)+'</b></div><div class="kv"><span>Timing</span><b>'+esc(u.timing)+'</b></div>'
-     +'<div class="kv"><span>Shop location</span><b>'+(realPin(u.pin,u.city)
+   +(state.photoBusy?'<div class="notice" style="margin-top:12px">Saving picture… one second.</div>':"")
+   /* ---- edit profile ---- */
+   +'<div id="profileEditBox" class="pf-edit'+(editOpen?"":" hidden")+'">'
+   +'<h3>Edit Profile</h3>'
+   +'<label class="f" for="pfName">'+(shop?"Shop name":"Your name")+'</label>'
+   +'<input class="inp" id="pfName" maxlength="60" autocomplete="name" value="'+esc(dv("name",u.name))+'">'
+   +'<label class="f" for="pfMobile">Mobile number <span style="color:var(--muted);font-weight:600">(optional — shown on your ad)</span></label>'
+   +'<input class="inp" id="pfMobile" inputmode="tel" placeholder="03XX-XXXXXXX" autocomplete="off" value="'+esc(dv("mobile",u.mobile))+'">'
+   +'<label class="f" for="pfCity">City</label>'
+   +'<select class="inp" id="pfCity">'+cityOptions(dv("city",u.city))+'</select>'
+   +(shop?'<label class="f" for="pfAddr">Shop address</label>'
+     +'<input class="inp" id="pfAddr" placeholder="Shop no, market, area" value="'+esc(dv("addr",u.addr))+'">'
+     +'<label class="f" for="pfTiming">Shop timing</label>'
+     +'<input class="inp" id="pfTiming" placeholder="11 AM – 10 PM" value="'+esc(dv("timing",u.timing))+'">'
+     +'<div class="pf-pin-line"><span>'+pfIcon("pin")+' Shop location</span><b>'
+     +(realPin(u.pin,u.city)
         ?'<a target="_blank" rel="noopener" href="'+mapsLink(u.pin.lat,u.pin.lng)+'">Exact pin on Google Maps</a>'
         :esc(approxAreaText(u)))+'</b></div>'
-     +shopPinButtonHTML(u,"profile"):"")
-   +'<h3 style="margin:20px 0 8px">My ads ('+myAds.length+')</h3>'
-   +(myAds.length?myAds.map(function(a){
+     +'<div onclick="captureProfileDraft()">'+shopPinButtonHTML(u,"profile")+'</div>'
+     :"")
+   +'<div class="pf-edit-photo">'
+   +'<button type="button" class="btn ghost-violet" '+((state.photoBusy||(block&&block.status!=="suspended"))?"disabled ":"")
+   +'onclick="captureProfileDraft();document.getElementById(\'profilePhotoInput\').click()">'
+   +(u.photoURL?(shop?"Change shop picture / logo":"Change profile picture")
+               :(shop?"Add shop picture / logo":"Add profile picture"))+'</button>'
+   +(u.photoURL?'<button type="button" class="btn" onclick="captureProfileDraft();removeProfilePhoto()">Remove picture</button>':"")
+   +'</div>'
+   +'<small class="pf-note">Your email ('+esc(u.email)+') is your login ID and stays private — it is never shown on your ads. Trust Score grows only when a buyer rates you after a deal.</small>'
+   +'<div class="form-error" id="pfEditError" role="alert"></div>'
+   +'<div class="pf-edit-acts"><button type="button" class="btn" onclick="toggleProfileEdit(true)">Cancel</button>'
+   +'<button type="button" class="btn primary" id="pfSaveBtn" onclick="saveProfileEdit()">Save changes</button></div>'
+   +'</div>'
+   /* ---- menu: selling ---- */
+   +'<h3 class="pf-group-title">Selling</h3><div class="pf-menu">'
+   +pfRow("ads","My Ads",myAds.length?(myAds.length+(myAds.length===1?" ad":" ads")+(soldCount?" · "+soldCount+" sold":"")):"No ads yet — post your first free ad","pfScrollTo('pfMyAds')",myAds.length?String(myAds.length):"")
+   +pfRow("chat","My Chats",chats.length?(chats.length+(chats.length===1?" chat":" chats")):"Buyer and seller messages","openChats()",unreadTotal?String(unreadTotal):"")
+   +pfRow("heart","My Favourites",favCount?(favCount+" saved · price-drop alert on"):"Saved ads with price-drop alerts","pfScrollTo('pfFavs')",favCount?String(favCount):"")
+   +pfRow("plus","Post a free ad","Live photo, live video, nearest buyers first","openSell()","")
+   +'</div>'
+   /* ---- menu: account ---- */
+   +'<h3 class="pf-group-title">Account</h3><div class="pf-menu">'
+   +pfRow("edit","Edit Profile",(shop?"Shop name, mobile, address, timing, picture":"Name, mobile, city, picture"),"toggleProfileEdit()","")
+   +pfRow("bell","Notifications",notifSub,"profileNotifTap(this)","")
+   +pfRow("download","Install Trust Sell app","Add to home screen for a faster app feel","installTrustSellApp(this)","")
+   +'</div>'
+   +'<small class="pf-note pf-notif-note">'+esc(notifStatusText())+'</small>'
+   /* ---- menu: help ---- */
+   +'<h3 class="pf-group-title">Help &amp; Trust Sell</h3><div class="pf-menu">'
+   +pfRow("shield","Safety Tips","Avoid advance-payment scams","showPage('safety')","")
+   +pfRow("truck","Delivery & Payment","Bykea rider and TCS / Leopards courier","showPage('delivery')","")
+   +pfRow("doc","Terms of Use","","showPage('terms')","")
+   +pfRow("lock","Privacy Policy","","showPage('privacy')","")
+   +pfRow("user","Founder","Meet the person behind Trust Sell","showPage('founder')","")
+   +'</div>'
+   /* Admin Panel sirf admin account ko — aam user ko na button, na link. */
+   +(isAdmin()?'<h3 class="pf-group-title">Admin</h3><div class="pf-menu pf-menu-admin">'
+     +pfRow("admin","Admin Panel","Accounts, ads, chats and reports","navigate('#/admin')","")+'</div>':"")
+   /* ---- my ads ---- */
+   +'<h3 class="pf-group-title" id="pfMyAds">My Ads ('+myAds.length+')</h3>'
+   +(myAds.length?'<div class="pf-ads">'+myAds.map(function(a){
        maybeBackfillThumb(a);
-       return '<div class="my-ad"><img src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
-        +'<span class="my-ad-info"><b>'+esc(a.title)+(a.sold?' <span class="sold-mini">SOLD</span>':"")+'</b><small>'+rs(a.price)+' · '+esc(locLabel(a))+'</small></span>'
-        +'<span class="my-ad-acts"><button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View</button>'
-        +'<button class="btn ghost-violet" onclick="toggleSold('+jsArg(a.id)+',this)">'+(a.sold?"Mark Available":"Mark Sold")+'</button>'
+       return '<div class="pf-ad"><img src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+        +'<div class="pf-ad-main"><b>'+esc(a.title)+'</b>'
+        +'<div class="pf-ad-price">'+rs(a.price)+(a.sold?' <span class="sold-mini">SOLD</span>':' <span class="pf-live-dot">● Live</span>')+'</div>'
+        +'<small>'+esc(locLabel(a))+' · '+esc(a.cond)+'</small></div>'
+        +'<div class="pf-ad-acts">'
+        +'<button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View</button>'
         +'<button class="btn ghost-violet" onclick="askPriceEdit('+jsArg(a.id)+')">Change price</button>'
         +'<button class="btn ghost-violet" onclick="askDealEdit('+jsArg(a.id)+')">Deal options</button>'
-        +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">'
-        +'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/><path d="M10 11v6M14 11v6"/></svg>'
-        +'Delete</button></span></div>'}).join("")
-     :'<p style="color:var(--muted);margin:0">No ads yet. Your first ad is free and posts with a live photo.</p>')
+        +'<button class="btn ghost-violet" onclick="toggleSold('+jsArg(a.id)+',this)">'+(a.sold?"Mark Available":"Mark Sold")+'</button>'
+        +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">Delete</button>'
+        +'</div></div>'}).join("")+'</div>'
+     :'<div class="pf-empty"><b>No ads yet</b><span>Your first ad is free and posts with a live photo.</span>'
+      +'<button class="btn primary" onclick="openSell()">Post a free ad</button></div>')
    +favouritesHTML()
-   +'<button class="btn primary" style="width:100%;padding:15px;margin-top:18px" onclick="openSell()">Post a free ad</button>'
-   +'<button class="btn ghost-violet" style="width:100%;padding:13px;margin-top:10px" onclick="openChats()">My chats ('+myChats().length+')</button>'
-   +notifButtonHTML()
-   +'<small style="display:block;color:var(--muted);text-align:center;margin-top:8px;line-height:1.55">'+notifStatusText()+'</small>'
-   /* Admin Panel ka button sirf admin account ko dikhta hai — aam user ko
-      na button dikhega na link; hash type karne ki zaroorat nahi. */
-   +(isAdmin()?'<button class="btn primary" style="width:100%;padding:14px;margin-top:10px" onclick="navigate(\'#/admin\')">Open Admin Panel</button>':"")
-   +'<button class="btn" style="width:100%;padding:13px;margin-top:10px" onclick="logout()">Log out</button>';
+   +'<div class="pf-menu pf-menu-logout">'
+   +pfRow("logout","Log out","You can still browse as a guest","logout()","",true)
+   +'</div>';
   if(["login","signup"].indexOf(currentRoute().name)>=0)replaceHash("#/profile");
   showScreen("ovLogin");setActiveNav("profile");
 }
