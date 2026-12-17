@@ -47,7 +47,7 @@ var SHOPS=[];
 var PAGES={
  terms:{t:"Terms of Use",b:'<p class="sub">Please read these terms before using Trust Sell. By posting or responding to an ad, you agree to them.</p>'+
   '<h3>1. What Trust Sell is</h3><p>Trust Sell is an online marketplace that connects buyers and sellers in Pakistan. Posting ads and opening a shop account are free. Trust Sell is not the seller of any item listed by users.</p>'+
-  '<h3>2. Deals, delivery and payment</h3><p>Trust Sell is only a connecting platform (a zariya) between buyers and sellers. Deals happen face-to-face, by pickup, or by delivery where the seller has ticked \u201cDelivery available\u201d on the ad. For delivery, the buyer/seller book a Bykea rider (same city) or a TCS / Leopards courier (another city) directly with that company.</p><p><b>Delivery and payment are between the buyer, seller and Bykea/courier only. Trust Sell does not take, hold, transfer or guarantee any payment, does not book or carry any parcel, and is not responsible for delivery, delays, damage, returns or any loss arising from a deal between users.</b> Cash on delivery is paid to the rider/courier for the seller \u2014 never to Trust Sell. Never send advance payment to a seller.</p>'+
+  '<h3>2. Deals, delivery and payment</h3><p>Trust Sell is only a connecting platform between buyers and sellers. Deals happen face-to-face, by pickup, or by delivery where the seller has ticked \u201cDelivery available\u201d on the ad. For delivery, the buyer/seller book a Bykea rider (same city) or a TCS / Leopards courier (another city) directly with that company.</p><p><b>Delivery and payment are between the buyer, seller and Bykea/courier only. Trust Sell does not take, hold, transfer or guarantee any payment, does not book or carry any parcel, and is not responsible for delivery, delays, damage, returns or any loss arising from a deal between users.</b> Cash on delivery is paid to the rider/courier for the seller \u2014 never to Trust Sell. Never send advance payment to a seller.</p>'+
   '<h3>3. Seller responsibilities</h3><ul><li>Create your account with a correct email address and give correct details.</li><li>Post only items you own, with your own live photos and honest descriptions.</li><li>Do not post stolen, illegal, counterfeit or prohibited items.</li><li>Honour the price and condition stated in your ad.</li></ul>'+
   '<h3>4. Buyer responsibilities</h3><ul><li>Inspect the item, documents and IMEI / chassis numbers before paying.</li><li>Meet in a public place, preferably in daylight.</li><li>Report suspicious ads or users to us immediately.</li></ul>'+
   '<h3>5. Chat safety and admin review</h3><p>To stop fraud, abuse and illegal activity, the Trust Sell admin may review chats between buyers and sellers and can suspend or lock accounts that break these rules. Do not share bank details, OTP codes or advance payment in chat.</p>'+
@@ -577,7 +577,7 @@ function toggleCats(btn){
   var box=$("catsAll"),open=box.classList.toggle("hidden")===false;
   btn.classList.toggle("open",open);
   btn.setAttribute("aria-expanded",open?"true":"false");
-  btn.querySelector("span").textContent=open?"Band karein":"Sab dekhein";
+  btn.querySelector("span").textContent=open?"Show less":"See all";
 }
 function setCat(id){state.adsShown=ADS_PAGE_SIZE;state.cat=id;state.q="";$("heroSearch").value="";$("hSearch").value="";hideSuggest();
   if(currentRoute().name!=="home")navigate("#/");
@@ -828,12 +828,19 @@ function pickTitle(btn){
   hideTitleSuggest();t.focus();
 }
 function hideTitleSuggest(){var b=$("sTitleSuggest");if(b)b.classList.add("hidden")}
+function fitCardImg(img){
+  try{
+    var r=img.naturalWidth&&img.naturalHeight?img.naturalWidth/img.naturalHeight:0;
+    if(r&&(r<0.92||r>1.95))img.classList.add("ph-contain");
+    else img.classList.remove("ph-contain");
+  }catch(e){}
+}
 function adCardHTML(ad){
     var deal=ad.market&&ad.price<ad.market?Math.round((1-ad.price/ad.market)*100):0;
     var dropped=ad.prevPrice&&ad.price<ad.prevPrice;
     return '<article class="ad'+(ad.sold?' is-sold':'')+'" onclick="openAd('+jsArg(ad.id)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openAd('+jsArg(ad.id)+')}" role="button" tabindex="0" aria-label="'+esc(ad.title)+'"'
     +(ad.videoURL?' onmouseenter="previewCardVideo(this,true)" onmouseleave="previewCardVideo(this,false)" onfocus="previewCardVideo(this,true)" onblur="previewCardVideo(this,false)"':"")+'>'
-    +'<div class="ph"><img class="ph-bg" src="'+esc(ad.thumb||ad.img)+'" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.style.display=\'none\'"><img class="ph-main" src="'+esc(ad.thumb||ad.img)+'" alt="'+esc(ad.title)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+    +'<div class="ph"><img class="ph-main" onload="fitCardImg(this)" src="'+esc(ad.thumb||ad.img)+'" alt="'+esc(ad.title)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
     +(ad.videoURL?'<video class="card-video" muted loop playsinline preload="none" poster="'+esc(ad.thumb||ad.img)+'" data-src="'+esc(ad.videoURL)+'" aria-hidden="true"></video>':"")
     +(ad.sold?'<span class="sold-tag">SOLD</span>':"")
     +(!ad.sold&&typeof ad.adminRank==="number"?'<span class="badge featured-tag">★ Featured</span>':"")
@@ -1921,8 +1928,7 @@ function showAd(id,force){
   $("detailBody").innerHTML=
    (ad.sold?'<div class="sold-banner">SOLD — this item has been sold. Please do not message the seller for it.</div>':"")
    +'<div class="detail-img" role="button" tabindex="0" aria-label="View full picture" title="Tap to view full picture" onclick="openImgViewer('+jsArg(ad.id)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openImgViewer('+jsArg(ad.id)+')}">'
-   +'<img class="detail-img-bg" src="'+esc(ad.img)+'" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">'
-   +'<img class="detail-img-main" src="'+esc(ad.img)+'" alt="'+esc(ad.title)+'" fetchpriority="high" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\';var b=this.parentNode.querySelector(\'.detail-img-bg\');if(b)b.src=\'img/property.svg\'}">'
+   +'<img class="detail-img-main" src="'+esc(ad.img)+'" alt="'+esc(ad.title)+'" fetchpriority="high" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
    +'<span class="detail-img-hint">Tap to view full picture</span>'
    +'</div>'
    +(ad.videoURL?'<div class="detail-video"><h3>'+(ad.videoSource==="live"?"● Seller LIVE video — the real item":"Item video")+'</h3>'
@@ -1975,7 +1981,7 @@ function showAd(id,force){
       +'</small>')
    +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="shareAd('+jsArg(ad.id)+')">Share this ad</button>'
    +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="showNumber(this,'+jsArg(ad.id)+')">Show phone number</button>'
-   +(ad.sellerMobile?'<small class="num-note">Number not verified yet — chat mein confirm karke hi deal karein, advance payment kabhi na bhejein.</small>':"")
+   +(ad.sellerMobile?'<small class="num-note">Number not verified yet — confirm in chat before any deal, and never send advance payment.</small>':"")
    +(locIsApprox(ad)
      ?'<div class="notice" style="margin-top:9px">'+esc(approxAreaText(ad))+'. Ask the seller in chat to share their exact location.</div>'
       +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="copyDeliveryText('+jsArg(approxAreaText(ad))+',\'Seller area copied \u2014 exact location is not pinned yet\')">Copy seller area</button>'
@@ -2012,8 +2018,8 @@ function ratingBoxHTML(ad){
     return '<div class="rate-box"><b>Deal confirmed \u2014 rate the seller</b><small>Choose 1 to 5 stars. Trust Score grows only from confirmed-deal buyer ratings.</small>'
       +starsHTML(ad.sellerUid,ad.id,0,false)+'</div>';
   }
-  return '<div class="rate-box"><b>Rating deal confirm hone ke baad</b>'
-    +'<small>Stars sirf tab khulenge jab buyer aur seller dono chat mein deal confirm kar dein. Pehle koi rating nahi de sakta.</small>'
+  return '<div class="rate-box"><b>Rating after deal confirmation</b>'
+    +'<small>Stars unlock only when buyer and seller both confirm the deal in chat. No one can rate before buying.</small>'
     +(state.user
       ?'<button class="btn ghost-violet" style="margin-top:11px" onclick="openChat('+jsArg(ad.id)+')">Open chat to confirm deal</button>'
       :'<button class="btn ghost-violet" style="margin-top:11px" onclick="state.pendingAction={type:\'ad\',adId:'+jsArg(ad.id)+'};openLogin(\'personal\',\'login\')">Log in</button>')
@@ -2041,7 +2047,7 @@ async function rateSeller(sellerUid,adId,stars,btn){
   if(guardAccount("rate sellers"))return;
   if(sellerUid===state.user.uid){toast("You cannot rate yourself");return}
   var dealChat=dealConfirmedChat(sellerUid,adId);
-  if(!dealChat){toast("Rating deal confirm hone ke baad milegi \u2014 pehle chat mein dono deal confirm karein");refreshRatingUI(adId);return}
+  if(!dealChat){toast("Rating unlocks after deal confirmation — both sides must confirm in chat first");refreshRatingUI(adId);return}
   var key=sellerUid+"_"+adId;
   if(state.myRatings[key]>0){toast("You have already rated this ad");return}
   /* Foran response: star usi lamhe rang badle, save peeche hota rahe.
@@ -2412,26 +2418,26 @@ function adminToggleTick(uid){
   var u=adminUserByUid(uid);if(!u)return;
   var give=!hasVerifiedTick(u);
   fbDb.collection("profiles").doc(uid).set({verifiedTick:give,adminGrantedTick:give},{merge:true})
-    .then(function(){toast(give?"Tick diya gaya \u2713 Verified by Trust Sell tick ab dikhega":"Tick hata diya gaya")})
-    .catch(function(e){toast("Tick save nahi hua \u2014 Firebase Rules mein admin ko verifiedTick likhne ki ijazat chahiye. ("+((e&&e.code)||"error")+")")});
+    .then(function(){toast(give?"Tick granted \u2713 The Verified by Trust Sell tick is now shown":"Tick removed")})
+    .catch(function(e){toast("Tick was not saved — Firebase Rules must allow the admin to write verifiedTick. ("+((e&&e.code)||"error")+")")});
 }
 var pendingAdminAction=null,adminActionBusy=false;
 function askAdminAction(uid,action){
   if(!isAdmin())return;
   var u=adminUserByUid(uid);
   if(!u){toast("User not found in the panel list — wait for live data and try again");return}
-  if(isAdminEmail(u.email)){toast("Admin account par ye action nahi ho sakta");return}
+  if(isAdminEmail(u.email)){toast("This action cannot be used on the admin account");return}
   pendingAdminAction={uid:uid,action:action,name:u.name||"User",email:u.email||""};
   var who='<b>'+esc(u.name||"User")+'</b>'+(u.email?' ('+esc(u.email)+')':"");
   var title,body,yes;
   if(action==="suspended"){title="Suspend this account?";yes="Yes, suspend";
     body=who+' will not be able to post ads or send chat messages. Their ads will be hidden from the website. They will see the reason below. You can unsuspend any time.'}
   else if(action==="locked"){title="Lock this account?";yes="Yes, lock";
-    body=who+' ka account poori tarah lock ho jayega — ad post, chat, profile picture, sab band. Ads website se chhup jayengi. Wajah user ko dikhegi. Unlock kabhi bhi kar sakte hain.'}
+    body=who+' will be fully locked — ad posting, chat and profile picture will stop. Their ads will be hidden from the website. They will see the reason below. You can unlock at any time.'}
   else if(action==="deleted"){title="Delete this account?";yes="Yes, delete account";
-    body=who+' ki saari ads aur shop delete ho jayengi, profile picture aur mobile number hat jayega, aur ye login ID dobara ad/chat nahi kar sakegi. Note: Firebase login (email/password) sirf Firebase Console se delete hota hai — website se ye account hamesha ke liye band rahega.'}
+    body=who+' — all ads and the shop will be deleted, the profile picture and mobile number will be removed, and this login ID will not be able to post ads or chat again. Note: the Firebase login (email/password) can only be deleted from Firebase Console — on the website this account stays blocked.'}
   else{title="Activate this account?";yes="Yes, activate";
-    body=who+' ka account dobara active ho jayega — ad post aur chat phir se chalegi.'}
+    body=who+' will become active again — ad posting and chat will work again.'}
   $("adminActionTitle").textContent=title;
   $("adminActionBody").innerHTML=body;
   $("adminActionReason").value=(action==="suspended"||action==="locked")?(u.statusReason||""):"";
@@ -2478,18 +2484,18 @@ async function confirmAdminAction(){
     }else if(act.action==="active"){
       await withTimeout(profileRef.update({status:"active",statusReason:"",
         statusAt:now,statusBy:state.user.email,updatedAt:now}),"firestore");
-      toast(act.name+" is active again ✓ Ad post aur chat chalegi");
+      toast(act.name+" is active again \u2713 Ad posting and chat are restored");
     }else{
       await withTimeout(profileRef.update({status:act.action,statusReason:reason,
         statusAt:now,statusBy:state.user.email,updatedAt:now}),"firestore");
-      toast(act.name+" "+act.action+" ✓ Wajah user ko dikhegi, ad/chat band hai");
+      toast(act.name+" "+act.action+" \u2713 The user will see the reason; ads/chat are stopped");
     }
     adminActionBusy=false;closeAdminAction();
   }catch(err){
     adminActionBusy=false;
     var message=fbErrorMessage(err,(err&&err.step)||"firestore");
     if(err&&(err.code==="permission-denied"||err.code==="firestore/permission-denied"))
-      message="Firestore Rules ne admin ko dusre user ka account badalne se roka. Firebase Console → Firestore Database → Rules mein admin ko profiles par status likhne aur ads/shops delete karne ki ijazat dein, phir dobara try karein. (code: permission-denied)";
+      message="Firestore Rules blocked the admin from changing another user account. In Firebase Console \u2192 Firestore Database \u2192 Rules, allow the admin to write profile status and delete ads/shops, then try again. (code: permission-denied)";
     showFormError("adminActionError",message);setFbStatus(message,"err");
     yesBtn.disabled=false;yesBtn.textContent="Try again";
     $("adminActionCancelBtn").disabled=false;
@@ -2519,7 +2525,7 @@ async function markReportResolved(reportId,resolved,btn){
   }catch(err){
     var message=fbErrorMessage(err,"firestore");
     if(err&&(err.code==="permission-denied"||err.code==="firestore/permission-denied"))
-      message="Firestore Rules admin ko report update karne nahi de rahi. Rules mein admin ko reports read/update ki ijazat dein. (code: permission-denied)";
+      message="Firestore Rules do not allow the admin to update reports yet. Allow admin read/update on reports in Rules. (code: permission-denied)";
     toast(message);setFbStatus(message,"err");
     if(btn)btn.disabled=false;
   }
@@ -2548,7 +2554,7 @@ async function loadAdminChat(chatId){
   }catch(err){
     var msg=fbErrorMessage(err,"firestore");
     if(err&&(err.code==="permission-denied"||err.code==="firestore/permission-denied"))
-      msg="Chat abhi nahi khul sakti — Firestore Rules mein admin ko chats ke messages parhne ki ijazat on karni hai. Ijazat milte hi yehi button poori chat dikhayega. (code: permission-denied)";
+      msg="This chat cannot open yet — Firestore Rules must allow the admin to read chat messages. Once allowed, this same button will show the full chat. (code: permission-denied)";
     adminChatErr[chatId]=msg;
   }
   adminChatLoading[chatId]=false;
@@ -2559,7 +2565,7 @@ function adminChatHTML(c){
   var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);
   var head='<div class="rep-chat"><h4>Chat — '+esc(buyer.name)+' ↔ '+esc(seller.name)+'</h4>'
     +'<p class="rep-note">Ad: '+esc(c.adTitle||"Trust Sell ad")+(c.adPrice?" · "+rs(c.adPrice):"")
-    +'. Galat banda mile to neeche se Suspend ya Lock kar dein.</p>';
+    +'. If anything is wrong, use Suspend or Lock below.</p>';
   var acts="";
   [c.buyerUid,c.sellerUid].forEach(function(uid){
     var u=adminUserByUid(uid);
@@ -2571,7 +2577,7 @@ function adminChatHTML(c){
   if(adminChatLoading[c.id])return head+'<p style="color:var(--muted);margin:0">Loading messages…</p></div>';
   if(adminChatErr[c.id])return head+'<p style="color:#be123c;font-weight:700;margin:0">'+esc(adminChatErr[c.id])+'</p></div>';
   var msgs=adminChatMsgs[c.id]||[];
-  if(!msgs.length)return head+'<p style="color:var(--muted);margin:0">Is chat mein abhi koi message nahi hai.</p></div>';
+  if(!msgs.length)return head+'<p style="color:var(--muted);margin:0">No messages in this chat yet.</p></div>';
   var body=msgs.map(function(m){
     var when=m.createdAt?new Date(tsMillis(m.createdAt)).toLocaleString("en-GB",
       {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
@@ -2602,10 +2608,10 @@ function reportedChatHTML(report){
     return '<div class="rep-msg'+(culprit?" me":"")+'"><small>'+esc(m.senderName||"User")
       +(culprit?" · reported person":"")+(when?" · "+esc(when):"")+'</small>'
       +esc(m.text||"")+'</div>';
-  }).join(""):'<p style="color:var(--muted);margin:0">Is report mein messages ki copy nahi aayi.</p>';
+  }).join(""):'<p style="color:var(--muted);margin:0">No message copy was included in this report.</p>';
   return '<div class="rep-chat"><h4>Reported chat — '+esc(report.adTitle||"Trust Sell ad")+'</h4>'
-    +'<p class="rep-note">Ye sirf is reported chat ki baatein hain jo reporter ne bheji hain. '
-    +'Video/voice ka data copy nahi hota, sirf nishani aati hai. Poori chat upar Chats section mein View chat se khulti hai.</p>'
+    +'<p class="rep-note">These are only the reported-chat messages sent by the reporter. '
+    +'Video/voice data is not copied, only a marker is shown. Open the full chat from View chat in the Chats section above.</p>'
     +'<div class="rep-msgs">'+body+'</div></div>';
 }
 
@@ -2828,12 +2834,12 @@ function renderAdminContent(){
   if(show("support"))html+=adminSupportHTML(supportList,adminData.errors.support,adminData.loaded.support);
   if(show("users")){
     html+='<div class="admin-sec"><h3>Login IDs / Accounts ('+users.length+')</h3>'
-      +'<p class="admin-sub">Har account ka naam, email, city aur type. Tick sirf verified / bare seller / subscription wale ko dein (<b>Give tick</b>). Galat banda ho to yahin se <b>Suspend</b> (ad/chat band), <b>Lock</b> (sab band) ya <b>Delete</b> (ads/shop khatam, login band) karein — wajah user ko dikhegi.</p>'
+      +'<p class="admin-sub">Every account name, email, city and type. Give the tick only to verified, major or subscribed sellers (<b>Give tick</b>). For a wrong account use <b>Suspend</b> (ads/chat stopped), <b>Lock</b> (everything stopped) or <b>Delete</b> (ads/shop removed, login blocked) — the user will see the reason.</p>'
       +errLine("users");
     if(!users.length&&!adminData.errors.users)
       html+=emptyLine(adminData.loaded.users,adminSearchQ?"No user matches this search.":"No users yet.");
     else if(users.length){
-      html+='<table class="admin-table"><thead><tr><th>Naam</th><th>Email</th><th>City / Type</th><th>Ads</th><th>Action</th></tr></thead><tbody>'
+      html+='<table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>City / Type</th><th>Ads</th><th>Action</th></tr></thead><tbody>'
       +users.map(function(u){
         var myCount=adminAdsCache.filter(function(a){return a.sellerUid===u.uid}).length;
         var st=accountStatusOf(u);
@@ -2906,7 +2912,7 @@ function renderAdminContent(){
 
   if(show("chats")){
     html+='<div class="admin-sec"><h3>Chats ('+chats.length+')</h3>'
-      +'<p class="admin-sub">Kaun kis se, kis ad par chat kar raha hai. <b>View chat</b> dabayein to poori chat khul jayegi — messages, location, voice aur video proof. Galat banda mile to wahi se Suspend ya Lock kar dein.</p>'
+      +'<p class="admin-sub">Who is chatting with whom, and on which ad. Tap <b>View chat</b> to open the full chat — messages, location, voice and video proof. Suspend or lock from there if anything is wrong.</p>'
       +errLine("chats");
     if(!chats.length&&!adminData.errors.chats)
       html+=emptyLine(adminData.loaded.chats,adminSearchQ?"No chat matches this search.":"No chats yet.");
@@ -2962,10 +2968,10 @@ function renderAdminContent(){
   }
   if(show("reports")){
     html+='<div class="admin-sec"><h3>Reports ('+reports.length+')</h3>'
-      +'<p class="admin-sub">Ad aur chat reports. Chat report khol kar baatein parhein, phir galat bande ko yahin se Suspend/Lock kar dein. Kaam ho jaye to <b>Mark resolved</b> kar dein.</p>'
+      +'<p class="admin-sub">Ad and chat reports. Open a chat report, read the messages, then suspend or lock the wrong account from here. Use <b>Mark resolved</b> when done.</p>'
       +errLine("reports");
     if(!reports.length&&!adminData.errors.reports)
-      html+=emptyLine(adminData.loaded.reports,adminSearchQ?"No report matches this search.":"No reports yet. Jab koi ad ya chat report karega, yahan aa jayegi.");
+      html+=emptyLine(adminData.loaded.reports,adminSearchQ?"No report matches this search.":"No reports yet. Reports will appear here when someone reports an ad or chat.");
     else if(reports.length){
       html+='<div class="rep-cards">'+reports.map(function(r){
         var isChat=r.type==="chat";
@@ -3067,7 +3073,7 @@ function showContactScreen(){
   var u=state.user,local=supportLocal()||{};
   var name=(u&&u.name)||local.name||"",mobile=(u&&u.mobile)||local.mobile||"";
   $("pageBody").innerHTML='<h1>Contact / Support</h1>'
-    +'<p class="sub">Koi masla, sawal ya mashwara ho to yahan likh dein. Message seedha Trust Sell team ko jayega aur jawab isi page par aayega.</p>'
+    +'<p class="sub">Write any problem, question or suggestion here. Your message goes directly to the Trust Sell team and the reply will appear on this page.</p>'
     +'<form class="sup-form" onsubmit="return sendSupportMessage(event)">'
     +'<div class="frow"><div><label class="f" for="supName">Your name</label>'
     +'<input class="inp" id="supName" maxlength="60" autocomplete="name" placeholder="e.g. Ahmed Raza" value="'+esc(name)+'"></div>'
@@ -3078,12 +3084,12 @@ function showContactScreen(){
     +'<option>Account / login problem</option><option>Report fraud or fake ad</option>'
     +'<option>Shop account</option><option>Delivery question</option><option>Suggestion</option></select>'
     +'<label class="f" for="supText">Your message</label>'
-    +'<textarea class="inp sup-text" id="supText" maxlength="1000" rows="4" placeholder="Apna masla saaf likhein…"></textarea>'
+    +'<textarea class="inp sup-text" id="supText" maxlength="1000" rows="4" placeholder="Describe your issue clearly…"></textarea>'
     +'<div class="form-error" id="supError" role="alert"></div>'
     +'<button class="btn primary sup-send" id="supSendBtn" type="submit">Send message</button>'
     +'<small class="sup-note">'
     +(u?"You are logged in, so the reply will stay saved with your account."
-       :"Guest message: reply isi mobile/browser par isi page mein dikhega. Login karne se reply account ke saath mehfooz rehta hai.")
+       :"Guest message: the reply will appear on this page on this mobile/browser. Log in to keep replies saved with your account.")
     +'</small></form>'
     +'<div id="supThreadBox">'+supportThreadHTML(supportThread)+'</div>';
   updateHelpPill();
@@ -3127,7 +3133,7 @@ async function sendSupportMessage(e){
   if(name.length<2){supportError("Please write your name.");$("supName").focus();return false}
   if(text.length<5){supportError("Please write your message in a few words.");$("supText").focus();return false}
   if(mobile&&!/^[0-9+\- ]{10,15}$/.test(mobile)){
-    supportError("Mobile number theek likhein, ya khaali chhor dein.");$("supMobile").focus();return false}
+    supportError("Please enter a valid mobile number, or leave it empty.");$("supMobile").focus();return false}
   supportBusy=true;
   var btn=$("supSendBtn");btn.disabled=true;btn.textContent="Sending…";
   showFormError("supError","");
@@ -3156,12 +3162,12 @@ async function sendSupportMessage(e){
     saveSupportLocal({id:local.id,guestKey:guestKey,name:name,mobile:mobile});
     $("supText").value="";
     var box=$("supThreadBox");if(box)box.innerHTML=supportThreadHTML(supportThread);
-    toast("Message sent ✓ Jawab isi page par aayega");
+    toast("Message sent \u2713 The reply will appear on this page");
     listenSupportThread();
   }catch(err){
     var denied=err&&(err.code==="permission-denied"||err.code==="firestore/permission-denied");
     supportError(denied
-      ?"Support inbox abhi switch on nahi hua, is liye message save nahi hua. Apna message copy kar lein — jald hi ye on ho jayega."
+      ?"The support inbox is not switched on yet, so your message was not saved. Please copy your message — this will be enabled soon."
       :"Message was not sent: "+fbErrorMessage(err,(err&&err.step)||"firestore"),
       topic+": "+text+" ("+name+(mobile?", "+mobile:"")+")");
   }finally{
@@ -3196,9 +3202,9 @@ async function sendSupportFollowup(e){
 var adminSupportDrafts={};
 function adminSupportHTML(list,err,loaded){
   var html='<div class="admin-sec"><h3>Support messages ('+list.length+')</h3>'
-    +'<p class="admin-sub">Contact / Support chat se aaye hue messages. Yahan jawab dein, jawab user ko usi support page par dikhega.</p>';
+    +'<p class="admin-sub">Messages from Contact / Support chat. Reply here and the user will see it on their support page.</p>';
   if(err)html+='<p style="color:#be123c;font-weight:700">'+esc(err)
-    +' — Support collection ka Firestore Rule lagna baqi hai.</p>';
+    +' — the Firestore Rule for the support collection still needs to be added.</p>';
   if(!list.length&&!err)
     html+='<p style="color:var(--muted);margin:0">'+(loaded?"No support messages yet.":"Loading…")+'</p>';
   html+=list.map(function(t){
@@ -3217,7 +3223,7 @@ function adminSupportHTML(list,err,loaded){
       +(when?'<br>'+esc(when):"")+'</div>'
       +'<div class="sup-thread sup-admin-thread">'+msgs+'</div>'
       +'<textarea class="inp sup-admin-reply" id="supReply-'+esc(t.id)+'" rows="2" maxlength="1000" '
-      +'placeholder="Jawab likhein…" oninput="adminSupportDrafts['+jsArg(t.id)+']=this.value">'
+      +'placeholder="Write a reply…" oninput="adminSupportDrafts['+jsArg(t.id)+']=this.value">'
       +esc(adminSupportDrafts[t.id]||"")+'</textarea>'
       +'<div class="c-acts"><button class="btn primary" onclick="adminReplySupport('+jsArg(t.id)+',this)">Send reply</button>'
       +(t.status==="resolved"
@@ -3229,7 +3235,7 @@ function adminSupportHTML(list,err,loaded){
 }
 async function adminReplySupport(id,btn){
   var box=$("supReply-"+id),text=box?box.value.trim():"";
-  if(!text){toast("Pehle jawab likhein");if(box)box.focus();return}
+  if(!text){toast("Please write a reply first");if(box)box.focus();return}
   var t=adminData.support.filter(function(x){return x.id===id})[0];
   if(!t)return;
   btn.disabled=true;btn.textContent="Sending…";
@@ -4756,10 +4762,10 @@ function previewFile(input,kind,source){
     $("photoLiveBox").classList.toggle("selected",state.photoSource==="live");
     $("photoUploadBox").classList.toggle("selected",state.photoSource==="upload");
     var pv=$("photoPreview");pv.classList.remove("hidden");
-    pv.innerHTML='<div class="photo-frame"><img src="'+url+'" alt="Ad picture preview"><span class="photo-frame-tag">Front page frame 4:3</span></div>'
+    pv.innerHTML='<div class="photo-frame"><img src="'+url+'" alt="Ad picture preview"><span class="photo-frame-tag">Front-page frame</span></div>'
       +(state.photoSource==="live"?'<span class="pic-chip is-live">● Live pic</span>':'<span class="pic-chip">Uploaded pic</span>')
-      +'<small>'+(state.photoSource==="live"?"Live picture added. Frame mein dikhai dene wali picture front page par poori aur saaf dikhegi — cheez beech mein rakhein. Badalne ke liye upar wala option dobara dabayein."
-                                        :"Picture added. Frame mein dikhai dene wali picture front page par poori aur saaf dikhegi — cheez beech mein ho to best hai. Badalne ke liye upar wala option dobara dabayein.")+'</small>';
+      +'<small>'+(state.photoSource==="live"?"Live picture added. The picture in this frame is exactly what the front page will show — keep the item centred. Tap the option above again to change it."
+                                        :"Picture added. The picture in this frame is exactly what the front page will show — centred items look best. Tap the option above again to change it.")+'</small>';
     input.value="";
   }
 }
@@ -5641,7 +5647,7 @@ function renderVoiceRecPanel(mode){
   }
   panel.innerHTML='<span class="vr-dot" aria-hidden="true"></span>'
     +'<span><b>Recording… <span id="voiceRecTimer">0:00</span> / 1:00</b>'
-    +'<small>Bol kar Send dabayen. Cancel se awaz delete ho jayegi.</small></span>'
+    +'<small>Speak, then tap Send. Cancel deletes the recording.</small></span>'
     +'<span class="vr-acts"><button type="button" class="btn" onclick="cancelVoiceRecord()">Cancel</button>'
     +'<button type="button" class="btn primary" onclick="stopVoiceRecord()">Send voice</button></span>';
 }
@@ -6086,7 +6092,7 @@ function renderChatRating(chat){
       box.innerHTML='<div class="chat-rate"><b>Deal confirmed \u2713 &nbsp;Rate seller</b>'+right+'</div>';
     }else{
       box.innerHTML='<div class="chat-rate"><b>Deal confirmed \u2713</b>'
-        +'<small>Buyer ab rating de sakta hai</small></div>';
+        +'<small>The buyer can now leave a rating</small></div>';
     }
     return;
   }
@@ -6095,12 +6101,12 @@ function renderChatRating(chat){
   var otherDone=isBuyer?sellerDone:buyerDone;
   var label=isBuyer?"Deal done \u2014 I bought this":"Deal done \u2014 sold to this buyer";
   var status=myDone
-    ?(isBuyer?"Aap ne confirm kar diya \u2014 seller ke confirm ka intezar hai"
-             :"Aap ne confirm kar diya \u2014 buyer ke confirm ka intezar hai")
+    ?(isBuyer?"You confirmed — waiting for the seller to confirm"
+             :"You confirmed — waiting for the buyer to confirm")
     :(otherDone
-      ?(isBuyer?"Seller ne confirm kar diya \u2014 aap bhi confirm karein, phir rating khulegi"
-               :"Buyer ne confirm kar diya \u2014 aap bhi confirm karein")
-      :"Rating deal confirm hone ke baad khulegi");
+      ?(isBuyer?"The seller confirmed — please confirm too, then rating will unlock"
+               :"The buyer confirmed — please confirm too")
+      :"Rating unlocks after deal confirmation");
   box.innerHTML='<div class="chat-rate deal-rate"><span class="deal-rate-t"><b>Deal confirm</b>'
     +'<small>'+esc(status)+'</small></span>'
     +(myDone?'<span class="deal-done-pill">Confirmed \u2713</span>'
@@ -6136,12 +6142,12 @@ async function confirmDeal(btn){
       }catch(ignore){/* chat confirm ho gaya; ad sold alag se Mark as Sold se ho sakta hai */}
     }
     var both=chat.dealBuyerConfirmed===true&&chat.dealSellerConfirmed===true;
-    toast(both?"Deal confirmed \u2713 Rating ab khul gayi hai"
-      :"Deal confirm ho gaya \u2713 Dusre ke confirm ke baad rating khulegi");
+    toast(both?"Deal confirmed \u2713 Rating is now unlocked"
+      :"Deal confirmed \u2713 Rating unlocks after the other side confirms");
     renderChatRating(chat);
   }catch(err){
     var message=fbErrorMessage(err,"firestore");setFbStatus(message,"err");
-    toast("Deal confirm nahi hua: "+message);
+    toast("Deal was not confirmed: "+message);
     if(btn){btn.disabled=false;renderChatRating(chat)}
   }
 }

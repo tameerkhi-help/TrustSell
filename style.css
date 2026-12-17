@@ -1472,3 +1472,19 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
   .help-pill{bottom:18px}
   body.chat-open .help-pill{display:none!important}
 }
+
+/* ===== Professional picture treatment (Ahmed 2026-12-18 01:09) =====
+   No blurred fill anywhere. Cards: fixed 4:3 frame. New ads are captured
+   in 4:3, so they fill the frame fully and clearly (centre crop, no
+   distortion). Old portrait/very-wide pictures: whole picture on clean
+   white, so nothing is cut and nothing looks blurred.
+   Detail: whole picture on clean white, no blur bars. */
+.grid>.ad>.ph{background:#fff}
+.grid>.ad>.ph>img.ph-main{object-fit:cover;object-position:center;background:#fff}
+.grid>.ad>.ph>img.ph-main.ph-contain{object-fit:contain;background:#fff}
+.grid>.ad>.ph>video.card-video{object-fit:cover;background:#fff}
+.detail-img{background:#fff}
+.detail-img-bg{display:none!important}
+.shop .ph{background:#fff}
+.shop .ph img{object-fit:cover}
+.pf-ad img,.my-ad img{object-fit:cover;background:#fff}
