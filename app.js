@@ -68,7 +68,7 @@ var PAGES={
   '<h3>Same city \u2014 Bykea rider</h3><ul><li>The seller ticks \u201cDelivery available\u201d on the ad.</li><li>The buyer shares their location in chat (pin button).</li><li>Tap <b>Book Delivery</b> and choose Bykea \u2014 the Bykea app opens; paste the pickup and drop locations we show you.</li><li>The rider collects the item from the seller, delivers it, and cash on delivery is paid to the rider for the seller.</li></ul>'+
   '<h3>Another city \u2014 TCS / Leopards courier</h3><ul><li>Tap <b>Book Delivery</b> and choose TCS or Leopards \u2014 their website opens, no app download needed.</li><li>The seller books the pickup on the courier website using the buyer details shown.</li><li>The courier collects the parcel, the buyer pays cash on delivery, and the courier pays the seller.</li></ul>'+
   '<h3>Important</h3><p><b>Delivery and payment are between the buyer, seller and Bykea/courier only. Trust Sell does not take, hold or guarantee any payment and is not responsible for delivery.</b> Never send advance payment to anyone, and never pay anyone claiming to collect money for Trust Sell \u2014 that is a scam, report it.</p>'},
- trustscore:{t:"Trust Score",b:'<p class="sub">Trust Score is built only from buyer ratings. A new seller gets no automatic number — they show as <b>New seller</b>.</p>'+
+ trustscore:{t:"Trust Score",b:'<p class="sub">Trust Score is built only from buyer ratings. A new seller gets no automatic number — they show as <b>New seller</b> on the ad page (never on the ad card).</p>'+
   '<h3>How the score is built</h3><ul><li>Rating unlocks only after buyer and seller both confirm the deal in chat; then the buyer rates the seller 1 to 5 stars.</li><li>Score = average stars ÷ 5 × 100. Example: 5-star average = 100/100, 4 stars = 80/100.</li><li>Each buyer can rate an ad only once and only after a confirmed deal, so the score stays genuine. No one can rate before buying.</li><li>The more ratings a seller has, the more reliable the score.</li></ul>'+
   '<h3>What “New seller” means</h3><p>No buyer has rated this seller yet. It does not mean the seller is bad — just rate them after your first deal to help other buyers.</p>'+
   '<p>Always rate the seller after a deal, and always inspect the item yourself before paying.</p>'},
@@ -1011,7 +1011,6 @@ function adCardHTML(ad){
     +'<h3>'+esc(ad.title)+'</h3>'
     +'<div class="meta meta-one">'+pinSvg()+'<span>'+esc(locLabel(ad))+' \u00b7 '+esc(ad.cond)+' \u00b7 '+(ad.hrs<24?ad.hrs+"h ago":Math.round(ad.hrs/24)+"d ago")+((distLabelFor(ad,"ad")&&distLabelFor(ad,"ad").indexOf("Your ad")!==0)?' \u00b7 '+esc(distLabelFor(ad,"ad")):"")+'</span></div>'
     +dealBadgesHTML(ad)
-    +sellerRowHTML(ad)
     +'</div></article>';
 }
 function renderAds(){
@@ -1045,13 +1044,9 @@ function renderAds(){
   observeCardVideos();
 }
 function showMoreAds(){state.adsShown+=ADS_PAGE_SIZE;renderAds()}
-function sellerRowHTML(ad){
-  var t=sellerTrust(ad);
-  var right=t.count>0
-    ?'<span class="trust-mini" title="Trust Score from '+t.count+(t.count===1?" buyer rating":" buyer ratings")+'"><b>'+t.score+'/100</b></span>'
-    :'<span class="trust-mini"><b class="new-seller">New seller</b></span>';
-  return '<div class="seller-row">'+avatarHTML(t.name,t.photoURL)+'<span class="nm" title="'+esc(t.name)+'">'+esc(t.name)+(t.tick?' '+verifiedBadge(14):'')+'</span>'+right+'</div>';
-}
+/* Ad card par seller ka naam/avatar/Trust Score/New seller NAHI
+   (Ahmed 2026-12-18 01:29): card saaf — picture, price, title,
+   location/time, Live pic. Seller ki detail sirf ad khulne par. */
 function saveFavs(){try{localStorage.setItem("ts-favs",JSON.stringify(state.favs));
   localStorage.setItem("ts-fav-prices",JSON.stringify(state.favPrices))}catch(e){}}
 function loadFavs(){try{var f=JSON.parse(localStorage.getItem("ts-favs")||"{}");if(f&&typeof f==="object")state.favs=f;
