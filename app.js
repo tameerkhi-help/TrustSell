@@ -1175,7 +1175,7 @@ function hideTitleSuggest(){var b=$("sTitleSuggest");if(b)b.classList.add("hidde
 function fitCardImg(img){
   try{
     var r=img.naturalWidth&&img.naturalHeight?img.naturalWidth/img.naturalHeight:0;
-    if(r&&(r<0.92||r>1.95))img.classList.add("ph-contain");
+    if(r&&r>2.6)img.classList.add("ph-contain");
     else img.classList.remove("ph-contain");
   }catch(e){}
 }
@@ -1188,8 +1188,8 @@ function adCardHTML(ad){
     +(ad.videoURL?'<video class="card-video" muted loop playsinline preload="none" poster="'+esc(ad.thumb||ad.img)+'" data-src="'+esc(ad.videoURL)+'" aria-hidden="true"></video>':"")
     +(ad.sold?'<span class="sold-tag">SOLD</span>':"")
     +(!ad.sold&&typeof ad.adminRank==="number"?'<span class="badge featured-tag">★ Featured</span>':"")
-    +(state.priceDropMarks[ad.id]?'<span class="badge fav-drop-tag">↓ Price dropped for you</span>':"")
-    +(dropped?'<span class="badge price-drop-tag">↓ Price dropped · was '+rs(ad.prevPrice)+'</span>':"")
+    +(state.priceDropMarks[ad.id]?'<span class="badge fav-drop-tag">↓ Price dropped</span>':"")
+    +(dropped?'<span class="badge price-drop-tag">↓ Was '+rs(ad.prevPrice)+'</span>':"")
     +(deal>=8&&!dropped?'<span class="badge deal">'+deal+'% below market</span>':"")
     +(ad.videoURL?(ad.videoSource==="live"
         ?'<span class="badge live-video-tag"><i></i>LIVE VIDEO'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'

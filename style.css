@@ -1999,3 +1999,37 @@ footer{margin-top:28px}
   .follow-row button{width:28px;height:28px;min-height:28px;padding:0;font-size:12px}
   .foot-base{flex-direction:column;gap:3px;padding:10px 0;font-size:11px;line-height:1.45}
 }
+
+/* ===== Mobile home polish (Ahmed screenshot 2026-12-18 03:51) =====
+   Card picture narrow strip + huge white sides, Price-dropped banner
+   huge/clipped by heart, Help pill covering Live pic/title, category
+   row cut with no hint. Hero heading/purple VIP/clean cards unchanged.
+   Card frame fills (cover, centre) — detail page still whole picture. */
+.grid>.ad>.ph{aspect-ratio:4/3;height:auto;background:linear-gradient(160deg,#efe9fd,#f7f5fd)}
+.grid>.ad>.ph>img.ph-main{object-fit:cover;object-position:center 42%;background:transparent}
+.grid>.ad>.ph>img.ph-main.ph-contain{object-fit:contain;background:transparent}
+.grid>.ad>.ph>video.card-video{object-fit:cover;object-position:center 42%}
+/* price-drop / fav-drop: small pill, never under the heart, never wraps */
+.badge.price-drop-tag,.badge.fav-drop-tag{top:8px;bottom:auto;left:8px;right:auto;max-width:calc(100% - 52px);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;font-weight:800;
+  padding:4px 8px;line-height:1.25;background:#0a7a55;box-shadow:0 3px 10px rgba(10,122,85,.35)}
+.badge.fav-drop-tag{background:#047857}
+/* category row: right fade + arrow hint so half-cut icon reads as scroll */
+.cats-wrap{position:relative}
+.cats{-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,#000 90%,transparent 100%);padding-right:30px}
+.cats-arrow{position:absolute;right:-2px;top:50%;transform:translateY(-62%);width:26px;height:44px;
+  display:grid;place-items:center;border-radius:999px;pointer-events:none;z-index:2;
+  background:linear-gradient(90deg,rgba(250,249,254,.35),var(--bg) 55%);color:var(--violet);
+  font-size:24px;font-weight:900;line-height:1}
+@media(min-width:901px){.cats{-webkit-mask-image:none;mask-image:none;padding-right:2px}.cats-arrow{display:none}}
+@media(max-width:680px){
+  .cat{flex:0 0 66px}
+  .cat .cic{width:50px;height:50px}
+  .badge.price-drop-tag,.badge.fav-drop-tag{font-size:9.5px;padding:3.5px 7px;max-width:calc(100% - 46px)}
+  /* Help: tiny round ? only on mobile, tucked above nav, covers almost nothing */
+  .help-pill{right:10px;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));opacity:.97}
+  .help-pill-main{padding:0 2px 0 10px;font-size:0;min-height:32px}
+  .help-pill-main::before{content:"?";font-size:15px;font-weight:900;color:var(--violet)}
+  .help-pill-x{padding:0 9px 0 2px;min-height:32px;font-size:9px}
+  .hsearch input{font-size:14px}
+}

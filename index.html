@@ -49,7 +49,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1803200000">
+<link rel="stylesheet" href="style.css?v=1803300000">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://tameerkhi-help.github.io/TrustSell/#organization","name":"Trust Sell","url":"https://tameerkhi-help.github.io/TrustSell/","logo":"https://tameerkhi-help.github.io/TrustSell/img/icon-512.svg","description":"Pakistan marketplace for buying and selling used and new items with live-photo ads and shop accounts.","areaServed":{"@type":"Country","name":"Pakistan"},"founder":{"@type":"Person","name":"Ahmed Raza"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://tameerkhi-help.github.io/TrustSell/#/contact","availableLanguage":["en","ur"]}},
@@ -73,7 +73,7 @@
       <span id="locLabel">Pakistan</span><span class="loc-chev" aria-hidden="true">▾</span>
     </button>
     <form class="hsearch" onsubmit="return doSearch(event,this)">
-      <input id="hSearch" type="search" autocomplete="off" placeholder="Find Cars, Mobile Phones and more…" aria-label="Search" oninput="searchSuggest(this,'hSuggest')" onfocus="searchSuggest(this,'hSuggest')">
+      <input id="hSearch" type="search" autocomplete="off" placeholder="Search cars, mobiles…" aria-label="Search" oninput="searchSuggest(this,'hSuggest')" onfocus="searchSuggest(this,'hSuggest')">
       <button type="button" class="mic-btn" id="hMic" onclick="voiceSearch('hSearch',this)" aria-label="Voice search — speak in Urdu or English" title="Voice search (Urdu / English)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
       <button type="submit">Search</button>
       <div class="suggest hidden" id="hSuggest"></div>
@@ -141,7 +141,7 @@
         <h2>Categories</h2>
         <button class="cat-all-btn" id="catToggle" onclick="toggleCats(this)" aria-expanded="false" aria-controls="catsAll"><span>See all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
-      <div class="cats" id="cats"></div>
+      <div class="cats-wrap"><div class="cats" id="cats"></div><span class="cats-arrow" aria-hidden="true">›</span></div>
       <div class="cats-all hidden" id="catsAll"></div>
     </section>
 
@@ -570,5 +570,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1803200000"></script></body>
+<script src="app.js?v=1803300000"></script></body>
 </html>
