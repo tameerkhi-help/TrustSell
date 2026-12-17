@@ -50,11 +50,12 @@ var PAGES={
   '<h3>2. Deals, delivery and payment</h3><p>Trust Sell is only a connecting platform (a zariya) between buyers and sellers. Deals happen face-to-face, by pickup, or by delivery where the seller has ticked \u201cDelivery available\u201d on the ad. For delivery, the buyer/seller book a Bykea rider (same city) or a TCS / Leopards courier (another city) directly with that company.</p><p><b>Delivery and payment are between the buyer, seller and Bykea/courier only. Trust Sell does not take, hold, transfer or guarantee any payment, does not book or carry any parcel, and is not responsible for delivery, delays, damage, returns or any loss arising from a deal between users.</b> Cash on delivery is paid to the rider/courier for the seller \u2014 never to Trust Sell. Never send advance payment to a seller.</p>'+
   '<h3>3. Seller responsibilities</h3><ul><li>Create your account with a correct email address and give correct details.</li><li>Post only items you own, with your own live photos and honest descriptions.</li><li>Do not post stolen, illegal, counterfeit or prohibited items.</li><li>Honour the price and condition stated in your ad.</li></ul>'+
   '<h3>4. Buyer responsibilities</h3><ul><li>Inspect the item, documents and IMEI / chassis numbers before paying.</li><li>Meet in a public place, preferably in daylight.</li><li>Report suspicious ads or users to us immediately.</li></ul>'+
-  '<h3>5. Accounts</h3><p>Personal and shop accounts are free. We may suspend accounts that post fake ads, spam, or attempt fraud. Your Trust Score is built only from star ratings buyers give you after a deal; new sellers show as "New seller" until their first rating.</p>'+
-  '<h3>6. Changes</h3><p>If delivery or payment arrangements change in future, updated terms will be published here before any such service goes live.</p>'},
+  '<h3>5. Chat safety and admin review</h3><p>To stop fraud, abuse and illegal activity, the Trust Sell admin may review chats between buyers and sellers and can suspend or lock accounts that break these rules. Do not share bank details, OTP codes or advance payment in chat.</p>'+
+  '<h3>6. Accounts</h3><p>Personal and shop accounts are free. We may suspend accounts that post fake ads, spam, or attempt fraud. Your Trust Score is built only from star ratings buyers give you after a deal; new sellers show as "New seller" until their first rating.</p>'+
+  '<h3>7. Changes</h3><p>If delivery or payment arrangements change in future, updated terms will be published here before any such service goes live.</p>'},
  privacy:{t:"Privacy Policy",b:'<p class="sub">Your data belongs to you. This policy explains, in plain words, what we collect and why.</p>'+
   '<h3>What we collect</h3><ul><li>Your name, email, city and optional mobile number when you create a seller or shop account.</li><li>Your shop name, address, timings and the shop location pin you save.</li><li>Photos, videos and descriptions you post in ads.</li><li>Your device location — only when you tap \u201cUse my location\u201d to show nearest ads first, or when you tap the location button in a chat to share it with that buyer/seller for delivery.</li></ul>'+
-  '<h3>What we never do</h3><ul><li>We never sell your email, mobile number or personal data.</li><li>Buyers can browse everything without any account.</li><li>Your exact location is shown to another user only when you yourself share it inside that chat.</li></ul>'+
+  '<h3>What we never do</h3><ul><li>We never sell your email, mobile number or personal data.</li><li>Buyers can browse everything without any account.</li><li>Your exact location is shown to another user only when you yourself share it inside that chat.</li><li>For safety, the Trust Sell admin may review chats to stop fraud, abuse and illegal activity.</li></ul>'+
   '<h3>Your control</h3><p>You can edit or delete your ads and shop details anytime from your profile, and ask us to delete your account and data.</p>'},
  safety:{t:"Safety Tips",b:'<p class="sub">Follow these simple rules and almost every scam fails before it starts.</p>'+
   '<h3>For buyers</h3><ul><li><b>Never pay in advance.</b> Trust Sell never takes or holds payment — anyone asking for advance, token or delivery charges first, or claiming to collect money for Trust Sell, is a red flag.</li><li>For delivery, share your location in chat and pay cash on delivery to the rider/courier only.</li><li>Meet in a public, busy place in daylight. Take someone with you for big deals.</li><li>Check IMEI on mobiles (dial *#06#), chassis/engine numbers and papers on vehicles.</li><li>Prefer sellers with a high Trust Score and a Live pic tag.</li></ul>'+
@@ -553,6 +554,7 @@ var TRUST_ITEMS=[
  ["Voice search + voice chat","Voice search in Urdu/English, voice messages in chat",'<rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>']
 ];
 function renderTrust(){
+  if(!$("trustStrip"))return;
   $("trustStrip").innerHTML=TRUST_ITEMS.map(function(t){
     return '<div class="trust-item"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+t[2]+'</svg></span><span><b>'+t[0]+'</b><small>'+t[1]+'</small></span></div>';
   }).join("");
@@ -821,26 +823,7 @@ function pickTitle(btn){
   hideTitleSuggest();t.focus();
 }
 function hideTitleSuggest(){var b=$("sTitleSuggest");if(b)b.classList.add("hidden")}
-function renderAds(){
-  var list=filteredAds();
-  $("adsTitle").textContent=state.q?('Results for "'+state.q+'"'):(state.cat==="all"?"Ads near you":catById(state.cat).name+" near you");
-  $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?(state.located?"nearest first, with distance":"nearest first \u2014 turn location on for distance"):state.sort==="low"?"lowest price first":state.sort==="trust"?"highest Trust Score first":"newest first"):"The nearest seller is always on top.";
-  if(list.some(function(a){return typeof a.adminRank==="number"&&!a.sold}))
-    $("adsSub").textContent="Featured first · "+$("adsSub").textContent;
-  var bar=$("activeSearch");
-  if(state.q||state.cat!=="all"){bar.className="active-search on";
-    bar.innerHTML='<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+(state.q&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+' — '+list.length+' ads found</span><button onclick="clearSearch()">✕ Show all ads</button>';
-  }else{bar.className="active-search";bar.innerHTML=""}
-  if(!list.length&&!state.adsLoaded&&!state.q&&state.cat==="all"){
-    var sk="";for(var si=0;si<8;si++)sk+='<div class="ad skel" aria-hidden="true"><div class="ph skel-ph"></div><div class="bd"><div class="skel-line w40"></div><div class="skel-line w85"></div><div class="skel-line w60"></div></div></div>';
-    $("adsGrid").innerHTML=sk;return}
-  if(!list.length){
-    var searching=!!(state.q||state.cat!=="all");
-    $("adsGrid").innerHTML='<div class="empty"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span>'
-    +'<b>'+(state.q?('No ads yet for "'+esc(state.q)+'"'):state.cat!=="all"?('No ads yet in '+esc(catById(state.cat).name)):"No ads yet — post the first one")+'</b>'
-    +(searching?"Check the spelling, or post this item free yourself — buyers will find you here.":"Post a free ad with a live photo of your item — nearby buyers will chat with you here.")
-    +'<br><br>'+(searching?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post a free ad</button></div>';return}
-  $("adsGrid").innerHTML=list.slice(0,state.adsShown).map(function(ad){
+function adCardHTML(ad){
     var deal=ad.market&&ad.price<ad.market?Math.round((1-ad.price/ad.market)*100):0;
     var dropped=ad.prevPrice&&ad.price<ad.prevPrice;
     return '<article class="ad'+(ad.sold?' is-sold':'')+'" onclick="openAd('+jsArg(ad.id)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openAd('+jsArg(ad.id)+')}" role="button" tabindex="0" aria-label="'+esc(ad.title)+'"'
@@ -864,7 +847,27 @@ function renderAds(){
     +dealBadgesHTML(ad)
     +sellerRowHTML(ad)
     +'</div></article>';
-  }).join("")
+}
+function renderAds(){
+  var list=filteredAds();
+  $("adsTitle").textContent=state.q?('Results for "'+state.q+'"'):(state.cat==="all"?"Ads near you":catById(state.cat).name+" near you");
+  $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?(state.located?"nearest first, with distance":"nearest first \u2014 turn location on for distance"):state.sort==="low"?"lowest price first":state.sort==="trust"?"highest Trust Score first":"newest first"):"The nearest seller is always on top.";
+  if(list.some(function(a){return typeof a.adminRank==="number"&&!a.sold}))
+    $("adsSub").textContent="Featured first · "+$("adsSub").textContent;
+  var bar=$("activeSearch");
+  if(state.q||state.cat!=="all"){bar.className="active-search on";
+    bar.innerHTML='<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+(state.q&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+' — '+list.length+' ads found</span><button onclick="clearSearch()">✕ Show all ads</button>';
+  }else{bar.className="active-search";bar.innerHTML=""}
+  if(!list.length&&!state.adsLoaded&&!state.q&&state.cat==="all"){
+    var sk="";for(var si=0;si<8;si++)sk+='<div class="ad skel" aria-hidden="true"><div class="ph skel-ph"></div><div class="bd"><div class="skel-line w40"></div><div class="skel-line w85"></div><div class="skel-line w60"></div></div></div>';
+    $("adsGrid").innerHTML=sk;return}
+  if(!list.length){
+    var searching=!!(state.q||state.cat!=="all");
+    $("adsGrid").innerHTML='<div class="empty"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span>'
+    +'<b>'+(state.q?('No ads yet for "'+esc(state.q)+'"'):state.cat!=="all"?('No ads yet in '+esc(catById(state.cat).name)):"No ads yet — post the first one")+'</b>'
+    +(searching?"Check the spelling, or post this item free yourself — buyers will find you here.":"Post a free ad with a live photo of your item — nearby buyers will chat with you here.")
+    +'<br><br>'+(searching?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post a free ad</button></div>';return}
+  $("adsGrid").innerHTML=list.slice(0,state.adsShown).map(adCardHTML).join("")
   +(list.length>ADS_PAGE_SIZE
     ?'<div class="ads-more"><p>Showing '+Math.min(state.adsShown,list.length)+' of '+list.length+' ads</p>'
       +(list.length>state.adsShown
@@ -872,6 +875,7 @@ function renderAds(){
         :'<p class="ads-more-end">You have seen all '+list.length+' ads</p>')
       +'</div>'
     :"");
+  renderCatSections();
   observeCardVideos();
 }
 function showMoreAds(){state.adsShown+=ADS_PAGE_SIZE;renderAds()}
@@ -921,7 +925,7 @@ function toggleFav(id,btn){state.favs[id]=!state.favs[id];
 var cardVideoObserver=null;
 function observeCardVideos(){
   if(cardVideoObserver){cardVideoObserver.disconnect();cardVideoObserver=null}
-  var videos=document.querySelectorAll("#adsGrid video.card-video");
+  var videos=document.querySelectorAll("#adsGrid video.card-video,#catSections video.card-video");
   if(!videos.length||typeof IntersectionObserver==="undefined")return;
   if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   if(navigator.connection&&navigator.connection.saveData)return;
@@ -1237,6 +1241,95 @@ async function toggleSold(adId,btn){
     if(btn){btn.disabled=false;btn.textContent=ad.sold?"Mark as Available":"Mark as Sold"}
   }
 }
+
+/* Category sections home par: Mobile Phones / Cars / Bikes waghaira,
+   har section mein us category ki ads + View all. Sirf tab jab koi
+   search/category filter na ho — warna clutter hoga. */
+function renderCatSections(){
+  var box=$("catSections");if(!box)return;
+  if(state.q||state.cat!=="all"||!ADS.length){box.innerHTML="";return}
+  var order=["mobiles","cars","bikes","property","electronics","furniture"];
+  var names={mobiles:"Mobile Phones",cars:"Cars",bikes:"Bikes",property:"Property",electronics:"Electronics",furniture:"Furniture"};
+  var html="";
+  order.forEach(function(id){
+    var list=filteredAdsForCat(id);
+    if(list.length<2)return;
+    html+='<section class="block cat-sec" aria-label="'+esc(names[id])+'"><div class="sec-head"><div><h2>'+esc(names[id])+'</h2></div>'
+      +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'
+      +'<div class="grid cat-grid">'+list.slice(0,8).map(adCardHTML).join("")+'</div></section>';
+  });
+  box.innerHTML=html;
+}
+function filteredAdsForCat(id){
+  var keep=state.cat;state.cat=id;
+  var list=filteredAds();state.cat=keep;return list;
+}
+/* ===== Location selector: Pakistan / city tap -> neeche list ===== */
+var CITY_AREAS={
+ Karachi:["Agra Taj Colony","Lyari","Gulshan-e-Iqbal","North Nazimabad","Clifton","DHA","Korangi","Malir","Saddar","Orangi Town"],
+ Lahore:["DHA","Gulberg","Johar Town","Model Town","Wapda Town","Cantt"],
+ Islamabad:["F-6","F-7","F-10","G-9","G-11","I-8","DHA Islamabad"],
+ Rawalpindi:["Saddar","Bahria Town","Satellite Town","Chaklala"],
+ Faisalabad:["Madina Town","Peoples Colony","D Ground"],
+ Multan:["Cantt","Bosan Road","Shah Rukn-e-Alam"],
+ Peshawar:["Hayatabad","University Town","Saddar"],
+ Hyderabad:["Latifabad","Qasimabad","Cantt"]
+};
+function locationListHTML(q){
+  q=normText(q||"");
+  var html='<button type="button" class="loc-item loc-all" onclick="pickLocation(\'Pakistan\',\'\')"><span>Pakistan</span><small>All cities</small></button>';
+  Object.keys(CITIES).forEach(function(city){
+    var areas=CITY_AREAS[city]||[];
+    var cityHit=!q||normText(city).indexOf(q)>=0;
+    var areaHits=areas.filter(function(a){return !q||normText(a).indexOf(q)>=0||cityHit});
+    if(!cityHit&&!areaHits.length)return;
+    html+='<button type="button" class="loc-item" onclick="pickLocation('+jsArg(city)+',\'\')"><span>'+esc(city)+'</span><small>City</small></button>';
+    areaHits.forEach(function(a){
+      html+='<button type="button" class="loc-item loc-area" onclick="pickLocation('+jsArg(city)+','+jsArg(a)+')"><span>'+esc(a)+'</span><small>'+esc(city)+'</small></button>';
+    });
+  });
+  return html;
+}
+function toggleLocationPanel(e){
+  if(e)e.stopPropagation();
+  var panel=$("locPanel");if(!panel)return;
+  var open=panel.classList.toggle("hidden")===false;
+  var btn=$("locBtn");if(btn)btn.setAttribute("aria-expanded",open?"true":"false");
+  if(open){$("locList").innerHTML=locationListHTML("");
+    var inp=$("locSearch");if(inp){inp.value="";setTimeout(function(){inp.focus()},50)}}
+}
+function closeLocationPanel(){
+  var panel=$("locPanel");if(panel)panel.classList.add("hidden");
+  var btn=$("locBtn");if(btn)btn.setAttribute("aria-expanded","false");
+}
+function filterLocations(q){var list=$("locList");if(list)list.innerHTML=locationListHTML(q)}
+function pickLocation(city,area){
+  closeLocationPanel();
+  if(city==="Pakistan"){
+    state.city="Karachi";state.located=false;
+    $("locLabel").textContent="Pakistan";
+    if($("nearTitle"))$("nearTitle").textContent="Ads in Pakistan";
+    if($("nearSub"))$("nearSub").textContent="All cities — turn on location for nearest first.";
+    state.q="";$("heroSearch").value="";$("hSearch").value="";
+    renderAds();renderShops();
+    toast("Showing ads from all Pakistan");
+    return;
+  }
+  setCity(city);
+  if(area){
+    $("locLabel").textContent=area;
+    runSearch(area);
+    toast("Showing ads near "+area+", "+city);
+  }else{
+    state.q="";$("heroSearch").value="";$("hSearch").value="";renderAds();
+    toast("Showing ads in "+city);
+  }
+}
+document.addEventListener("click",function(e){
+  var panel=$("locPanel");
+  if(panel&&!panel.classList.contains("hidden")&&e.target.closest
+     &&!e.target.closest("#locPanel,#locBtn"))closeLocationPanel();
+});
 function renderShops(){
   if(!$("shopsGrid"))return;
   SHOPS.forEach(function(sh){ensureProfile(sh.uid,{name:sh.name,photoURL:sh.photoURL||""})});
@@ -1320,7 +1413,7 @@ function searchSuggest(input,boxId){
 document.addEventListener("click",function(e){
   if(!e.target.closest||!e.target.closest(".hero-search,.hsearch"))hideSuggest();
 });
-function focusSearch(){goHome();setTimeout(function(){var i=$("heroSearch");i.focus();i.scrollIntoView({behavior:"smooth",block:"center"})},60)}
+function focusSearch(){goHome();setTimeout(function(){var i=$("hSearch");window.scrollTo(0,0);i.focus()},60)}
 
 /* ================= voice search (Urdu + English) =================
    Mic dabane par pehle ur-PK (Urdu) sunta hai. Urdu mein kuch samajh na
@@ -1479,8 +1572,8 @@ function startVoiceAttempt(SR,lang){
 }
 
 function setCity(city){state.city=city;var c=CITIES[city];if(c){state.lat=c[0];state.lng=c[1];state.located=false}
-  $("locLabel").textContent=city;$("nearTitle").textContent="Nearest ads first — "+city;
-  $("nearSub").textContent="Allow location — the closest seller comes first, with distance on every card.";
+  $("locLabel").textContent=city;if($("nearTitle"))$("nearTitle").textContent="Nearest first — "+city;
+  if($("nearSub"))$("nearSub").textContent="Turn on location for distance.";
   renderAds();renderShops()}
 function useMyLocation(){
   if(!navigator.geolocation){toast("Location is not available on this device");return}
@@ -1488,8 +1581,8 @@ function useMyLocation(){
   bestPosition(function(pos){
     state.lat=pos.coords.latitude;state.lng=pos.coords.longitude;state.located=true;
     $("locLabel").textContent="Near me";
-    $("nearTitle").textContent="Nearest ads first — near you";
-    $("nearSub").textContent="Location is on — nearest ads and shops first, including in search.";
+    $("nearTitle").textContent="Nearest first — near you";
+    $("nearSub").textContent="Location on — nearest ads and shops first.";
     state.sort="near";
     var chips=document.querySelectorAll(".chip[data-sort]");for(var i=0;i<chips.length;i++)chips[i].classList.toggle("active",chips[i].getAttribute("data-sort")==="near");
     renderAds();renderShops();
@@ -2141,6 +2234,7 @@ var adminAdsCache=[];
 var adminData={users:[],chats:[],reports:[],support:[],counts:{users:null,ads:null,chats:null},
   loaded:{ads:false,users:false,chats:false,reports:false,support:false},errors:{}};
 var adminOpenReportId=null;
+var adminOpenChatId=null,adminChatMsgs={},adminChatErr={},adminChatLoading={};
 var adminUnsubs=[],adminSearchQ="",adminFilter="all",adminCountTimer=null;
 function stopAdminListeners(){
   adminUnsubs.forEach(function(u){try{u()}catch(e){}});
@@ -2148,7 +2242,7 @@ function stopAdminListeners(){
   if(adminCountTimer){clearTimeout(adminCountTimer);adminCountTimer=null}
   /* Panel band / logout / doosra account: sab users/chats ki list
      memory mein bhi na rahe — sirf admin panel khulne par dobara aati hai. */
-  adminAdsCache=[];adminOpenReportId=null;
+  adminAdsCache=[];adminOpenReportId=null;adminOpenChatId=null;adminChatMsgs={};adminChatErr={};adminChatLoading={};
   adminData={users:[],chats:[],reports:[],support:[],counts:{users:null,ads:null,chats:null},
     loaded:{ads:false,users:false,chats:false,reports:false,support:false},errors:{}};
 }
@@ -2400,6 +2494,75 @@ async function markReportResolved(reportId,resolved,btn){
     if(btn)btn.disabled=false;
   }
 }
+
+/* Admin saari chats dekh sakta hai (Ahmed authorised 2026-12-18):
+   har chat par View chat, andar ke messages/location/voice/video.
+   Messages subcollection read ke liye Firestore Rules mein admin
+   read lazmi hai — na ho to saaf permission error dikhta hai. */
+function toggleAdminChat(chatId){
+  if(adminOpenChatId===chatId){adminOpenChatId=null;renderAdminContent();return}
+  adminOpenChatId=chatId;
+  if(!adminChatMsgs[chatId]&&!adminChatLoading[chatId])loadAdminChat(chatId);
+  renderAdminContent();
+}
+async function loadAdminChat(chatId){
+  if(!isAdmin()||!fbDb)return;
+  adminChatLoading[chatId]=true;delete adminChatErr[chatId];
+  try{
+    var snap=await withTimeout(fbDb.collection("chats").doc(chatId)
+      .collection("messages").orderBy("createdAt","desc").limit(100).get(),"firestore");
+    var msgs=[];
+    snap.forEach(function(doc){var m=doc.data({serverTimestamps:"estimate"})||{};m.id=doc.id;msgs.push(m)});
+    msgs.sort(function(a,b){return msgStampMs(a)-msgStampMs(b)});
+    adminChatMsgs[chatId]=msgs;
+  }catch(err){
+    var msg=fbErrorMessage(err,"firestore");
+    if(err&&(err.code==="permission-denied"||err.code==="firestore/permission-denied"))
+      msg="Chat abhi nahi khul sakti — Firestore Rules mein admin ko chats ke messages parhne ki ijazat on karni hai. Ijazat milte hi yehi button poori chat dikhayega. (code: permission-denied)";
+    adminChatErr[chatId]=msg;
+  }
+  adminChatLoading[chatId]=false;
+  if(currentRoute().name==="admin")renderAdminContent();
+}
+function adminChatHTML(c){
+  var names=c.participantNames||{};
+  var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);
+  var head='<div class="rep-chat"><h4>Chat — '+esc(buyer.name)+' ↔ '+esc(seller.name)+'</h4>'
+    +'<p class="rep-note">Ad: '+esc(c.adTitle||"Trust Sell ad")+(c.adPrice?" · "+rs(c.adPrice):"")
+    +'. Galat banda mile to neeche se Suspend ya Lock kar dein.</p>';
+  var acts="";
+  [c.buyerUid,c.sellerUid].forEach(function(uid){
+    var u=adminUserByUid(uid);
+    if(u&&!isAdminEmail(u.email)&&accountStatusOf(u)==="active")
+      acts+='<button class="btn danger" onclick="askAdminAction('+jsArg(uid)+',\'suspended\')">Suspend '+esc(u.name||"user")+'</button>'
+           +'<button class="btn" onclick="askAdminAction('+jsArg(uid)+',\'locked\')">Lock '+esc(u.name||"user")+'</button>';
+  });
+  if(acts)head+='<div class="c-acts" style="margin:0 0 12px">'+acts+'</div>';
+  if(adminChatLoading[c.id])return head+'<p style="color:var(--muted);margin:0">Loading messages…</p></div>';
+  if(adminChatErr[c.id])return head+'<p style="color:#be123c;font-weight:700;margin:0">'+esc(adminChatErr[c.id])+'</p></div>';
+  var msgs=adminChatMsgs[c.id]||[];
+  if(!msgs.length)return head+'<p style="color:var(--muted);margin:0">Is chat mein abhi koi message nahi hai.</p></div>';
+  var body=msgs.map(function(m){
+    var when=m.createdAt?new Date(tsMillis(m.createdAt)).toLocaleString("en-GB",
+      {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+    var inner="";
+    if(m.type==="location"&&hasCoords(m.lat,m.lng))
+      inner='📍 '+esc(m.label||"Shared location")+' — <a target="_blank" rel="noopener" href="'+mapsLink(m.lat,m.lng)+'">Open in Maps</a> ('+Number(m.lat).toFixed(5)+", "+Number(m.lng).toFixed(5)+")";
+    else if(m.type==="voice")
+      inner='🎤 Voice message'+(m.duration?" — "+esc(fmtVoiceDur(m.duration)):"")
+        +(/^data:audio\//.test(m.voiceURL||"")?'<br><audio controls preload="none" src="'+esc(m.voiceURL)+'"></audio>':"");
+    else if(m.type==="proof-video")
+      inner='● Live video proof'+(m.duration?" — "+esc(m.duration)+" sec":"")
+        +(/^data:video\//.test(m.videoURL||"")?'<br><video controls playsinline preload="metadata" style="max-width:280px;width:100%;border-radius:12px" src="'+esc(m.videoURL)+'"></video>':"");
+    else if(m.type==="proof-request")
+      inner='<b>Video Proof Request</b><br>'+esc(m.text||"");
+    else inner=esc(m.text||"");
+    return '<div class="rep-msg'+(m.senderUid===c.sellerUid?" me":"")+'"><small>'
+      +esc(m.senderName||"User")+(m.senderUid===c.sellerUid?" · seller":" · buyer")
+      +(when?" · "+esc(when):"")+'</small>'+inner+'</div>';
+  }).join("");
+  return head+'<div class="rep-msgs">'+body+'</div></div>';
+}
 function reportedChatHTML(report){
   var msgs=Array.isArray(report.messages)?report.messages:[];
   var body=msgs.length?msgs.map(function(m){
@@ -2412,7 +2575,7 @@ function reportedChatHTML(report){
   }).join(""):'<p style="color:var(--muted);margin:0">Is report mein messages ki copy nahi aayi.</p>';
   return '<div class="rep-chat"><h4>Reported chat — '+esc(report.adTitle||"Trust Sell ad")+'</h4>'
     +'<p class="rep-note">Ye sirf is reported chat ki baatein hain jo reporter ne bheji hain. '
-    +'Baaki aam chats ki private baatein admin ko nahi dikhti. Video/voice ka data copy nahi hota, sirf nishani aati hai.</p>'
+    +'Video/voice ka data copy nahi hota, sirf nishani aati hai. Poori chat upar Chats section mein View chat se khulti hai.</p>'
     +'<div class="rep-msgs">'+body+'</div></div>';
 }
 
@@ -2713,7 +2876,7 @@ function renderAdminContent(){
 
   if(show("chats")){
     html+='<div class="admin-sec"><h3>Chats ('+chats.length+')</h3>'
-      +'<p class="admin-sub">Kaun kis se, kis ad par chat kar raha hai. Aam chats ki private baatein yahan nahi dikhti — sirf <b>reported chat</b> ki baatein dekh sakte hain, taake galat bande ko suspend kar sakein.</p>'
+      +'<p class="admin-sub">Kaun kis se, kis ad par chat kar raha hai. <b>View chat</b> dabayein to poori chat khul jayegi — messages, location, voice aur video proof. Galat banda mile to wahi se Suspend ya Lock kar dein.</p>'
       +errLine("chats");
     if(!chats.length&&!adminData.errors.chats)
       html+=emptyLine(adminData.loaded.chats,adminSearchQ?"No chat matches this search.":"No chats yet.");
@@ -2731,9 +2894,13 @@ function renderAdminContent(){
           +'<td>'+esc(c.adTitle||"Trust Sell ad")
           +(c.adPrice?'<span class="t-sub">'+rs(c.adPrice)+'</span>':"")+'</td>'
           +'<td>'+esc(when)+'</td>'
-          +'<td>'+(rep1?'<button class="btn danger" onclick="toggleAdminReport('+jsArg(rep1.id)+')">'
-              +(adminOpenReportId===rep1.id?"Hide chat":"View reported chat")+'</button>'
-            :'<span style="color:var(--muted);font-size:12.5px;font-weight:700">Private</span>')+'</td></tr>';
+          +'<td><span class="t-acts"><button class="btn ghost-violet" onclick="toggleAdminChat('+jsArg(c.id)+')">'
+              +(adminOpenChatId===c.id?"Hide chat":"View chat")+'</button>'
+              +(rep1?'<button class="btn danger" onclick="toggleAdminReport('+jsArg(rep1.id)+')">'
+                +(adminOpenReportId===rep1.id?"Hide report":"Report")+'</button>':"")
+              +'</span></td></tr>';
+        if(adminOpenChatId===c.id)
+          row+='<tr><td colspan="4">'+adminChatHTML(c)+'</td></tr>';
         if(rep1&&adminOpenReportId===rep1.id)
           row+='<tr><td colspan="4">'+reportedChatHTML(rep1)+'</td></tr>';
         return row;
@@ -2751,10 +2918,14 @@ function renderAdminContent(){
           +'<div class="c-meta"><span class="c-pill">'+esc(c.adTitle||"Trust Sell ad")+'</span>'
           +(c.adPrice?'<span class="c-pill">'+rs(c.adPrice)+'</span>':"")
           +'<span class="c-pill">'+esc(when)+'</span></div>'
-          +(rep1?'<div class="c-acts"><button class="btn danger" onclick="toggleAdminReport('+jsArg(rep1.id)+')">'
-              +(adminOpenReportId===rep1.id?"Hide chat":"View reported chat")+'</button></div>'
-              +(adminOpenReportId===rep1.id?reportedChatHTML(rep1):"")
-            :'')+'</div>';
+          +'<div class="c-acts"><button class="btn ghost-violet" onclick="toggleAdminChat('+jsArg(c.id)+')">'
+              +(adminOpenChatId===c.id?"Hide chat":"View chat")+'</button>'
+              +(rep1?'<button class="btn danger" onclick="toggleAdminReport('+jsArg(rep1.id)+')">'
+                +(adminOpenReportId===rep1.id?"Hide report":"Report")+'</button>':"")
+              +'</div>'
+              +(adminOpenChatId===c.id?adminChatHTML(c):"")
+              +(rep1&&adminOpenReportId===rep1.id?reportedChatHTML(rep1):"")
+            +'</div>';
       }).join("")+'</div>';
     }
     html+='</div>';
@@ -3128,8 +3299,7 @@ function askChatReport(){
     toast("Open the chat first, then report it");return}
   var other=otherParticipant(state.currentChat);
   $("chatReportBody").innerHTML='If <b>'+esc(other.name)+'</b> is doing fraud, abuse or anything wrong, report this chat. '
-    +'The admin will then be able to read the messages in <b>this chat only</b> and can suspend or lock the account. '
-    +'Normal chats are never shown to the admin.';
+    +'The admin may review chats for safety and can suspend or lock the account.';
   $("chatReportReason").value="";
   showFormError("chatReportError","");
   var yes=$("chatReportYesBtn");yes.disabled=false;yes.textContent="Yes, report chat";
@@ -3180,8 +3350,7 @@ async function confirmChatReport(){
     if(!existing.exists)data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
     await withTimeout(ref.set(data,{merge:true}),"firestore");
     reportingChat=false;closeChatReport();
-    toast(existing.exists?"Report updated — admin can see the latest messages in this chat ✓"
-      :"Chat reported ✓ Admin can now read this chat and take action");
+    toast("Chat reported ✓ Admin will review it and take action");
   }catch(err){
     reportingChat=false;
     var message="Report was not sent: "+fbErrorMessage(err,(err&&err.step)||"firestore");
@@ -5931,7 +6100,7 @@ function renderChatHead(chat,ad,other){
     var dealLine='<div class="chat-deal-line"><span>Deal:</span><b>'
       +esc(dealLabels({dealOptions:dealOpts}).join(" · "))+'</b></div>';
     safety.innerHTML=dealLine+(dismissed?""
-      :'<div class="chat-safety"><span aria-hidden="true">⚠</span><span>Never send advance payment — check the item, then pay.</span>'
+      :'<div class="chat-safety"><span aria-hidden="true">⚠</span><span>Never send advance payment — check the item, then pay. Admin may review chats for safety.</span>'
       +'<button type="button" class="safety-x" onclick="dismissChatSafety()" aria-label="Hide safety message">✕</button></div>');
   }
 }

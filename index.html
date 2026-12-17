@@ -49,7 +49,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1801300000">
+<link rel="stylesheet" href="style.css?v=1801400000">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://tameerkhi-help.github.io/TrustSell/#organization","name":"Trust Sell","url":"https://tameerkhi-help.github.io/TrustSell/","logo":"https://tameerkhi-help.github.io/TrustSell/img/icon-512.svg","description":"Pakistan marketplace for buying and selling used and new items with free ads and free shop accounts.","areaServed":{"@type":"Country","name":"Pakistan"},"founder":{"@type":"Person","name":"Ahmed Raza"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://tameerkhi-help.github.io/TrustSell/#/contact","availableLanguage":["en","ur"]}},
@@ -68,12 +68,12 @@
       </span>
       <span><span class="logo-name">Trust<span>Sell</span></span><span class="logo-sub">Buy · Sell · Trust</span></span>
     </button>
-    <button class="loc-btn" onclick="useMyLocation()" title="Use my current location">
+    <button class="loc-btn" id="locBtn" onclick="toggleLocationPanel(event)" title="Choose location" aria-haspopup="true" aria-expanded="false">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2.2"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
-      <span id="locLabel">Karachi</span>
+      <span id="locLabel">Pakistan</span><span class="loc-chev" aria-hidden="true">▾</span>
     </button>
     <form class="hsearch" onsubmit="return doSearch(event,this)">
-      <input id="hSearch" type="search" autocomplete="off" placeholder="Search mobiles, cars, bikes, shops…" aria-label="Search" oninput="searchSuggest(this,'hSuggest')" onfocus="searchSuggest(this,'hSuggest')">
+      <input id="hSearch" type="search" autocomplete="off" placeholder="Find Cars, Mobile Phones and more…" aria-label="Search" oninput="searchSuggest(this,'hSuggest')" onfocus="searchSuggest(this,'hSuggest')">
       <button type="button" class="mic-btn" id="hMic" onclick="voiceSearch('hSearch',this)" aria-label="Voice search — speak in Urdu or English" title="Voice search (Urdu / English)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
       <button type="submit">Search</button>
       <div class="suggest hidden" id="hSuggest"></div>
@@ -88,42 +88,30 @@
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>
     </button>
   </div>
+  <div class="loc-panel hidden" id="locPanel" role="dialog" aria-label="Choose location">
+    <div class="wrap loc-panel-in">
+      <div class="loc-panel-head"><b>Choose location</b><button type="button" class="loc-x" onclick="closeLocationPanel()" aria-label="Close location">✕</button></div>
+      <input class="loc-search" id="locSearch" type="search" placeholder="Search city or area…" aria-label="Search city or area" oninput="filterLocations(this.value)">
+      <div class="loc-quick">
+        <button type="button" onclick="closeLocationPanel();useMyLocation()">◎ Use my current location</button>
+        <button type="button" onclick="pickLocation('Pakistan','')">See all Pakistan</button>
+      </div>
+      <div class="loc-list" id="locList"></div>
+    </div>
+  </div>
 </header>
 
 <main id="view-home">
   <div id="notifPrompt" class="hidden" style="max-width:1180px;margin:14px auto 0;padding:0 16px"></div>
-  <div class="hero">
-    <div class="wrap hero-in">
-      <div>
-        <h1>Buy &amp; sell with <em>trust</em>, right near you.</h1>
-        <p>Pakistan marketplace — live photo/video ads, Trust Score from buyer ratings, nearest deals first. Browsing is free, no account needed.</p>
-        <form class="hero-search" onsubmit="return doSearch(event,this)">
-          <input id="heroSearch" type="search" autocomplete="off" placeholder="Search mobiles, cars, sofas… type or use voice" aria-label="Search Trust Sell" oninput="searchSuggest(this,'heroSuggest')" onfocus="searchSuggest(this,'heroSuggest')">
-          <button type="button" class="mic-btn" id="heroMic" onclick="voiceSearch('heroSearch',this)" aria-label="Voice search — speak in Urdu or English" title="Voice search (Urdu / English)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
-          <select id="citySelect" aria-label="City" onchange="setCity(this.value)">
-            <option>Karachi</option><option>Lahore</option><option>Islamabad</option><option>Rawalpindi</option>
-            <option>Faisalabad</option><option>Multan</option><option>Peshawar</option><option>Hyderabad</option>
-          </select>
-          <button type="submit">Search</button>
-          <div class="suggest hidden" id="heroSuggest"></div>
-        </form>
-        <div class="voice-status hidden" id="voiceStatus" role="status" aria-live="polite"><span class="vdot" aria-hidden="true"></span><span id="voiceStatusText"></span></div>
-        <div class="hero-points">
-          <span>✓ Free ads for all</span>
-          <span>✓ Free shop accounts</span>
-          <span>✓ Verified sellers</span>
-        </div>
-      </div>
-      <div class="hero-art">
-        <button type="button" class="hero-card hc1" onclick="setCat('cars')" aria-label="See car ads"><img src="img/cars.svg" alt="" width="640" height="480" fetchpriority="high" decoding="async"><span class="tag">Cars</span></button>
-        <button type="button" class="hero-card hc2" onclick="setCat('mobiles')" aria-label="See mobile ads"><img src="img/mobiles.svg" alt="" width="640" height="640" loading="lazy" decoding="async"><span class="tag">Mobiles</span></button>
-        <button type="button" class="hero-card hc3" onclick="setCat('bikes')" aria-label="See bike ads"><img src="img/bikes.svg" alt="" width="640" height="480" loading="lazy" decoding="async"><span class="tag">Bikes</span></button>
-      </div>
-    </div>
+  <div class="wrap home-intro">
+    <h1>Buy &amp; sell in Pakistan</h1>
+    <p>Live photo ads, Trust Score from buyer ratings, nearest deals first.</p>
+    <input id="heroSearch" type="hidden" value="">
+    <div class="suggest hidden" id="heroSuggest"></div>
+    <div class="voice-status hidden" id="voiceStatus" role="status" aria-live="polite"><span class="vdot" aria-hidden="true"></span><span id="voiceStatusText"></span></div>
   </div>
 
   <div class="wrap">
-    <div class="trust-strip" id="trustStrip"></div>
 
     <section class="block cat-block" aria-label="Categories">
       <div class="cat-head">
@@ -142,7 +130,7 @@
       <div class="active-search" id="activeSearch"></div>
       <div class="near-bar">
         <span class="pin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
-        <div><b id="nearTitle">Nearest ads first</b><small id="nearSub">Allow location — the closest seller comes first, with distance on every card.</small></div>
+        <div><b id="nearTitle">Nearest first</b><small id="nearSub">Turn on location for distance.</small></div>
         <button class="btn ghost-violet" style="min-height:40px;padding:8px 15px" onclick="useMyLocation()">Use my location</button>
         <div class="chips" role="group" aria-label="Sort ads">
           <button class="chip active" data-sort="near" onclick="setSort('near',this)">Nearest</button>
@@ -155,6 +143,8 @@
       <div class="grid" id="adsGrid"></div>
     </section>
 
+    <div id="catSections"></div>
+
     <section class="block" aria-label="Shops near you">
       <div class="sec-head">
         <div><h2>Shops near you</h2><p>Shop accounts are 100% free. Tap a shop's location to open it in Google Maps with the distance from you.</p></div>
@@ -166,7 +156,7 @@
     <div class="banner safe">
       <div>
         <span class="soon">DELIVERY · BYKEA &amp; COURIER</span>
-        <h2>Delivery available — payment stays between buyer and seller</h2>
+        <h2>Delivery — payment stays between buyer and seller</h2>
         <p>Meet face-to-face, or where the seller offers <b>delivery</b>, book a <b>Bykea</b> rider in the same city or a <b>TCS / Leopards</b> courier for another city. Trust Sell only connects buyer and seller — it <b>never takes or holds your money</b> and is not responsible for delivery or payment. Never send advance payment to anyone.</p>
       </div>
       <div class="steps">
@@ -221,33 +211,50 @@
     </div>
     <div class="foot">
       <div>
-        <div class="logo-name" style="color:#fff;font-size:22px">Trust<span>Sell</span></div>
-        <p>Pakistan marketplace — free ads, free shop accounts, live photos, Trust Score and nearest-first search.</p>
+        <div class="logo-name" style="font-size:22px">Trust<span>Sell</span></div>
+        <p>Pakistan marketplace — free ads, free shop accounts, live photos and Trust Score.</p>
+        <div class="follow-row" aria-label="Follow Trust Sell">
+          <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="Facebook (coming soon)">f</button>
+          <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="Instagram (coming soon)">◎</button>
+          <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="YouTube (coming soon)">▶</button>
+          <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="X (coming soon)">X</button>
+        </div>
       </div>
       <div>
-        <h4>Marketplace</h4>
-        <button onclick="goHome();setTimeout(()=>document.getElementById('adsSection').scrollIntoView({behavior:'smooth'}),50)">Ads near you</button>
+        <h4>Popular Categories</h4>
+        <button onclick="setCat('cars')">Cars</button>
+        <button onclick="setCat('mobiles')">Mobiles</button>
+        <button onclick="setCat('bikes')">Bikes</button>
+        <button onclick="setCat('property')">Property</button>
+        <button onclick="setCat('furniture')">Furniture</button>
+      </div>
+      <div>
+        <h4>Trending</h4>
+        <button onclick="runSearch('iPhone')">iPhone</button>
+        <button onclick="runSearch('Corolla')">Corolla</button>
+        <button onclick="runSearch('CG 125')">CG 125</button>
+        <button onclick="runSearch('Sofa')">Sofa</button>
+        <button onclick="runSearch('PS5')">PS5</button>
+      </div>
+      <div>
+        <h4>About Trust Sell</h4>
+        <button onclick="showPage('about')">About us</button>
+        <button onclick="showPage('founder')">Founder</button>
         <button onclick="openSell()">Post a free ad</button>
         <button onclick="openLogin('shop')">Free shop account</button>
-        <button onclick="openLogin('personal')">Personal account</button>
       </div>
       <div>
-        <h4>Trust &amp; Safety</h4>
+        <h4>Help</h4>
+        <button onclick="openSupport()">Contact / Support chat</button>
         <button onclick="showPage('safety')">Safety tips</button>
         <button onclick="showPage('delivery')">Delivery &amp; payment</button>
         <button onclick="showPage('trustscore')">Trust Score</button>
-        <button onclick="openSupport()">Contact / Support chat</button>
-      </div>
-      <div>
-        <h4>Company</h4>
-        <button onclick="showPage('founder')">Founder</button>
-        <button onclick="showPage('about')">About Trust Sell</button>
         <button onclick="showPage('terms')">Terms of use</button>
         <button onclick="showPage('privacy')">Privacy policy</button>
       </div>
     </div>
     <div class="foot-base">
-      <span>© <span id="year"></span> Trust Sell. Made for Pakistan.</span>
+      <span>© <span id="year"></span> Trust Sell — Classifieds in Pakistan.</span>
       <span>Delivery &amp; payment stay between buyer, seller and Bykea/courier.</span>
     </div>
   </div>
@@ -456,7 +463,7 @@
 <div class="confirm-backdrop" id="chatReportConfirm" role="alertdialog" aria-modal="true" aria-labelledby="chatReportTitle">
   <div class="confirm-box" style="text-align:left">
     <h3 id="chatReportTitle" style="text-align:center">Report this chat?</h3>
-    <p id="chatReportBody">If this person is doing fraud, abuse or anything wrong, report this chat. The admin will then be able to read the messages in <b>this chat only</b> and can suspend or lock the account. Normal chats are never shown to the admin.</p>
+    <p id="chatReportBody">If this person is doing fraud, abuse or anything wrong, report this chat. The admin may review chats for safety and can suspend or lock accounts that break the rules.</p>
     <label class="f" for="chatReportReason">Reason (optional)</label>
     <input class="inp" id="chatReportReason" placeholder="e.g. asking for advance payment / abuse" maxlength="160">
     <div class="form-error" id="chatReportError" role="alert"></div>
@@ -512,5 +519,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1801300000"></script></body>
+<script src="app.js?v=1801400000"></script></body>
 </html>
