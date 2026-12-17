@@ -904,3 +904,33 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
   .delivery-loc{flex-wrap:wrap}
   .delivery-loc span{max-width:none}
 }
+
+/* ===== 2026-12-18: chat wallpaper — Trust Sell logo pattern =====
+   WhatsApp-style halka pattern: wahi shield+tick logo jo header mein
+   hai, boht halki opacity mein repeat hota hai. Koi image download
+   nahi (inline SVG), bubbles opaque hain is liye text saaf parhta hai.
+   Pattern sheet par hai taake messages + tools + input ke peeche ek
+   hi musalsal background lage; chat list apni safed satah par rehti hai. */
+#ovChat .sheet.chat-sheet{
+  background-color:#f6f3fd;
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27144%27%20height%3D%27144%27%20viewBox%3D%270%200%20144%20144%27%3E%3Cg%20transform%3D%27translate%2816%2014%29%20rotate%28-8%2017%2017%29%20scale%281.42%29%27%20fill%3D%27none%27%20stroke%3D%27%236d28d9%27%20stroke-opacity%3D%27.10%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5%204.5%205v6c0%204.8%203.2%208.4%207.5%2010.5C16.3%2019.4%2019.5%2015.8%2019.5%2011V5L12%202.5Z%27%2F%3E%3Cpath%20d%3D%27m8.6%2011.8%202.4%202.4%204.4-4.7%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%2890%2082%29%20rotate%289%2014%2014%29%20scale%281.16%29%27%20fill%3D%27none%27%20stroke%3D%27%23f43f5e%27%20stroke-opacity%3D%27.07%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5%204.5%205v6c0%204.8%203.2%208.4%207.5%2010.5C16.3%2019.4%2019.5%2015.8%2019.5%2011V5L12%202.5Z%27%2F%3E%3Cpath%20d%3D%27m8.6%2011.8%202.4%202.4%204.4-4.7%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27104%27%20cy%3D%2730%27%20r%3D%272.2%27%20fill%3D%27%236d28d9%27%20fill-opacity%3D%27.08%27%2F%3E%3Ccircle%20cx%3D%2734%27%20cy%3D%27112%27%20r%3D%272.6%27%20fill%3D%27%23f43f5e%27%20fill-opacity%3D%27.06%27%2F%3E%3Ccircle%20cx%3D%27126%27%20cy%3D%27122%27%20r%3D%271.7%27%20fill%3D%27%236d28d9%27%20fill-opacity%3D%27.07%27%2F%3E%3C%2Fsvg%3E"),
+    radial-gradient(560px 340px at 88% -6%,rgba(139,92,246,.10),rgba(139,92,246,0) 62%),
+    radial-gradient(520px 360px at -8% 104%,rgba(244,63,94,.07),rgba(244,63,94,0) 62%);
+  background-size:144px 144px,auto,auto;
+  background-repeat:repeat,no-repeat,no-repeat;
+  background-attachment:scroll,scroll,scroll;
+}
+#ovChat .chat-box{background:transparent}
+#ovChat .msg{box-shadow:0 1px 2px rgba(28,18,51,.12),0 4px 14px rgba(76,29,149,.05)}
+#ovChat .msg.me{box-shadow:0 2px 6px rgba(147,51,234,.22),0 6px 16px rgba(244,63,94,.10)}
+#ovChat .chat-day{box-shadow:0 1px 3px rgba(28,18,51,.12);letter-spacing:.02em}
+/* khaali chat / khaali list mein bara saaf logo */
+.chat-empty-logo{width:74px;height:74px;margin:0 auto 16px;border-radius:22px;background:var(--grad);
+  display:grid;place-items:center;box-shadow:0 14px 30px rgba(147,51,234,.30)}
+.chat-empty{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 8px 24px rgba(76,29,149,.07);max-width:420px;width:calc(100% - 8px)}
+#ovChat .chat-list .empty .chat-empty-logo{width:64px;height:64px;border-radius:19px;margin-bottom:14px}
+@media(max-width:560px){
+  #ovChat .sheet.chat-sheet{background-size:124px 124px,auto,auto}
+  .chat-empty-logo{width:66px;height:66px;border-radius:20px}
+}

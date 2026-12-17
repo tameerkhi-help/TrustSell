@@ -5080,7 +5080,7 @@ function renderChatList(){
     notifBanner+='<div class="vcall-incoming" style="background:var(--warn-bg);border-color:#f2d492"><span><b>Notifications are blocked</b><small>Allow Notifications for this website, otherwise you will miss new message alerts.</small>'+notifUnblockStepsHTML()+'</span></div>';
   if(!mine.length){
     $("chatList").innerHTML=notifBanner+(state.chatsLoaded
-      ?'<div class="empty"><b>No chats yet</b>Tap \u201cChat with seller\u201d on any ad \u2014 your message goes straight to that seller.<br><br><button class="btn primary" onclick="goHome();setTimeout(function(){document.getElementById(\'adsSection\').scrollIntoView({behavior:\'smooth\'})},80)">Browse ads</button></div>'
+      ?'<div class="empty">'+'<span class="chat-empty-logo" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 24 24" fill="none"><path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.4 7.5 10.5C16.3 19.4 19.5 15.8 19.5 11V5L12 2.5Z" fill="#fff" opacity=".28"/><path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.4 7.5 10.5C16.3 19.4 19.5 15.8 19.5 11V5L12 2.5Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.6 11.8 2.4 2.4 4.4-4.7" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'+'<b>No chats yet</b>Tap \u201cChat with seller\u201d on any ad \u2014 your message goes straight to that seller.<br><br><button class="btn primary" onclick="goHome();setTimeout(function(){document.getElementById(\'adsSection\').scrollIntoView({behavior:\'smooth\'})},80)">Browse ads</button></div>'
       :'<div class="empty"><b>Loading your chats\u2026</b>One moment.</div>');
     return;
   }
@@ -5275,7 +5275,7 @@ function renderChatMessages(){
   msgs.forEach(function(m){if(m.clientId)seenClient[m.clientId]=1});
   var pending=(state.pendingMsgs||[]).filter(function(m){return !seenClient[m.clientId]});
   if(!msgs.length&&!pending.length){
-    box.innerHTML='<div class="chat-empty"><b>Assalam-o-Alaikum!</b>'
+    box.innerHTML='<div class="chat-empty">'+'<span class="chat-empty-logo" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 24 24" fill="none"><path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.4 7.5 10.5C16.3 19.4 19.5 15.8 19.5 11V5L12 2.5Z" fill="#fff" opacity=".28"/><path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.4 7.5 10.5C16.3 19.4 19.5 15.8 19.5 11V5L12 2.5Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.6 11.8 2.4 2.4 4.4-4.7" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'+'<b>Assalam-o-Alaikum!</b>'
       +'Write your first message to start the conversation.<br>'
       +'Ask about the item, agree on a safe public meeting place, and check everything before paying.</div>';
     state._chatRender=null;return;
