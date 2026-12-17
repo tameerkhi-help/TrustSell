@@ -854,8 +854,7 @@ function adCardHTML(ad){
     +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button></div>'
     +'<div class="bd"><div class="price-row"><div class="price">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div>'+photoTagHTML(ad)+'</div>'
     +'<h3>'+esc(ad.title)+'</h3>'
-    +'<div class="meta">'+pinSvg()+' '+esc(locLabel(ad))+((distLabelFor(ad,"ad")&&distLabelFor(ad,"ad").indexOf("Your ad")!==0)?' \u00b7 <span class="dist">'+esc(distLabelFor(ad,"ad"))+'</span>':"")+'</div>'
-    +'<div class="meta">'+esc(ad.cond)+' · '+(ad.hrs<24?ad.hrs+"h ago":Math.round(ad.hrs/24)+"d ago")+'</div>'
+    +'<div class="meta meta-one">'+pinSvg()+'<span>'+esc(locLabel(ad))+' \u00b7 '+esc(ad.cond)+' \u00b7 '+(ad.hrs<24?ad.hrs+"h ago":Math.round(ad.hrs/24)+"d ago")+((distLabelFor(ad,"ad")&&distLabelFor(ad,"ad").indexOf("Your ad")!==0)?' \u00b7 '+esc(distLabelFor(ad,"ad")):"")+'</span></div>'
     +dealBadgesHTML(ad)
     +sellerRowHTML(ad)
     +'</div></article>';
