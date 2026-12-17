@@ -1488,3 +1488,57 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
 .shop .ph{background:#fff}
 .shop .ph img{object-fit:cover}
 .pf-ad img,.my-ad img{object-fit:cover;background:#fff}
+
+/* ===== Header hover + mobile professional compact (Ahmed 2026-12-18 01:10) =====
+   Desktop Chats hover turned violet on the purple header and faded away.
+   All header hovers now stay bright and clearly visible. */
+@media(hover:hover){
+  header .desk-nav:hover,header .desk-nav:focus-visible{color:#fff;background:rgba(255,255,255,.18);border-radius:10px}
+  header .loc-btn:hover,header .btn.login-btn:hover,header .icon-btn:hover{background:rgba(255,255,255,.26);color:#fff;border-color:rgba(255,255,255,.7)}
+  header .sell-btn:hover{filter:brightness(1.08);color:#fff!important}
+  header .logo:hover .logo-name{color:#fff}
+  header .hsearch>button[type=submit]:hover{filter:brightness(1.1)}
+}
+/* Mobile home: compact, no zoomed blocks, no overlap */
+@media(max-width:680px){
+  .wrap{padding-left:14px;padding-right:14px}
+  .hbar{gap:7px;padding-top:8px;padding-bottom:9px}
+  .logo{gap:7px}.logo-mark{width:36px;height:36px;border-radius:10px}.logo-name{font-size:19px}
+  .loc-btn{padding:7px 9px;min-height:40px;font-size:13px;border-radius:10px}
+  .loc-btn #locLabel{max-width:76px}
+  .icon-btn{width:40px;height:40px}
+  .hsearch{min-height:46px;border-radius:11px;padding-left:12px}
+  .hsearch input{font-size:14.5px}
+  .hsearch>button[type=submit]{padding:9px 13px;font-size:13px;min-height:36px}
+  .hsearch .mic-btn{width:36px;height:36px;flex:none}
+  .home-intro{margin-top:10px;padding:15px 16px;border-radius:15px}
+  .home-intro h1{font-size:19px;line-height:1.25}
+  .home-intro p{font-size:12.5px;line-height:1.45;margin-top:3px}
+  section.block{padding:16px 0 2px}
+  section.block.cat-block{padding-top:10px}
+  .cat-head h2,.sec-head h2{font-size:17px}
+  .sec-head p{font-size:12.5px}
+  .cats{gap:2px;padding-bottom:8px}
+  .cat{flex-basis:60px;font-size:10.5px;gap:5px}
+  .cat .cic{width:47px;height:47px}
+  .cat-all-btn{padding:7px 11px;font-size:12.5px}
+  .near-bar{padding:9px 11px;gap:8px;border-radius:12px}
+  .near-bar .chips{gap:6px}
+  .near-bar .chip{padding:7px 9px;font-size:11.5px;min-height:36px}
+  .grid{gap:10px}
+  .ad{border-radius:12px}
+  .ad .bd{padding:9px 10px 10px;gap:3px}
+  .ad .price{font-size:15px}
+  .ad h3{font-size:12.5px;line-height:1.35;min-height:2.7em}
+  .ad .meta{font-size:11px}
+  .banner.safe{padding:16px;border-radius:15px}
+  .banner h2{font-size:17px}
+  .cta{padding:18px 16px;border-radius:15px}
+}
+@media(max-width:380px){
+  .wrap{padding-left:11px;padding-right:11px}
+  .logo-name{font-size:17.5px}.logo-mark{width:33px;height:33px}
+  .loc-btn #locLabel{max-width:58px}
+  .grid{gap:8px}
+  .cat{flex-basis:56px}.cat .cic{width:44px;height:44px}
+}

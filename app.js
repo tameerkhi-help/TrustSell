@@ -73,9 +73,9 @@ var PAGES={
   '<p class="sub">Assalam-o-Alaikum! I am Ahmed Raza, the founder of Trust Sell. I built this website myself, and a lot of time, effort and dedication went into it.</p>'+
   '<h3>Why I built Trust Sell</h3><p>The biggest barrier to buying and selling online in Pakistan is trust — fake ads, old pictures and advance-payment fraud have destroyed people&#39;s confidence. My goal is a marketplace where every seller is verified, every ad shows a live photo and video of the real item, and the nearest deal always comes first.</p>'+
   '<h3>Improving it every day</h3><p>Trust Sell is not a one-day project. I work on making it better every day — new features, stronger safety and easier use — so an ordinary buyer and a small shopkeeper can both deal here without fear. Delivery through Bykea riders and TCS / Leopards couriers is now available where sellers offer it, with payment always staying between buyer, seller and rider/courier.</p>'+
-  '<h3>My promise to you</h3><p>Free ads and free shop accounts will always stay free, and anything that is not available yet will be stated clearly — no false claims. Thank you from the heart for your trust; that trust is this website&#39;s real strength.</p>'},
+  '<h3>My promise to you</h3><p>Anything that is not available yet will be stated clearly — no false claims. Thank you from the heart for your trust; that trust is this website&#39;s real strength.</p>'},
  about:{t:"About Trust Sell",b:'<p class="sub">Trust Sell is a Pakistani marketplace built on one idea: people will buy and sell happily when they can trust the person on the other side.</p>'+
-  '<p>Buyers browse freely with no account. Sellers create an account with email and password — personal account for individuals, and a completely free shop account with a map location for shop owners. Ads can carry a live photo and a short video of the real item, every seller has a visible Trust Score, and the nearest deals always come first.</p>'+
+  '<p>Buyers browse freely with no account. Sellers create an account with email and password — personal account for individuals, and a shop account with a map location for shop owners. Ads can carry a live photo and a short video of the real item, every seller has a visible Trust Score, and the nearest deals always come first.</p>'+
   '<p>We are launching city by city, starting with Karachi. Deals are face-to-face, by pickup, or by Bykea/courier delivery where the seller offers it \u2014 payment always stays between buyer, seller and rider/courier, never with Trust Sell.</p>'}
 };
 
@@ -552,10 +552,10 @@ function pinSvg(c){return '<svg width="14" height="14" viewBox="0 0 24 24" fill=
 
 /* ================= home render ================= */
 var TRUST_ITEMS=[
- ["Verified seller accounts","Personal and free shop accounts for every seller",'<path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.4 7.5 10.5C16.3 19.4 19.5 15.8 19.5 11V5L12 2.5Z"/><path d="m8.8 11.8 2.3 2.3 4.2-4.5"/>'],
+ ["Verified seller accounts","Personal and shop accounts for every seller",'<path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.4 7.5 10.5C16.3 19.4 19.5 15.8 19.5 11V5L12 2.5Z"/><path d="m8.8 11.8 2.3 2.3 4.2-4.5"/>'],
  ["Live photo & video ads","LIVE VIDEO badge ads, video preview on the card",'<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>'],
  ["Nearest first","Distance on every card, closest on top",'<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>'],
- ["Free for shops","Shop page + map location, zero fees",'<path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/>'],
+ ["Shop accounts","Shop page + map location for your business",'<path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/>'],
  ["Voice search + voice chat","Voice search in Urdu/English, voice messages in chat",'<rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>']
 ];
 function renderTrust(){
@@ -877,8 +877,8 @@ function renderAds(){
     var searching=!!(state.q||state.cat!=="all");
     $("adsGrid").innerHTML='<div class="empty"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span>'
     +'<b>'+(state.q?('No ads yet for "'+esc(state.q)+'"'):state.cat!=="all"?('No ads yet in '+esc(catById(state.cat).name)):"No ads yet — post the first one")+'</b>'
-    +(searching?"Check the spelling, or post this item free yourself — buyers will find you here.":"Post a free ad with a live photo of your item — nearby buyers will chat with you here.")
-    +'<br><br>'+(searching?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post a free ad</button></div>';return}
+    +(searching?"Check the spelling, or post this item yourself — buyers will find you here.":"Post an ad with a live photo of your item — nearby buyers will chat with you here.")
+    +'<br><br>'+(searching?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>';return}
   $("adsGrid").innerHTML=list.slice(0,state.adsShown).map(adCardHTML).join("")
   +(list.length>ADS_PAGE_SIZE
     ?'<div class="ads-more"><p>Showing '+Math.min(state.adsShown,list.length)+' of '+list.length+' ads</p>'
@@ -1195,7 +1195,7 @@ function prepareShareCard(ad){
       ctx.fillStyle="#6b7280";ctx.font="600 36px 'Plus Jakarta Sans',Arial,sans-serif";
       ctx.fillText(locLabel(ad),56,990+lines.length*66+122);
       ctx.fillStyle="#9ca3af";ctx.font="600 30px 'Plus Jakarta Sans',Arial,sans-serif";
-      ctx.fillText("Pakistan marketplace — free ads for everyone",56,H-52);
+      ctx.fillText("Pakistan marketplace — buy and sell with trust",56,H-52);
       canvas.toBlob(function(blob){
         if(blob)shareCardCache[ad.id]=new File([blob],"trust-sell-ad.jpg",{type:"image/jpeg"});
       },"image/jpeg",0.88);
@@ -1346,7 +1346,7 @@ function renderShops(){
   if(!$("shopsGrid"))return;
   SHOPS.forEach(function(sh){ensureProfile(sh.uid,{name:sh.name,photoURL:sh.photoURL||""})});
   var visibleShops=SHOPS.filter(function(sh){return isAdmin()||!sellerBlocked(sh.uid)});
-  if(!visibleShops.length){$("shopsGrid").innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span><b>No shops yet — open the first one</b>Shop accounts are completely free — shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your free shop</button></div>';return}
+  if(!visibleShops.length){$("shopsGrid").innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span><b>No shops yet — open the first one</b>Shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></div>';return}
   var shops=visibleShops.slice().sort(function(a,b){
     var ea=exactLatLng(a),eb=exactLatLng(b);
     return distKm(state.lat,state.lng,ea?ea.lat:a.lat,ea?ea.lng:a.lng)
@@ -1356,7 +1356,7 @@ function renderShops(){
     var shopAdsCount=REAL_ADS.filter(function(a){return a.sellerUid===s.uid}).length;
     return '<article class="shop"><div class="ph"><img src="'+esc(s.img)+'" alt="'+esc(s.name)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
     +(hasVerifiedTick(s)?'<span class="badge">VERIFIED BY TRUST SELL</span>':'<span class="badge">SHOP</span>')+'</div>'
-    +'<div class="bd"><h3>'+esc(s.name)+tickHTML(s,17)+' <span class="free-tag">FREE SHOP</span></h3>'
+    +'<div class="bd"><h3>'+esc(s.name)+tickHTML(s,17)+' <span class="free-tag">SHOP</span></h3>'
     +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+' live ads · '+(s.ratingCount>0?'Trust Score <b style="color:var(--good)">'+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b> ('+s.ratingCount+' ratings)':'<b class="new-seller">New shop</b> — no ratings yet')+'</div>'
     +(locIsApprox(s)
       ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(approxAreaText(s))+'</span></span></div>'
@@ -3484,8 +3484,8 @@ function setLoginType(type){
 function accountTypeTabs(){
   var t=state.loginType;
   return '<div class="tabs">'
-   +'<button type="button" class="tab'+(t==="personal"?" active":"")+'" onclick="setLoginType(\'personal\')"><b>Personal Account</b><small>For selling your own items. Always free.</small></button>'
-   +'<button type="button" class="tab'+(t==="shop"?" active":"")+'" onclick="setLoginType(\'shop\')"><b>Shop Account · FREE</b><small>Free shop page and map location for your shop.</small></button>'
+   +'<button type="button" class="tab'+(t==="personal"?" active":"")+'" onclick="setLoginType(\'personal\')"><b>Personal Account</b><small>For selling your own items.</small></button>'
+   +'<button type="button" class="tab'+(t==="shop"?" active":"")+'" onclick="setLoginType(\'shop\')"><b>Shop Account</b><small>Shop page and map location for your shop.</small></button>'
    +'</div>';
 }
 function profileFields(u){
@@ -3694,7 +3694,7 @@ function renderLogin(){
    +'<button type="button" class="btn pw-toggle" onclick="togglePasswordVisibility(this)" aria-label="Show password">Show</button></div>'
    +'<div class="form-error" id="authError" role="alert"></div>'
    +'<button class="btn primary" id="authBtn" style="width:100%;margin-top:19px;padding:15px" type="submit">'
-   +(creating?(state.loginType==="shop"?"Create free shop account":"Create personal account"):"Login")+'</button>'
+   +(creating?(state.loginType==="shop"?"Create shop account":"Create personal account"):"Login")+'</button>'
    +(!creating?'<button class="btn" style="width:100%;margin-top:10px" type="button" onclick="forgotPassword(this)">Forgot password?</button>':"")
    +googleBtnHTML("user")
    +'<p style="text-align:center;color:var(--muted);font-size:13px;margin:13px 0 0">Logging in with Google creates your profile automatically. By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a>.</p>'
@@ -4241,7 +4241,7 @@ function renderLoginKeepError(){
   var err=$("authError"),message=err?err.textContent:"";
   if(message&&$("loginBody")&&$("lEmail"))showFormError("authError",message);
   var btn=$("authBtn");
-  if(btn)btn.textContent=state.authMode==="create"?(state.loginType==="shop"?"Create free shop account":"Create personal account"):"Login";
+  if(btn)btn.textContent=state.authMode==="create"?(state.loginType==="shop"?"Create shop account":"Create personal account"):"Login";
 }
 async function forgotPassword(btn){
   var email=$("lEmail")?$("lEmail").value.trim().toLowerCase():"";
@@ -4325,9 +4325,9 @@ function showProfileScreen(){
   $("loginBody").innerHTML=
    '<div style="text-align:center;padding:8px 0 4px"><span class="avatar" style="width:72px;height:72px;font-size:30px;margin:0 auto">?</span>'
    +'<h3 style="margin:14px 0 6px">You are browsing as a guest</h3>'
-   +'<p style="color:var(--muted);line-height:1.65;margin:0 auto;max-width:420px">Buyers never need an account. Create a free profile only when you want to sell or chat with a seller — personal account for yourself, or a free shop account for your business.</p></div>'
+   +'<p style="color:var(--muted);line-height:1.65;margin:0 auto;max-width:420px">Buyers never need an account. Create a profile only when you want to sell or chat with a seller — personal account for yourself, or a shop account for your business.</p></div>'
    +'<button class="btn primary" style="width:100%;padding:15px;margin-top:18px" onclick="openLogin(\'personal\',\'create\')">Create new profile</button>'
-   +'<button class="btn ghost-violet" style="width:100%;padding:14px;margin-top:10px" onclick="openLogin(\'shop\',\'create\')">Create free shop account</button>'
+   +'<button class="btn ghost-violet" style="width:100%;padding:14px;margin-top:10px" onclick="openLogin(\'shop\',\'create\')">Create shop account</button>'
    +'<button class="btn" style="width:100%;padding:14px;margin-top:10px" onclick="openLogin(\'personal\',\'login\')">Seller Login</button>';
   showScreen("ovLogin");setActiveNav("profile");
 }
@@ -4493,7 +4493,7 @@ function renderProfile(){
    +'<span class="pf-cam">'+pfIcon("camera")+'</span></button>'
    +'<input type="file" id="profilePhotoInput" accept="image/*" hidden onchange="changeProfilePhoto(this)">'
    +'<div class="pf-hero-main"><h3>'+esc(u.name)+tickHTML(u,19)+'</h3>'
-   +'<div class="pf-subline">'+(shop?"Shop account · FREE":"Personal account")+' · '+esc(u.city)
+   +'<div class="pf-subline">'+(shop?"Shop account":"Personal account")+' · '+esc(u.city)
    +(memberSince?' · Member since '+esc(memberSince):"")+'</div>'
    +'<div class="pf-pills">'
    +(block?'<span class="pf-pill warn">Account '+esc(statusLabel(block.status))+'</span>'
@@ -4511,7 +4511,7 @@ function renderProfile(){
    +'</div></div>'
    +'<div class="pf-actions">'
    +'<button type="button" class="btn primary" onclick="toggleProfileEdit()">'+pfIcon("edit")+' Edit Profile</button>'
-   +'<button type="button" class="btn ghost-violet" onclick="openSell()">'+pfIcon("plus")+' Post a free ad</button>'
+   +'<button type="button" class="btn ghost-violet" onclick="openSell()">'+pfIcon("plus")+' Post an ad</button>'
    +'</div>'
    +(u.profileError?'<div class="form-error on">'+esc(u.profileError)+'</div><button class="btn ghost-violet" style="width:100%;margin-top:10px" onclick="retrySaveProfile(this)">Save profile again</button>':"")
    +(u.photoError?'<div class="form-error on">'+esc(u.photoError)+'</div>'
@@ -4550,10 +4550,10 @@ function renderProfile(){
    +'</div>'
    /* ---- menu: selling ---- */
    +'<h3 class="pf-group-title">Selling</h3><div class="pf-menu">'
-   +pfRow("ads","My Ads",myAds.length?(myAds.length+(myAds.length===1?" ad":" ads")+(soldCount?" · "+soldCount+" sold":"")):"No ads yet — post your first free ad","pfScrollTo('pfMyAds')",myAds.length?String(myAds.length):"")
+   +pfRow("ads","My Ads",myAds.length?(myAds.length+(myAds.length===1?" ad":" ads")+(soldCount?" · "+soldCount+" sold":"")):"No ads yet — post your first ad","pfScrollTo('pfMyAds')",myAds.length?String(myAds.length):"")
    +pfRow("chat","My Chats",chats.length?(chats.length+(chats.length===1?" chat":" chats")):"Buyer and seller messages","openChats()",unreadTotal?String(unreadTotal):"")
    +pfRow("heart","My Favourites",favCount?(favCount+" saved · price-drop alert on"):"Saved ads with price-drop alerts","pfScrollTo('pfFavs')",favCount?String(favCount):"")
-   +pfRow("plus","Post a free ad","Live photo, live video, nearest buyers first","openSell()","")
+   +pfRow("plus","Post an ad","Live photo, live video, nearest buyers first","openSell()","")
    +'</div>'
    /* ---- menu: account ---- */
    +'<h3 class="pf-group-title">Account</h3><div class="pf-menu">'
@@ -4589,8 +4589,8 @@ function renderProfile(){
         +'<button class="btn ghost-violet" onclick="toggleSold('+jsArg(a.id)+',this)">'+(a.sold?"Mark Available":"Mark Sold")+'</button>'
         +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">Delete</button>'
         +'</div></div>'}).join("")+'</div>'
-     :'<div class="pf-empty"><b>No ads yet</b><span>Your first ad is free and posts with a live photo.</span>'
-      +'<button class="btn primary" onclick="openSell()">Post a free ad</button></div>')
+     :'<div class="pf-empty"><b>No ads yet</b><span>Your first ad posts with a live photo.</span>'
+      +'<button class="btn primary" onclick="openSell()">Post an ad</button></div>')
    +favouritesHTML()
    +'<div class="pf-menu pf-menu-logout">'
    +pfRow("logout","Log out","You can still browse as a guest","logout()","",true)
@@ -4734,7 +4734,7 @@ async function logout(){
 /* ================= sell / picture compress karke Firestore mein ================= */
 function openSell(){navigate("#/sell")}
 function showSellScreen(){
-  if(!state.user&&!state.authResolved){showAuthLoading("Post your free ad","sell");return}
+  if(!state.user&&!state.authResolved){showAuthLoading("Post your ad","sell");return}
   if(!state.user){
     state.pendingAction={type:"sell"};
     toast("Create an account or log in first to post an ad");
@@ -4745,7 +4745,7 @@ function showSellScreen(){
   var block=myAccountBlock();
   showFormError("sellError",block?accountBlockText(block,"post ads"):"");
   var pub=$("publishBtn");
-  if(pub){pub.disabled=!!block;pub.textContent=block?"Ad posting is "+block.status:"Publish free ad"}
+  if(pub){pub.disabled=!!block;pub.textContent=block?"Ad posting is "+block.status:"Publish ad"}
   renderSellPinBox();
   showScreen("ovSell");setActiveNav("sell");
 }
@@ -5261,7 +5261,7 @@ async function publishAd(e){
     showFormError("sellError",message);setFbStatus(message,"err");
   }finally{
     state.publishBusy=false;
-    btn.disabled=false;btn.textContent="Publish free ad";
+    btn.disabled=false;btn.textContent="Publish ad";
   }
   return false;
 }

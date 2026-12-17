@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Trust Sell is a Pakistan marketplace to buy and sell mobiles, cars, bikes, property and more near you. Free ads, free shop accounts, live photos and a Trust Score from real buyer ratings.">
+<meta name="description" content="Trust Sell is a Pakistan marketplace to buy and sell mobiles, cars, bikes, property and more near you. Live-photo ads, shop accounts and a Trust Score from real buyer ratings.">
 <!-- Launch tak noindex: temporary github.io URL Google mein rank/duplicate na ho. trustsell.pk live hote hi isay index,follow kar dein. Direct link phir bhi khulta hai. -->
 <meta name="robots" content="noindex, follow">
 <meta name="author" content="Trust Sell">
-<meta name="keywords" content="buy sell Pakistan, used mobiles Karachi, cars for sale Pakistan, bikes, free ads, shop account, Trust Sell">
+<meta name="keywords" content="buy sell Pakistan, used mobiles Karachi, cars for sale Pakistan, bikes, ads, shop account, Trust Sell">
 <!-- TODO trustsell.pk: jab domain live ho to canonical/OG/sitemap URLs wahan badal dein. Abhi asal live URL yahi hai, domain live claim nahi kiya gaya. -->
 <link rel="canonical" href="https://tameerkhi-help.github.io/TrustSell/">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
@@ -22,7 +22,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Trust Sell">
 <meta property="og:title" content="Trust Sell — Buy &amp; Sell with Trust">
-<meta property="og:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Free ads, free shop accounts, live photos and Trust Score.">
+<meta property="og:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and Trust Score.">
 <meta property="og:locale" content="en_PK">
 <meta property="og:url" content="https://tameerkhi-help.github.io/TrustSell/">
 <meta property="og:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg">
@@ -31,7 +31,7 @@
 <meta property="og:image:alt" content="Trust Sell — Buy and Sell with Trust">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Trust Sell — Buy &amp; Sell with Trust">
-<meta name="twitter:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Free ads, free shop accounts, live photos and Trust Score.">
+<meta name="twitter:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and Trust Score.">
 <meta name="twitter:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg">
 
 <title>Trust Sell — Buy &amp; Sell with Trust</title>
@@ -49,10 +49,10 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1801900000">
+<link rel="stylesheet" href="style.css?v=1802000000">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"Organization","@id":"https://tameerkhi-help.github.io/TrustSell/#organization","name":"Trust Sell","url":"https://tameerkhi-help.github.io/TrustSell/","logo":"https://tameerkhi-help.github.io/TrustSell/img/icon-512.svg","description":"Pakistan marketplace for buying and selling used and new items with free ads and free shop accounts.","areaServed":{"@type":"Country","name":"Pakistan"},"founder":{"@type":"Person","name":"Ahmed Raza"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://tameerkhi-help.github.io/TrustSell/#/contact","availableLanguage":["en","ur"]}},
+{"@type":"Organization","@id":"https://tameerkhi-help.github.io/TrustSell/#organization","name":"Trust Sell","url":"https://tameerkhi-help.github.io/TrustSell/","logo":"https://tameerkhi-help.github.io/TrustSell/img/icon-512.svg","description":"Pakistan marketplace for buying and selling used and new items with live-photo ads and shop accounts.","areaServed":{"@type":"Country","name":"Pakistan"},"founder":{"@type":"Person","name":"Ahmed Raza"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://tameerkhi-help.github.io/TrustSell/#/contact","availableLanguage":["en","ur"]}},
 {"@type":"WebSite","@id":"https://tameerkhi-help.github.io/TrustSell/#website","url":"https://tameerkhi-help.github.io/TrustSell/","name":"Trust Sell","publisher":{"@id":"https://tameerkhi-help.github.io/TrustSell/#organization"},"inLanguage":"en-PK","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://tameerkhi-help.github.io/TrustSell/#/?q={search_term_string}"},"query-input":"required name=search_term_string"}}
 ]}
 </script>
@@ -82,7 +82,7 @@
     <button class="btn ghost-violet login-btn" id="sellerBtn" onclick="openLogin('personal','login')">Seller Login</button>
     <button class="btn primary sell-btn" onclick="openSell()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      Sell Free
+      Sell
     </button>
     <button class="icon-btn" id="headerProfileBtn" onclick="openProfile()" aria-label="Account / Profile">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>
@@ -147,8 +147,8 @@
 
     <section class="block" aria-label="Shops near you">
       <div class="sec-head">
-        <div><h2>Shops near you</h2><p>Shop accounts are 100% free. Tap a shop's location to open it in Google Maps with the distance from you.</p></div>
-        <button class="btn ghost-violet" onclick="openLogin('shop')">Open your free shop</button>
+        <div><h2>Shops near you</h2><p>Tap a shop's location to open it in Google Maps with the distance from you.</p></div>
+        <button class="btn ghost-violet" onclick="openLogin('shop')">Open your shop</button>
       </div>
       <div class="shops" id="shopsGrid"></div>
     </section>
@@ -172,7 +172,7 @@
         <div class="how-card">
           <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
           <h3>Verified seller accounts</h3>
-          <p>Sellers create a personal or free shop account with email and password. Every ad shows the seller's Trust Score from real buyer ratings — new sellers show as New until their first deal is rated.</p>
+          <p>Sellers create a personal or shop account with email and password. Every ad shows the seller's Trust Score from real buyer ratings — new sellers show as New until their first deal is rated.</p>
         </div>
         <div class="how-card">
           <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></div>
@@ -189,8 +189,8 @@
 
     <div class="cta">
       <h2>Have something to sell?</h2>
-      <p>Post your ad free in under a minute with a live photo. Shop owners get a free shop page with their location on the map.</p>
-      <button class="btn" onclick="openSell()">Post a free ad</button>
+      <p>Post your ad in under a minute with a live photo. Shop owners get a shop page with their location on the map.</p>
+      <button class="btn" onclick="openSell()">Post an ad</button>
     </div>
   </div>
 </main>
@@ -212,7 +212,7 @@
     <div class="foot">
       <div>
         <div class="logo-name" style="font-size:22px">Trust<span>Sell</span></div>
-        <p>Pakistan marketplace — free ads, free shop accounts, live photos and Trust Score.</p>
+        <p>Pakistan marketplace — live-photo ads, shop accounts and Trust Score.</p>
         <div class="follow-row" aria-label="Follow Trust Sell">
           <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="Facebook (coming soon)">f</button>
           <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="Instagram (coming soon)">◎</button>
@@ -240,8 +240,8 @@
         <h4>About Trust Sell</h4>
         <button onclick="showPage('about')">About us</button>
         <button onclick="showPage('founder')">Founder</button>
-        <button onclick="openSell()">Post a free ad</button>
-        <button onclick="openLogin('shop')">Free shop account</button>
+        <button onclick="openSell()">Post an ad</button>
+        <button onclick="openLogin('shop')">Shop account</button>
       </div>
       <div>
         <h4>Help</h4>
@@ -287,7 +287,7 @@
 <!-- Post ad -->
 <div class="overlay" id="ovSell" role="dialog" aria-modal="true">
   <div class="sheet wide">
-    <div class="sheet-head"><h2>Post your free ad</h2><button class="x" onclick="closeOv('ovSell')" aria-label="Back">←</button></div>
+    <div class="sheet-head"><h2>Post your ad</h2><button class="x" onclick="closeOv('ovSell')" aria-label="Back">←</button></div>
     <form id="sellForm" class="screen-card" onsubmit="return publishAd(event)">
       <div class="frow">
         <div><label class="f" for="sCatSearch">Category</label>
@@ -365,9 +365,9 @@
           <button type="button" class="btn video-act" onclick="closeVideoRecorder()">Cancel</button>
         </div>
       </div>
-      <div class="notice">Your ad is <b>free</b>. Payment stays between you and the buyer — Trust Sell never takes or holds money, so never ask for advance payment.</div>
+      <div class="notice">Payment stays between you and the buyer — Trust Sell never takes or holds money, so never ask for advance payment.</div>
       <div class="form-error" id="sellError" role="alert"></div>
-      <button class="btn primary" id="publishBtn" style="width:100%;margin-top:18px;padding:15px" type="submit">Publish free ad</button>
+      <button class="btn primary" id="publishBtn" style="width:100%;margin-top:18px;padding:15px" type="submit">Publish ad</button>
     </form>
   </div>
 </div>
@@ -519,5 +519,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1801900000"></script></body>
+<script src="app.js?v=1802000000"></script></body>
 </html>
