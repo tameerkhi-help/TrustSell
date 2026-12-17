@@ -1952,7 +1952,7 @@ function startVoiceAttempt(SR,lang){
 }
 
 function setCity(city){state.city=city;var c=CITIES[city];if(c){state.lat=c[0];state.lng=c[1];state.located=false}
-  $("locLabel").textContent=city;updateLocMini();
+  $("locLabel").textContent=city;var cs=$("citySelect");if(cs&&CITIES[city])cs.value=city;updateLocMini();
   renderAds();renderShops()}
 /* Location, OLX-style professional: page par bara "Use my location"
    block nahi. Pehli home visit par Chrome khud upar Allow/Block

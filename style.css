@@ -1876,3 +1876,42 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
 .promo-acts{display:flex;gap:9px;flex-wrap:wrap}
 .promo-preview .promo-slot{margin:0}
 .dt-adid b{color:var(--violet);letter-spacing:.04em}
+
+/* ===== Hero EXACT first professional version (Ahmed screenshot 2026-12-18 01:38) =====
+   Purple full-width band, left copy + search pill, right teen overlapping
+   tilted photo cards (Cars bara left, Mobiles top-right, Bikes bottom-right),
+   neeche 5 white feature cards. Pictures poori (contain), overlap sirf
+   kinaron par — koi picture dusri ko nahi chhupati. */
+.hero{padding-bottom:26px}
+.hero .hero-copy{position:relative;z-index:2;min-width:0}
+.hero .hero-points{margin-top:14px;gap:6px 18px}
+.hero .hero-points span{background:none;border:0;color:#fff;font-size:13px;font-weight:700;padding:0;border-radius:0}
+.hero .hero-art{min-height:340px;position:relative;z-index:1}
+.hero .hero-card{padding:0;font:inherit;text-align:left;cursor:pointer;height:auto}
+.hero .hero-card img{object-fit:contain;background:#fff}
+.hero .hc1{width:55%;aspect-ratio:4/3;left:0;top:54px;transform:rotate(-3deg);z-index:1}
+.hero .hc2{width:40%;aspect-ratio:1/1;right:0;top:0;transform:rotate(2.5deg);z-index:2}
+.hero .hc3{width:45%;aspect-ratio:4/3;right:5%;bottom:0;transform:rotate(-2deg);z-index:3}
+.hero .hc2 .tag{top:10px;bottom:auto}
+.hero .hero-card:focus-visible{outline:3px solid #fda4af;outline-offset:2px}
+.trust-strip{margin-top:-26px}
+@media(max-width:900px){
+  .hero{padding-bottom:22px}
+  .hero .hero-art{min-height:330px;max-width:560px;width:100%;margin:0 auto}
+  .hero .hc1{top:52px}
+  .hero .hero-points{justify-content:flex-start}
+}
+@media(max-width:560px){
+  .hero .hero-art{min-height:250px}
+  .hero .hc1{width:56%;top:42px}
+  .hero .hc2{width:39%}
+  .hero .hc3{width:44%;right:4%}
+  .hero .hero-card{border-radius:16px;border-width:2.5px}
+  .hero .hero-card .tag{font-size:11px;padding:5px 9px;left:8px;bottom:8px}
+  .hero .hc2 .tag{top:8px;bottom:auto}
+  .trust-strip{margin-top:-22px}
+}
+@media(max-width:380px){
+  .hero .hero-art{min-height:228px}
+  .hero .hc1{top:38px}
+}
