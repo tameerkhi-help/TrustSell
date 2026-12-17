@@ -1434,3 +1434,12 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
 .cat-all-btn{background:var(--soft);border-radius:999px;padding:8px 14px}
 .cats-all{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 10px 12px;margin-top:8px;box-shadow:var(--shadow)}
 @media(max-width:430px){.cat .cic{width:52px;height:52px}}
+
+/* photo preview 4:3 frame = front card par jo dikhega wahi */
+.photo-frame{position:relative;aspect-ratio:4/3;max-height:340px;width:100%;overflow:hidden;border-radius:14px;background:#1c1233}
+.photo-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-frame-tag{position:absolute;left:10px;bottom:10px;background:rgba(28,18,51,.82);color:#fff;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px}
+.photo-preview .pic-chip{margin-top:10px}
+
+/* card picture box bhi 4:3 — nayi picture poori frame bharegi, purani contain */
+.grid>.ad>.ph{aspect-ratio:4/3;height:auto}

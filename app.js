@@ -106,10 +106,10 @@ function rs(n){return "Rs "+Number(n).toLocaleString("en-IN")}
 function trustFromRatings(sum,count){count=Number(count)||0;sum=Number(sum)||0;
   return count>0?Math.round((sum/count)/5*100):0}
 function sellerTrust(ad){var pr=state.sellerProfiles[ad.sellerUid];
-  if(pr)return{sum:pr.ratingSum,count:pr.ratingCount,score:trustFromRatings(pr.ratingSum,pr.ratingCount),photoURL:pr.photoURL||ad.sellerPhotoURL||"",name:pr.name||ad.seller};
+  if(pr)return{sum:pr.ratingSum,count:pr.ratingCount,score:trustFromRatings(pr.ratingSum,pr.ratingCount),photoURL:pr.photoURL||ad.sellerPhotoURL||"",name:pr.name||ad.seller,tick:hasVerifiedTick(pr)};
   if(state.user&&ad.sellerUid===state.user.uid)
-    return{sum:state.user.ratingSum||0,count:state.user.ratingCount||0,score:trustFromRatings(state.user.ratingSum,state.user.ratingCount),photoURL:state.user.photoURL||ad.sellerPhotoURL||"",name:state.user.name||ad.seller};
-  return{sum:ad.ratingSum||0,count:ad.ratingCount||0,score:trustFromRatings(ad.ratingSum,ad.ratingCount),photoURL:ad.sellerPhotoURL||"",name:ad.seller}}
+    return{sum:state.user.ratingSum||0,count:state.user.ratingCount||0,score:trustFromRatings(state.user.ratingSum,state.user.ratingCount),photoURL:state.user.photoURL||ad.sellerPhotoURL||"",name:state.user.name||ad.seller,tick:hasVerifiedTick(state.user)};
+  return{sum:ad.ratingSum||0,count:ad.ratingCount||0,score:trustFromRatings(ad.ratingSum,ad.ratingCount),photoURL:ad.sellerPhotoURL||"",name:ad.seller,tick:ad.sellerVerifiedTick===true}}
 /* ================= account status: suspend / lock / delete =================
    Admin profiles/{uid} par status likhta hai: "suspended" | "locked" |
    "deleted" (+ statusReason). Suspended banda ad post aur chat nahi kar
@@ -255,7 +255,7 @@ function readCachedUser(){
       pin:realPin(d.pin,d.city),photoURL:d.photoURL||"",photoError:"",
       ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
       profileSaved:true,profileMissing:false,profileError:"",
-      status:d.status||"",statusReason:d.statusReason||"",createdMs:Number(d.createdMs)||0,cachedUser:true};
+      status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",createdMs:Number(d.createdMs)||0,cachedUser:true};
   }catch(e){return null}}
 function clearCachedUser(){try{localStorage.removeItem(USER_CACHE_KEY)}catch(e){}}
 function shopPinButtonHTML(u,context){
@@ -368,7 +368,7 @@ function mapRealShop(doc){var d=doc.data()||{};var city=d.city||d.area||"Karachi
   return{id:doc.id,uid:d.uid||doc.id,name:d.name||"Trust Sell shop",cat:d.cat||"Shop",area:d.area||city,city:city,
     addr:d.addr||city,lat:hasCoords(d.lat,d.lng)?Number(d.lat):c[0],lng:hasCoords(d.lat,d.lng)?Number(d.lng):c[1],
     locApprox:approx,pinSet:!approx,img:d.img||"img/property.svg",
-    ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,timing:d.timing||"Confirm timings with the shop",ads:0}}
+    ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",timing:d.timing||"Confirm timings with the shop",ads:0}}
 function ensureProfile(uid,fallback){
   if(!uid||!fbDb||state.sellerProfiles[uid])return;
   fallback=fallback||{};
@@ -377,7 +377,7 @@ function ensureProfile(uid,fallback){
   fbDb.collection("profiles").doc(uid).get().then(function(doc){
     if(doc.exists){var d=doc.data()||{};
       state.sellerProfiles[uid]={ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
-        photoURL:d.photoURL||fallback.photoURL||"",name:d.name||fallback.name||"",status:d.status||"",
+        photoURL:d.photoURL||fallback.photoURL||"",name:d.name||fallback.name||"",status:d.status||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",
         pin:realPin(d.pin,d.city)};
     }else state.sellerProfiles[uid]={ratingSum:fallback.ratingSum||0,ratingCount:fallback.ratingCount||0,
       photoURL:fallback.photoURL||"",name:fallback.name||"",status:"",pin:fallback.pin||null};
@@ -521,7 +521,12 @@ async function ensureFirebase(){
   await fbLoadPromise;
   return state.fbReady;
 }
-function verifiedBadge(size){return '<svg width="'+(size||15)+'" height="'+(size||15)+'" viewBox="0 0 24 24" fill="#6d28d9" aria-label="Verified"><path d="M12 1.8 14.5 4l3.3-.3 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.3L12 22.2 9.5 20l-3.3.3-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.3z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
+function verifiedBadge(size){return '<svg width="'+(size||15)+'" height="'+(size||15)+'" viewBox="0 0 24 24" fill="#6d28d9" aria-label="Verified by Trust Sell"><title>Verified by Trust Sell</title><path d="M12 1.8 14.5 4l3.3-.3 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.3L12 22.2 9.5 20l-3.3.3-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.3z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
+/* Tick rule (Ahmed 2026-12-18): tick sab ko NAHI. Sirf Trust Sell se properly
+   verified, admin ke diye hue (bare seller), ya subscription active wale ko.
+   Tick ka matlab: Verified by Trust Sell. */
+function hasVerifiedTick(x){return !!(x&&(x.verifiedTick===true||x.adminGrantedTick===true||x.subscriptionActive===true||x.subscription==="active"))}
+function tickHTML(x,size){return hasVerifiedTick(x)?" "+verifiedBadge(size||14):""}
 function avatarHTML(name,photoURL,style){
   var initial=esc(String(name||"S").trim().charAt(0).toUpperCase()||"S");
   return '<span class="avatar"'+(style?' style="'+style+'"':'')+'>'+initial
@@ -884,7 +889,7 @@ function sellerRowHTML(ad){
   var right=t.count>0
     ?'<span class="trust-mini" title="Trust Score from '+t.count+(t.count===1?" buyer rating":" buyer ratings")+'"><b>'+t.score+'/100</b></span>'
     :'<span class="trust-mini"><b class="new-seller">New seller</b></span>';
-  return '<div class="seller-row">'+avatarHTML(t.name,t.photoURL)+'<span class="nm" title="'+esc(t.name)+'">'+esc(t.name)+' '+verifiedBadge(14)+'</span>'+right+'</div>';
+  return '<div class="seller-row">'+avatarHTML(t.name,t.photoURL)+'<span class="nm" title="'+esc(t.name)+'">'+esc(t.name)+(t.tick?' '+verifiedBadge(14):'')+'</span>'+right+'</div>';
 }
 function saveFavs(){try{localStorage.setItem("ts-favs",JSON.stringify(state.favs));
   localStorage.setItem("ts-fav-prices",JSON.stringify(state.favPrices))}catch(e){}}
@@ -1342,8 +1347,9 @@ function renderShops(){
   $("shopsGrid").innerHTML=shops.map(function(s){
     var sEx=exactLatLng(s),sLabel=distLabelFor(s,"shop");
     var shopAdsCount=REAL_ADS.filter(function(a){return a.sellerUid===s.uid}).length;
-    return '<article class="shop"><div class="ph"><img src="'+esc(s.img)+'" alt="'+esc(s.name)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}"><span class="badge">VERIFIED SHOP</span></div>'
-    +'<div class="bd"><h3>'+esc(s.name)+' '+verifiedBadge(17)+' <span class="free-tag">FREE SHOP</span></h3>'
+    return '<article class="shop"><div class="ph"><img src="'+esc(s.img)+'" alt="'+esc(s.name)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+    +(hasVerifiedTick(s)?'<span class="badge">VERIFIED BY TRUST SELL</span>':'<span class="badge">SHOP</span>')+'</div>'
+    +'<div class="bd"><h3>'+esc(s.name)+tickHTML(s,17)+' <span class="free-tag">FREE SHOP</span></h3>'
     +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+' live ads · '+(s.ratingCount>0?'Trust Score <b style="color:var(--good)">'+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b> ('+s.ratingCount+' ratings)':'<b class="new-seller">New shop</b> — no ratings yet')+'</div>'
     +(locIsApprox(s)
       ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(approxAreaText(s))+'</span></span></div>'
@@ -1938,7 +1944,7 @@ function showAd(id,force){
    +'<div class="notice"><b>Stay safe:</b> inspect the item fully before paying, and never send advance payment. Trust Sell never takes or holds money.</div>'
    +'</div>'
    +'<aside class="seller-box"><div style="display:flex;gap:11px;align-items:center">'+avatarHTML(st.name,st.photoURL,"width:52px;height:52px;font-size:20px")
-   +'<span><b style="display:flex;gap:5px;align-items:center">'+esc(st.name)+' '+verifiedBadge(16)+'</b><small style="color:var(--muted)">'+"Seller account · Trust Score from buyer ratings"+'</small></span></div>'
+   +'<span><b style="display:flex;gap:5px;align-items:center">'+esc(st.name)+(st.tick?' '+verifiedBadge(16):'')+'</b><small style="color:var(--muted)">'+(st.tick?"Verified by Trust Sell · ":"")+"Seller account · Trust Score from buyer ratings"+'</small></span></div>'
    +(st.count>0
       ?'<div style="margin-top:15px;font-size:13px;font-weight:800">Trust Score · <span style="color:var(--good)">'+st.score+'/100</span></div>'
        +'<div class="meter"><i style="width:'+st.score+'%"></i></div>'
@@ -2383,7 +2389,16 @@ function adminUserActionsHTML(u){
   }else{
     out+='<button class="btn primary" onclick="askAdminAction('+id+',\'active\')">Restore account</button>';
   }
+  out+='<button class="btn ghost-violet" onclick="adminToggleTick('+id+')">'+(hasVerifiedTick(u)?"Remove tick":"Give tick")+'</button>';
   return '<span class="admin-acts">'+out+'</span>';
+}
+function adminToggleTick(uid){
+  if(!isAdmin()||!fbDb)return;
+  var u=adminUserByUid(uid);if(!u)return;
+  var give=!hasVerifiedTick(u);
+  fbDb.collection("profiles").doc(uid).set({verifiedTick:give,adminGrantedTick:give},{merge:true})
+    .then(function(){toast(give?"Tick diya gaya \u2713 Verified by Trust Sell tick ab dikhega":"Tick hata diya gaya")})
+    .catch(function(e){toast("Tick save nahi hua \u2014 Firebase Rules mein admin ko verifiedTick likhne ki ijazat chahiye. ("+((e&&e.code)||"error")+")")});
 }
 var pendingAdminAction=null,adminActionBusy=false;
 function askAdminAction(uid,action){
@@ -2798,7 +2813,7 @@ function renderAdminContent(){
   if(show("support"))html+=adminSupportHTML(supportList,adminData.errors.support,adminData.loaded.support);
   if(show("users")){
     html+='<div class="admin-sec"><h3>Login IDs / Accounts ('+users.length+')</h3>'
-      +'<p class="admin-sub">Har account ka naam, email, city aur type. Galat banda ho to yahin se <b>Suspend</b> (ad/chat band), <b>Lock</b> (sab band) ya <b>Delete</b> (ads/shop khatam, login band) karein — wajah user ko dikhegi.</p>'
+      +'<p class="admin-sub">Har account ka naam, email, city aur type. Tick sirf verified / bare seller / subscription wale ko dein (<b>Give tick</b>). Galat banda ho to yahin se <b>Suspend</b> (ad/chat band), <b>Lock</b> (sab band) ya <b>Delete</b> (ads/shop khatam, login band) karein — wajah user ko dikhegi.</p>'
       +errLine("users");
     if(!users.length&&!adminData.errors.users)
       html+=emptyLine(adminData.loaded.users,adminSearchQ?"No user matches this search.":"No users yet.");
@@ -3612,7 +3627,7 @@ async function loadOrCreateGoogleProfile(fbUser,context){
       addr:d.addr||"",timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),
       photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",
       ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
-      profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||""};
+      profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||""};
   }
   /* Profile nahi hai — Google ke naam/email/picture se khud bana dein.
      Shop account choose kiya tha to type shop rahega, address/timing
@@ -3794,6 +3809,13 @@ function loadImageBitmap(file){
     img.src=url;
   });
 }
+function drawCrop43(ctx,bmp,iw,ih,w,h){
+  var target=4/3,src=iw/ih,sx=0,sy=0,sw=iw,sh=ih;
+  if(src>target){sw=Math.round(ih*target);sx=Math.round((iw-sw)/2)}
+  else{sh=Math.round(iw/target);sy=Math.round((ih-sh)/2)}
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+  ctx.drawImage(bmp,sx,sy,sw,sh,0,0,w,h);
+}
 async function compressImageToDataURL(file){
   var bmp;
   try{bmp=await loadImageBitmap(file)}
@@ -3803,17 +3825,18 @@ async function compressImageToDataURL(file){
   if(!iw||!ih){var e2=new Error("Picture could not be read");e2.code="trustsell/photo-read";throw e2}
   /* Pehli koshish: max 800px, JPEG quality 0.65. Agar phir bhi bari ho to
      quality/size thora thora kam karke 200KB se neeche lao. */
-  var attempts=[[720,0.6],[720,0.5],[640,0.46],[560,0.42],[480,0.36],[400,0.32]];
+  /* 4:3 frame crop (Ahmed 2026-12-18): front card ka size 4:3 hai, picture
+     beech se usi frame mein crop hoti hai taake front page par poori, saaf,
+     bina stretch/blur dikhe. Preview mein bhi wahi frame dikhta hai. */
+  var attempts=[[960,0.72],[880,0.68],[800,0.64],[720,0.6],[640,0.54],[560,0.48],[480,0.42]];
   var best="";
   for(var i=0;i<attempts.length;i++){
     var maxDim=attempts[i][0],quality=attempts[i][1];
-    var scale=Math.min(1,maxDim/Math.max(iw,ih));
     var canvas=document.createElement("canvas");
-    canvas.width=Math.max(1,Math.round(iw*scale));
-    canvas.height=Math.max(1,Math.round(ih*scale));
+    canvas.width=maxDim;canvas.height=Math.round(maxDim*3/4);
     var ctx=canvas.getContext("2d");
     ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
+    drawCrop43(ctx,bmp,iw,ih,canvas.width,canvas.height);
     var dataURL=canvas.toDataURL("image/jpeg",quality);
     best=dataURL;
     if(dataURL.length<=MAX_PHOTO_DATAURL)break;
@@ -3834,15 +3857,13 @@ async function makeThumbDataURL(file){
     var bmp=await loadImageBitmap(file);
     var iw=bmp.width||bmp.naturalWidth,ih=bmp.height||bmp.naturalHeight;
     if(!iw||!ih)return "";
-    var attempts=[[320,0.55],[280,0.48],[240,0.42]],best="";
+    var attempts=[[480,0.62],[400,0.56],[320,0.5]],best="";
     for(var i=0;i<attempts.length;i++){
-      var scale=Math.min(1,attempts[i][0]/Math.max(iw,ih));
       var canvas=document.createElement("canvas");
-      canvas.width=Math.max(1,Math.round(iw*scale));
-      canvas.height=Math.max(1,Math.round(ih*scale));
+      canvas.width=attempts[i][0];canvas.height=Math.round(attempts[i][0]*3/4);
       var ctx=canvas.getContext("2d");
       ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
+      drawCrop43(ctx,bmp,iw,ih,canvas.width,canvas.height);
       best=canvas.toDataURL("image/jpeg",attempts[i][1]);
       if(best.length<=MAX_THUMB_DATAURL)break;
     }
@@ -4090,7 +4111,7 @@ async function handleAuthState(fbUser){
       var doc=await withTimeout(fbDb.collection("profiles").doc(fbUser.uid).get(),"firestore");
       if(doc.exists){var d=doc.data();profile={uid:fbUser.uid,email:fbUser.email,type:d.type||"personal",
         name:d.name||fbUser.displayName||"Seller",city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",
-        timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",createdMs:d.createdAt?tsMillis(d.createdAt):0,ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||""}}
+        timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",createdMs:d.createdAt?tsMillis(d.createdAt):0,ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||""}}
     }catch(err){profileError=fbErrorMessage(err,"firestore");setFbStatus(profileError,"err")}
   }
   if(!profile&&isGoogleUser(fbUser)){
@@ -4180,7 +4201,7 @@ async function submitAuth(e){
         applyUser({uid:loginCred.user.uid,email:email,type:d.type||"personal",name:d.name||"Seller",
           city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),
           photoURL:d.photoURL||"",photoError:"",
-          ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||""});
+          ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||""});
         toast("Logged in \u2014 welcome back");
         runPendingAction();
       }
@@ -4450,7 +4471,7 @@ function renderProfile(){
    +avatarHTML(u.name,u.photoURL,"width:62px;height:62px;font-size:24px")
    +'<span class="pf-cam">'+pfIcon("camera")+'</span></button>'
    +'<input type="file" id="profilePhotoInput" accept="image/*" hidden onchange="changeProfilePhoto(this)">'
-   +'<div class="pf-hero-main"><h3>'+esc(u.name)+' '+verifiedBadge(19)+'</h3>'
+   +'<div class="pf-hero-main"><h3>'+esc(u.name)+tickHTML(u,19)+'</h3>'
    +'<div class="pf-subline">'+(shop?"Shop account · FREE":"Personal account")+' · '+esc(u.city)
    +(memberSince?' · Member since '+esc(memberSince):"")+'</div>'
    +'<div class="pf-pills">'
@@ -4720,10 +4741,10 @@ function previewFile(input,kind,source){
     $("photoLiveBox").classList.toggle("selected",state.photoSource==="live");
     $("photoUploadBox").classList.toggle("selected",state.photoSource==="upload");
     var pv=$("photoPreview");pv.classList.remove("hidden");
-    pv.innerHTML='<img src="'+url+'" alt="Ad picture preview">'
+    pv.innerHTML='<div class="photo-frame"><img src="'+url+'" alt="Ad picture preview"><span class="photo-frame-tag">Front page frame 4:3</span></div>'
       +(state.photoSource==="live"?'<span class="pic-chip is-live">● Live pic</span>':'<span class="pic-chip">Uploaded pic</span>')
-      +'<small>'+(state.photoSource==="live"?"Live picture added — your ad will show the Live pic tag beside the price. Tap the option above again to change it."
-                                        :"Picture uploaded — your ad will show a small Uploaded pic tag beside the price. Tap the option above again to change it.")+'</small>';
+      +'<small>'+(state.photoSource==="live"?"Live picture added. Frame mein dikhai dene wali picture front page par poori aur saaf dikhegi — cheez beech mein rakhein. Badalne ke liye upar wala option dobara dabayein."
+                                        :"Picture added. Frame mein dikhai dene wali picture front page par poori aur saaf dikhegi — cheez beech mein ho to best hai. Badalne ke liye upar wala option dobara dabayein.")+'</small>';
     input.value="";
   }
 }
@@ -6089,7 +6110,7 @@ function renderChatHead(chat,ad,other){
   }
   box.innerHTML='<div class="wa-who">'
     +avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:40px;height:40px;font-size:16px")
-    +'<span class="wa-who-t"><b>'+esc(latest.name||other.name)+' '+verifiedBadge(14)+'</b>'
+    +'<span class="wa-who-t"><b>'+esc(latest.name||other.name)+tickHTML(state.sellerProfiles[other.uid],14)+'</b>'
     +'<small>'+sub+'</small></span></div>'+thumb;
   var safety=$("chatSafety");
   if(safety){
