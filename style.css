@@ -2033,3 +2033,14 @@ footer{margin-top:28px}
   .help-pill-x{padding:0 9px 0 2px;min-height:32px;font-size:9px}
   .hsearch input{font-size:14px}
 }
+
+/* ===== Card picture whole again, no crop (Ahmed 2026-12-18 03:53) =====
+   Ahmed: "pehle theek tha picture poori aa rahi thi" — cover crop revert.
+   Card par poori picture contain, kuch kata nahi. Peeche harsh white ki
+   jagah soft lavender tint, taake portrait picture ke side khaali na lagein.
+   Frame 4:3 reasonable height — card zyada lamba nahi, strip kam ajeeb.
+   Price pill / Help ? / search / category fixes upar waisay hi barkarar. */
+.grid>.ad>.ph{aspect-ratio:4/3;height:auto;background:linear-gradient(160deg,#efe9fd,#f7f5fd)}
+.grid>.ad>.ph>img.ph-main,
+.grid>.ad>.ph>img.ph-main.ph-contain{object-fit:contain;object-position:center;background:transparent}
+.grid>.ad>.ph>video.card-video{object-fit:contain;object-position:center;background:transparent}
