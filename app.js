@@ -87,7 +87,7 @@ var state={cat:"all",q:"",sort:"near",city:"Karachi",lat:CITIES.Karachi[0],lng:C
   adsShown:ADS_PAGE_SIZE,adsLoaded:false,user:null,loginType:"personal",authMode:"create",pendingAction:null,pendingProfile:null,favs:{},
   chatWith:null,chatAd:null,chatId:null,chatOtherUid:null,chats:[],chatsOwnerUid:"",chatsLoaded:false,unsubMessages:null,unsubChats:null,pendingMsgs:[],publishBusy:false,nameBusy:false,
   photoURL:"",videoURL:"",photoFile:null,videoFile:null,photoSource:"",videoSource:"",videoDuration:0,videoBusy:false,shopPin:null,fbReady:false,fbListeners:false,
-  pendingProfilePhotoFile:null,pendingProfilePhotoURL:"",photoBusy:false,unsubProfile:null,authResolved:false,currentChat:null,sellerProfiles:{},myRatings:{},priceAlerts:{},unsubPriceAlerts:null,chatSeen:{},chatsFirstLoad:true,favPrices:{},priceDropMarks:{},thumbBackfill:{}};
+  pendingProfilePhotoFile:null,pendingProfilePhotoURL:"",photoBusy:false,unsubProfile:null,authResolved:false,currentChat:null,sellerProfiles:{},myRatings:{},priceAlerts:{},unsubPriceAlerts:null,chatSeen:{},chatsFirstLoad:true,favPrices:{},priceDropMarks:{},thumbBackfill:{},myAds:[],myAdsLoaded:false,myAdsOwnerUid:"",unsubMyAds:null};
 var firebaseConfig={
   apiKey:"AIzaSyBIK4s9b31Yn_CC6ftUKco4G-LQZ9SsQBs",
   authDomain:"trustsell-78bce.firebaseapp.com",
@@ -258,6 +258,70 @@ function readCachedUser(){
       status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",createdMs:Number(d.createdMs)||0,cachedUser:true};
   }catch(e){return null}}
 function clearCachedUser(){try{localStorage.removeItem(USER_CACHE_KEY)}catch(e){}}
+/* Profile stats instant: aakhri My ads / Sold / Chats / Rating ka halka
+   cache (per uid). Profile khulte hi yehi paint hota hai — 0/New ka
+   jhoota flash nahi — phir live listeners peeche reconcile kar dete hain.
+   Cache sirf dikhawa hai, asal data Firebase se aata hai. */
+var PROFILE_STATS_KEY="ts-profile-stats-v1";
+function liteAdForCache(a){
+  var img=a.thumb||a.img||"";
+  if(img.length>24000)img="";
+  return{id:String(a.id),cat:a.cat||"mobiles",title:a.title||"Untitled ad",price:Number(a.price)||0,
+    sold:a.sold===true,area:a.area||a.city||"Karachi",city:a.city||"Karachi",cond:a.cond||"",
+    img:img,thumb:img,sellerUid:a.sellerUid||"",createdMs:Number(a.createdMs)||0};
+}
+function readProfileStatsCache(uid){
+  try{var raw=localStorage.getItem(PROFILE_STATS_KEY);if(!raw)return null;
+    var d=JSON.parse(raw);if(!d||d.uid!==uid)return null;return d}catch(e){return null}
+}
+function writeProfileStatsCache(){
+  var u=state.user;if(!u||!u.uid)return;
+  try{
+    var prev=readProfileStatsCache(u.uid)||{};
+    var adsLive=(state.myAdsLoaded&&state.myAdsOwnerUid===u.uid)?state.myAds
+      :(state.adsLoaded?REAL_ADS.filter(function(a){return a.sellerUid===u.uid}):null);
+    /* Live data abhi nahi aaya to purana cache 0 se overwrite NA karo */
+    var data={uid:u.uid,savedAt:Date.now(),
+      adsCount:adsLive?adsLive.length:(prev.adsCount||0),
+      soldCount:adsLive?adsLive.filter(function(a){return a.sold}).length:(prev.soldCount||0),
+      chatsCount:(state.chatsLoaded&&state.chatsOwnerUid===u.uid)?myChats().length
+        :(prev.chatsCount||0),
+      ratingSum:(Number(u.ratingCount)||0)?(Number(u.ratingSum)||0):(prev.ratingSum||0),
+      ratingCount:(Number(u.ratingCount)||0)||(prev.ratingCount||0),
+      myAds:adsLive?adsLive.slice(0,30).map(liteAdForCache):(prev.myAds||[])};
+    try{localStorage.setItem(PROFILE_STATS_KEY,JSON.stringify(data))}
+    catch(e2){data.myAds=data.myAds.map(function(a){a.img="";a.thumb="";return a});
+      localStorage.setItem(PROFILE_STATS_KEY,JSON.stringify(data))}
+  }catch(e){}
+}
+function clearProfileStatsCache(){try{localStorage.removeItem(PROFILE_STATS_KEY)}catch(e){}}
+/* Profile khula ho to live data aate hi foran refresh — Edit Profile mein
+   likha hua draft pehle capture, taake typing na ude. */
+function refreshProfileIfOpen(){
+  if(currentRoute().name!=="profile"||!state.user||state.user.profileMissing)return;
+  if(state.profileEditOpen&&typeof captureProfileDraft==="function")captureProfileDraft();
+  renderProfile();
+}
+/* Profile ke numbers: live data ho to live, warna cache — kabhi default 0
+   ka flash nahi jab asal data peeche load ho raha ho. */
+function profileSnapshotData(u){
+  var cache=readProfileStatsCache(u.uid);
+  var liveAds=null;
+  if(state.myAdsLoaded&&state.myAdsOwnerUid===u.uid)liveAds=state.myAds;
+  else if(state.adsLoaded)liveAds=REAL_ADS.filter(function(a){return a.sellerUid===u.uid});
+  var myAds=liveAds||((cache&&cache.myAds)||[]);
+  var adsCount=liveAds?liveAds.length:((cache&&cache.adsCount!=null)?cache.adsCount:myAds.length);
+  var soldCount=liveAds?liveAds.filter(function(a){return a.sold}).length
+    :((cache&&cache.soldCount!=null)?cache.soldCount:myAds.filter(function(a){return a.sold}).length);
+  var chats=(state.chatsLoaded&&state.chatsOwnerUid===u.uid)?myChats():null;
+  var chatsCount=chats?chats.length:((cache&&cache.chatsCount)||0);
+  var ratingCount=Number(u.ratingCount)||0,ratingSum=Number(u.ratingSum)||0;
+  if(!ratingCount&&cache&&cache.ratingCount){ratingCount=Number(cache.ratingCount)||0;ratingSum=Number(cache.ratingSum)||0}
+  return{myAds:myAds,adsCount:adsCount,soldCount:soldCount,chats:chats||[],
+    chatsCount:chatsCount,ratingSum:ratingSum,ratingCount:ratingCount,
+    loading:!liveAds||!chats};
+}
+
 function shopPinButtonHTML(u,context){
   var pin=realPin(state.shopPin,u&&u.city)||realPin(u&&u.pin,u&&u.city);
   var noteId=context==="sell"?"sellPinNote":context==="profile"?"profilePinNote":"pinNote";
@@ -350,6 +414,9 @@ function syncAds(){
   var byId={};
   REAL_ADS.forEach(function(a){byId[String(a.id)]=a});
   FEATURED_ADS.forEach(function(a){byId[String(a.id)]=a});
+  /* Apni ads newest-60 se bahar hon tab bhi My Ads / detail / actions
+     foran kaam karein — is liye dedicated my-ads list bhi merge hai. */
+  (state.myAds||[]).forEach(function(a){byId[String(a.id)]=a});
   ADS=Object.keys(byId).map(function(k){return byId[k]});
 }
 function syncShops(){SHOPS=REAL_SHOPS.slice()}
@@ -407,6 +474,7 @@ function listenRealAds(){
     state.adsLoaded=true;syncAds();renderCats();
     if(firstLoad)renderAds();else scheduleRenderAds();
     renderShops();fetchSellerProfiles();maybeShowRoutedAd();checkPriceDrops();
+    writeProfileStatsCache();refreshProfileIfOpen();
     setFbStatus("");
   },function(err){state.adsLoaded=true;renderAds();setFbStatus(fbErrorMessage(err,"firestore"),"err")});
 }
@@ -418,10 +486,43 @@ function listenFeaturedAds(){
   .onSnapshot(function(snap){
     FEATURED_ADS=[];snap.forEach(function(doc){FEATURED_ADS.push(mapRealAd(doc))});
     syncAds();scheduleRenderAds();fetchSellerProfiles();maybeShowRoutedAd();
+    refreshProfileIfOpen();
   },function(err){
     /* Featured query fail ho jaye to main ads waisi hi chalti rahein. */
     try{console.error("[TrustSell] featured ads",err&&err.code,err&&err.message)}catch(e){}
   });
+}
+
+/* Apni ads ka dedicated listener: sellerUid == mera uid. Pehle My Ads
+   sirf newest-60 home ads mein se gine jate thay — profile pehle khul
+   jaye ya apni ad 60 se bahar ho to 0 dikhta tha, dair baad theek hota
+   tha. Ye query Firestore cache se foran aati hai, phir live rehti hai. */
+function listenMyAds(){
+  if(!state.user||!fbDb)return;
+  var uid=state.user.uid;
+  if(state.unsubMyAds&&state.myAdsOwnerUid===uid)return;
+  if(state.unsubMyAds)state.unsubMyAds();
+  if(state.myAdsOwnerUid!==uid){state.myAds=[];state.myAdsLoaded=false}
+  state.myAdsOwnerUid=uid;
+  state.unsubMyAds=fbDb.collection("ads").where("sellerUid","==",uid).limit(100)
+  .onSnapshot(function(snap){
+    if(!state.user||state.user.uid!==uid)return;
+    state.myAds=[];snap.forEach(function(doc){state.myAds.push(mapRealAd(doc))});
+    state.myAds.sort(function(a,b){return (b.createdMs||0)-(a.createdMs||0)});
+    state.myAdsLoaded=true;
+    syncAds();writeProfileStatsCache();refreshProfileIfOpen();
+    if(currentRoute().name==="ad")maybeShowRoutedAd();
+  },function(err){
+    if(!state.user||state.user.uid!==uid)return;
+    /* Query fail ho to home ads wala purana rasta hi chalega. */
+    state.myAdsLoaded=false;
+    try{console.error("[TrustSell] my ads",err&&err.code,err&&err.message)}catch(e){}
+    refreshProfileIfOpen();
+  });
+}
+function clearMyAds(){
+  if(state.unsubMyAds){state.unsubMyAds();state.unsubMyAds=null}
+  state.myAds=[];state.myAdsLoaded=false;state.myAdsOwnerUid="";
 }
 function listenRealShops(){
   fbDb.collection("shops").orderBy("createdAt","desc").limit(30).onSnapshot(function(snap){
@@ -1257,6 +1358,8 @@ async function toggleSold(adId,btn){
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
     }),"firestore");
     ad.sold=next;
+    state.myAds.forEach(function(a){if(String(a.id)===String(ad.id))a.sold=next});
+    writeProfileStatsCache();
     toast(next?"Marked as SOLD — buyers will see it is sold":"Marked as Available again");
     renderAds();
     if(currentRoute().name==="ad")showAd(ad.id,true);
@@ -3562,6 +3665,8 @@ async function confirmDeleteAd(){
     await withTimeout(fbDb.collection("ads").doc(id).delete(),"delete-ad");
     /* Firestore snapshot ka wait kiye baghair foran home/profile se hatao */
     REAL_ADS=REAL_ADS.filter(function(a){return String(a.id)!==id});
+    state.myAds=state.myAds.filter(function(a){return String(a.id)!==id});
+    writeProfileStatsCache();
     adminAdsCache=adminAdsCache.filter(function(a){return String(a.id)!==id});
     delete state.favs[id];
     syncAds();renderCats();renderAds();renderShops();
@@ -4172,7 +4277,7 @@ function listenMyProfile(uid){
     u.profileSaved=true;u.profileMissing=false;
     state.sellerProfiles[uid]={ratingSum:u.ratingSum||0,ratingCount:u.ratingCount||0,photoURL:u.photoURL||"",name:u.name||"",status:u.status||"",pin:realPin(u.pin,u.city)};
     $("sellerBtn").textContent=((u.name||"Account").split(" ")[0]+" \u2713");
-    cacheUserProfile(u);
+    cacheUserProfile(u);writeProfileStatsCache();
     renderHeaderAvatar();renderAds();renderShops();
     if(statusChanged&&myAccountBlock())toast(accountBlockText(myAccountBlock()));
     if(statusChanged&&currentRoute().name==="chat"&&state.currentChat)renderChatTools(state.currentChat);
@@ -4204,6 +4309,8 @@ function applyUser(profile){
   /* Account badla ya logout: pehle wale user ki chats foran saaf,
      taake naye user ko ek lamhe ke liye bhi woh na dikhen. */
   if(!profile||!profile.uid||state.chatsOwnerUid!==profile.uid)clearMyChats();
+  if(!profile||!profile.uid||state.myAdsOwnerUid!==profile.uid)clearMyAds();
+  if(!profile||!profile.uid)clearProfileStatsCache();
   state.user=profile;
   if(profile&&profile.uid){
     state.sellerProfiles[profile.uid]={ratingSum:profile.ratingSum||0,ratingCount:profile.ratingCount||0,
@@ -4216,7 +4323,7 @@ function applyUser(profile){
   if(profile&&profile.uid)cacheUserProfile(profile);else clearCachedUser();
   $("sellerBtn").textContent=profile?((profile.name||"Account").split(" ")[0]+" ✓"):"Seller Login";
   renderHeaderAvatar();renderNotifPrompt();
-  if(profile)listenChats(); /* chat pehle, ads render baad mein */
+  if(profile){listenChats();listenMyAds()} /* chat + apni ads pehle, render baad mein */
   renderAds();
   if(profile){syncMyPhotoToAds();listenPriceAlerts()}
   else{if(state.unsubPriceAlerts){state.unsubPriceAlerts();state.unsubPriceAlerts=null}state.priceAlerts={}}
@@ -4240,12 +4347,12 @@ async function handleAuthState(fbUser){
   if(!state.user||state.user.uid!==fbUser.uid)
     state.user={uid:fbUser.uid,email:fbUser.email||"",
       name:fbUser.displayName||"",type:"personal",city:state.city,pin:null,photoURL:fbUser.photoURL||""};
-  listenChats();
+  listenChats();listenMyAds();
   if(state.user&&state.user.uid===fbUser.uid&&!state.user.profileMissing){
     /* Cache se instant dikhaya tha; auth confirm hote hi asal listeners
        shuru karo (profile taza, chats, price alerts). */
     var wasCached=state.user.cachedUser;state.user.cachedUser=false;cacheUserProfile(state.user);
-    if(wasCached){listenMyProfile(fbUser.uid);listenChats();listenPriceAlerts();syncMyPhotoToAds();
+    if(wasCached){listenMyProfile(fbUser.uid);listenChats();listenMyAds();listenPriceAlerts();syncMyPhotoToAds();
       var rn=currentRoute().name;
       if(rn==="chats")showChatsScreen();else if(rn==="chat")showChatRoute(currentRoute().param);
       else if(rn==="profile")renderProfile();}
@@ -4465,7 +4572,7 @@ function showProfileScreen(){
   showScreen("ovLogin");setActiveNav("profile");
 }
 function favouritesHTML(){
-  var favAds=REAL_ADS.filter(function(a){return state.favs[a.id]});
+  var favAds=ADS.filter(function(a){return state.favs[a.id]});
   if(!favAds.length)return '<h3 class="pf-group-title" id="pfFavs">My Favourites (0)</h3>'
     +'<div class="pf-empty"><b>No favourites yet</b><span>Tap the heart on any ad to save it here — price-drop alert turns on automatically.</span></div>';
   return '<h3 class="pf-group-title" id="pfFavs">My Favourites ('+favAds.length+')</h3>'
@@ -4601,11 +4708,14 @@ function renderProfile(){
   var u=state.user;if(!u){showProfileScreen();return}
   if(u.profileMissing){renderCompleteProfile();return}
   $("loginTitle").textContent="Your Profile";
-  var myAds=REAL_ADS.filter(function(a){return a.sellerUid===u.uid});
-  var soldCount=myAds.filter(function(a){return a.sold}).length;
-  var chats=myChats();
+  var snap=profileSnapshotData(u);
+  var myAds=snap.myAds;
+  var soldCount=snap.soldCount;
+  var chats=snap.chats;
   var unreadTotal=chats.reduce(function(n,c){return n+chatUnread(c)},0);
-  var favCount=REAL_ADS.filter(function(a){return state.favs[a.id]}).length;
+  var favCount=ADS.filter(function(a){return state.favs[a.id]}).length;
+  /* Rating cache se foran, live profile aate hi reconcile */
+  var ratingUser={ratingSum:snap.ratingSum,ratingCount:snap.ratingCount};
   var block=myAccountBlock();
   var shop=u.type==="shop";
   var memberSince=u.createdMs?new Date(u.createdMs).toLocaleDateString("en-GB",{month:"short",year:"numeric"}):"";
@@ -4633,14 +4743,14 @@ function renderProfile(){
           :(u.mobile?'<span class="pf-pill warn">Number not verified yet</span>'
                     :'<span class="pf-pill ghost">Add mobile in Edit Profile</span>'))
    +'</div>'
-   +'<div class="pf-trust">'+pfStars(u)+'</div>'
+   +'<div class="pf-trust">'+pfStars(ratingUser)+'</div>'
    +(shop&&u.addr?'<div class="pf-shop-line">'+esc(u.addr)+(u.timing?' · '+esc(u.timing):"")+'</div>':"")
    +'</div></div>'
    +'<div class="pf-stats">'
-   +'<div><b>'+myAds.length+'</b><small>My ads</small></div>'
+   +'<div><b>'+snap.adsCount+'</b><small>My ads</small></div>'
    +'<div><b>'+soldCount+'</b><small>Sold</small></div>'
-   +'<div><b>'+chats.length+'</b><small>Chats</small></div>'
-   +'<div><b>'+(u.ratingCount>0?(u.ratingSum/u.ratingCount).toFixed(1)+" ★":"New")+'</b><small>Rating</small></div>'
+   +'<div><b>'+snap.chatsCount+'</b><small>Chats</small></div>'
+   +'<div><b>'+(snap.ratingCount>0?(snap.ratingSum/snap.ratingCount).toFixed(1)+" ★":"New")+'</b><small>Rating</small></div>'
    +'</div></div>'
    +'<div class="pf-actions">'
    +'<button type="button" class="btn primary" onclick="toggleProfileEdit()">'+pfIcon("edit")+' Edit Profile</button>'
@@ -4683,8 +4793,8 @@ function renderProfile(){
    +'</div>'
    /* ---- menu: selling ---- */
    +'<h3 class="pf-group-title">Selling</h3><div class="pf-menu">'
-   +pfRow("ads","My Ads",myAds.length?(myAds.length+(myAds.length===1?" ad":" ads")+(soldCount?" · "+soldCount+" sold":"")):"No ads yet — post your first ad","pfScrollTo('pfMyAds')",myAds.length?String(myAds.length):"")
-   +pfRow("chat","My Chats",chats.length?(chats.length+(chats.length===1?" chat":" chats")):"Buyer and seller messages","openChats()",unreadTotal?String(unreadTotal):"")
+   +pfRow("ads","My Ads",snap.adsCount?(snap.adsCount+(snap.adsCount===1?" ad":" ads")+(soldCount?" · "+soldCount+" sold":"")):(snap.loading?"Loading your ads…":"No ads yet — post your first ad"),"pfScrollTo('pfMyAds')",snap.adsCount?String(snap.adsCount):"")
+   +pfRow("chat","My Chats",snap.chatsCount?(snap.chatsCount+(snap.chatsCount===1?" chat":" chats")):"Buyer and seller messages","openChats()",unreadTotal?String(unreadTotal):"")
    +pfRow("heart","My Favourites",favCount?(favCount+" saved · price-drop alert on"):"Saved ads with price-drop alerts","pfScrollTo('pfFavs')",favCount?String(favCount):"")
    +pfRow("plus","Post an ad","Live photo, live video, nearest buyers first","openSell()","")
    +'</div>'
@@ -4708,7 +4818,7 @@ function renderProfile(){
    +(isAdmin()?'<h3 class="pf-group-title">Admin</h3><div class="pf-menu pf-menu-admin">'
      +pfRow("admin","Admin Panel","Accounts, ads, chats and reports","navigate('#/admin')","")+'</div>':"")
    /* ---- my ads ---- */
-   +'<h3 class="pf-group-title" id="pfMyAds">My Ads ('+myAds.length+')</h3>'
+   +'<h3 class="pf-group-title" id="pfMyAds">My Ads ('+snap.adsCount+')</h3>'
    +(myAds.length?'<div class="pf-ads">'+myAds.map(function(a){
        maybeBackfillThumb(a);
        return '<div class="pf-ad"><img src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
@@ -4722,8 +4832,10 @@ function renderProfile(){
         +'<button class="btn ghost-violet" onclick="toggleSold('+jsArg(a.id)+',this)">'+(a.sold?"Mark Available":"Mark Sold")+'</button>'
         +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">Delete</button>'
         +'</div></div>'}).join("")+'</div>'
-     :'<div class="pf-empty"><b>No ads yet</b><span>Your first ad posts with a live photo.</span>'
-      +'<button class="btn primary" onclick="openSell()">Post an ad</button></div>')
+     :(snap.loading
+        ?'<div class="pf-empty"><b>Loading your ads…</b><span>One second — your ads are on the way.</span></div>'
+        :'<div class="pf-empty"><b>No ads yet</b><span>Your first ad posts with a live photo.</span>'
+         +'<button class="btn primary" onclick="openSell()">Post an ad</button></div>'))
    +favouritesHTML()
    +'<div class="pf-menu pf-menu-logout">'
    +pfRow("logout","Log out","You can still browse as a guest","logout()","",true)
@@ -6003,6 +6115,7 @@ function listenChats(){
      state.chats.sort(function(a,b){return chatStampMs(b)-chatStampMs(a)});
      state.chatsLoaded=true;
      notifyNewMessages();renderUnreadBadges();
+     writeProfileStatsCache();refreshProfileIfOpen();
      renderChatList(); /* har snapshot par list taaza, screen jo bhi ho */
      if(state.chatId){var live=myChats().filter(function(c){return c.id===state.chatId})[0];
        if(live){state.currentChat=live;markChatRead(live);
