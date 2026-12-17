@@ -671,7 +671,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;displ
    rating/safety patli line, proof/report chhote ek-line button. */
 body.chat-open header,body.chat-open .bottom-nav{display:none!important}
 #ovChat.open{position:fixed;inset:0;z-index:80;background:var(--bg)}
-#ovChat .sheet.chat-sheet{width:min(780px,100%);height:100dvh;max-height:100dvh;margin:0 auto;
+#ovChat .sheet.chat-sheet{width:min(780px,100%);height:100%;max-height:100%;min-height:0;margin:0 auto;
   padding:0;border:0;border-radius:0;background:var(--bg);box-shadow:none;
   display:flex;flex-direction:column;overflow:hidden}
 @media(min-width:901px){#ovChat .sheet.chat-sheet{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
@@ -960,4 +960,28 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
 @media(max-width:560px){
   #ovChat .chat-item{width:calc(100% - 20px);margin:9px 10px 0;padding:12px 13px;border-radius:18px}
   #ovChat .chat-list-note{margin:8px 10px 2px}
+}
+
+/* ===== 2026-12-18: chat ka neeche wala hissa stable (Ahmed screenshot) =====
+   Masla: sheet ki height 100dvh thi. Installed app / Chrome mein 100dvh
+   kabhi fixed overlay (inset:0) ki asal dikhai dene wali height se zyada
+   ho jata hai (status bar / toolbar ka farq, takreeban 45-50px), to flex
+   column ka aakhri hissa — Type a message + tools — utna hi neeche dhakel
+   jata tha aur gol bottom menu ke peeche aadha chhup jata tha. Reload par
+   dvh dobara hisaab hota tha, is liye reload se theek lagta tha.
+   Hal: sheet ki height overlay ki 100% hai (upar wali rule mein bhi badal
+   diya), dvh par bharosa hi nahi. Neeche menu ke liye jagah ek hi hisaab
+   se reserve hai: menu ki kul unchai (pill ~75px + bottom 10px + Sell
+   gol button ka upar nikla hissa ~18px = ~103px) se zyada 118px padding
+   + input ka 8px margin = input ka neeche wala kinara menu ke sab se
+   upar wale hisse se ~23px upar rehta hai. Menu chat list aur khuli chat
+   dono mein dikhta hai (Ahmed ki hidayat), input hamesha us ke upar. */
+#ovChat.open{position:fixed;inset:0;z-index:80}
+#ovChat .sheet.chat-sheet{height:100%;max-height:100%;min-height:0}
+#ovChat .chat-box,#ovChat .chat-list{flex:1 1 auto;min-height:0}
+@media(max-width:900px){
+  body.chat-open .bottom-nav{display:grid!important;z-index:90}
+  #ovChat .sheet.chat-sheet{padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #ovChat .chat-send{margin-bottom:8px}
+  #ovChat .chat-tools,#ovChat .chat-send{flex:none}
 }

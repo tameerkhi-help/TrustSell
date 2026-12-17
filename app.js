@@ -1537,7 +1537,25 @@ function showScreen(id){
   document.body.classList.toggle("screen-open",!!id);
   document.body.classList.toggle("chat-open",id==="ovChat");
   if(id)window.scrollTo(0,0);
+  if(id==="ovChat")stabilizeChatLayout();
 }
+/* Chat khulte hi neeche wala hissa (tools + Type a message + gol menu)
+   pehli dafa hi sahi jagah par ho, reload ka intezaar na ho. Sheet ki
+   height ab fixed overlay ki 100% hai (100dvh nahi — wahi input ko menu
+   ke peeche dhakelti thi); yahan sirf ek pakka reflow karwa dete hain
+   taake purani height ka hisaab chipka na rahe. Keyboard khulne/band
+   hone, orientation aur back/forward par bhi yahi chalta hai. */
+function stabilizeChatLayout(){
+  var ov=$("ovChat");if(!ov||!ov.classList.contains("open"))return;
+  var sheet=ov.querySelector(".chat-sheet");
+  if(sheet){void sheet.offsetHeight}
+  if(window.requestAnimationFrame)requestAnimationFrame(function(){
+    if(ov.classList.contains("open")&&sheet)void sheet.offsetHeight;
+  });
+}
+window.addEventListener("resize",stabilizeChatLayout);
+window.addEventListener("orientationchange",stabilizeChatLayout);
+if(window.visualViewport)window.visualViewport.addEventListener("resize",stabilizeChatLayout);
 function goHome(){
   if(currentRoute().name==="home"){showScreen(null);$("view-page").classList.add("hidden");$("view-home").classList.remove("hidden");setActiveNav("home");window.scrollTo({top:0,behavior:"smooth"});return}
   goBackTo("#/");
