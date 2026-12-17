@@ -54,7 +54,7 @@ var PAGES={
   '<h3>6. Accounts</h3><p>Personal and shop accounts are free. We may suspend accounts that post fake ads, spam, or attempt fraud. Your Trust Score is built only from star ratings buyers give you after a deal; new sellers show as "New seller" until their first rating.</p>'+
   '<h3>7. Changes</h3><p>If delivery or payment arrangements change in future, updated terms will be published here before any such service goes live.</p>'},
  privacy:{t:"Privacy Policy",b:'<p class="sub">Your data belongs to you. This policy explains, in plain words, what we collect and why.</p>'+
-  '<h3>What we collect</h3><ul><li>Your name, email, city and optional mobile number when you create a seller or shop account.</li><li>Your shop name, address, timings and the shop location pin you save.</li><li>Photos, videos and descriptions you post in ads.</li><li>Your device location — only when you tap \u201cUse my location\u201d to show nearest ads first, or when you tap the location button in a chat to share it with that buyer/seller for delivery.</li></ul>'+
+  '<h3>What we collect</h3><ul><li>Your name, email, city and optional mobile number when you create a seller or shop account.</li><li>Your shop name, address, timings and the shop location pin you save.</li><li>Photos, videos and descriptions you post in ads.</li><li>Your device location — only if you allow it in your browser (Chrome asks Allow or Block), or tap \u201cNear me\u201d, to show nearest ads first, or when you tap the location button in a chat to share it with that buyer/seller for delivery.</li></ul>'+
   '<h3>What we never do</h3><ul><li>We never sell your email, mobile number or personal data.</li><li>Buyers can browse everything without any account.</li><li>Your exact location is shown to another user only when you yourself share it inside that chat.</li><li>For safety, the Trust Sell admin may review chats to stop fraud, abuse and illegal activity.</li></ul>'+
   '<h3>Your control</h3><p>You can edit or delete your ads and shop details anytime from your profile, and ask us to delete your account and data.</p>'},
  safety:{t:"Safety Tips",b:'<p class="sub">Follow these simple rules and almost every scam fails before it starts.</p>'+
@@ -583,9 +583,22 @@ function setCat(id){state.adsShown=ADS_PAGE_SIZE;state.cat=id;state.q="";$("hero
   if(currentRoute().name!=="home")navigate("#/");
   renderCats();renderAds();
   setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60)}
-function setSort(s,btn){state.adsShown=ADS_PAGE_SIZE;state.sort=s;
-  var chips=document.querySelectorAll(".chip[data-sort]");for(var i=0;i<chips.length;i++)chips[i].classList.toggle("active",chips[i]===btn);
-  renderAds()}
+var SORT_LABELS={near:"Nearest",new:"Newest",low:"Price: Low to High",high:"Price: High to Low",trust:"Trust Score"};
+function syncSortUI(){
+  var lbl=$("sortLabel");if(lbl)lbl.textContent=SORT_LABELS[state.sort]||"Nearest";
+  var opts=document.querySelectorAll(".sort-opt[data-sort]");
+  for(var i=0;i<opts.length;i++){var on=opts[i].getAttribute("data-sort")===state.sort;
+    opts[i].classList.toggle("active",on);opts[i].setAttribute("aria-checked",on?"true":"false")}}
+function setSort(s,btn){state.adsShown=ADS_PAGE_SIZE;state.sort=s;syncSortUI();closeSortMenu();renderAds()}
+function toggleSortMenu(e){
+  if(e)e.stopPropagation();
+  var menu=$("sortMenu");if(!menu)return;
+  var open=menu.classList.toggle("hidden")===false;
+  var btn=$("sortBtn");if(btn)btn.setAttribute("aria-expanded",open?"true":"false");
+  if(open)syncSortUI()}
+function closeSortMenu(){
+  var menu=$("sortMenu");if(menu)menu.classList.add("hidden");
+  var btn=$("sortBtn");if(btn)btn.setAttribute("aria-expanded","false")}
 var SYNONYMS={gadi:"car",gaari:"car",vehicle:"car",motorbike:"bike",motorcycle:"bike",cell:"mobile",phone:"mobile",smartphone:"mobile",
 ghar:"property",house:"property",kiraya:"rent",zameen:"plot",kapre:"fashion",jootay:"shoes",ghari:"watch",sona:"gold",
 nokri:"job",naukri:"job",janwar:"animals",bakra:"goat",gai:"cow",kutta:"dog",billi:"cat",kitab:"book",dukan:"shop",almari:"wardrobe",};
@@ -689,6 +702,7 @@ function filteredAds(){
     if(state.q&&y.score!==x.score)return y.score-x.score;   /* best match first */
     var a=x.ad,b=y.ad;
     if(state.sort==="low")return a.price-b.price;
+    if(state.sort==="high")return b.price-a.price;
     if(state.sort==="trust")return sellerTrust(b).score-sellerTrust(a).score||adDist(a)-adDist(b);
     if(state.sort==="new")return a.hrs-b.hrs;
     return adDist(a)-adDist(b)});
@@ -862,7 +876,7 @@ function adCardHTML(ad){
 function renderAds(){
   var list=filteredAds();
   $("adsTitle").textContent=state.q?('Results for "'+state.q+'"'):(state.cat==="all"?"Ads near you":catById(state.cat).name+" near you");
-  $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?(state.located?"nearest first, with distance":"nearest first \u2014 turn location on for distance"):state.sort==="low"?"lowest price first":state.sort==="trust"?"highest Trust Score first":"newest first"):"The nearest seller is always on top.";
+  $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?(state.located?"nearest first, with distance":"nearest first"):state.sort==="low"?"lowest price first":state.sort==="high"?"highest price first":state.sort==="trust"?"highest Trust Score first":"newest first"):"The nearest seller is always on top.";
   if(list.some(function(a){return typeof a.adminRank==="number"&&!a.sold}))
     $("adsSub").textContent="Featured first · "+$("adsSub").textContent;
   var bar=$("activeSearch");
@@ -1319,8 +1333,7 @@ function pickLocation(city,area){
   if(city==="Pakistan"){
     state.city="Karachi";state.located=false;
     $("locLabel").textContent="Pakistan";
-    if($("nearTitle"))$("nearTitle").textContent="Ads in Pakistan";
-    if($("nearSub"))$("nearSub").textContent="All cities — turn on location for nearest first.";
+    updateLocMini();
     state.q="";$("heroSearch").value="";$("hSearch").value="";
     renderAds();renderShops();
     toast("Showing ads from all Pakistan");
@@ -1340,7 +1353,12 @@ document.addEventListener("click",function(e){
   var panel=$("locPanel");
   if(panel&&!panel.classList.contains("hidden")&&e.target.closest
      &&!e.target.closest("#locPanel,#locBtn"))closeLocationPanel();
+  var menu=$("sortMenu");
+  if(menu&&!menu.classList.contains("hidden")&&e.target.closest
+     &&!e.target.closest("#sortMenu,#sortBtn"))closeSortMenu();
 });
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){closeSortMenu();closeLocationPanel()}});
 function renderShops(){
   if(!$("shopsGrid"))return;
   SHOPS.forEach(function(sh){ensureProfile(sh.uid,{name:sh.name,photoURL:sh.photoURL||""})});
@@ -1359,7 +1377,7 @@ function renderShops(){
     +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+' live ads · '+(s.ratingCount>0?'Trust Score <b style="color:var(--good)">'+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b> ('+s.ratingCount+' ratings)':'<b class="new-seller">New shop</b> — no ratings yet')+'</div>'
     +(locIsApprox(s)
       ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(approxAreaText(s))+'</span></span></div>'
-      :'<a class="row" style="text-decoration:none" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(sLabel||"Use my location to see distance")+'</span> \u00b7 Tap to open in Google Maps</span></a>')
+      :'<a class="row" style="text-decoration:none" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(sLabel||"Tap Near me to see distance")+'</span> \u00b7 Tap to open in Google Maps</span></a>')
     +'<div class="row"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>'+esc(s.timing)+'</span></div>'
     +'<div class="acts"><button class="btn primary" onclick="shopAds('+jsArg(s.name)+')">View shop ads</button>'
     +(locIsApprox(s)
@@ -1584,25 +1602,66 @@ function startVoiceAttempt(SR,lang){
 }
 
 function setCity(city){state.city=city;var c=CITIES[city];if(c){state.lat=c[0];state.lng=c[1];state.located=false}
-  $("locLabel").textContent=city;if($("nearTitle"))$("nearTitle").textContent="Nearest first — "+city;
-  if($("nearSub"))$("nearSub").textContent="Turn on location for distance.";
+  $("locLabel").textContent=city;updateLocMini();
   renderAds();renderShops()}
-function useMyLocation(){
-  if(!navigator.geolocation){toast("Location is not available on this device");return}
-  toast("Getting your exact location…");
-  bestPosition(function(pos){
-    state.lat=pos.coords.latitude;state.lng=pos.coords.longitude;state.located=true;
-    $("locLabel").textContent="Near me";
-    $("nearTitle").textContent="Nearest first — near you";
-    $("nearSub").textContent="Location on — nearest ads and shops first.";
-    state.sort="near";
-    var chips=document.querySelectorAll(".chip[data-sort]");for(var i=0;i<chips.length;i++)chips[i].classList.toggle("active",chips[i].getAttribute("data-sort")==="near");
-    renderAds();renderShops();
-    if(currentRoute().name==="ad")showAd(currentRoute().param,true);
-    toast("Location on \u2014 nearest deals first");
-  },function(){toast("Location permission denied — showing "+state.city+" instead")},9000);
-}
-
+/* Location, OLX-style professional: page par bara "Use my location"
+   block nahi. Pehli home visit par Chrome khud upar Allow/Block
+   poochta hai (browser ka apna prompt), sirf ek dafa. Mana kar dein
+   to dobara tang nahi karte — chhota "Near me" button haath se
+   dobara koshish ke liye rehta hai. */
+var LOC_ASKED_KEY="ts-loc-auto-asked-v1",LOC_CHOICE_KEY="ts-loc-choice-v1";
+function locStore(key,val){
+  try{if(val===undefined)return localStorage.getItem(key);
+    if(val===null)localStorage.removeItem(key);else localStorage.setItem(key,val)}catch(e){}
+  return null}
+function updateLocMini(){
+  var btn=$("locMiniBtn"),lbl=$("locMiniLabel");
+  if(lbl)lbl.textContent=state.located?"Near me \u2713":"Near me";
+  if(btn){btn.classList.toggle("on",!!state.located);
+    btn.title=state.located?"Location on — nearest ads first":"Use my location for nearest ads"}}
+function applyMyLocation(pos,manual){
+  state.lat=pos.coords.latitude;state.lng=pos.coords.longitude;state.located=true;
+  locStore(LOC_CHOICE_KEY,"granted");locStore(LOC_ASKED_KEY,"1");
+  $("locLabel").textContent="Near me";updateLocMini();
+  state.sort="near";syncSortUI();
+  renderAds();renderShops();
+  if(currentRoute().name==="ad")showAd(currentRoute().param,true);
+  if(manual)toast("Location on \u2014 nearest deals first")}
+function requestMyLocation(manual){
+  if(!navigator.geolocation){if(manual)toast("Location is not available on this device");return}
+  if(manual)toast("Getting your location\u2026");
+  bestPosition(function(pos){applyMyLocation(pos,manual)},function(err){
+    if(err&&err.code===1){
+      locStore(LOC_CHOICE_KEY,"denied");locStore(LOC_ASKED_KEY,"1");updateLocMini();
+      if(manual)toast("Location is blocked for this site. Tap the lock icon in Chrome's address bar, allow Location, then tap Near me again \u2014 or choose your city above.");
+    }else if(manual){
+      toast("Location could not be found \u2014 turn on phone GPS/location and tap Near me again")}
+  },9000)}
+function useMyLocation(manual){requestMyLocation(manual!==false)}
+function scheduleAutoLocation(){
+  /* Sirf home par, thodi dair baad, sirf ek dafa Chrome ka prompt.
+     Pehle se Allow hai to khamoshi se location lag jati hai, koi
+     prompt nahi. Block/denied ya pehle poochha hua hai to kabhi
+     dobara auto-prompt nahi. */
+  setTimeout(function(){
+    if(state.located||currentRoute().name!=="home")return;
+    if(!navigator.geolocation)return;
+    if(locStore(LOC_CHOICE_KEY)==="denied")return;
+    function askOnce(){
+      if(locStore(LOC_ASKED_KEY)==="1")return;
+      locStore(LOC_ASKED_KEY,"1");
+      requestMyLocation(false)}
+    if(navigator.permissions&&navigator.permissions.query){
+      navigator.permissions.query({name:"geolocation"}).then(function(st){
+        if(st.state==="granted"){locStore(LOC_ASKED_KEY,"1");requestMyLocation(false)}
+        else if(st.state==="denied"){locStore(LOC_CHOICE_KEY,"denied");locStore(LOC_ASKED_KEY,"1")}
+        else askOnce();
+        if(st.addEventListener)st.addEventListener("change",function(){
+          if(st.state==="granted"&&!state.located)requestMyLocation(false);
+          if(st.state==="denied")locStore(LOC_CHOICE_KEY,"denied")});
+      }).catch(askOnce);
+    }else askOnce();
+  },1800)}
 /* ================= alag-alag pages (hash routes) =================
    Home #/ · Ad lagana #/sell · Chats #/chats · Chat #/chat/<id>
    Profile #/profile · Login #/login · Signup #/signup/<type>
@@ -1939,7 +1998,7 @@ function showAd(id,force){
    +'<div class="price-row detail-price-row"><div class="price" style="font-size:27px">'+rs(ad.price)
    +(ad.prevPrice&&ad.price<ad.prevPrice?' <small style="color:var(--good);font-size:14px">↓ Price dropped — was '+rs(ad.prevPrice)+'</small>'
      :deal? ' <small style="color:var(--good);font-size:14px">'+deal+'% below market ('+rs(ad.market)+')</small>':"")+'</div>'+photoTagHTML(ad)+'</div>'
-   +'<div class="meta" style="margin:7px 0 4px;font-size:14px">'+pinSvg()+' '+esc(locLabel(ad))+(distLabelFor(ad,"ad")?' \u00b7 <span class="dist">'+esc(distLabelFor(ad,"ad"))+'</span>':' \u00b7 <span class="dist">Use my location to see distance</span>')+' \u00b7 Posted '+(ad.hrs<24?ad.hrs+" hours ago":Math.round(ad.hrs/24)+" days ago")+'</div>'
+   +'<div class="meta" style="margin:7px 0 4px;font-size:14px">'+pinSvg()+' '+esc(locLabel(ad))+(distLabelFor(ad,"ad")?' \u00b7 <span class="dist">'+esc(distLabelFor(ad,"ad"))+'</span>':' \u00b7 <span class="dist">Tap Near me for distance</span>')+' \u00b7 Posted '+(ad.hrs<24?ad.hrs+" hours ago":Math.round(ad.hrs/24)+" days ago")+'</div>'
    +'<div class="kv"><span>Condition</span><b>'+esc(ad.cond)+'</b></div>'
    +'<div class="kv"><span>Category</span><b>'+esc(catById(ad.cat).name)+'</b></div>'
    +'<div class="kv"><span>Deal options</span><b>'+esc(dealLabels(ad).join(' · '))+'</b></div>'
@@ -5247,7 +5306,7 @@ async function publishAd(e){
       createdAt:firebase.firestore.FieldValue.serverTimestamp(),
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
     });
-    state.cat="all";state.q="";state.sort="new";$("heroSearch").value="";$("hSearch").value="";
+    state.cat="all";state.q="";state.sort="new";syncSortUI();$("heroSearch").value="";$("hSearch").value="";
     var publishedSource=photoURL?(state.photoSource||"upload"):"";
     $("sellForm").reset();resetUploadBoxes();resetDealOptions();syncCatSearch();hideTitleSuggest();navigate("#/");
     setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},80);
@@ -6768,7 +6827,7 @@ if(cachedUser){state.user=cachedUser;state.loginType=cachedUser.type||"personal"
   state.shopPin=cachedUser.pin||null;
   if(cachedUser.city&&CITIES[cachedUser.city])state.city=cachedUser.city;
   $("sellerBtn").textContent=((cachedUser.name||"Account").split(" ")[0]+" \u2713");}
-renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();applyRoute();initServiceWorker();initInstallApp();updateHelpPill();
+renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();
 /* SEO SearchAction / shared search link: #/?q=mobile ya ?q=mobile */
 (function(){
   var q="";
