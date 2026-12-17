@@ -57,7 +57,7 @@ var PAGES={
   '<h3>What we never do</h3><ul><li>We never sell your email, mobile number or personal data.</li><li>Buyers can browse everything without any account.</li><li>Your exact location is shown to another user only when you yourself share it inside that chat.</li></ul>'+
   '<h3>Your control</h3><p>You can edit or delete your ads and shop details anytime from your profile, and ask us to delete your account and data.</p>'},
  safety:{t:"Safety Tips",b:'<p class="sub">Follow these simple rules and almost every scam fails before it starts.</p>'+
-  '<h3>For buyers</h3><ul><li><b>Never pay in advance.</b> Trust Sell never takes or holds payment — anyone asking for advance, token or delivery charges first, or claiming to collect money for Trust Sell, is a red flag.</li><li>For delivery, share your location in chat and pay cash on delivery to the rider/courier only.</li><li>Meet in a public, busy place in daylight. Take someone with you for big deals.</li><li>Check IMEI on mobiles (dial *#06#), chassis/engine numbers and papers on vehicles.</li><li>Prefer sellers with a high Trust Score and a ✓ LIVE tag.</li></ul>'+
+  '<h3>For buyers</h3><ul><li><b>Never pay in advance.</b> Trust Sell never takes or holds payment — anyone asking for advance, token or delivery charges first, or claiming to collect money for Trust Sell, is a red flag.</li><li>For delivery, share your location in chat and pay cash on delivery to the rider/courier only.</li><li>Meet in a public, busy place in daylight. Take someone with you for big deals.</li><li>Check IMEI on mobiles (dial *#06#), chassis/engine numbers and papers on vehicles.</li><li>Prefer sellers with a high Trust Score and a Live pic tag.</li></ul>'+
   '<h3>For sellers</h3><ul><li>Meet buyers in a public place; do not share your home address in the ad.</li><li>Confirm cash / bank transfer in your own account before handing over the item.</li><li>Use chat to agree on a safe public meeting point, and ask for a live video proof before you go.</li></ul>'+
   '<h3>Report</h3><p>If an ad or user looks fake, stop the deal and report it. Your report protects the next person too.</p>'},
  delivery:{t:"Delivery & Payment",b:'<p class="sub">Trust Sell only connects buyers and sellers. Delivery and payment stay between the buyer, seller and Bykea/courier \u2014 Trust Sell never takes or holds your money.</p>'+
@@ -688,8 +688,8 @@ function filteredAds(){
   return scored.map(function(x){return x.ad});
 }
 function photoTagHTML(ad){
-  if(ad.photoSource==="live"||ad.live)return '<span class="badge live-tag" title="Live picture taken with the camera">✓ LIVE</span>';
-  if(ad.photoSource==="upload")return '<span class="badge upload-tag" title="Picture uploaded from gallery/computer">Uploaded</span>';
+  if(ad.photoSource==="live"||ad.live)return '<span class="pic-chip is-live" title="Live picture taken with the camera">● Live pic</span>';
+  if(ad.photoSource==="upload")return '<span class="pic-chip" title="Picture uploaded from gallery/computer">Uploaded pic</span>';
   return ""}
 /* ===== deal options: Face-to-face / Delivery / Pickup =====
    Seller ad lagate waqt tick karta hai, ek ya zyada. Purani ads jin mein
@@ -709,8 +709,9 @@ function dealLabels(ad,short){
     .map(function(o){return short?o.short:o.label});
 }
 function dealBadgesHTML(ad){
-  return '<div class="deal-row">'+dealLabels(ad,true).map(function(t){
-    return '<span class="deal-pill'+(t==="Delivery"?" is-delivery":"")+'">'+esc(t)+'</span>'}).join("")+'</div>';
+  return '<div class="deal-row" aria-label="Deal options: '+esc(dealLabels(ad).join(", "))+'">'+dealLabels(ad,true).map(function(t){
+    var label=t==="Face-to-face"?"Meet":t;
+    return '<span class="deal-pill'+(t==="Delivery"?" is-delivery":"")+'">'+esc(label)+'</span>'}).join('<span class="deal-dot" aria-hidden="true">·</span>')+'</div>';
 }
 function selectedDealOptions(){
   var boxes=document.querySelectorAll('input[name="dealOpt"]:checked'),out=[];
@@ -842,24 +843,23 @@ function renderAds(){
   $("adsGrid").innerHTML=list.slice(0,state.adsShown).map(function(ad){
     var deal=ad.market&&ad.price<ad.market?Math.round((1-ad.price/ad.market)*100):0;
     var dropped=ad.prevPrice&&ad.price<ad.prevPrice;
-    var topBadges=(photoTagHTML(ad)?1:0)+(dropped?1:0);
     return '<article class="ad'+(ad.sold?' is-sold':'')+'" onclick="openAd('+jsArg(ad.id)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openAd('+jsArg(ad.id)+')}" role="button" tabindex="0" aria-label="'+esc(ad.title)+'"'
     +(ad.videoURL?' onmouseenter="previewCardVideo(this,true)" onmouseleave="previewCardVideo(this,false)" onfocus="previewCardVideo(this,true)" onblur="previewCardVideo(this,false)"':"")+'>'
     +'<div class="ph"><img src="'+esc(ad.thumb||ad.img)+'" alt="'+esc(ad.title)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
     +(ad.videoURL?'<video class="card-video" muted loop playsinline preload="none" poster="'+esc(ad.thumb||ad.img)+'" data-src="'+esc(ad.videoURL)+'" aria-hidden="true"></video>':"")
-    +(ad.sold?'<span class="sold-tag">SOLD</span>':photoTagHTML(ad))
+    +(ad.sold?'<span class="sold-tag">SOLD</span>':"")
     +(!ad.sold&&typeof ad.adminRank==="number"?'<span class="badge featured-tag">★ Featured</span>':"")
     +(state.priceDropMarks[ad.id]?'<span class="badge fav-drop-tag">↓ Price dropped for you</span>':"")
-    +(dropped?'<span class="badge price-drop-tag" style="top:'+(photoTagHTML(ad)?"40px":"10px")+'">↓ Price dropped · was '+rs(ad.prevPrice)+'</span>':"")
-    +(deal>=8&&!dropped?'<span class="badge deal" style="top:'+(topBadges?"40px":"10px")+'">'+deal+'% below market</span>':"")
+    +(dropped?'<span class="badge price-drop-tag">↓ Price dropped · was '+rs(ad.prevPrice)+'</span>':"")
+    +(deal>=8&&!dropped?'<span class="badge deal">'+deal+'% below market</span>':"")
     +(ad.videoURL?(ad.videoSource==="live"
         ?'<span class="badge live-video-tag"><i></i>LIVE VIDEO'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'
         :'<span class="badge video-tag">▶ Video'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'):"")
     +(distLabelFor(ad,"ad")?'<span class="badge dist-tag">'+esc(distLabelFor(ad,"ad"))+'</span>':"")
     +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button></div>'
-    +'<div class="bd"><div class="price">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div>'
+    +'<div class="bd"><div class="price-row"><div class="price">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div>'+photoTagHTML(ad)+'</div>'
     +'<h3>'+esc(ad.title)+'</h3>'
-    +'<div class="meta">'+pinSvg()+' '+esc(locLabel(ad))+(distLabelFor(ad,"ad")?' \u00b7 <span class="dist">'+esc(distLabelFor(ad,"ad"))+'</span>':' \u00b7 <span class="dist">Use my location for distance</span>')+'</div>'
+    +'<div class="meta">'+pinSvg()+' '+esc(locLabel(ad))+((distLabelFor(ad,"ad")&&distLabelFor(ad,"ad").indexOf("Your ad")!==0)?' \u00b7 <span class="dist">'+esc(distLabelFor(ad,"ad"))+'</span>':"")+'</div>'
     +'<div class="meta">'+esc(ad.cond)+' · '+(ad.hrs<24?ad.hrs+"h ago":Math.round(ad.hrs/24)+"d ago")+'</div>'
     +dealBadgesHTML(ad)
     +sellerRowHTML(ad)
@@ -878,8 +878,8 @@ function showMoreAds(){state.adsShown+=ADS_PAGE_SIZE;renderAds()}
 function sellerRowHTML(ad){
   var t=sellerTrust(ad);
   var right=t.count>0
-    ?'<span class="trust-mini"><b>'+t.score+'/100</b><small>TRUST SCORE · '+t.count+(t.count===1?" rating":" ratings")+'</small><span class="meter"><i style="width:'+t.score+'%"></i></span></span>'
-    :'<span class="trust-mini"><b class="new-seller">New seller</b><small>NO RATINGS YET</small></span>';
+    ?'<span class="trust-mini" title="Trust Score from '+t.count+(t.count===1?" buyer rating":" buyer ratings")+'"><b>'+t.score+'/100</b></span>'
+    :'<span class="trust-mini"><b class="new-seller">New seller</b></span>';
   return '<div class="seller-row">'+avatarHTML(t.name,t.photoURL)+'<span class="nm" title="'+esc(t.name)+'">'+esc(t.name)+' '+verifiedBadge(14)+'</span>'+right+'</div>';
 }
 function saveFavs(){try{localStorage.setItem("ts-favs",JSON.stringify(state.favs));
@@ -1820,7 +1820,6 @@ function showAd(id,force){
    +'<div class="detail-img" role="button" tabindex="0" aria-label="View full picture" title="Tap to view full picture" onclick="openImgViewer('+jsArg(ad.id)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openImgViewer('+jsArg(ad.id)+')}">'
    +'<img class="detail-img-bg" src="'+esc(ad.img)+'" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">'
    +'<img class="detail-img-main" src="'+esc(ad.img)+'" alt="'+esc(ad.title)+'" fetchpriority="high" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\';var b=this.parentNode.querySelector(\'.detail-img-bg\');if(b)b.src=\'img/property.svg\'}">'
-   +photoTagHTML(ad)
    +'<span class="detail-img-hint">Tap to view full picture</span>'
    +'</div>'
    +(ad.videoURL?'<div class="detail-video"><h3>'+(ad.videoSource==="live"?"● Seller LIVE video — the real item":"Item video")+'</h3>'
@@ -1829,9 +1828,9 @@ function showAd(id,force){
        :mediaFallbackHTML("video"))
      +'</div>':"")
    +'<div class="detail-grid"><div>'
-   +'<div class="price" style="font-size:27px">'+rs(ad.price)
+   +'<div class="price-row detail-price-row"><div class="price" style="font-size:27px">'+rs(ad.price)
    +(ad.prevPrice&&ad.price<ad.prevPrice?' <small style="color:var(--good);font-size:14px">↓ Price dropped — was '+rs(ad.prevPrice)+'</small>'
-     :deal? ' <small style="color:var(--good);font-size:14px">'+deal+'% below market ('+rs(ad.market)+')</small>':"")+'</div>'
+     :deal? ' <small style="color:var(--good);font-size:14px">'+deal+'% below market ('+rs(ad.market)+')</small>':"")+'</div>'+photoTagHTML(ad)+'</div>'
    +'<div class="meta" style="margin:7px 0 4px;font-size:14px">'+pinSvg()+' '+esc(locLabel(ad))+(distLabelFor(ad,"ad")?' \u00b7 <span class="dist">'+esc(distLabelFor(ad,"ad"))+'</span>':' \u00b7 <span class="dist">Use my location to see distance</span>')+' \u00b7 Posted '+(ad.hrs<24?ad.hrs+" hours ago":Math.round(ad.hrs/24)+" days ago")+'</div>'
    +'<div class="kv"><span>Condition</span><b>'+esc(ad.cond)+'</b></div>'
    +'<div class="kv"><span>Category</span><b>'+esc(catById(ad.cat).name)+'</b></div>'
@@ -4277,9 +4276,9 @@ function previewFile(input,kind,source){
     $("photoUploadBox").classList.toggle("selected",state.photoSource==="upload");
     var pv=$("photoPreview");pv.classList.remove("hidden");
     pv.innerHTML='<img src="'+url+'" alt="Ad picture preview">'
-      +(state.photoSource==="live"?'<span class="badge live-tag">✓ LIVE</span>':'<span class="badge upload-tag">Uploaded</span>')
-      +'<small>'+(state.photoSource==="live"?"Live picture added — your ad will show the ✓ LIVE tag. Tap the option above again to change it."
-                                        :"Picture uploaded — your ad will show a small grey Uploaded tag. Tap the option above again to change it.")+'</small>';
+      +(state.photoSource==="live"?'<span class="pic-chip is-live">● Live pic</span>':'<span class="pic-chip">Uploaded pic</span>')
+      +'<small>'+(state.photoSource==="live"?"Live picture added — your ad will show the Live pic tag beside the price. Tap the option above again to change it."
+                                        :"Picture uploaded — your ad will show a small Uploaded pic tag beside the price. Tap the option above again to change it.")+'</small>';
     input.value="";
   }
 }
@@ -4766,7 +4765,7 @@ async function publishAd(e){
     var publishedSource=photoURL?(state.photoSource||"upload"):"";
     $("sellForm").reset();resetUploadBoxes();resetDealOptions();syncCatSearch();hideTitleSuggest();navigate("#/");
     setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},80);
-    toast("Your ad is live"+(publishedSource==="live"?" ✓ with the LIVE tag":publishedSource==="upload"?" with the Uploaded tag":"")
+    toast("Your ad is live"+(publishedSource==="live"?" ✓ with the Live pic tag":publishedSource==="upload"?" with the Uploaded pic tag":"")
       +(locApprox?" — exact location is not pinned yet, so only your area shows. Pin your live location from Profile/Sell to show the exact pin":"")
       +(videoSkipped?" — the video was not added due to the Firestore limit; the ad published with the picture":""));
   }catch(err){

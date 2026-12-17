@@ -1080,3 +1080,53 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
   .pf-stats b{font-size:16px}
   .pf-actions{grid-template-columns:1fr}
 }
+
+/* ===== Compact professional ad cards (2026-12-18) =====
+   Ahmed: card bara, andar gap zyada, deal pills jagah gherte thay,
+   LIVE tag picture par bara tha. Ab: chhoti barabar picture, tight body,
+   deal ek line mein, Live pic / Uploaded pic price ke saath chhota chip. */
+.grid{gap:12px}
+.ad{border-radius:16px}
+.grid>.ad>.ph{height:176px}
+.ad .bd{padding:10px 12px 11px;gap:3px}
+.price-row{display:flex;align-items:center;gap:7px;min-width:0}
+.price-row .price{flex:0 1 auto;min-width:0}
+.pic-chip{flex:none;display:inline-flex;align-items:center;white-space:nowrap;
+  font-size:10px;font-weight:800;letter-spacing:.01em;line-height:1;
+  padding:4px 7px;border-radius:999px;background:var(--soft);color:var(--muted);
+  border:1px solid var(--line)}
+.pic-chip.is-live{background:#e7f8f1;color:#047857;border-color:#bfe9d6}
+.detail-price-row{align-items:center;flex-wrap:wrap}
+.detail-price-row .pic-chip{font-size:11px;padding:5px 9px}
+.ad h3{font-size:13.5px;line-height:1.3;min-height:2.6em}
+.ad .meta{font-size:11.5px;line-height:1.35}
+.deal-row{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;margin-top:1px;
+  white-space:nowrap;overflow:hidden;font-size:10.5px;font-weight:800;line-height:1.35}
+.deal-pill{font-size:10.5px;padding:0;border:0;background:none;color:var(--violet);white-space:nowrap}
+.deal-pill.is-delivery{background:none;color:#047857}
+.deal-dot{color:var(--muted);font-weight:800}
+.seller-row{margin-top:3px;padding-top:7px;gap:6px}
+.seller-row .avatar{width:25px;height:25px;font-size:10.5px}
+.seller-row .nm{font-size:11.5px}
+.trust-mini b{font-size:11.5px}
+.fav{top:7px;right:7px;width:34px;height:34px}
+.badge{top:8px;left:8px;font-size:10px;padding:4px 7px}
+.badge.video-tag,.badge.live-video-tag{top:auto;bottom:8px;left:8px;font-size:10px;padding:4px 7px}
+.badge.dist-tag{top:auto;bottom:8px;right:8px;left:auto;font-size:10px;padding:4px 7px}
+.badge.featured-tag{top:8px;left:8px;right:auto;font-size:10px;padding:4px 7px}
+.sold-tag{top:8px;left:8px;font-size:10.5px;padding:5px 9px}
+@media(max-width:720px){
+  .grid{gap:10px}
+  .grid>.ad>.ph{height:132px}
+  .ad .bd{padding:9px 10px 10px;gap:2px}
+  .price{font-size:15.5px}
+  .ad h3{font-size:13px;min-height:2.6em}
+  .ad .meta{font-size:11px}
+  .deal-row,.deal-pill{font-size:10.5px}
+}
+@media(max-width:380px){
+  .grid>.ad>.ph{height:124px}
+  .price{font-size:15px}
+  .pic-chip{font-size:9.5px;padding:3px 6px}
+  .deal-row{gap:3px}
+}
