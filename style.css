@@ -2044,3 +2044,24 @@ footer{margin-top:28px}
 .grid>.ad>.ph>img.ph-main,
 .grid>.ad>.ph>img.ph-main.ph-contain{object-fit:contain;object-position:center;background:transparent}
 .grid>.ad>.ph>video.card-video{object-fit:contain;object-position:center;background:transparent}
+
+/* ===== Hero pictures old system mobile par bhi (Ahmed 2026-12-18 03:54) =====
+   Ahmed: bike/car picture purane system ki tarah rakho, jaisay kehne par
+   rakha tha. Mobile 3-column seedhi row khatam — wapas overlapping tilted
+   cards: Cars bara left, Mobiles top-right, Bikes bottom-right. Poori
+   picture contain, overlap sirf kinaron par, koi picture chhupi nahi.
+   Heading compact aur feature-cards-off waisay hi; aur kuch nahi badla. */
+@media(max-width:680px){
+  .hero .hero-art{order:2;display:block;position:relative;min-height:250px;max-width:560px;width:100%;margin:2px auto 0}
+  .hero .hero-card{position:absolute;height:auto;border-radius:16px;border-width:2.5px}
+  .hero .hc1{width:56%;aspect-ratio:4/3;left:0;right:auto;top:42px;bottom:auto;transform:rotate(-3deg);z-index:1}
+  .hero .hc2{width:39%;aspect-ratio:1/1;left:auto;right:0;top:0;bottom:auto;transform:rotate(2.5deg);z-index:2}
+  .hero .hc3{width:44%;aspect-ratio:4/3;left:auto;right:4%;top:auto;bottom:0;transform:rotate(-2deg);z-index:3}
+  .hero .hero-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+  .hero .hero-card .tag{left:8px;bottom:8px;top:auto;font-size:11px;padding:5px 9px}
+  .hero .hc2 .tag{left:8px;top:8px;bottom:auto}
+}
+@media(max-width:380px){
+  .hero .hero-art{min-height:232px}
+  .hero .hc1{top:38px}
+}

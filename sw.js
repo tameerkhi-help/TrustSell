@@ -10,12 +10,12 @@
      naya URL = nayi file. Cache-first sirf in versioned files par.
    - Naya service worker aate hi purane saare cache saaf ho jate
      hain (activate) aur skipWaiting se foran lag jata hai. */
-var CACHE_NAME = "trustsell-v1803400000";
+var CACHE_NAME = "trustsell-v1803500000";
 var CORE_FILES = [
   "./",
   "./index.html",
-  "./style.css?v=1803400000",
-  "./app.js?v=1803400000",
+  "./style.css?v=1803500000",
+  "./app.js?v=1803500000",
   "./img/favicon.svg",
   "./manifest.json",
   "./img/icon-192.svg",
