@@ -1800,3 +1800,29 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
   .home-intro .hc2{height:92px}
   .home-intro .hc3{height:80px}
 }
+
+/* ===== Picture zoom fix + violations (Ahmed 2026-12-18 01:27) ===== */
+/* Hero cards: card ka size picture ke size jaisa — cover crop/zoom nahi,
+   poori car/mobile/bike dikhe. */
+.home-intro .hc1,.home-intro .hc3{aspect-ratio:4/3;height:auto}
+.home-intro .hc2{aspect-ratio:1/1;height:auto;width:42%}
+.hero-card img{object-fit:contain;background:#fff}
+@media(max-width:680px){
+  .home-intro .hc1,.home-intro .hc3{height:auto}
+  .home-intro .hc2{height:auto;width:40%}
+  .home-intro .hero-art{min-height:196px}
+}
+@media(max-width:380px){
+  .home-intro .hc1,.home-intro .hc3,.home-intro .hc2{height:auto}
+  .home-intro .hero-art{min-height:176px}
+}
+/* Ad detail: stage picture ke apne size par — portrait guitar poora
+   lamba dikhe, landscape poora chaura. Fixed 4/3 zoom khatam. */
+.dt-stage{aspect-ratio:auto;min-height:0}
+.dt-stage>img{width:auto;height:auto;max-width:100%;max-height:min(72dvh,640px);object-fit:contain;margin:0 auto}
+.dt-stage.dt-video{aspect-ratio:16/9}
+.dt-thumb img{object-fit:contain;background:#fff}
+.viol-warn{border-color:#fda4af;background:#fff1f2;color:#9f1239}
+.viol-sec{border-color:#fecdd3}
+.viol-card{border-color:#fda4af;background:#fff7f8}
+.rep-msg.viol-msg{border:1.5px solid #f43f5e;background:#fff1f2}

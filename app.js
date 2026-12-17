@@ -2148,12 +2148,9 @@ function maybeShowRoutedAd(){var r=currentRoute();if(r.name==="ad")showAd(r.para
    Desktop: big gallery + details/description left, sticky price+seller
    card right. Mobile: picture, price/title, seller, details, related,
    sticky Chat/Call bar above the round nav. Own identity, not a copy. */
-function dtWaLink(ad){
-  var d=String(ad.sellerMobile||"").replace(/\D/g,"");
-  if(d.indexOf("0")===0)d="92"+d.slice(1);
-  if(d.length<10)return "";
-  return "https://wa.me/"+d+"?text="+encodeURIComponent("Assalamualaikum, I saw your ad on Trust Sell: "+ad.title+" ("+rs(ad.price)+"). Is it still available?");
-}
+/* WhatsApp direct button removed (Ahmed 2026-12-18): buyers and
+   sellers talk inside Trust Sell chat only, so the deal, video proof
+   and safety checks stay on the website. */
 function dtPosted(ad){
   if(ad.createdMs)return new Date(ad.createdMs).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
   return ad.hrs<24?ad.hrs+" hours ago":Math.round(ad.hrs/24)+" days ago";
@@ -2170,7 +2167,6 @@ function dtShowMedia(kind,btn){
 function detailHTML(ad,st,deal){
   var own=state.user&&ad.sellerUid===state.user.uid;
   var delivery=normalizeDealOptions(ad.dealOptions).indexOf("delivery")>=0;
-  var wa=dtWaLink(ad);
   var activeAds=ADS.filter(function(a){return a.sellerUid===ad.sellerUid&&!a.sold}).length;
   var member=st.memberMs?new Date(st.memberMs).toLocaleDateString("en-GB",{month:"short",year:"numeric"}):"";
   var related=ADS.filter(function(a){return String(a.id)!==String(ad.id)&&a.cat===ad.cat&&!sellerBlocked(a.sellerUid)})
@@ -2245,8 +2241,8 @@ function detailHTML(ad,st,deal){
     h+='<button class="btn primary dt-wide dt-chatbtn" onclick="openChat('+jsArg(ad.id)+')">Chat with seller</button>'
       +'<div class="dt-btnrow">'
       +'<button class="btn ghost-violet" onclick="showNumber(this,'+jsArg(ad.id)+')">Show phone number</button>'
-      +(wa?'<a class="btn dt-wa" target="_blank" rel="noopener" href="'+esc(wa)+'">WhatsApp</a>':"")
       +'</div>'
+      +'<small class="num-note">Please chat inside Trust Sell — video proof, location and safety checks work here.</small>'
       +(ad.sellerMobile?'<small class="num-note">Number not verified yet — confirm in chat before any deal.</small>':"")
       +(delivery?'<button class="btn delivery-btn dt-wide" onclick="openDeliveryChooser(\'ad\','+jsArg(ad.id)+')">Book Delivery</button>':"");
   }
@@ -2278,7 +2274,6 @@ function detailHTML(ad,st,deal){
     h+='<div class="dt-stickybar">'
       +(ad.sellerMobile?'<a class="btn ghost-violet" href="tel:'+esc(String(ad.sellerMobile).replace(/[^0-9+]/g,""))+'">Call</a>':"")
       +'<button class="btn primary" onclick="openChat('+jsArg(ad.id)+')">Chat with seller</button>'
-      +(wa?'<a class="btn dt-wa" target="_blank" rel="noopener" href="'+esc(wa)+'">WhatsApp</a>':"")
       +'</div>';
   }
   return h;
@@ -2591,7 +2586,7 @@ function startAdminPanel(){
     +'<input class="admin-search" id="adminSearch" type="search" placeholder="Search ads, sellers, users, email, city…" '
     +'value="'+esc(adminSearchQ)+'" oninput="adminSearchQ=this.value;renderAdminContent()" aria-label="Admin search"></div>'
     +'<div class="admin-toolbar"><div class="admin-filters" id="adminFilters">'
-    +[["all","All"],["support","Support"],["users","Users"],["ads","Ads"],["chats","Chats"],["reports","Reports"]].map(function(f){
+    +[["all","All"],["violations","Violations"],["support","Support"],["users","Users"],["ads","Ads"],["chats","Chats"],["reports","Reports"]].map(function(f){
         return '<button class="'+(adminFilter===f[0]?"active":"")+'" onclick="setAdminFilter(\''+f[0]+'\')">'+f[1]+'</button>'}).join("")
     +'</div><button class="btn" style="margin-left:auto" onclick="logout()">Logout</button></div>'
     +'<div id="adminContent"><div class="empty"><b>Connecting live data…</b>New users, ads and chats appear here automatically, no refresh needed.</div></div>';
@@ -2600,7 +2595,7 @@ function startAdminPanel(){
 function setAdminFilter(f){
   adminFilter=f;
   var btns=$("adminFilters").querySelectorAll("button");
-  var keys=["all","support","users","ads","chats","reports"];
+  var keys=["all","violations","support","users","ads","chats","reports"];
   for(var i=0;i<btns.length;i++)btns[i].classList.toggle("active",keys[i]===f);
   renderAdminContent();
 }
@@ -2657,7 +2652,12 @@ async function startAdminListeners(){
     adminData.chats=[];snap.forEach(function(d){var c=d.data()||{};
       adminData.chats.push({id:d.id,adId:c.adId,adTitle:c.adTitle,adPrice:c.adPrice,
         buyerUid:c.buyerUid,sellerUid:c.sellerUid,participants:c.participants,
-        participantNames:c.participantNames,updatedAt:c.updatedAt,createdAt:c.createdAt})});
+        participantNames:c.participantNames,updatedAt:c.updatedAt,createdAt:c.createdAt,
+        lastMessage:c.lastMessage,lastSenderUid:c.lastSenderUid,lastSenderName:c.lastSenderName,
+        violationFlag:c.violationFlag,violationCategory:c.violationCategory,
+        violationText:c.violationText,violationSenderUid:c.violationSenderUid,
+        violationSenderName:c.violationSenderName,violationCount:c.violationCount,
+        violationAtClient:c.violationAtClient})});
     adminData.chats.sort(function(a,b){return tsMillis(b.updatedAt)-tsMillis(a.updatedAt)});
     adminData.loaded.chats=true;delete adminData.errors.chats;
     refreshAdminCounts();renderAdminContent();
@@ -2903,9 +2903,12 @@ function adminChatHTML(c){
     else if(m.type==="proof-request")
       inner='<b>Video Proof Request</b><br>'+esc(m.text||"");
     else inner=esc(m.text||"");
-    return '<div class="rep-msg'+(m.senderUid===c.sellerUid?" me":"")+'"><small>'
+    var mv=m.violation?{category:m.violationCategory||"Violation"}:violationCheck(m.text);
+    return '<div class="rep-msg'+(m.senderUid===c.sellerUid?" me":"")+(mv?" viol-msg":"")+'"><small>'
       +esc(m.senderName||"User")+(m.senderUid===c.sellerUid?" · seller":" · buyer")
-      +(when?" · "+esc(when):"")+'</small>'+inner+'</div>';
+      +(when?" · "+esc(when):"")
+      +(mv?' <span class="reported-tag">⚠ FLAGGED: '+esc(mv.category)+'</span>':"")
+      +'</small>'+inner+'</div>';
   }).join("");
   return head+'<div class="rep-msgs">'+body+'</div></div>';
 }
@@ -3125,6 +3128,11 @@ function renderAdminContent(){
   var supportList=(adminData.support||[]).filter(function(t){
     return adminMatch((t.name||"")+" "+(t.mobile||"")+" "+(t.topic||"")+" "+(t.lastMessage||""))});
   var openSupport=(adminData.support||[]).filter(function(t){return t.unreadAdmin}).length;
+  var violChats=adminData.chats.map(function(c){return{chat:c,v:violationOfChat(c)}})
+    .filter(function(x){return x.v});
+  var violBySender={};
+  violChats.forEach(function(x){
+    if(x.v.senderUid)violBySender[x.v.senderUid]=(violBySender[x.v.senderUid]||0)+x.v.count});
   var show=function(k){return adminFilter==="all"||adminFilter===k};
   function errLine(key){
     return adminData.errors[key]?'<p style="color:#be123c;font-weight:700">'+esc(adminData.errors[key])+'</p>':"";
@@ -3139,8 +3147,39 @@ function renderAdminContent(){
     +' &nbsp;·&nbsp; <b>'+countText(counts.chats,adminData.chats.length)+'</b> chats'
     +' &nbsp;·&nbsp; <b>'+openReports+'</b> open reports'
     +' &nbsp;·&nbsp; <b>'+openSupport+'</b> new support messages'
+    +' &nbsp;·&nbsp; <b style="color:#be123c">'+violChats.length+'</b> chat violations'
     +' &nbsp;·&nbsp; Passwords are never shown here — they stay secure in Firebase, even the admin cannot see them.</p>';
 
+  if(show("violations")){
+    html+='<div class="admin-sec viol-sec"><h3>⚠ Chat Violations ('+violChats.length+')</h3>'
+      +'<p class="admin-sub">Messages auto-flagged for abuse, sexual content, illegal items, advance-payment/OTP scams or outside-contact sharing. This is a flag for your review — nobody is auto-banned. Open the chat, then Suspend or Lock if it is truly wrong.</p>'
+      +errLine("chats");
+    if(!violChats.length)
+      html+=emptyLine(adminData.loaded.chats,"No flagged chat messages. Clean chats will stay empty here.");
+    else html+='<div class="rep-cards">'+violChats.map(function(x){
+      var c=x.chat,v=x.v;
+      var sender=v.senderUid?adminUserByUid(v.senderUid):null;
+      var repeats=v.senderUid?(violBySender[v.senderUid]||0):0;
+      var when=c.updatedAt?new Date(tsMillis(c.updatedAt)).toLocaleString("en-GB",
+        {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"—";
+      var acts='<button class="btn ghost-violet" onclick="toggleAdminChat('+jsArg(c.id)+')">'
+        +(adminOpenChatId===c.id?"Hide chat":"View chat")+'</button>';
+      if(sender&&!isAdminEmail(sender.email)&&accountStatusOf(sender)==="active")
+        acts+='<button class="btn danger" onclick="askAdminAction('+jsArg(sender.uid)+',\'suspended\')">Suspend '+esc(sender.name||"user")+'</button>'
+             +'<button class="btn" onclick="askAdminAction('+jsArg(sender.uid)+',\'locked\')">Lock</button>';
+      return '<div class="admin-card viol-card"><div class="c-main">'
+        +'<span class="reported-tag">⚠ '+esc(v.category)+'</span> '+esc(v.senderName)
+        +(repeats>=3?' <span class="reported-tag">REPEAT ×'+repeats+' — consider suspend</span>'
+          :repeats>1?' <span class="c-pill">'+repeats+' flags</span>':"")
+        +'</div><div class="c-email">“'+esc(v.text||"")+'”<br>Ad: '
+        +esc(c.adTitle||"Trust Sell ad")+' · '+esc(when)
+        +(v.stored?"":"<br>Flagged from the latest message in this chat.")+'</div>'
+        +(sender?'<div class="c-meta">'+adminStatusPill(sender)+'</div>':"")
+        +'<div class="c-acts">'+acts+'</div>'
+        +(adminOpenChatId===c.id?adminChatHTML(c):"")+'</div>';
+    }).join("")+'</div>';
+    html+='</div>';
+  }
   if(show("support"))html+=adminSupportHTML(supportList,adminData.errors.support,adminData.loaded.support);
   if(show("users")){
     html+='<div class="admin-sec"><h3>Login IDs / Accounts ('+users.length+')</h3>'
@@ -3235,7 +3274,8 @@ function renderAdminContent(){
           {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"—";
         var rep1=adminReportForChat(c.id);
         var row='<tr><td><span class="t-main">'+esc(buyer.name)+' ↔ '+esc(seller.name)
-          +(rep1?' <span class="reported-tag">REPORTED</span>':"")+'</span>'
+           +(rep1?' <span class="reported-tag">REPORTED</span>':"")
+          +(violationOfChat(c)?' <span class="reported-tag">⚠ VIOLATION</span>':"")+'</span>'
           +'<span class="t-sub">'+esc(buyer.email||"Buyer")+' ↔ '+esc(seller.email||"Seller")+'</span></td>'
           +'<td>'+esc(c.adTitle||"Trust Sell ad")
           +(c.adPrice?'<span class="t-sub">'+rs(c.adPrice)+'</span>':"")+'</td>'
@@ -3259,7 +3299,8 @@ function renderAdminContent(){
           {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"—";
         var rep1=adminReportForChat(c.id);
         return '<div class="admin-card"><div class="c-main">'+esc(buyer.name)+' ↔ '+esc(seller.name)
-          +(rep1?' <span class="reported-tag">REPORTED</span>':"")+'</div>'
+           +(rep1?' <span class="reported-tag">REPORTED</span>':"")
+          +(violationOfChat(c)?' <span class="reported-tag">⚠ VIOLATION</span>':"")+'</div>'
           +'<div class="c-email">'+esc(buyer.email||"Buyer")+'<br>↔ '+esc(seller.email||"Seller")+'</div>'
           +'<div class="c-meta"><span class="c-pill">'+esc(c.adTitle||"Trust Sell ad")+'</span>'
           +(c.adPrice?'<span class="c-pill">'+rs(c.adPrice)+'</span>':"")
@@ -6164,6 +6205,47 @@ function scamWarning(text){
   }
   return "";
 }
+/* ================= Chat violation detection =================
+   Ahmed 2026-12-18: abuse / sexual / illegal / scam / outside-contact
+   baat chat mein ho to auto-flag ho, admin panel Violations mein
+   notification badge ke saath aaye, bhejne wale ko warning mile.
+   Auto-ban NAHI hai — suspend/lock sirf admin karta hai.
+   Word list jaan boojh kar tang rakhi hai taake aam deal wali baat
+   (price, location, delivery) galti se flag na ho. */
+var VIOLATION_RULES=[
+ {cat:"Abuse",re:/\b(fuck|fucking|bitch|bastard|motherfucker|madarchod|behenchod|bhenchod|chutiya|haramzada|haramzade|beghairat|kamina|kamine|randi|gaandu|gandu|lund|phudi|teri\s+maa|teri\s+behan|maa\s+chod|behan\s+chod)\b/i},
+ {cat:"Sexual content",re:/\b(sex\s*(kar|karte|chahiye|chat|video)?|nude|nudes|naked|porn|kapray\s+utaro|kapde\s+utaro|video\s*call\s+par\s+(kapray|kapde|nude)|send\s+(nude|sexy)\s+(pic|photo|pics))\b/i},
+ {cat:"Illegal items",re:/\b(chars|hashish|heroin|ganja|bhang|ice\s+(chahiye|milegi|bech|drug)|crystal\s*meth|pistol\s+(chahiye|bech|milega)|bandooq\s+(chahiye|bech)|chori\s+ka\s+(mobile|phone|bike)|jaali\s+(id|nic|card|document)|fake\s+(id\s*card|nic|documents?)\s+(banwa|chahiye|milega))\b/i},
+ {cat:"Outside contact",re:/\b(whatsapp|whats\s*app|telegram|imo)\s*(par|per|pe|number|no\b|ao|aao|baat|chat|message|karo|kar\s*lo)?\b/i},
+ {cat:"Outside contact",re:/(\+92|0)3\d{2}[\s-]?\d{7}\b/}
+];
+function violationCheck(text){
+  var t=String(text||"");
+  if(!t.trim())return null;
+  for(var i=0;i<VIOLATION_RULES.length;i++){
+    if(VIOLATION_RULES[i].re.test(t))
+      return{category:VIOLATION_RULES[i].cat,
+        reason:"Possible "+VIOLATION_RULES[i].cat.toLowerCase()+" in chat message"};
+  }
+  if(scamWarning(t))
+    return{category:"Scam / advance payment",
+      reason:"Possible advance-payment, OTP or bank-detail request in chat"};
+  return null;
+}
+function violationOfChat(c){
+  if(!c)return null;
+  if(c.violationFlag&&c.violationCategory)
+    return{category:c.violationCategory,
+      text:c.violationText||c.lastMessage||"",
+      senderUid:c.violationSenderUid||c.lastSenderUid||"",
+      senderName:c.violationSenderName||c.lastSenderName||"User",
+      count:Number(c.violationCount)||1,stored:true};
+  var v=violationCheck(c.lastMessage);
+  if(v)return{category:v.category,text:c.lastMessage||"",
+    senderUid:c.lastSenderUid||"",senderName:c.lastSenderName||"User",
+    count:1,stored:false};
+  return null;
+}
 function chatStampMs(chat){
   if(!chat)return 0;
   var c=Number(chat.updatedClientAt)||0;
@@ -6584,7 +6666,10 @@ function chatMsgHTML(m,chat){
         +msgTimeHTML(m)+'</div>';
     }else{
       out+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m)+'</div>';
-      if(!mine){var warn=scamWarning(m.text);
+      var mv=m.violation?{category:m.violationCategory||"Violation"}:violationCheck(m.text);
+      if(mv)out+='<div class="scam-warn viol-warn" role="alert">⚠ Flagged: '+esc(mv.category)
+        +' — admin may review this chat. Please keep the deal safe and inside Trust Sell.</div>';
+      else if(!mine){var warn=scamWarning(m.text);
         if(warn)out+='<div class="scam-warn" role="alert">⚠ '+esc(warn)+'</div>'}
     }
   
@@ -6701,7 +6786,7 @@ function openChatDoc(chat,ad){
      $("chatBox").innerHTML='<div class="form-error on">'+esc(message)+'</div>';setFbStatus(message,"err");
    });
 }
-async function addChatMessage(data,lastMessage){
+async function addChatMessage(data,lastMessage,extraUpd){
   var block=myAccountBlock();
   if(block)throw new Error(accountBlockText(block,"send messages"));
   if(!state.user||!state.chatId||!state.currentChat
@@ -6711,9 +6796,9 @@ async function addChatMessage(data,lastMessage){
   data.clientTs=Date.now();
   data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
   var otherUid=(state.currentChat.participants||[]).filter(function(x){return x!==state.user.uid})[0];
-  var upd={lastMessage:lastMessage,lastSenderUid:state.user.uid,lastSenderName:state.user.name,
+  var upd=Object.assign({},extraUpd||{},{lastMessage:lastMessage,lastSenderUid:state.user.uid,lastSenderName:state.user.name,
     updatedClientAt:Date.now(),
-    updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   if(otherUid&&firebase.firestore.FieldValue.increment)
     upd["unread."+otherUid]=firebase.firestore.FieldValue.increment(1);
   var chatRef=fbDb.collection("chats").doc(state.chatId);
@@ -6725,7 +6810,15 @@ async function addChatMessage(data,lastMessage){
     batch.update(chatRef,upd);
     await batch.commit();
   }catch(e){
-    await chatRef.collection("messages").add(data);
+    /* Rules naye violation fields na manen to message phir bhi jaye —
+       flag fields hata kar dobara koshish, message kabhi na ruke. */
+    var cleanData=Object.assign({},data);
+    delete cleanData.violation;delete cleanData.violationCategory;delete cleanData.violationReason;
+    var cleanUpd=Object.assign({},upd);
+    ["violationFlag","violationCategory","violationText","violationSenderUid",
+     "violationSenderName","violationAtClient","violationCount"].forEach(function(k){delete cleanUpd[k]});
+    await chatRef.collection("messages").add(cleanData);
+    upd=cleanUpd;
     try{await chatRef.update(upd)}
     catch(e2){delete upd["unread."+otherUid];
       await chatRef.set(upd,{merge:true})}
@@ -6740,8 +6833,21 @@ async function sendMsg(e){
   state.pendingMsgs=state.pendingMsgs||[];
   state.pendingMsgs.push({clientId:clientId,type:"text",text:v,senderUid:state.user?state.user.uid:""});
   renderChatMessages();
+  var viol=violationCheck(v);
   try{
-    await addChatMessage({type:"text",text:v,clientId:clientId},v);
+    var msgData={type:"text",text:v,clientId:clientId};
+    var chatUpd=null;
+    if(viol){
+      msgData.violation=true;msgData.violationCategory=viol.category;
+      msgData.violationReason=viol.reason;
+      chatUpd={violationFlag:true,violationCategory:viol.category,
+        violationText:v.slice(0,300),violationSenderUid:state.user.uid,
+        violationSenderName:state.user.name,violationAtClient:Date.now()};
+      if(firebase.firestore.FieldValue.increment)
+        chatUpd.violationCount=firebase.firestore.FieldValue.increment(1);
+    }
+    await addChatMessage(msgData,v,chatUpd);
+    if(viol)toast("Warning: this message was flagged ("+viol.category+"). Trust Sell admin may review this chat. Repeated violations can suspend your account.");
     state.pendingMsgs=state.pendingMsgs.filter(function(m){return m.clientId!==clientId});
     renderChatMessages();
   }catch(err){
