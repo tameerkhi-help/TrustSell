@@ -1940,3 +1940,27 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
     color:var(--violet);font-size:26px;font-weight:900;line-height:1;pointer-events:none;
     box-shadow:-8px 0 14px rgba(255,255,255,.9)}
 }
+
+/* ===== Mobile home professional (Ahmed screenshot 2026-12-18 02:03) =====
+   Feature cards home se hataye (About page par hain). Mobile par heading
+   compact saaf dikhe, teen pictures poori (cut nahi), category naam ek
+   line, ads jald samne. */
+.trust-strip{display:none!important}
+@media(max-width:680px){
+  .hero{padding-bottom:12px}
+  .hero-in{grid-template-columns:minmax(0,1fr);gap:10px;padding-top:14px;padding-bottom:12px}
+  .hero-copy{order:1}
+  .hero h1{font-size:22px;line-height:1.12;margin:0}
+  .hero p,.hero-search,.hero-points{display:none}
+  .hero .hero-art{order:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:0;max-width:none;margin:0}
+  .hero .hero-card{position:relative;inset:auto;width:auto;height:auto;aspect-ratio:4/3;transform:none;border-radius:14px;border-width:2px}
+  .hero .hc1,.hero .hc2,.hero .hc3{width:auto;left:auto;right:auto;top:auto;bottom:auto;aspect-ratio:4/3}
+  .hero .hero-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+  .hero .hero-card .tag,.hero .hc2 .tag{left:6px;bottom:6px;top:auto;font-size:10.5px;padding:4px 8px}
+  .cat-block{padding-top:14px}
+  .cat{flex:0 0 74px}
+  .cat .cname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .help-pill{right:8px;bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));opacity:.94}
+  .help-pill-main{padding:4px 2px 4px 9px;font-size:10.5px;min-height:28px}
+  .help-pill-x{padding:4px 8px 4px 3px;min-height:28px;font-size:9.5px}
+}

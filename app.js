@@ -79,7 +79,8 @@ var PAGES={
   '<h3>My promise to you</h3><p>Anything that is not available yet will be stated clearly — no false claims. Thank you from the heart for your trust; that trust is this website&#39;s real strength.</p>'},
  about:{t:"About Trust Sell",b:'<p class="sub">Trust Sell is a Pakistani marketplace built on one idea: people will buy and sell happily when they can trust the person on the other side.</p>'+
   '<p>Buyers browse freely with no account. Sellers create an account with email and password — personal account for individuals, and a shop account with a map location for shop owners. Ads can carry a live photo and a short video of the real item, every seller has a visible Trust Score, and the nearest deals always come first.</p>'+
-  '<p>We are launching city by city, starting with Karachi. Deals are face-to-face, by pickup, or by Bykea/courier delivery where the seller offers it \u2014 payment always stays between buyer, seller and rider/courier, never with Trust Sell.</p>'}
+  '<p>We are launching city by city, starting with Karachi. Deals are face-to-face, by pickup, or by Bykea/courier delivery where the seller offers it \u2014 payment always stays between buyer, seller and rider/courier, never with Trust Sell.</p>'+
+  '<h3>What makes Trust Sell different</h3><ul><li><b>Seller accounts</b> \u2014 personal and shop accounts, with Trust Score from real buyer ratings.</li><li><b>Live photo &amp; video ads</b> \u2014 see the real item, and ask for a live video proof in chat.</li><li><b>Nearest first</b> \u2014 closest ads and shops on top, with distance.</li><li><b>Shop accounts</b> \u2014 a shop page with map location for your business.</li><li><b>Voice search + voice chat</b> \u2014 search by voice in Urdu or English, send voice messages in chat.</li></ul>'}
 };
 
 
