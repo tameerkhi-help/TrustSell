@@ -423,10 +423,183 @@ function syncAds(){
   ADS=Object.keys(byId).map(function(k){return byId[k]});
 }
 function syncShops(){SHOPS=REAL_SHOPS.slice()}
+
+/* ===== Numeric Ad ID (Ahmed 2026-12-18 01:33) =====
+   OLX ki tarah sirf number wali Ad ID: 1122390471 jaisi 10-digit.
+   Nayi ad par adNo save hota hai (timestamp se banta number, loaded
+   ads se takrao check karke). Purani ads jin mein adNo nahi, un ka
+   number un ki doc id se hamesha ek hi tareeqay se banta hai — har
+   dafa wahi number, badalta nahi. Search mein number likhne se ad
+   mil jati hai. */
+function validAdNo(v){
+  var s=String(v==null?"":v).trim();
+  return /^[1-9][0-9]{9}$/.test(s)?s:"";
+}
+function adNoFromId(id){
+  var s=String(id||"trustsell"),h1=2166136261,h2=42424242,i,c;
+  for(i=0;i<s.length;i++){c=s.charCodeAt(i);
+    h1=Math.imul(h1^c,16777619);h2=Math.imul(h2^c,1597334677)^ (h2>>>13);}
+  var n=(Math.abs(h1)*1000003+Math.abs(h2))%9000000000;
+  return String(1000000000+n);
+}
+function adNumericId(ad){
+  if(!ad)return "";
+  return validAdNo(ad.adNo)||adNoFromId(ad.id);
+}
+function makeAdNo(){
+  var used={};
+  ADS.forEach(function(a){used[adNumericId(a)]=1});
+  var base=1000000000+(Date.now()%9000000000);
+  var n=base;
+  while(used[String(n)]){n++;if(n>9999999999)n=1000000000}
+  return n;
+}
+function adIdQuery(q){
+  var s=String(q||"").trim().toLowerCase()
+    .replace(/^ad\s*id[:#]?\s*/,"").replace(/^#\s*/,"").replace(/[\s-]/g,"");
+  return /^[0-9]{4,10}$/.test(s)?s:"";
+}
+
+/* ===== Advertisement slot (Ahmed 2026-12-18 01:33) =====
+   OLX ki tarah khaali jagah par advertisement ki jagah: ad page par
+   seller card ke neeche + home par sections ke darmiyan. Admin panel
+   "Ad Slot" se title/text/link/picture badal sakta hai (settings/promo
+   doc). Rules ijazat na dein to hamari apni Trust Sell promo dikhti
+   hai — jhooti bahar ki ad kabhi nahi. */
+var DEFAULT_PROMO={enabled:true,title:"Sell your item on Trust Sell",
+  text:"Post an ad with a live photo — buyers near you will chat with you here.",
+  cta:"Post an ad",link:"#sell",image:""};
+var promoState=null,promoDraft=null;
+function sanitizePromo(d){
+  d=d||{};
+  var link=String(d.link||"").trim();
+  if(link&&!/^(https?:\/\/|#)/i.test(link))link="";
+  var image=String(d.image||"").trim();
+  if(image&&!/^(https:\/\/|img\/)/i.test(image))image="";
+  return{enabled:d.enabled!==false,
+    title:String(d.title||DEFAULT_PROMO.title).slice(0,90),
+    text:String(d.text||DEFAULT_PROMO.text).slice(0,220),
+    cta:String(d.cta||DEFAULT_PROMO.cta).slice(0,32),
+    link:link||DEFAULT_PROMO.link,image:image};
+}
+function currentPromo(){return promoState||sanitizePromo(DEFAULT_PROMO)}
+function promoKey(p){return adNoFromId(p.title+"|"+p.link+"|"+p.text)}
+function promoDismissed(p){
+  try{var t=Number(localStorage.getItem("ts-promo-dismissed-"+promoKey(p)))||0;
+    return t&&Date.now()-t<7*24*3600*1000}catch(e){return false}
+}
+function dismissPromo(){
+  try{localStorage.setItem("ts-promo-dismissed-"+promoKey(currentPromo()),String(Date.now()))}catch(e){}
+  renderPromoSlots();
+  var d=document.querySelector(".dt-promo");if(d)d.remove();
+}
+function promoSlotHTML(place){
+  var p=currentPromo();
+  if(!p.enabled||promoDismissed(p))return "";
+  var external=/^https?:\/\//i.test(p.link);
+  var cta=external
+    ?'<a class="promo-cta" href="'+esc(p.link)+'" target="_blank" rel="noopener sponsored">'+esc(p.cta)+'</a>'
+    :'<button type="button" class="promo-cta" onclick="promoGo('+jsArg(p.link)+')">'+esc(p.cta)+'</button>';
+  return '<aside class="promo-slot'+(place==="detail"?" dt-promo":"")+'" aria-label="Advertisement">'
+    +'<span class="promo-label">Advertisement</span>'
+    +(place==="admin"?"":'<button type="button" class="promo-x" aria-label="Hide this advertisement" onclick="dismissPromo()">✕</button>')
+    +'<div class="promo-body"><div class="promo-copy"><b>'+esc(p.title)+'</b>'
+    +'<p>'+esc(p.text)+'</p>'+cta+'</div>'
+    +(p.image?'<img class="promo-img" src="'+esc(p.image)+'" alt="" loading="lazy" onerror="this.remove()">':"")
+    +'</div></aside>';
+}
+function promoGo(link){
+  if(link==="#sell"){openSell();return}
+  if(link&&link.charAt(0)==="#"){navigate(link);return}
+  goHome();
+}
+function renderPromoSlots(){
+  var home=$("homePromo");if(home)home.innerHTML=promoSlotHTML("home");
+}
+function listenPromo(){
+  if(!fbDb)return;
+  try{
+    fbDb.collection("settings").doc("promo").onSnapshot(function(doc){
+      promoState=doc.exists?sanitizePromo(doc.data()||{}):sanitizePromo(DEFAULT_PROMO);
+      renderPromoSlots();
+      var oldPromo=document.querySelector(".dt-promo"),side=document.querySelector(".dt-side");
+      if(oldPromo){var tmp=document.createElement("div");tmp.innerHTML=promoSlotHTML("detail");
+        if(tmp.firstChild)oldPromo.replaceWith(tmp.firstChild);else oldPromo.remove()}
+      else if(side&&promoSlotHTML("detail"))side.insertAdjacentHTML("beforeend",promoSlotHTML("detail"));
+      if(currentRoute().name==="admin")renderAdminContent();
+    },function(){promoState=sanitizePromo(DEFAULT_PROMO);renderPromoSlots()});
+  }catch(e){promoState=sanitizePromo(DEFAULT_PROMO);renderPromoSlots()}
+}
+async function savePromo(){
+  if(!isAdmin())return;
+  var p=sanitizePromo({
+    enabled:$("promoEnabled")?$("promoEnabled").checked:true,
+    title:$("promoTitle")?$("promoTitle").value:"",
+    text:$("promoText")?$("promoText").value:"",
+    cta:$("promoCta")?$("promoCta").value:"",
+    link:$("promoLink")?$("promoLink").value:"",
+    image:$("promoImage")?$("promoImage").value:""});
+  var btn=$("promoSaveBtn");
+  if(btn){btn.disabled=true;btn.textContent="Saving…"}
+  try{
+    await ensureFirebase();
+    await fbDb.collection("settings").doc("promo").set({
+      enabled:p.enabled,title:p.title,text:p.text,cta:p.cta,link:p.link,image:p.image,
+      updatedBy:state.user.email||"",
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    promoState=p;promoDraft=null;renderPromoSlots();renderAdminContent();
+    toast("Advertisement slot updated ✓");
+  }catch(err){
+    toast("Ad slot was not saved — Firestore Rules do not allow the settings/promo document yet. "
+      +"Allow public read and admin write for settings/promo in Firebase Console → Firestore → Rules, then save again. "
+      +"Until then the Trust Sell promo keeps showing. (code: "+((err&&err.code)||"error")+")");
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent="Save advertisement"}
+  }
+}
+function resetPromoDraft(){
+  promoDraft=sanitizePromo(DEFAULT_PROMO);renderAdminContent();
+  toast("Default Trust Sell promo filled — tap Save advertisement to apply it");
+}
+function adminPromoHTML(){
+  var p=promoDraft||currentPromo();
+  function field(id,label,val,ph,type){
+    return '<label class="promo-field"><span>'+label+'</span>'
+      +'<input id="'+id+'" type="'+(type||"text")+'" value="'+esc(val)+'" placeholder="'+esc(ph)+'" '
+      +'oninput="capturePromoDraft()"></label>';
+  }
+  return '<div class="admin-sec"><h3>Advertisement Slot</h3>'
+    +'<p class="admin-sub">This banner shows on the home page between sections and on every ad page below the seller card, labelled <b>Advertisement</b>. '
+    +'Write your own promo or a paid advertiser banner here. Link can be a website (https://…) or an inside page (#sell, #/chats). '
+    +'Picture link must be https. Saving needs the Firestore Rules allowance for <b>settings/promo</b> (public read, admin write) — until then the Trust Sell promo keeps showing.</p>'
+    +'<div class="promo-form">'
+    +field("promoTitle","Title",p.title,"Sell your item on Trust Sell")
+    +'<label class="promo-field"><span>Text</span><textarea id="promoText" rows="2" maxlength="220" '
+      +'placeholder="Short line under the title" oninput="capturePromoDraft()">'+esc(p.text)+'</textarea></label>'
+    +field("promoCta","Button text",p.cta,"Post an ad")
+    +field("promoLink","Link",p.link,"#sell or https://example.com")
+    +field("promoImage","Picture link (optional)",p.image,"https://…/banner.jpg","url")
+    +'<label class="promo-check"><input id="promoEnabled" type="checkbox"'+(p.enabled?" checked":"")+' onchange="capturePromoDraft()"> Show this advertisement</label>'
+    +'<div class="promo-acts"><button class="btn primary" id="promoSaveBtn" onclick="savePromo()">Save advertisement</button>'
+    +'<button class="btn" onclick="resetPromoDraft()">Use Trust Sell default</button></div>'
+    +'</div><p class="admin-sub" style="margin-top:14px"><b>Preview</b></p>'
+    +'<div class="promo-preview">'+promoSlotHTML("admin")+'</div></div>';
+}
+function capturePromoDraft(){
+  if(!$("promoTitle"))return;
+  promoDraft=sanitizePromo({
+    enabled:$("promoEnabled")?$("promoEnabled").checked:true,
+    title:$("promoTitle").value,text:$("promoText")?$("promoText").value:"",
+    cta:$("promoCta")?$("promoCta").value:"",link:$("promoLink")?$("promoLink").value:"",
+    image:$("promoImage")?$("promoImage").value:""});
+  var prev=document.querySelector(".promo-preview");
+  if(prev){var keep=promoState;promoState=promoDraft;prev.innerHTML=promoSlotHTML("admin");promoState=keep}
+}
+
 function mapRealAd(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES[city]||CITIES.Karachi;
   var approx=d.locApprox===true||d.pinSet===false||!hasCoords(d.lat,d.lng)||isCentreCoords(d.lat,d.lng,city);
   var ncat=normalizeCat(d.cat,d.title,d.desc,d.tags);
-  return{id:doc.id,cat:ncat,title:d.title||"Untitled ad",price:Number(d.price)||0,prevPrice:Number(d.prevPrice)||0,market:Number(d.market)||0,
+  return{id:doc.id,adNo:validAdNo(d.adNo)||adNoFromId(doc.id),cat:ncat,title:d.title||"Untitled ad",price:Number(d.price)||0,prevPrice:Number(d.prevPrice)||0,market:Number(d.market)||0,
     area:d.area||city,city:city,lat:hasCoords(d.lat,d.lng)?Number(d.lat):c[0],lng:hasCoords(d.lat,d.lng)?Number(d.lng):c[1],
     locApprox:approx,pinSet:!approx,
     img:d.photoURL||CAT_IMG[ncat]||"img/property.svg",thumb:d.thumbURL||"",sold:d.sold===true,adminRank:(typeof d.adminRank==="number"&&isFinite(d.adminRank)&&d.adminRank>0)?d.adminRank:null,videoURL:d.videoURL||"",videoSource:d.videoSource||"",videoDuration:Number(d.videoDuration)||0,
@@ -566,7 +739,7 @@ function startFbListeners(){
     if($("authError"))showFormError("authError",msg);
     if($("adminAuthError"))showFormError("adminAuthError",msg);
   });
-  listenRealAds();
+  listenRealAds();listenPromo();
   /* Chat ko pehle raasta mile: shops/featured thodi dair baad, home ads foran */
   setTimeout(function(){listenRealShops();listenFeaturedAds()},1200);
 }
@@ -752,7 +925,7 @@ function adHaystack(ad){
   if(String(ad.cond).indexOf("Used")===0)extra+=" secondhand used";
   if(ad.cat==="mobiles"&&String(ad.cond).indexOf("Used")===0)extra+=" usedmobile";
   extra+=" "+dealLabels(ad).join(" ");
-  return normText([ad.title,ad.desc,ad.area,ad.city,ad.cat,cat.name,cat.alias,ad.seller,ad.cond,(ad.tags||[]).join(" "),
+  return normText([ad.title,ad.desc,ad.area,ad.city,ad.cat,cat.name,cat.alias,ad.seller,ad.cond,adNumericId(ad),(ad.tags||[]).join(" "),
     (ad.tags||[]).join("").toLowerCase(),extra].join(" "));
 }
 /* Fuzzy match: aadha lafz ("ca"), beech ke harf ghayab ("cr" -> car),
@@ -797,6 +970,11 @@ function wordMatchScore(words,t){
 }
 function wordMatch(words,t){return wordMatchScore(words,t)>0}
 function searchScore(ad,q){
+  var idq=adIdQuery(q);
+  if(idq){var no=adNumericId(ad);
+    if(no===idq)return 1000;
+    if(idq.length>=6&&no.indexOf(idq)===0)return 900;
+    return 0}
   var tokens=normTokens(q);if(!tokens.length)return 1;
   var words=adHaystack(ad).split(" "),titleW=normText(ad.title).split(" "),
       tagW=normText((ad.tags||[]).join(" ")).split(" "),
@@ -818,7 +996,7 @@ function filteredAds(){
     /* Suspended/locked/deleted seller ki ads home/search mein nahi aati.
        Admin ko panel mein phir bhi dikhti hain (wahan alag list hai). */
     if(sellerBlocked(ad.sellerUid)&&!isAdmin())return;
-    if(state.cat!=="all"&&ad.cat!==state.cat)return;
+    if(state.cat!=="all"&&ad.cat!==state.cat&&!adIdQuery(state.q))return;
     var sc=state.q?searchScore(ad,state.q):1;
     if(state.q&&!sc)return;
     scored.push({ad:ad,score:sc});
@@ -1282,7 +1460,7 @@ async function saveDealEdit(){
 function adShareURL(ad){return location.origin+location.pathname+"#/ad/"+encodeURIComponent(ad.id)}
 function adShareText(ad){
   var ex=exactLatLng(ad);
-  return ad.title+" — "+rs(ad.price)+"\n"+(ex?locLabel(ad)+"\nLocation: "+mapsLink(ex.lat,ex.lng):approxAreaText(ad))
+  return ad.title+" — "+rs(ad.price)+"\nAd ID: "+adNumericId(ad)+"\n"+(ex?locLabel(ad)+"\nLocation: "+mapsLink(ex.lat,ex.lng):approxAreaText(ad))
     +"\nView this ad on Trust Sell:\n"+adShareURL(ad);
 }
 var shareCardCache={};
@@ -1605,7 +1783,7 @@ function searchSuggest(input,boxId){
   }
   CATS.forEach(function(c){if(c.id!=="all"&&fuzzyHit(c.name+" "+c.alias))add(c.name,"Category",c.name)});
   Object.keys(SUBCATS).forEach(function(k){SUBCATS[k].forEach(function(t){if(fuzzyHit(t))add(t,"Search",t)})});
-  ADS.forEach(function(ad){if(searchScore(ad,q)>0)add(ad.title,"Ad",ad.title)});
+  ADS.forEach(function(ad){if(searchScore(ad,q)>0)add(ad.title,adIdQuery(q)?"Ad ID "+adNumericId(ad):"Ad",adIdQuery(q)?adNumericId(ad):ad.title)});
   if(!items.length){box.innerHTML='<button type="button" onclick="runSearch('+jsArg(q)+')">"'+esc(q)+'"<span class="kind">Search</span></button>';box.classList.remove("hidden");return}
   box.innerHTML=items.map(function(it){
     return '<button type="button" onclick="runSearch('+jsArg(it.value)+')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>'+esc(it.label)+'</span><span class="kind">'+it.kind+'</span></button>';
@@ -2195,6 +2373,7 @@ function detailHTML(ad,st,deal){
     +'<div><span>Location</span><b>'+esc(locLabel(ad))+'</b></div>'
     +'<div><span>Deal options</span><b>'+esc(dealLabels(ad).join(" · "))+'</b></div>'
     +'<div><span>Posted</span><b>'+esc(dtPosted(ad))+'</b></div>'
+    +'<div><span>Ad ID</span><b>'+esc(adNumericId(ad))+'</b></div>'
     +'</div></section>';
   /* description */
   h+='<section class="dt-card dt-desc"><h3>Description</h3><p>'+esc(ad.desc||"No description added by the seller. Ask in chat for full details.")+'</p>'
@@ -2256,7 +2435,9 @@ function detailHTML(ad,st,deal){
     h+='<p class="dt-locnote"><a target="_blank" rel="noopener" href="'+mapsLink(ad.lat,ad.lng)+'">Seller exact location on Google Maps</a> · '
       +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(mapsLink(ad.lat,ad.lng))+',\'Location link copied — exact pin will open\')">Copy link</button></p>';
   }
-  h+='<p class="dt-adid">Ad ID: '+esc(String(ad.id).slice(0,14))+'</p>';
+  h+='<p class="dt-adid">Ad ID: <b>'+esc(adNumericId(ad))+'</b> '
+    +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(adNumericId(ad))+',\'Ad ID copied\')">Copy</button></p>';
+  h+='</section>'+promoSlotHTML("detail");
   h+='</aside></div>';
   /* related */
   if(related.length){
@@ -2275,7 +2456,7 @@ function detailHTML(ad,st,deal){
 }
 function showAd(id,force){
   if(!force&&state.shownAdId===String(id)&&$("ovDetail").classList.contains("open"))return;
-  var ad=ADS.filter(function(a){return String(a.id)===String(id)})[0];
+  var ad=ADS.filter(function(a){return String(a.id)===String(id)||adNumericId(a)===String(id)})[0];
   showScreen("ovDetail");setActiveNav("");
   if(!ad){state.shownAdId="";$("dTitle").textContent="Ad";
     $("detailBody").innerHTML='<div class="empty"><b>Loading ad…</b>Please wait a moment on a slow connection. If the ad does not appear, the seller may have removed it.<br><br><button class="btn primary" onclick="goHome()">Go to home</button></div>';
@@ -2581,7 +2762,7 @@ function startAdminPanel(){
     +'<input class="admin-search" id="adminSearch" type="search" placeholder="Search ads, sellers, users, email, city…" '
     +'value="'+esc(adminSearchQ)+'" oninput="adminSearchQ=this.value;renderAdminContent()" aria-label="Admin search"></div>'
     +'<div class="admin-toolbar"><div class="admin-filters" id="adminFilters">'
-    +[["all","All"],["violations","Violations"],["support","Support"],["users","Users"],["ads","Ads"],["chats","Chats"],["reports","Reports"]].map(function(f){
+    +[["all","All"],["violations","Violations"],["support","Support"],["users","Users"],["ads","Ads"],["chats","Chats"],["reports","Reports"],["promo","Ad Slot"]].map(function(f){
         return '<button class="'+(adminFilter===f[0]?"active":"")+'" onclick="setAdminFilter(\''+f[0]+'\')">'+f[1]+'</button>'}).join("")
     +'</div><button class="btn" style="margin-left:auto" onclick="logout()">Logout</button></div>'
     +'<div id="adminContent"><div class="empty"><b>Connecting live data…</b>New users, ads and chats appear here automatically, no refresh needed.</div></div>';
@@ -2590,7 +2771,7 @@ function startAdminPanel(){
 function setAdminFilter(f){
   adminFilter=f;
   var btns=$("adminFilters").querySelectorAll("button");
-  var keys=["all","violations","support","users","ads","chats","reports"];
+  var keys=["all","violations","support","users","ads","chats","reports","promo"];
   for(var i=0;i<btns.length;i++)btns[i].classList.toggle("active",keys[i]===f);
   renderAdminContent();
 }
@@ -3104,12 +3285,14 @@ function adminOrderHTML(a,pos){
 }
 
 function renderAdminContent(){
+  if($("promoTitle")&&document.activeElement&&document.activeElement.id
+     &&document.activeElement.id.indexOf("promo")===0)capturePromoDraft();
   var box=$("adminContent");
   if(!box||currentRoute().name!=="admin"||!isAdmin())return;
   var counts=adminData.counts;
   var users=adminData.users.filter(function(u){return adminMatch((u.name||"")+" "+(u.email||"")+" "+(u.city||"")+" "+(u.type||""))});
   var adminPos=adminAdPositions();
-  var ads=adminSortedAds(adminAllAds()).filter(function(a){return adminMatch(a.title+" "+a.seller+" "+a.city+" "+a.area+" "+catById(a.cat).name)});
+  var ads=adminSortedAds(adminAllAds()).filter(function(a){return adminMatch(a.title+" "+a.seller+" "+a.city+" "+a.area+" "+catById(a.cat).name+" "+adNumericId(a))});
   var chats=adminData.chats.filter(function(c){
     var names=c.participantNames||{};
     var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);
@@ -3175,6 +3358,7 @@ function renderAdminContent(){
     }).join("")+'</div>';
     html+='</div>';
   }
+  if(adminFilter==="promo")html+=adminPromoHTML();
   if(show("support"))html+=adminSupportHTML(supportList,adminData.errors.support,adminData.loaded.support);
   if(show("users")){
     html+='<div class="admin-sec"><h3>Login IDs / Accounts ('+users.length+')</h3>'
@@ -3227,7 +3411,7 @@ function renderAdminContent(){
           +(a.sold?' <span class="featured-pill sold-pill">SOLD</span>':'')
           +'</span><span class="t-sub">Seller: '+esc(a.seller||seller.name)
           +(seller.email?' · '+esc(seller.email):"")
-          +' · '+esc(catById(a.cat).name)+' · '+(a.hrs<24?a.hrs+"h ago":Math.round(a.hrs/24)+" days ago")+'</span></td>'
+          +' · '+esc(catById(a.cat).name)+' · Ad ID '+esc(adNumericId(a))+' · '+(a.hrs<24?a.hrs+"h ago":Math.round(a.hrs/24)+" days ago")+'</span></td>'
           +'<td style="white-space:nowrap;font-weight:800">'+rs(a.price)+'</td>'
           +'<td>'+esc(locLabel(a))+'</td>'
           +'<td><span class="t-acts"><button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View</button>'
@@ -3245,6 +3429,7 @@ function renderAdminContent(){
           +'<div class="c-email">Seller: '+esc(a.seller||seller.name)+(seller.email?'<br>'+esc(seller.email):"")+'</div>'
           +'<div class="c-meta"><span class="c-pill">'+esc(catById(a.cat).name)+'</span>'
           +'<span class="c-pill">'+esc(locLabel(a))+'</span>'
+          +'<span class="c-pill">Ad ID '+esc(adNumericId(a))+'</span>'
           +'<span class="c-pill">'+(a.hrs<24?a.hrs+"h ago":Math.round(a.hrs/24)+" days ago")+'</span></div>'
           +'<div class="c-acts"><button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View</button>'
           +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">Delete</button></div>'
@@ -5594,7 +5779,9 @@ async function publishAd(e){
     var locApprox=!exactPin;
     var tags=($("sTags").value.match(/#?[A-Za-z0-9]+/g)||[]).map(function(t){return t.replace(/^#/,"")}).slice(0,8);
     if(!tags.length)tags=[catById(cat).name.replace(/[^A-Za-z0-9]/g,""),city];
-    await fbDb.collection("ads").add({
+    var newAdNo=makeAdNo();
+    var adDoc={
+      adNo:newAdNo,
       cat:cat,title:$("sTitle").value.trim(),price:priceVal,
       area:$("sArea").value.trim(),city:city,lat:lat,lng:lng,locApprox:locApprox,pinSet:!locApprox,
       photoURL:photoURL,thumbURL:thumbURL,sold:false,photoSource:(photoURL?(state.photoSource||"upload"):""),livePhoto:!!(photoURL&&state.photoSource==="live"),videoURL:videoURL,videoSource:(videoURL?(state.videoSource||"upload"):""),videoDuration:(videoURL?Math.round(state.videoDuration||0):0),cond:$("sCond").value,dealOptions:selectedDealOptions(),desc:$("sDesc").value.trim(),tags:tags,
@@ -5602,12 +5789,21 @@ async function publishAd(e){
       accountType:state.user.type,sellerRatingSum:Number(state.user.ratingSum)||0,sellerRatingCount:Number(state.user.ratingCount)||0,trust:trustFromRatings(state.user.ratingSum,state.user.ratingCount),
       createdAt:firebase.firestore.FieldValue.serverTimestamp(),
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
+    };
+    try{await fbDb.collection("ads").add(adDoc)}
+    catch(pubErr){
+      /* Rules adNo field na dein to ad phir bhi lage — number doc id
+         se khud ban jata hai, wahi har jagah dikhta hai. */
+      if(pubErr&&(pubErr.code==="permission-denied"||pubErr.code==="firestore/permission-denied")){
+        delete adDoc.adNo;
+        await fbDb.collection("ads").add(adDoc);
+      }else throw pubErr;
+    }
     state.cat="all";state.q="";state.sort="new";syncSortUI();$("heroSearch").value="";$("hSearch").value="";
     var publishedSource=photoURL?(state.photoSource||"upload"):"";
     $("sellForm").reset();resetUploadBoxes();resetDealOptions();syncCatSearch();hideTitleSuggest();navigate("#/");
     setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},80);
-    toast("Your ad is live"+(publishedSource==="live"?" ✓ with the Live pic tag":publishedSource==="upload"?" with the Uploaded pic tag":"")
+    toast("Your ad is live · Ad ID "+newAdNo+""+(publishedSource==="live"?" ✓ with the Live pic tag":publishedSource==="upload"?" with the Uploaded pic tag":"")
       +(locApprox?" — exact location is not pinned yet, so only your area shows. Pin your live location from Profile/Sell to show the exact pin":"")
       +(videoSkipped?" — the video was not added due to the Firestore limit; the ad published with the picture":""));
   }catch(err){
@@ -7196,7 +7392,7 @@ if(cachedUser){state.user=cachedUser;state.loginType=cachedUser.type||"personal"
   state.shopPin=cachedUser.pin||null;
   if(cachedUser.city&&CITIES[cachedUser.city])state.city=cachedUser.city;
   $("sellerBtn").textContent=((cachedUser.name||"Account").split(" ")[0]+" \u2713");}
-renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();
+renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();
 /* SEO SearchAction / shared search link: #/?q=mobile ya ?q=mobile */
 (function(){
   var q="";
