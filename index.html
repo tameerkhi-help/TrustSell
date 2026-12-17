@@ -33,13 +33,16 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://accounts.google.com">
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+<link rel="dns-prefetch" href="https://www.gstatic.com">
 <!-- Firebase SDK page ke saath hi background mein download ho jaye, taake
      login/profile aur ads ke liye intezar na karna pade -->
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1800580000">
+<link rel="stylesheet" href="style.css?v=1800590000">
 </head>
 <body>
 <noscript><div style="background:#fff1f2;color:#be123c;padding:16px 20px;font-weight:700;text-align:center">Trust Sell needs JavaScript to show ads. Please enable JavaScript in your browser and reload this page.</div></noscript>
@@ -280,6 +283,7 @@
         <div><label class="f" for="sCond">Condition</label>
           <select class="inp" id="sCond"><option>Used — like new</option><option>Used — good</option><option>Brand new</option><option>For rent</option></select></div>
       </div>
+      <div id="sellPinBox" class="hidden"></div>
       <label class="f">How will the deal happen? <span style="color:var(--muted);font-weight:600">(tick any that apply)</span></label>
       <div class="deal-opts" id="dealOpts">
         <label class="deal-opt"><input type="checkbox" name="dealOpt" value="face" checked><span><b>Face-to-face deal</b><small>Meet the buyer and deal in person</small></span></label>
@@ -476,5 +480,13 @@
 
 
 
-<script src="app.js?v=1800580000"></script></body>
+<script>try{var __tsu=JSON.parse(localStorage.getItem("ts-user-cache-v1")||"null");
+if(__tsu&&__tsu.uid&&__tsu.name){var __b=document.getElementById("sellerBtn");
+if(__b)__b.textContent=String(__tsu.name).split(" ")[0]+" \u2713";
+var __a=document.getElementById("headerProfileBtn");
+if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
+__a.setAttribute("aria-label","Account: "+__tsu.name)}
+var __n=document.getElementById("bottomProfileAvatar");
+if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
+<script src="app.js?v=1800590000"></script></body>
 </html>

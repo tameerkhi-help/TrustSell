@@ -168,6 +168,68 @@ function fmtDist(km){return km<1?Math.round(km*1000)+" m away":km.toFixed(1)+" k
    calls ki compatibility ke liye hai, query mein nahi jata. */
 function hasCoords(lat,lng){return lat!==null&&lat!==undefined&&lng!==null&&lng!==undefined&&lat!==""&&lng!==""&&isFinite(Number(lat))&&isFinite(Number(lng))&&(Number(lat)!==0||Number(lng)!==0)}
 function mapsLink(lat,lng,label){return "https://www.google.com/maps/search/?api=1&query="+Number(lat)+","+Number(lng)}
+/* City centre kabhi exact pin nahi hai (Ahmed ka test 2026-12-17: shop/ad
+   bina pin ke Karachi centre 24.8607,67.0011 Napier/Lee Market dikha raha
+   tha, Agra Taj nahi). Centre coords sirf nearest sorting ke liye hain;
+   UI/copy/share mein exact pin kabhi claim nahi hoga. */
+function isCentreCoords(lat,lng,city){
+  if(!hasCoords(lat,lng))return false;
+  var keys=city&&CITIES[city]?[city]:Object.keys(CITIES);
+  for(var i=0;i<keys.length;i++){var c=CITIES[keys[i]];
+    if(Math.abs(Number(lat)-c[0])<0.000001&&Math.abs(Number(lng)-c[1])<0.000001)return true}
+  return false}
+function realPin(pin,city){
+  return (pin&&hasCoords(pin.lat,pin.lng)&&!isCentreCoords(pin.lat,pin.lng,city))
+    ?{lat:Number(pin.lat),lng:Number(pin.lng),accuracy:Number(pin.accuracy)||0}:null}
+function locIsApprox(o){
+  if(!o)return true;
+  if(o.locApprox===true||o.pinSet===false)return true;
+  if(o.locApprox===false&&o.pinSet!==false&&hasCoords(o.lat,o.lng)&&!isCentreCoords(o.lat,o.lng,o.city))return false;
+  return !hasCoords(o.lat,o.lng)||isCentreCoords(o.lat,o.lng,o.city)}
+function exactLatLng(o){return locIsApprox(o)?null:{lat:Number(o.lat),lng:Number(o.lng)}}
+function approxAreaText(o){
+  var city=(o&&o.city)||state.city||"Karachi";
+  var area=o&&o.area&&o.area!==city?o.area+", "+city:city;
+  return "Area: "+area+" (exact location not pinned yet)"}
+/* Login instant dikhe: aakhri signed-in profile ka halka cache (password/
+   token kabhi nahi). App khulte hi header/profile cache se render hota
+   hai; Firebase auth peeche confirm karta hai, logout/no-user par cache
+   saaf. Cache sirf dikhawa hai — asal kaam Firebase auth/rules se hota hai. */
+var USER_CACHE_KEY="ts-user-cache-v1";
+function cacheUserProfile(profile){
+  try{
+    if(!profile||!profile.uid){localStorage.removeItem(USER_CACHE_KEY);return}
+    var pin=realPin(profile.pin,profile.city);
+    var photo=profile.photoURL||"";
+    if(photo.length>120000)photo="";
+    localStorage.setItem(USER_CACHE_KEY,JSON.stringify({uid:profile.uid,email:profile.email||"",
+      name:profile.name||"Seller",type:profile.type||"personal",city:profile.city||state.city,
+      mobile:profile.mobile||"",addr:profile.addr||"",timing:profile.timing||"",pin:pin,
+      photoURL:photo,ratingSum:Number(profile.ratingSum)||0,ratingCount:Number(profile.ratingCount)||0,
+      status:profile.status||"",statusReason:profile.statusReason||""}));
+  }catch(e){}}
+function readCachedUser(){
+  try{var raw=localStorage.getItem(USER_CACHE_KEY);if(!raw)return null;
+    var d=JSON.parse(raw);if(!d||!d.uid||!d.email)return null;
+    return{uid:d.uid,email:d.email,type:d.type||"personal",name:d.name||"Seller",
+      city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",timing:d.timing||"",
+      pin:realPin(d.pin,d.city),photoURL:d.photoURL||"",photoError:"",
+      ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
+      profileSaved:true,profileMissing:false,profileError:"",
+      status:d.status||"",statusReason:d.statusReason||"",cachedUser:true};
+  }catch(e){return null}}
+function clearCachedUser(){try{localStorage.removeItem(USER_CACHE_KEY)}catch(e){}}
+function shopPinButtonHTML(u,context){
+  var pin=realPin(state.shopPin,u&&u.city)||realPin(u&&u.pin,u&&u.city);
+  var noteId=context==="sell"?"sellPinNote":context==="profile"?"profilePinNote":"pinNote";
+  return '<button type="button" class="btn primary" style="width:100%;margin-top:15px;padding:15px;font-size:16px" onclick="pinShopLocation(this)">'
+    +(pin?"\u2713 Shop location pinned \u2014 tap to update":"\uD83D\uDCCD Pin my shop live location")+'</button>'
+    +'<small id="'+noteId+'" style="display:block;color:var(--muted);margin-top:7px;text-align:center;line-height:1.55">'
+    +(pin?'Exact shop pin saved'+(pin.accuracy?' (accurate to about '+Math.round(pin.accuracy)+' m)':'')
+      +'. <a target="_blank" rel="noopener" href="'+mapsLink(pin.lat,pin.lng)+'">Check on Google Maps</a>'
+      :"Stand at your shop and tap this button \u2014 customers will see your exact shop pin and distance. Without it, only your area/city shows, never a fake pin.")
+    +'</small>'}
+
 var toastTimer;
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3400)}
 function setFbStatus(msg,kind){var el=$("firebaseStatus");if(!el)return;
@@ -253,16 +315,20 @@ function syncAds(){
 }
 function syncShops(){SHOPS=REAL_SHOPS.slice()}
 function mapRealAd(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES[city]||CITIES.Karachi;
+  var approx=d.locApprox===true||d.pinSet===false||!hasCoords(d.lat,d.lng)||isCentreCoords(d.lat,d.lng,city);
   return{id:doc.id,cat:d.cat||"mobiles",title:d.title||"Untitled ad",price:Number(d.price)||0,prevPrice:Number(d.prevPrice)||0,market:Number(d.market)||0,
-    area:d.area||city,city:city,lat:Number(d.lat)||c[0],lng:Number(d.lng)||c[1],
+    area:d.area||city,city:city,lat:hasCoords(d.lat,d.lng)?Number(d.lat):c[0],lng:hasCoords(d.lat,d.lng)?Number(d.lng):c[1],
+    locApprox:approx,pinSet:!approx,
     img:d.photoURL||CAT_IMG[d.cat]||"img/property.svg",thumb:d.thumbURL||"",sold:d.sold===true,adminRank:(typeof d.adminRank==="number"&&isFinite(d.adminRank)&&d.adminRank>0)?d.adminRank:null,videoURL:d.videoURL||"",videoSource:d.videoSource||"",videoDuration:Number(d.videoDuration)||0,
     seller:d.sellerName||"Trust Sell seller",sellerUid:d.sellerUid||"",sellerMobile:d.sellerMobile||"",sellerPhotoURL:d.sellerPhotoURL||"",
     accountType:d.accountType||"personal",ratingSum:Number(d.sellerRatingSum)||0,ratingCount:Number(d.sellerRatingCount)||0,cond:d.cond||"Used — good",
     photoSource:(d.photoSource==="live"||d.livePhoto===true)?"live":(d.photoSource==="upload"?"upload":""),
     live:(d.photoSource==="live"||d.livePhoto===true),dealOptions:normalizeDealOptions(d.dealOptions),hrs:hoursSince(d.createdAt),createdMs:d.createdAt?tsMillis(d.createdAt):0,tags:Array.isArray(d.tags)?d.tags.map(String):[],desc:d.desc||""}}
-function mapRealShop(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES[city]||CITIES.Karachi;
-  return{id:doc.id,uid:d.uid||doc.id,name:d.name||"Trust Sell shop",cat:d.cat||"Shop",area:d.area||city,
-    addr:d.addr||city,lat:Number(d.lat)||c[0],lng:Number(d.lng)||c[1],img:d.img||"img/property.svg",
+function mapRealShop(doc){var d=doc.data()||{};var city=d.city||d.area||"Karachi";if(!CITIES[city])city="Karachi";var c=CITIES[city];
+  var approx=d.locApprox===true||d.pinSet===false||!hasCoords(d.lat,d.lng)||isCentreCoords(d.lat,d.lng,city);
+  return{id:doc.id,uid:d.uid||doc.id,name:d.name||"Trust Sell shop",cat:d.cat||"Shop",area:d.area||city,city:city,
+    addr:d.addr||city,lat:hasCoords(d.lat,d.lng)?Number(d.lat):c[0],lng:hasCoords(d.lat,d.lng)?Number(d.lng):c[1],
+    locApprox:approx,pinSet:!approx,img:d.img||"img/property.svg",
     ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,timing:d.timing||"Confirm timings with the shop",ads:0}}
 function ensureProfile(uid,fallback){
   if(!uid||!fbDb||state.sellerProfiles[uid])return;
@@ -747,11 +813,11 @@ function renderAds(){
     +(ad.videoURL?(ad.videoSource==="live"
         ?'<span class="badge live-video-tag"><i></i>LIVE VIDEO'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'
         :'<span class="badge video-tag">▶ Video'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'):"")
-    +'<span class="badge dist-tag">'+fmtDist(adDist(ad))+'</span>'
+    +(locIsApprox(ad)?"":'<span class="badge dist-tag">'+fmtDist(adDist(ad))+'</span>')
     +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button></div>'
     +'<div class="bd"><div class="price">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div>'
     +'<h3>'+esc(ad.title)+'</h3>'
-    +'<div class="meta">'+pinSvg()+' '+esc(locLabel(ad))+' · <span class="dist">'+fmtDist(adDist(ad))+'</span></div>'
+    +'<div class="meta">'+pinSvg()+' '+esc(locLabel(ad))+(locIsApprox(ad)?' · <span class="dist">exact location not pinned yet</span>':' · <span class="dist">'+fmtDist(adDist(ad))+'</span>')+'</div>'
     +'<div class="meta">'+esc(ad.cond)+' · '+(ad.hrs<24?ad.hrs+"h ago":Math.round(ad.hrs/24)+"d ago")+'</div>'
     +dealBadgesHTML(ad)
     +sellerRowHTML(ad)
@@ -1008,7 +1074,8 @@ async function saveDealEdit(){
    nahi, wahan saaf text + link jata hai. */
 function adShareURL(ad){return location.origin+location.pathname+"#/ad/"+encodeURIComponent(ad.id)}
 function adShareText(ad){
-  return ad.title+" — "+rs(ad.price)+"\n"+locLabel(ad)
+  var ex=exactLatLng(ad);
+  return ad.title+" — "+rs(ad.price)+"\n"+(ex?locLabel(ad)+"\nLocation: "+mapsLink(ex.lat,ex.lng):approxAreaText(ad))
     +"\nView this ad on Trust Sell:\n"+adShareURL(ad);
 }
 var shareCardCache={};
@@ -1140,10 +1207,14 @@ function renderShops(){
     return '<article class="shop"><div class="ph"><img src="'+esc(s.img)+'" alt="'+esc(s.name)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}"><span class="badge">VERIFIED SHOP</span></div>'
     +'<div class="bd"><h3>'+esc(s.name)+' '+verifiedBadge(17)+' <span class="free-tag">FREE SHOP</span></h3>'
     +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+' live ads · '+(s.ratingCount>0?'Trust Score <b style="color:var(--good)">'+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b> ('+s.ratingCount+' ratings)':'<b class="new-seller">New shop</b> — no ratings yet')+'</div>'
-    +'<a class="row" style="text-decoration:none" href="'+mapsLink(s.lat,s.lng,s.name+" "+s.addr)+'" target="_blank" rel="noopener">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+fmtDist(d)+'</span> · Tap to open in Google Maps</span></a>'
+    +(locIsApprox(s)
+      ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(approxAreaText(s))+'</span></span></div>'
+      :'<a class="row" style="text-decoration:none" href="'+mapsLink(s.lat,s.lng)+'" target="_blank" rel="noopener">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+fmtDist(d)+'</span> · Tap to open in Google Maps</span></a>')
     +'<div class="row"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>'+esc(s.timing)+'</span></div>'
     +'<div class="acts"><button class="btn primary" onclick="shopAds('+jsArg(s.name)+')">View shop ads</button>'
-    +'<a class="btn ghost-violet" href="'+mapsLink(s.lat,s.lng,s.name+" "+s.addr)+'" target="_blank" rel="noopener">Directions</a></div>'
+    +(locIsApprox(s)
+      ?'<button class="btn ghost-violet" onclick="copyDeliveryText('+jsArg(approxAreaText(s))+',\'Shop area copied \u2014 exact location is not pinned yet\')">Copy area</button>'
+      :'<a class="btn ghost-violet" href="'+mapsLink(s.lat,s.lng)+'" target="_blank" rel="noopener">Directions</a>')+'</div>'
     +'</div></article>';
   }).join("");
 }
@@ -1368,8 +1439,8 @@ function setCity(city){state.city=city;var c=CITIES[city];if(c){state.lat=c[0];s
   renderAds();renderShops()}
 function useMyLocation(){
   if(!navigator.geolocation){toast("Location is not available on this device");return}
-  toast("Getting your location…");
-  navigator.geolocation.getCurrentPosition(function(pos){
+  toast("Getting your exact location…");
+  bestPosition(function(pos){
     state.lat=pos.coords.latitude;state.lng=pos.coords.longitude;state.located=true;
     $("locLabel").textContent="Near me";
     $("nearTitle").textContent="Nearest ads first — near you";
@@ -1377,7 +1448,7 @@ function useMyLocation(){
     state.sort="near";
     var chips=document.querySelectorAll(".chip[data-sort]");for(var i=0;i<chips.length;i++)chips[i].classList.toggle("active",chips[i].getAttribute("data-sort")==="near");
     renderAds();renderShops();toast("Location on — nearest deals first");
-  },function(){toast("Location permission denied — showing "+state.city+" instead")},{enableHighAccuracy:true,maximumAge:0,timeout:15000});
+  },function(){toast("Location permission denied — showing "+state.city+" instead")},9000);
 }
 
 /* ================= alag-alag pages (hash routes) =================
@@ -1578,7 +1649,7 @@ function showAd(id,force){
    +'<div class="price" style="font-size:27px">'+rs(ad.price)
    +(ad.prevPrice&&ad.price<ad.prevPrice?' <small style="color:var(--good);font-size:14px">↓ Price dropped — was '+rs(ad.prevPrice)+'</small>'
      :deal? ' <small style="color:var(--good);font-size:14px">'+deal+'% below market ('+rs(ad.market)+')</small>':"")+'</div>'
-   +'<div class="meta" style="margin:7px 0 4px;font-size:14px">'+pinSvg()+' '+esc(locLabel(ad))+' · <span class="dist">'+fmtDist(adDist(ad))+'</span> · Posted '+(ad.hrs<24?ad.hrs+" hours ago":Math.round(ad.hrs/24)+" days ago")+'</div>'
+   +'<div class="meta" style="margin:7px 0 4px;font-size:14px">'+pinSvg()+' '+esc(locLabel(ad))+(locIsApprox(ad)?' · <span class="dist">exact location not pinned yet</span>':' · <span class="dist">'+fmtDist(adDist(ad))+'</span>')+' · Posted '+(ad.hrs<24?ad.hrs+" hours ago":Math.round(ad.hrs/24)+" days ago")+'</div>'
    +'<div class="kv"><span>Condition</span><b>'+esc(ad.cond)+'</b></div>'
    +'<div class="kv"><span>Category</span><b>'+esc(catById(ad.cat).name)+'</b></div>'
    +'<div class="kv"><span>Deal options</span><b>'+esc(dealLabels(ad).join(' · '))+'</b></div>'
@@ -1619,7 +1690,12 @@ function showAd(id,force){
       +'</small>')
    +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="shareAd('+jsArg(ad.id)+')">Share this ad</button>'
    +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="showNumber(this,'+jsArg(ad.id)+')">Show phone number</button>'
-   +'<a class="btn" style="width:100%;margin-top:9px" target="_blank" rel="noopener" href="'+mapsLink(ad.lat,ad.lng,ad.area+" "+ad.city)+'">Seller area on Google Maps</a>'
+   +(locIsApprox(ad)
+     ?'<div class="notice" style="margin-top:9px">'+esc(approxAreaText(ad))+'. Ask the seller in chat to share their exact location.</div>'
+      +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="copyDeliveryText('+jsArg(approxAreaText(ad))+',\'Seller area copied \u2014 exact location is not pinned yet\')">Copy seller area</button>'
+      +(state.user&&ad.sellerUid===state.user.uid&&state.user.type==="shop"?shopPinButtonHTML(state.user,"profile"):"")
+     :'<a class="btn" style="width:100%;margin-top:9px" target="_blank" rel="noopener" href="'+mapsLink(ad.lat,ad.lng)+'">Seller exact location on Google Maps</a>'
+      +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="copyDeliveryText('+jsArg(mapsLink(ad.lat,ad.lng))+',\'Location link copied \u2014 paste it anywhere, exact pin will open\')">Copy location link</button>')
    +(!(state.user&&ad.sellerUid===state.user.uid)
      ?'<button class="btn" style="width:100%;margin-top:9px;color:var(--warn)" onclick="askReportAd('+jsArg(ad.id)+')">Report this ad</button>' : "")
    +'</aside></div>';
@@ -1825,7 +1901,7 @@ async function submitAdminAuth(e){
       var doc=await withTimeout(fbDb.collection("profiles").doc(cred.user.uid).get(),"firestore");
       if(doc.exists){var d=doc.data();profile={uid:cred.user.uid,email:email,type:d.type||"personal",
         name:d.name||"Admin",city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",
-        timing:d.timing||"",pin:d.pin||null,photoURL:d.photoURL||"",photoError:"",
+        timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),photoURL:d.photoURL||"",photoError:"",
         ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
         profileSaved:true,profileMissing:false,profileError:""}}
     }catch(ignore){}
@@ -2758,8 +2834,7 @@ function profileFields(u){
       +'<label class="f">Shop address</label><input class="inp" id="lAddr" placeholder="Shop no, market, area" value="'+esc(u.addr||"")+'" required>'
       +'<div class="frow"><div><label class="f">City</label><select class="inp" id="lCity">'+cityOptions(u.city||state.city)+'</select></div>'
       +'<div><label class="f">Shop timing</label><input class="inp" id="lTiming" placeholder="11 AM – 10 PM" value="'+esc(u.timing||"")+'" required></div></div>'
-      +'<button type="button" class="btn ghost-violet" style="width:100%;margin-top:15px" onclick="pinShopLocation(this)">'+(state.shopPin||u.pin?"✓ Shop location pinned":"Pin my shop location (saved on map)")+'</button>'
-      +'<small id="pinNote" style="display:block;color:var(--muted);margin-top:7px;text-align:center">Customers can tap this pin to see your shop and the distance.</small>'
+      +shopPinButtonHTML(u,"signup")
      :'<label class="f">Your name</label><input class="inp" id="lName" placeholder="Full name" value="'+esc(u.name||"")+'" required autocomplete="name">'
       +'<label class="f">City</label><select class="inp" id="lCity">'+cityOptions(u.city||state.city)+'</select>')
    +'<label class="f">Mobile number <span style="color:var(--muted);font-weight:600">(optional — shown on your ad)</span></label>'
@@ -2909,7 +2984,7 @@ async function loadOrCreateGoogleProfile(fbUser,context){
     var d=doc.data();
     return{uid:fbUser.uid,email:fbUser.email,type:d.type||"personal",
       name:d.name||fbUser.displayName||"Seller",city:d.city||state.city,mobile:d.mobile||"",
-      addr:d.addr||"",timing:d.timing||"",pin:d.pin||null,
+      addr:d.addr||"",timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),
       photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",
       ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
       profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||""};
@@ -2964,16 +3039,59 @@ function renderLogin(){
    +'<p style="text-align:center;color:var(--muted);font-size:13px;margin:13px 0 0">Logging in with Google creates your profile automatically. By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a>.</p>'
    +'</form>';
 }
+var shopPinBusy=false;
 function pinShopLocation(btn){
+  if(shopPinBusy)return;
   if(!navigator.geolocation){toast("Location not available on this device");return}
-  btn.textContent="Getting shop location…";
-  navigator.geolocation.getCurrentPosition(function(pos){
-    state.shopPin={lat:pos.coords.latitude,lng:pos.coords.longitude};
-    btn.textContent="✓ Shop location pinned & saved";
-    var note=$("pinNote");
-    if(note)note.innerHTML='Pinned at your current spot. <a target="_blank" rel="noopener" href="'+mapsLink(state.shopPin.lat,state.shopPin.lng,"")+'">Check on Google Maps</a>';
-    toast("Shop location saved");
-  },function(){btn.textContent="Pin my shop location (saved on map)";toast("Location permission denied — the city centre pin will be used")},{enableHighAccuracy:true,maximumAge:0,timeout:15000});
+  shopPinBusy=true;
+  var oldLabel=btn?btn.textContent:"";
+  if(btn){btn.disabled=true;btn.textContent="Getting your exact shop location\u2026"}
+  toast("Getting your exact shop location\u2026 stand at your shop");
+  bestPosition(async function(pos){
+    var pin={lat:pos.coords.latitude,lng:pos.coords.longitude,
+      accuracy:Math.round(Number(pos.coords.accuracy)||0)};
+    state.shopPin=pin;
+    if(state.user){state.user.pin=pin;cacheUserProfile(state.user)}
+    var saved=false,saveErr=null;
+    /* Profile/Sell se pin kiya hai aur login hai to foran profiles+shops
+       mein save karo. Signup form mein account bante hi save hoga. */
+    if(state.user&&state.user.uid&&state.user.type==="shop"&&!state.user.profileMissing){
+      try{await ensureFirebase();await saveProfileToFirebase(state.user);saved=true;
+        renderShops();if(currentRoute().name==="profile")renderProfile();
+        if(currentRoute().name==="sell")renderSellPinBox();
+      }catch(err){saveErr=err}
+    }
+    shopPinBusy=false;
+    if(btn&&document.body.contains(btn)){btn.disabled=false;
+      btn.textContent="\u2713 Shop location pinned \u2014 tap to update"}
+    ["pinNote","profilePinNote","sellPinNote"].forEach(function(id){
+      var note=$(id);if(note)note.innerHTML='Exact shop pin saved'+(pin.accuracy?' (accurate to about '+pin.accuracy+' m)':'')
+        +'. <a target="_blank" rel="noopener" href="'+mapsLink(pin.lat,pin.lng)+'">Check on Google Maps</a>';});
+    if(saveErr)toast("Pin found, but saving failed: "+fbErrorMessage(saveErr,"firestore")+" Tap the pin button again to retry");
+    else if(pin.accuracy>200)toast("Shop location pinned, but it may be approximate (about "+pin.accuracy+" m). For the exact spot, turn GPS on and pin again outdoors");
+    else toast(saved?"Shop live location saved \u2713":"Shop live location pinned \u2713 It will save with your shop account");
+  },function(err){
+    shopPinBusy=false;
+    if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent=oldLabel||"\uD83D\uDCCD Pin my shop live location"}
+    if(err&&err.code===1)toast("Location permission denied \u2014 allow Location for this website in your browser settings, then tap the pin button again. No fake pin was saved");
+    else toast("Your exact location could not be found \u2014 turn on phone GPS/location and try again. No fake pin was saved");
+  },9000);
+}
+function renderSellPinBox(){
+  var box=$("sellPinBox");if(!box)return;
+  if(state.user&&state.user.type==="shop"){
+    box.innerHTML='<label class="f">Shop live location</label>'+shopPinButtonHTML(state.user,"sell");
+    box.classList.remove("hidden");
+  }else if(state.user){
+    var pin=realPin(state.shopPin,state.user.city)||realPin(state.user.pin,state.user.city);
+    box.innerHTML='<label class="f">Ad live location <span style="color:var(--muted);font-weight:600">(optional)</span></label>'
+      +'<button type="button" class="btn ghost-violet" style="width:100%;padding:14px" onclick="pinShopLocation(this)">'
+      +(pin?"\u2713 Live location pinned \u2014 tap to update":"\uD83D\uDCCD Pin my live location for this ad")+'</button>'
+      +'<small id="sellPinNote" style="display:block;color:var(--muted);margin-top:7px;text-align:center;line-height:1.55">'
+      +(pin?'Exact pin will show on this ad. <a target="_blank" rel="noopener" href="'+mapsLink(pin.lat,pin.lng)+'">Check on Google Maps</a>'
+           :"Without a pin, only your area/city shows on the ad \u2014 never a fake exact pin.")+'</small>';
+    box.classList.remove("hidden");
+  }else{box.innerHTML="";box.classList.add("hidden")}
 }
 function previewProfilePhoto(input){
   var f=input.files&&input.files[0];if(!f)return;
@@ -3167,30 +3285,35 @@ function fileToDataURL(file){
 }
 function collectProfile(uid,email){
   var city=$("lCity")?$("lCity").value:state.city;
-  var pin=state.shopPin||(state.user&&state.user.pin)||null;
-  if(state.loginType==="shop"&&!pin){var c=CITIES[city]||CITIES.Karachi;pin={lat:c[0],lng:c[1]}}
+  var pin=realPin(state.shopPin,city)||realPin(state.user&&state.user.pin,city)||null;
   return{uid:uid,email:email,type:state.loginType,name:$("lName").value.trim(),city:city,
     mobile:$("lMobile")?$("lMobile").value.trim():"",
     addr:state.loginType==="shop"&&$("lAddr")?$("lAddr").value.trim():"",
     timing:state.loginType==="shop"&&$("lTiming")?$("lTiming").value.trim():"",
-    pin:state.loginType==="shop"?pin:null,ratingSum:(state.user&&state.user.uid===uid&&state.user.ratingSum)||0,ratingCount:(state.user&&state.user.uid===uid&&state.user.ratingCount)||0,photoURL:(state.user&&state.user.uid===uid&&state.user.photoURL)||"",photoError:"",profileMissing:false,profileError:"",profileSaved:!!(state.user&&state.user.uid===uid&&state.user.profileSaved),status:(state.user&&state.user.uid===uid&&state.user.status)||"",statusReason:(state.user&&state.user.uid===uid&&state.user.statusReason)||""};
+    pin:pin,ratingSum:(state.user&&state.user.uid===uid&&state.user.ratingSum)||0,ratingCount:(state.user&&state.user.uid===uid&&state.user.ratingCount)||0,photoURL:(state.user&&state.user.uid===uid&&state.user.photoURL)||"",photoError:"",profileMissing:false,profileError:"",profileSaved:!!(state.user&&state.user.uid===uid&&state.user.profileSaved),status:(state.user&&state.user.uid===uid&&state.user.status)||"",statusReason:(state.user&&state.user.uid===uid&&state.user.statusReason)||""};
 }
 async function saveProfileToFirebase(profile){
   var now=firebase.firestore.FieldValue.serverTimestamp();
+  var realP=realPin(profile.pin,profile.city);
+  profile.pin=realP;
   var data={uid:profile.uid,email:profile.email,type:profile.type,name:profile.name,city:profile.city,
-    mobile:profile.mobile||"",addr:profile.addr||"",timing:profile.timing||"",pin:profile.pin||null,
+    mobile:profile.mobile||"",addr:profile.addr||"",timing:profile.timing||"",pin:realP,pinSet:!!realP,locApprox:!realP,
     photoURL:profile.photoURL||"",ratingSum:Number(profile.ratingSum)||0,ratingCount:Number(profile.ratingCount)||0,trust:trustFromRatings(profile.ratingSum,profile.ratingCount),updatedAt:now};
   if(!profile.profileSaved)data.createdAt=now;
   await withTimeout(fbDb.collection("profiles").doc(profile.uid).set(data,{merge:true}),"firestore");
   if(profile.type==="shop"){
-    var pin=profile.pin||{lat:(CITIES[profile.city]||CITIES.Karachi)[0],lng:(CITIES[profile.city]||CITIES.Karachi)[1]};
+    var centre=CITIES[profile.city]||CITIES.Karachi;
+    /* lat/lng centre sirf nearest sorting ke liye; pinSet/locApprox saaf
+       batata hai ke exact pin nahi hai, UI/copy kabhi centre nahi dikhayega. */
     var shop={uid:profile.uid,name:profile.name,cat:"Shop",area:profile.city,addr:profile.addr||profile.city,
-      city:profile.city,lat:pin.lat,lng:pin.lng,timing:profile.timing||"",ratingSum:Number(profile.ratingSum)||0,ratingCount:Number(profile.ratingCount)||0,trust:trustFromRatings(profile.ratingSum,profile.ratingCount),
+      city:profile.city,lat:realP?realP.lat:centre[0],lng:realP?realP.lng:centre[1],
+      pinSet:!!realP,locApprox:!realP,timing:profile.timing||"",ratingSum:Number(profile.ratingSum)||0,ratingCount:Number(profile.ratingCount)||0,trust:trustFromRatings(profile.ratingSum,profile.ratingCount),
       img:profile.photoURL||"img/property.svg",photoURL:profile.photoURL||"",updatedAt:now};
     if(!profile.profileSaved)shop.createdAt=now;
     await withTimeout(fbDb.collection("shops").doc(profile.uid).set(shop,{merge:true}),"firestore");
   }
   profile.profileSaved=true;profile.profileError="";profile.profileMissing=false;
+  if(state.user&&state.user.uid===profile.uid)cacheUserProfile(profile);
 }
 async function syncMyPhotoToAds(){
   if(!state.user||!fbDb)return;
@@ -3218,7 +3341,7 @@ function listenMyProfile(uid){
     ["photoURL","name","city","mobile","addr","timing","type"].forEach(function(k){
       var v=d[k]==null?"":d[k];
       if(u[k]!==v){u[k]=v;changed=true}});
-    if(JSON.stringify(u.pin||null)!==JSON.stringify(d.pin||null)){u.pin=d.pin||null;changed=true}
+    var newPin=realPin(d.pin,d.city||u.city);if(JSON.stringify(u.pin||null)!==JSON.stringify(newPin)){u.pin=newPin;state.shopPin=newPin;changed=true}
     if((Number(d.ratingSum)||0)!==(u.ratingSum||0)){u.ratingSum=Number(d.ratingSum)||0;changed=true}
     if((Number(d.ratingCount)||0)!==(u.ratingCount||0)){u.ratingCount=Number(d.ratingCount)||0;changed=true}
     var statusChanged=false;
@@ -3229,6 +3352,7 @@ function listenMyProfile(uid){
     u.profileSaved=true;u.profileMissing=false;
     state.sellerProfiles[uid]={ratingSum:u.ratingSum||0,ratingCount:u.ratingCount||0,photoURL:u.photoURL||"",name:u.name||"",status:u.status||""};
     $("sellerBtn").textContent=((u.name||"Account").split(" ")[0]+" \u2713");
+    cacheUserProfile(u);
     renderHeaderAvatar();renderAds();renderShops();
     if(statusChanged&&myAccountBlock())toast(accountBlockText(myAccountBlock()));
     if(statusChanged&&currentRoute().name==="chat"&&state.currentChat)renderChatTools(state.currentChat);
@@ -3267,7 +3391,9 @@ function applyUser(profile){
     listenMyProfile(profile.uid);
   }else if(state.unsubProfile){state.unsubProfile();state.unsubProfile=null}
   if(profile&&profile.type)state.loginType=profile.type;
-  if(profile&&profile.pin)state.shopPin=profile.pin;
+  if(profile)profile.pin=realPin(profile.pin,profile.city);
+  state.shopPin=profile?profile.pin:null;
+  if(profile&&profile.uid)cacheUserProfile(profile);else clearCachedUser();
   $("sellerBtn").textContent=profile?((profile.name||"Account").split(" ")[0]+" ✓"):"Seller Login";
   renderHeaderAvatar();
   renderAds();
@@ -3288,7 +3414,15 @@ async function handleAuthState(fbUser){
   state.authResolved=true;
   if(state.authBusy)return;
   if(!fbUser){clearMyChats();applyUser(null);return}
-  if(state.user&&state.user.uid===fbUser.uid&&!state.user.profileMissing)return;
+  if(state.user&&state.user.uid===fbUser.uid&&!state.user.profileMissing){
+    /* Cache se instant dikhaya tha; auth confirm hote hi asal listeners
+       shuru karo (profile taza, chats, price alerts). */
+    var wasCached=state.user.cachedUser;state.user.cachedUser=false;cacheUserProfile(state.user);
+    if(wasCached){listenMyProfile(fbUser.uid);listenChats();listenPriceAlerts();syncMyPhotoToAds();
+      var rn=currentRoute().name;
+      if(rn==="chats")showChatsScreen();else if(rn==="chat")showChatRoute(currentRoute().param);
+      else if(rn==="profile")renderProfile();}
+    return;}
   var intent=readGoogleIntent();
   var profile=null,profileError="";
   /* Pehle phone ke cache se profile — foran dikhta hai, network ka intezar
@@ -3297,14 +3431,14 @@ async function handleAuthState(fbUser){
     var cached=await fbDb.collection("profiles").doc(fbUser.uid).get({source:"cache"});
     if(cached.exists){var cd=cached.data();profile={uid:fbUser.uid,email:fbUser.email,type:cd.type||"personal",
       name:cd.name||fbUser.displayName||"Seller",city:cd.city||state.city,mobile:cd.mobile||"",addr:cd.addr||"",
-      timing:cd.timing||"",pin:cd.pin||null,photoURL:cd.photoURL||fbUser.photoURL||"",photoError:"",ratingSum:Number(cd.ratingSum)||0,ratingCount:Number(cd.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:cd.status||"",statusReason:cd.statusReason||""}}
+      timing:cd.timing||"",pin:realPin(cd.pin,cd.city||state.city),photoURL:cd.photoURL||fbUser.photoURL||"",photoError:"",ratingSum:Number(cd.ratingSum)||0,ratingCount:Number(cd.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:cd.status||"",statusReason:cd.statusReason||""}}
   }catch(ignoreCache){}
   if(!profile){
     try{
       var doc=await withTimeout(fbDb.collection("profiles").doc(fbUser.uid).get(),"firestore");
       if(doc.exists){var d=doc.data();profile={uid:fbUser.uid,email:fbUser.email,type:d.type||"personal",
         name:d.name||fbUser.displayName||"Seller",city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",
-        timing:d.timing||"",pin:d.pin||null,photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||""}}
+        timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||""}}
     }catch(err){profileError=fbErrorMessage(err,"firestore");setFbStatus(profileError,"err")}
   }
   if(!profile&&isGoogleUser(fbUser)){
@@ -3392,7 +3526,7 @@ async function submitAuth(e){
       }else{
         var d=doc.data();
         applyUser({uid:loginCred.user.uid,email:email,type:d.type||"personal",name:d.name||"Seller",
-          city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",timing:d.timing||"",pin:d.pin||null,
+          city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),
           photoURL:d.photoURL||"",photoError:"",
           ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||""});
         toast("Logged in \u2014 welcome back");
@@ -3554,7 +3688,10 @@ function renderProfile(){
    +'<button type="button" class="btn primary" id="nameSaveBtn" onclick="saveNameEdit()">Save name</button></div>'
    +'<small style="display:block;color:var(--muted);margin-top:9px;line-height:1.55">The new name will show on your profile, your ads'+(u.type==="shop"?", your shop page":"")+' and in chats.</small></div>'
    +(u.type==="shop"?'<div class="kv"><span>Shop address</span><b>'+esc(u.addr)+'</b></div><div class="kv"><span>Timing</span><b>'+esc(u.timing)+'</b></div>'
-     +(u.pin?'<div class="kv"><span>Shop location</span><b><a target="_blank" rel="noopener" href="'+mapsLink(u.pin.lat,u.pin.lng,u.name)+'">Saved pin on Google Maps</a></b></div>':""):"")
+     +'<div class="kv"><span>Shop location</span><b>'+(realPin(u.pin,u.city)
+        ?'<a target="_blank" rel="noopener" href="'+mapsLink(u.pin.lat,u.pin.lng)+'">Exact pin on Google Maps</a>'
+        :esc(approxAreaText(u)))+'</b></div>'
+     +shopPinButtonHTML(u,"profile"):"")
    +'<h3 style="margin:20px 0 8px">My ads ('+myAds.length+')</h3>'
    +(myAds.length?myAds.map(function(a){
        maybeBackfillThumb(a);
@@ -3700,6 +3837,7 @@ async function removeProfilePhoto(){
   }
 }
 async function logout(){
+  clearCachedUser();
   clearGoogleIntent();
   stopAdminListeners();
   if(typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
@@ -3727,6 +3865,7 @@ function showSellScreen(){
   showFormError("sellError",block?accountBlockText(block,"post ads"):"");
   var pub=$("publishBtn");
   if(pub){pub.disabled=!!block;pub.textContent=block?"Ad posting is "+block.status:"Publish free ad"}
+  renderSellPinBox();
   showScreen("ovSell");setActiveNav("sell");
 }
 function previewFile(input,kind,source){
@@ -4207,13 +4346,21 @@ async function publishAd(e){
     }
     btn.textContent="Publishing ad…";
     var cat=$("sCat").value,city=state.user.city||state.city,center=CITIES[city]||CITIES.Karachi;
-    var lat=state.located?state.lat:(state.user.pin?state.user.pin.lat:center[0]);
-    var lng=state.located?state.lng:(state.user.pin?state.user.pin.lng:center[1]);
+    /* Exact pin sirf asal GPS/shop pin se. Na ho to centre sirf sorting
+       ke liye + locApprox flag; UI/copy/share exact pin claim nahi karega.
+       Shop bina pin ke ad laga sakti hai lekin area-only dikhega aur
+       pin button Sell/Profile par saaf maujood hai. */
+    var exactPin=(state.located&&hasCoords(state.lat,state.lng)&&!isCentreCoords(state.lat,state.lng,city))
+      ?{lat:state.lat,lng:state.lng}
+      :(realPin(state.shopPin,city)||realPin(state.user.pin,city));
+    var lat=exactPin?exactPin.lat:center[0];
+    var lng=exactPin?exactPin.lng:center[1];
+    var locApprox=!exactPin;
     var tags=($("sTags").value.match(/#?[A-Za-z0-9]+/g)||[]).map(function(t){return t.replace(/^#/,"")}).slice(0,8);
     if(!tags.length)tags=[catById(cat).name.replace(/[^A-Za-z0-9]/g,""),city];
     await fbDb.collection("ads").add({
       cat:cat,title:$("sTitle").value.trim(),price:priceVal,
-      area:$("sArea").value.trim(),city:city,lat:lat,lng:lng,
+      area:$("sArea").value.trim(),city:city,lat:lat,lng:lng,locApprox:locApprox,pinSet:!locApprox,
       photoURL:photoURL,thumbURL:thumbURL,sold:false,photoSource:(photoURL?(state.photoSource||"upload"):""),livePhoto:!!(photoURL&&state.photoSource==="live"),videoURL:videoURL,videoSource:(videoURL?(state.videoSource||"upload"):""),videoDuration:(videoURL?Math.round(state.videoDuration||0):0),cond:$("sCond").value,dealOptions:selectedDealOptions(),desc:$("sDesc").value.trim(),tags:tags,
       sellerUid:state.user.uid,sellerName:state.user.name,sellerMobile:state.user.mobile||"",sellerPhotoURL:state.user.photoURL||"",
       accountType:state.user.type,sellerRatingSum:Number(state.user.ratingSum)||0,sellerRatingCount:Number(state.user.ratingCount)||0,trust:trustFromRatings(state.user.ratingSum,state.user.ratingCount),
@@ -4225,6 +4372,7 @@ async function publishAd(e){
     $("sellForm").reset();resetUploadBoxes();resetDealOptions();syncCatSearch();hideTitleSuggest();navigate("#/");
     setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},80);
     toast("Your ad is live"+(publishedSource==="live"?" ✓ with the LIVE tag":publishedSource==="upload"?" with the Uploaded tag":"")
+      +(locApprox?" — exact location is not pinned yet, so only your area shows. Pin your live location from Profile/Sell to show the exact pin":"")
       +(videoSkipped?" — the video was not added due to the Firestore limit; the ad published with the picture":""));
   }catch(err){
     var service=(err&&(err.code==="trustsell/photo-read"||err.step==="photo"))?"photo":"firestore";
@@ -5308,19 +5456,16 @@ function openDeliveryChooser(source,adId){
      wo exact pin nahi, is liye unhein copy link na banao, area label hi
      copy ho. Seller ki chat mein share ki hui location exact hoti hai. */
   var pickupLat=null,pickupLng=null,pickupDisplayLabel=pickupLabel;
-  if(ad&&hasCoords(ad.lat,ad.lng)){
-    var cityCentre=CITIES[ad.city]||CITIES.Karachi;
-    if(!(Number(ad.lat)===cityCentre[0]&&Number(ad.lng)===cityCentre[1])){
-      pickupLat=ad.lat;pickupLng=ad.lng;
-    }
-  }
+  var adExact=ad?exactLatLng(ad):null;
+  if(adExact){pickupLat=adExact.lat;pickupLng=adExact.lng}
+  else if(ad)pickupDisplayLabel=approxAreaText(ad);
   var sellerLoc=chat?latestChatLocation(chat.sellerUid):null;
   if(sellerLoc&&hasCoords(sellerLoc.lat,sellerLoc.lng)){
     pickupDisplayLabel=sellerLoc.label||pickupLabel;
     pickupLat=sellerLoc.lat;pickupLng=sellerLoc.lng;
   }
   var pickup=locText(pickupDisplayLabel,pickupLat,pickupLng);
-  var pickupCopy=locCopyText(pickupLabel,pickupLat,pickupLng);
+  var pickupCopy=pickupLat!==null?locCopyText(pickupLabel,pickupLat,pickupLng):(ad?approxAreaText(ad):pickupLabel);
   var buyerLoc=chat?latestChatLocation(chat.buyerUid):null;
   var drop=buyerLoc?locText(buyerLoc.label||"Buyer location",buyerLoc.lat,buyerLoc.lng):"";
   var dropCopy=buyerLoc?locCopyText(buyerLoc.label||"Buyer location",buyerLoc.lat,buyerLoc.lng):"";
@@ -5491,7 +5636,13 @@ $("year").textContent=new Date().getFullYear();
 $("sCat").innerHTML=CATS.filter(function(c){return c.id!=="all"}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("");
 function syncCatSearch(){var i=$("sCatSearch"),s=$("sCat");if(i&&s)i.value=catById(s.value).name}
 syncCatSearch();
-loadFavs();renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();applyRoute();initServiceWorker();initInstallApp();
+loadFavs();
+var cachedUser=readCachedUser();
+if(cachedUser){state.user=cachedUser;state.loginType=cachedUser.type||"personal";
+  state.shopPin=cachedUser.pin||null;
+  if(cachedUser.city&&CITIES[cachedUser.city])state.city=cachedUser.city;
+  $("sellerBtn").textContent=((cachedUser.name||"Account").split(" ")[0]+" \u2713");}
+renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();applyRoute();initServiceWorker();initInstallApp();
 /* Home pehle render ho chuka hai; Firebase foran background mein load hota
    hai (scripts head se preload bhi hote hain) taake yaad rakha hua login,
    profile aur ads bina intezar ke aa jayen. */
