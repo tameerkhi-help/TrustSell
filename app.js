@@ -227,6 +227,15 @@ function distLabelFor(o,kind){
   if(!state.located)return "";
   if(!ex)return "exact location not pinned yet";
   return fmtDist(distKm(state.lat,state.lng,ex.lat,ex.lng))}
+/* Card par location badge overlay nahi (Ahmed 2026-12-18 03:54: badge
+   picture dhak raha tha, pehle nahi tha). Card par sirf chhota distance
+   text location line mein, wo bhi sirf viewer ki asal GPS + asal pin par.
+   "exact location not pinned yet" / "Your ad" card par kabhi nahi. */
+function cardDistText(ad){
+  if(isOwnAd(ad)||!state.located)return "";
+  var ex=exactLatLng(ad);
+  if(!ex)return "";
+  return fmtDist(distKm(state.lat,state.lng,ex.lat,ex.lng))}
 function adDist(ad){
   var ex=exactLatLng(ad);
   return distKm(state.lat,state.lng,ex?ex.lat:ad.lat,ex?ex.lng:ad.lng)}
@@ -1194,11 +1203,10 @@ function adCardHTML(ad){
     +(ad.videoURL?(ad.videoSource==="live"
         ?'<span class="badge live-video-tag"><i></i>LIVE VIDEO'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'
         :'<span class="badge video-tag">▶ Video'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'):"")
-    +(distLabelFor(ad,"ad")?'<span class="badge dist-tag">'+esc(distLabelFor(ad,"ad"))+'</span>':"")
     +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button></div>'
     +'<div class="bd"><div class="price-row"><div class="price">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div>'+photoTagHTML(ad)+'</div>'
     +'<h3>'+esc(ad.title)+'</h3>'
-    +'<div class="meta meta-one">'+pinSvg()+'<span>'+esc(locLabel(ad))+' \u00b7 '+esc(ad.cond)+' \u00b7 '+(ad.hrs<24?ad.hrs+"h ago":Math.round(ad.hrs/24)+"d ago")+((distLabelFor(ad,"ad")&&distLabelFor(ad,"ad").indexOf("Your ad")!==0)?' \u00b7 '+esc(distLabelFor(ad,"ad")):"")+'</span></div>'
+    +'<div class="meta meta-one">'+pinSvg()+'<span>'+esc(locLabel(ad))+' \u00b7 '+esc(ad.cond)+' \u00b7 '+(ad.hrs<24?ad.hrs+"h ago":Math.round(ad.hrs/24)+"d ago")+(cardDistText(ad)?' \u00b7 '+esc(cardDistText(ad)):"")+'</span></div>'
     +dealBadgesHTML(ad)
     +'</div></article>';
 }

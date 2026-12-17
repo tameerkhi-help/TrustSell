@@ -269,7 +269,6 @@ section.block.cat-block{padding:20px 0 0}
 .badge.video-tag{top:auto;bottom:10px;background:rgba(28,18,51,.88);font-size:10.5px;letter-spacing:.02em;padding:4px 8px;z-index:2}
 .badge.live-video-tag{top:auto;bottom:10px;background:#e11d48;font-size:10.5px;letter-spacing:.03em;padding:5px 9px;z-index:2;box-shadow:0 4px 12px rgba(225,29,72,.4);display:inline-flex;align-items:center;gap:5px}
 .badge.live-video-tag i{width:7px;height:7px;border-radius:50%;background:#fff;animation:adminPulse 1.2s ease-in-out infinite}
-.badge.dist-tag{top:auto;bottom:10px;left:auto;right:10px;background:rgba(255,255,255,.95);color:var(--violet);font-size:10.5px;padding:5px 8px;z-index:2;box-shadow:0 3px 10px rgba(28,18,51,.18)}
 .badge.price-drop-tag{left:10px;background:#0a7a55;font-size:10.5px;padding:4px 8px;z-index:2}
 .grid>.ad>.ph>video.card-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s;pointer-events:none;background:#1c1233}
 .grid>.ad>.ph>video.card-video.playing{opacity:1}
@@ -1112,7 +1111,6 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
 .fav{top:7px;right:7px;width:34px;height:34px}
 .badge{top:8px;left:8px;font-size:10px;padding:4px 7px}
 .badge.video-tag,.badge.live-video-tag{top:auto;bottom:8px;left:8px;font-size:10px;padding:4px 7px}
-.badge.dist-tag{top:auto;bottom:8px;right:8px;left:auto;font-size:10px;padding:4px 7px}
 .badge.featured-tag{top:8px;left:8px;right:auto;font-size:10px;padding:4px 7px}
 .sold-tag{top:8px;left:8px;font-size:10.5px;padding:5px 9px}
 @media(max-width:720px){
