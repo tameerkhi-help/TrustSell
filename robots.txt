@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tameerkhi-help.github.io/TrustSell/sitemap.xml

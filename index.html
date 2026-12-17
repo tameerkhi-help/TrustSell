@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Trust Sell — Pakistan's verified marketplace. Buy and sell mobiles, cars, bikes, property and more, near you. Free ads for everyone, free shop accounts for shop owners.">
+<meta name="description" content="Trust Sell is a Pakistan marketplace to buy and sell mobiles, cars, bikes, property and more near you. Free ads, free shop accounts, live photos and a Trust Score from real buyer ratings.">
+<!-- Launch tak noindex: temporary github.io URL Google mein rank/duplicate na ho. trustsell.pk live hote hi isay index,follow kar dein. Direct link phir bhi khulta hai. -->
+<meta name="robots" content="noindex, follow">
+<meta name="author" content="Trust Sell">
+<meta name="keywords" content="buy sell Pakistan, used mobiles Karachi, cars for sale Pakistan, bikes, free ads, shop account, Trust Sell">
+<!-- TODO trustsell.pk: jab domain live ho to canonical/OG/sitemap URLs wahan badal dein. Abhi asal live URL yahi hai, domain live claim nahi kiya gaya. -->
+<link rel="canonical" href="https://tameerkhi-help.github.io/TrustSell/">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +22,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Trust Sell">
 <meta property="og:title" content="Trust Sell — Buy &amp; Sell with Trust">
-<meta property="og:description" content="Pakistan's verified marketplace. Buy and sell mobiles, cars, bikes, property and more, near you. Free ads for everyone.">
+<meta property="og:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Free ads, free shop accounts, live photos and Trust Score.">
+<meta property="og:locale" content="en_PK">
 <meta property="og:url" content="https://tameerkhi-help.github.io/TrustSell/">
 <meta property="og:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg">
 <meta property="og:image:width" content="1200">
@@ -24,7 +31,7 @@
 <meta property="og:image:alt" content="Trust Sell — Buy and Sell with Trust">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Trust Sell — Buy &amp; Sell with Trust">
-<meta name="twitter:description" content="Pakistan's verified marketplace. Buy and sell mobiles, cars, bikes, property and more, near you. Free ads for everyone.">
+<meta name="twitter:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Free ads, free shop accounts, live photos and Trust Score.">
 <meta name="twitter:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg">
 
 <title>Trust Sell — Buy &amp; Sell with Trust</title>
@@ -42,7 +49,13 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1801200000">
+<link rel="stylesheet" href="style.css?v=1801300000">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://tameerkhi-help.github.io/TrustSell/#organization","name":"Trust Sell","url":"https://tameerkhi-help.github.io/TrustSell/","logo":"https://tameerkhi-help.github.io/TrustSell/img/icon-512.svg","description":"Pakistan marketplace for buying and selling used and new items with free ads and free shop accounts.","areaServed":{"@type":"Country","name":"Pakistan"},"founder":{"@type":"Person","name":"Ahmed Raza"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://tameerkhi-help.github.io/TrustSell/#/contact","availableLanguage":["en","ur"]}},
+{"@type":"WebSite","@id":"https://tameerkhi-help.github.io/TrustSell/#website","url":"https://tameerkhi-help.github.io/TrustSell/","name":"Trust Sell","publisher":{"@id":"https://tameerkhi-help.github.io/TrustSell/#organization"},"inLanguage":"en-PK","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://tameerkhi-help.github.io/TrustSell/#/?q={search_term_string}"},"query-input":"required name=search_term_string"}}
+]}
+</script>
 </head>
 <body>
 <noscript><div style="background:#fff1f2;color:#be123c;padding:16px 20px;font-weight:700;text-align:center">Trust Sell needs JavaScript to show ads. Please enable JavaScript in your browser and reload this page.</div></noscript>
@@ -83,7 +96,7 @@
     <div class="wrap hero-in">
       <div>
         <h1>Buy &amp; sell with <em>trust</em>, right near you.</h1>
-        <p>Pakistan's verified marketplace — verified sellers, live photo/video ads, nearest deals first. Browsing is free, no account needed.</p>
+        <p>Pakistan marketplace — live photo/video ads, Trust Score from buyer ratings, nearest deals first. Browsing is free, no account needed.</p>
         <form class="hero-search" onsubmit="return doSearch(event,this)">
           <input id="heroSearch" type="search" autocomplete="off" placeholder="Search mobiles, cars, sofas… type or use voice" aria-label="Search Trust Sell" oninput="searchSuggest(this,'heroSuggest')" onfocus="searchSuggest(this,'heroSuggest')">
           <button type="button" class="mic-btn" id="heroMic" onclick="voiceSearch('heroSearch',this)" aria-label="Voice search — speak in Urdu or English" title="Voice search (Urdu / English)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
@@ -209,7 +222,7 @@
     <div class="foot">
       <div>
         <div class="logo-name" style="color:#fff;font-size:22px">Trust<span>Sell</span></div>
-        <p>Pakistan's verified marketplace — free ads, free shop accounts, verified sellers and nearest-first search.</p>
+        <p>Pakistan marketplace — free ads, free shop accounts, live photos, Trust Score and nearest-first search.</p>
       </div>
       <div>
         <h4>Marketplace</h4>
@@ -223,6 +236,7 @@
         <button onclick="showPage('safety')">Safety tips</button>
         <button onclick="showPage('delivery')">Delivery &amp; payment</button>
         <button onclick="showPage('trustscore')">Trust Score</button>
+        <button onclick="openSupport()">Contact / Support chat</button>
       </div>
       <div>
         <h4>Company</h4>
@@ -482,6 +496,10 @@
   <div class="img-viewer-bar"><b id="imgViewerCap"></b><button type="button" class="img-viewer-close" id="imgViewerClose" onclick="closeImgViewer()" aria-label="Close full picture">✕</button></div>
 </div>
 
+<div class="help-pill" id="helpPill" hidden>
+  <button type="button" class="help-pill-main" onclick="openSupport()" aria-label="Contact Trust Sell support">? Help</button>
+  <button type="button" class="help-pill-x" onclick="dismissHelpPill()" aria-label="Hide help button">✕</button>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 
@@ -494,5 +512,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1801200000"></script></body>
+<script src="app.js?v=1801300000"></script></body>
 </html>

@@ -1179,7 +1179,7 @@ function prepareShareCard(ad){
       ctx.fillStyle="#6b7280";ctx.font="600 36px 'Plus Jakarta Sans',Arial,sans-serif";
       ctx.fillText(locLabel(ad),56,990+lines.length*66+122);
       ctx.fillStyle="#9ca3af";ctx.font="600 30px 'Plus Jakarta Sans',Arial,sans-serif";
-      ctx.fillText("Pakistan's verified marketplace — free ads for everyone",56,H-52);
+      ctx.fillText("Pakistan marketplace — free ads for everyone",56,H-52);
       canvas.toBlob(function(blob){
         if(blob)shareCardCache[ad.id]=new File([blob],"trust-sell-ad.jpg",{type:"image/jpeg"});
       },"image/jpeg",0.88);
@@ -1628,6 +1628,7 @@ function showScreen(id){
     if(id!=="ovChat")instantScrollTo(0);
   }
   if(id==="ovChat")stabilizeChatLayout();
+  setTimeout(updateHelpPill,0);
 }
 /* Chat khulte hi neeche wala hissa (tools + Type a message + gol menu)
    pehli dafa hi sahi jagah par ho, reload ka intezaar na ho. Sheet ki
@@ -1705,11 +1706,14 @@ function applyRouteInner(){
   if(r.name!=="chat"&&typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
   syncRouteChrome(r.name);
   if(r.name!=="admin")stopAdminListeners();
+  if(r.name!=="contact"&&r.name!=="support")stopSupportListener();
+  setTimeout(updateHelpPill,0);
   if(r.name==="home"){
     var wasScreen=document.body.classList.contains("screen-open")||!$("view-page").classList.contains("hidden");
     showScreen(null);$("view-page").classList.add("hidden");$("view-home").classList.remove("hidden");
     setActiveNav("home");return;
   }
+  if(r.name==="contact"||r.name==="support"){showContactScreen();return}
   if(PAGES[r.name]){showScreen(null);renderPage(r.name);setActiveNav("");return}
   if(r.name==="sell"){showSellScreen();return}
   if(r.name==="chats"){showChatsScreen();return}
@@ -1841,7 +1845,7 @@ function showAd(id,force){
    +'<div class="notice"><b>Stay safe:</b> inspect the item fully before paying, and never send advance payment. Trust Sell never takes or holds money.</div>'
    +'</div>'
    +'<aside class="seller-box"><div style="display:flex;gap:11px;align-items:center">'+avatarHTML(st.name,st.photoURL,"width:52px;height:52px;font-size:20px")
-   +'<span><b style="display:flex;gap:5px;align-items:center">'+esc(st.name)+' '+verifiedBadge(16)+'</b><small style="color:var(--muted)">'+"Verified account seller"+'</small></span></div>'
+   +'<span><b style="display:flex;gap:5px;align-items:center">'+esc(st.name)+' '+verifiedBadge(16)+'</b><small style="color:var(--muted)">'+"Seller account · Trust Score from buyer ratings"+'</small></span></div>'
    +(st.count>0
       ?'<div style="margin-top:15px;font-size:13px;font-weight:800">Trust Score · <span style="color:var(--good)">'+st.score+'/100</span></div>'
        +'<div class="meter"><i style="width:'+st.score+'%"></i></div>'
@@ -1872,6 +1876,7 @@ function showAd(id,force){
       +'</small>')
    +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="shareAd('+jsArg(ad.id)+')">Share this ad</button>'
    +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="showNumber(this,'+jsArg(ad.id)+')">Show phone number</button>'
+   +(ad.sellerMobile?'<small class="num-note">Number not verified yet — chat mein confirm karke hi deal karein, advance payment kabhi na bhejein.</small>':"")
    +(locIsApprox(ad)
      ?'<div class="notice" style="margin-top:9px">'+esc(approxAreaText(ad))+'. Ask the seller in chat to share their exact location.</div>'
       +'<button class="btn ghost-violet" style="width:100%;margin-top:9px" onclick="copyDeliveryText('+jsArg(approxAreaText(ad))+',\'Seller area copied \u2014 exact location is not pinned yet\')">Copy seller area</button>'
@@ -2133,8 +2138,8 @@ function showAdminScreen(){
   startAdminPanel();
 }
 var adminAdsCache=[];
-var adminData={users:[],chats:[],reports:[],counts:{users:null,ads:null,chats:null},
-  loaded:{ads:false,users:false,chats:false,reports:false},errors:{}};
+var adminData={users:[],chats:[],reports:[],support:[],counts:{users:null,ads:null,chats:null},
+  loaded:{ads:false,users:false,chats:false,reports:false,support:false},errors:{}};
 var adminOpenReportId=null;
 var adminUnsubs=[],adminSearchQ="",adminFilter="all",adminCountTimer=null;
 function stopAdminListeners(){
@@ -2144,8 +2149,8 @@ function stopAdminListeners(){
   /* Panel band / logout / doosra account: sab users/chats ki list
      memory mein bhi na rahe — sirf admin panel khulne par dobara aati hai. */
   adminAdsCache=[];adminOpenReportId=null;
-  adminData={users:[],chats:[],reports:[],counts:{users:null,ads:null,chats:null},
-    loaded:{ads:false,users:false,chats:false,reports:false},errors:{}};
+  adminData={users:[],chats:[],reports:[],support:[],counts:{users:null,ads:null,chats:null},
+    loaded:{ads:false,users:false,chats:false,reports:false,support:false},errors:{}};
 }
 function startAdminPanel(){
   /* Toolbar ek dafa banta hai — live updates sirf neeche wala hissa
@@ -2155,7 +2160,7 @@ function startAdminPanel(){
     +'<input class="admin-search" id="adminSearch" type="search" placeholder="Search ads, sellers, users, email, city…" '
     +'value="'+esc(adminSearchQ)+'" oninput="adminSearchQ=this.value;renderAdminContent()" aria-label="Admin search"></div>'
     +'<div class="admin-toolbar"><div class="admin-filters" id="adminFilters">'
-    +[["all","All"],["users","Users"],["ads","Ads"],["chats","Chats"],["reports","Reports"]].map(function(f){
+    +[["all","All"],["support","Support"],["users","Users"],["ads","Ads"],["chats","Chats"],["reports","Reports"]].map(function(f){
         return '<button class="'+(adminFilter===f[0]?"active":"")+'" onclick="setAdminFilter(\''+f[0]+'\')">'+f[1]+'</button>'}).join("")
     +'</div><button class="btn" style="margin-left:auto" onclick="logout()">Logout</button></div>'
     +'<div id="adminContent"><div class="empty"><b>Connecting live data…</b>New users, ads and chats appear here automatically, no refresh needed.</div></div>';
@@ -2164,7 +2169,7 @@ function startAdminPanel(){
 function setAdminFilter(f){
   adminFilter=f;
   var btns=$("adminFilters").querySelectorAll("button");
-  var keys=["all","users","ads","chats","reports"];
+  var keys=["all","support","users","ads","chats","reports"];
   for(var i=0;i<btns.length;i++)btns[i].classList.toggle("active",keys[i]===f);
   renderAdminContent();
 }
@@ -2236,6 +2241,12 @@ async function startAdminListeners(){
     adminData.loaded.reports=true;delete adminData.errors.reports;
     renderAdminContent();
   },onErr("reports")));
+  adminUnsubs.push(fbDb.collection("support").limit(100).onSnapshot(function(snap){
+    adminData.support=[];snap.forEach(function(d){var t=d.data()||{};t.id=d.id;adminData.support.push(t)});
+    adminData.support.sort(function(a,b){return tsMillis(b.updatedAt)-tsMillis(a.updatedAt)});
+    adminData.loaded.support=true;delete adminData.errors.support;
+    renderAdminContent();
+  },onErr("support")));
   refreshAdminCounts();
 }
 function adminMatch(text){
@@ -2602,6 +2613,9 @@ function renderAdminContent(){
       +" "+(r.reportedName||"")+" "+(r.sellerName||"")+" "+(r.reason||"")+" "+(r.status||""));
   });
   var openReports=adminData.reports.filter(function(r){return r.status!=="resolved"}).length;
+  var supportList=(adminData.support||[]).filter(function(t){
+    return adminMatch((t.name||"")+" "+(t.mobile||"")+" "+(t.topic||"")+" "+(t.lastMessage||""))});
+  var openSupport=(adminData.support||[]).filter(function(t){return t.unreadAdmin}).length;
   var show=function(k){return adminFilter==="all"||adminFilter===k};
   function errLine(key){
     return adminData.errors[key]?'<p style="color:#be123c;font-weight:700">'+esc(adminData.errors[key])+'</p>':"";
@@ -2615,8 +2629,10 @@ function renderAdminContent(){
     +' &nbsp;·&nbsp; <b>'+countText(counts.ads,adminAdsCache.length)+'</b> ads'
     +' &nbsp;·&nbsp; <b>'+countText(counts.chats,adminData.chats.length)+'</b> chats'
     +' &nbsp;·&nbsp; <b>'+openReports+'</b> open reports'
+    +' &nbsp;·&nbsp; <b>'+openSupport+'</b> new support messages'
     +' &nbsp;·&nbsp; Passwords are never shown here — they stay secure in Firebase, even the admin cannot see them.</p>';
 
+  if(show("support"))html+=adminSupportHTML(supportList,adminData.errors.support,adminData.loaded.support);
   if(show("users")){
     html+='<div class="admin-sec"><h3>Login IDs / Accounts ('+users.length+')</h3>'
       +'<p class="admin-sub">Har account ka naam, email, city aur type. Galat banda ho to yahin se <b>Suspend</b> (ad/chat band), <b>Lock</b> (sab band) ya <b>Delete</b> (ads/shop khatam, login band) karein — wajah user ko dikhegi.</p>'
@@ -2785,6 +2801,264 @@ function renderAdminContent(){
     html+='</div>';
   }
   box.innerHTML=html;
+}
+
+/* ================= Contact / Support chat =================
+   Chhota, saaf support: Profile menu + footer + chhoti Help pill.
+   Message Firestore "support" collection mein thread ki surat jata hai;
+   admin panel se jawab aata hai aur wahi thread mein dikhta hai.
+   Privacy: thread sirf bhejne wale aur admin ke liye hai.
+   NOTE: nayi collection hai — Firestore Rules mein support ka rule
+   Ahmed ki ijazat se lagna baqi hai; tab tak write permission-denied
+   par saaf error + message copy karne ka option milta hai, jhooti
+   "sent" wali baat kabhi nahi hoti. */
+var supportUnsub=null,supportThread=null,supportBusy=false;
+function supportLocal(){
+  try{return JSON.parse(localStorage.getItem("ts-support-v1")||"null")}catch(e){return null}
+}
+function saveSupportLocal(v){
+  try{if(v)localStorage.setItem("ts-support-v1",JSON.stringify(v));
+      else localStorage.removeItem("ts-support-v1")}catch(e){}
+}
+function supportGuestKey(){
+  var s=supportLocal();
+  if(s&&s.guestKey)return s.guestKey;
+  return "g"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+}
+function openSupport(){navigate("#/contact")}
+function dismissHelpPill(){
+  try{localStorage.setItem("ts-help-pill-hide",String(Date.now()+7*24*3600*1000))}catch(e){}
+  updateHelpPill();
+}
+function updateHelpPill(){
+  var el=$("helpPill");if(!el)return;
+  var hideUntil=0;
+  try{hideUntil=Number(localStorage.getItem("ts-help-pill-hide")||0)}catch(e){}
+  var r=currentRoute().name;
+  var show=Date.now()>hideUntil&&["home","terms","privacy","safety","delivery","trustscore","founder","about"].indexOf(r)>=0
+    &&!document.body.classList.contains("screen-open");
+  el.hidden=!show;
+}
+function stopSupportListener(){
+  if(supportUnsub){try{supportUnsub()}catch(e){}supportUnsub=null}
+}
+function supportWhen(ms){
+  if(!ms)return "";
+  return new Date(ms).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+}
+function supportThreadHTML(t){
+  if(!t)return "";
+  var msgs=(t.messages||[]).map(function(m){
+    var mine=m.from!=="admin";
+    return '<div class="sup-msg'+(mine?" me":"")+'"><b>'+esc(mine?(m.name||"You"):"Trust Sell Support")+'</b>'
+      +'<p>'+esc(m.text)+'</p><small>'+esc(supportWhen(m.createdMs))+'</small></div>';
+  }).join("");
+  return '<div class="sup-thread"><div class="sup-thread-head"><b>Your support chat</b>'
+    +'<span class="sup-status">'+(t.status==="resolved"?"Resolved":t.status==="replied"?"Replied":"Waiting for reply")+'</span></div>'
+    +(msgs||'<p class="sup-empty">No messages yet.</p>')
+    +'<form class="sup-reply" onsubmit="return sendSupportFollowup(event)">'
+    +'<input class="inp" id="supFollowText" maxlength="1000" placeholder="Write another message…" autocomplete="off">'
+    +'<button class="btn primary" type="submit">Send</button></form></div>';
+}
+function showContactScreen(){
+  showScreen(null);setActiveNav("");
+  $("view-home").classList.add("hidden");$("view-page").classList.remove("hidden");
+  var u=state.user,local=supportLocal()||{};
+  var name=(u&&u.name)||local.name||"",mobile=(u&&u.mobile)||local.mobile||"";
+  $("pageBody").innerHTML='<h1>Contact / Support</h1>'
+    +'<p class="sub">Koi masla, sawal ya mashwara ho to yahan likh dein. Message seedha Trust Sell team ko jayega aur jawab isi page par aayega.</p>'
+    +'<form class="sup-form" onsubmit="return sendSupportMessage(event)">'
+    +'<div class="frow"><div><label class="f" for="supName">Your name</label>'
+    +'<input class="inp" id="supName" maxlength="60" autocomplete="name" placeholder="e.g. Ahmed Raza" value="'+esc(name)+'"></div>'
+    +'<div><label class="f" for="supMobile">Mobile number <span class="sup-opt">(optional)</span></label>'
+    +'<input class="inp" id="supMobile" inputmode="tel" maxlength="15" autocomplete="tel" placeholder="03XX-XXXXXXX" value="'+esc(mobile)+'"></div></div>'
+    +'<label class="f" for="supTopic">Topic</label>'
+    +'<select class="inp" id="supTopic"><option>General question</option><option>Problem with an ad</option>'
+    +'<option>Account / login problem</option><option>Report fraud or fake ad</option>'
+    +'<option>Shop account</option><option>Delivery question</option><option>Suggestion</option></select>'
+    +'<label class="f" for="supText">Your message</label>'
+    +'<textarea class="inp sup-text" id="supText" maxlength="1000" rows="4" placeholder="Apna masla saaf likhein…"></textarea>'
+    +'<div class="form-error" id="supError" role="alert"></div>'
+    +'<button class="btn primary sup-send" id="supSendBtn" type="submit">Send message</button>'
+    +'<small class="sup-note">'
+    +(u?"You are logged in, so the reply will stay saved with your account."
+       :"Guest message: reply isi mobile/browser par isi page mein dikhega. Login karne se reply account ke saath mehfooz rehta hai.")
+    +'</small></form>'
+    +'<div id="supThreadBox">'+supportThreadHTML(supportThread)+'</div>';
+  updateHelpPill();
+  listenSupportThread();
+}
+function supportError(msg,copyText){
+  var box=$("supError");if(!box){toast(msg);return}
+  box.innerHTML=esc(msg)+(copyText
+    ?' <button type="button" class="sup-copy" onclick="copyDeliveryText('+jsArg(copyText)+',\'Message copied\')">Copy my message</button>'
+    :"");
+  box.classList.add("on");
+}
+async function listenSupportThread(){
+  stopSupportListener();
+  var local=supportLocal();
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    if(currentRoute().name!=="contact"&&currentRoute().name!=="support")return;
+    var ref=null;
+    if(local&&local.id)ref=fbDb.collection("support").doc(local.id);
+    else if(state.user){
+      var snap=await withTimeout(fbDb.collection("support")
+        .where("uid","==",state.user.uid).limit(1).get(),"firestore");
+      if(!snap.empty)ref=snap.docs[0].ref;
+    }
+    if(!ref)return;
+    supportUnsub=ref.onSnapshot(function(doc){
+      if(!doc.exists)return;
+      var d=doc.data()||{};d.id=doc.id;supportThread=d;
+      var box=$("supThreadBox");
+      if(box&&(currentRoute().name==="contact"||currentRoute().name==="support"))
+        box.innerHTML=supportThreadHTML(d);
+    },function(){/* Rules abhi na hon to form phir bhi saaf rahe */});
+  }catch(e){/* form phir bhi dikhta rahe, error bhejne par saaf aayega */}
+}
+async function sendSupportMessage(e){
+  e.preventDefault();
+  if(supportBusy)return false;
+  var name=$("supName").value.trim(),mobile=$("supMobile").value.trim(),
+      topic=$("supTopic").value,text=$("supText").value.trim();
+  if(name.length<2){supportError("Please write your name.");$("supName").focus();return false}
+  if(text.length<5){supportError("Please write your message in a few words.");$("supText").focus();return false}
+  if(mobile&&!/^[0-9+\- ]{10,15}$/.test(mobile)){
+    supportError("Mobile number theek likhein, ya khaali chhor dein.");$("supMobile").focus();return false}
+  supportBusy=true;
+  var btn=$("supSendBtn");btn.disabled=true;btn.textContent="Sending…";
+  showFormError("supError","");
+  var local=supportLocal()||{},guestKey=local.guestKey||supportGuestKey();
+  var msg={from:"user",name:name,text:text,createdMs:Date.now()};
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    if(local.id&&supportThread){
+      var msgs=(supportThread.messages||[]).concat([msg]).slice(-60);
+      await withTimeout(fbDb.collection("support").doc(local.id).update({
+        messages:msgs,topic:topic,name:name,mobile:mobile,status:"open",
+        lastMessage:text,unreadAdmin:true,unreadUser:false,
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()}),"firestore");
+      supportThread.messages=msgs;supportThread.status="open";
+    }else{
+      var data={uid:state.user?state.user.uid:"",guestKey:guestKey,
+        name:name,mobile:mobile,topic:topic,status:"open",messages:[msg],
+        lastMessage:text,unreadAdmin:true,unreadUser:false,
+        createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+      var ref=await withTimeout(fbDb.collection("support").add(data),"firestore");
+      local={id:ref.id,guestKey:guestKey,name:name,mobile:mobile};
+      saveSupportLocal(local);
+      supportThread=data;supportThread.id=ref.id;
+    }
+    saveSupportLocal({id:local.id,guestKey:guestKey,name:name,mobile:mobile});
+    $("supText").value="";
+    var box=$("supThreadBox");if(box)box.innerHTML=supportThreadHTML(supportThread);
+    toast("Message sent ✓ Jawab isi page par aayega");
+    listenSupportThread();
+  }catch(err){
+    var denied=err&&(err.code==="permission-denied"||err.code==="firestore/permission-denied");
+    supportError(denied
+      ?"Support inbox abhi switch on nahi hua, is liye message save nahi hua. Apna message copy kar lein — jald hi ye on ho jayega."
+      :"Message was not sent: "+fbErrorMessage(err,(err&&err.step)||"firestore"),
+      topic+": "+text+" ("+name+(mobile?", "+mobile:"")+")");
+  }finally{
+    supportBusy=false;btn.disabled=false;btn.textContent="Send message";
+  }
+  return false;
+}
+async function sendSupportFollowup(e){
+  e.preventDefault();
+  var input=$("supFollowText"),text=input?input.value.trim():"";
+  if(!text||supportBusy)return false;
+  var local=supportLocal();
+  if(!local||!local.id||!supportThread)return false;
+  supportBusy=true;
+  var msg={from:"user",name:(state.user&&state.user.name)||supportThread.name||"You",
+    text:text,createdMs:Date.now()};
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    var msgs=(supportThread.messages||[]).concat([msg]).slice(-60);
+    await withTimeout(fbDb.collection("support").doc(local.id).update({
+      messages:msgs,status:"open",lastMessage:text,unreadAdmin:true,unreadUser:false,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()}),"firestore");
+    supportThread.messages=msgs;supportThread.status="open";
+    var box=$("supThreadBox");if(box)box.innerHTML=supportThreadHTML(supportThread);
+  }catch(err){
+    toast("Message was not sent: "+fbErrorMessage(err,(err&&err.step)||"firestore"));
+  }finally{supportBusy=false}
+  return false;
+}
+
+/* ---- admin: support inbox ---- */
+var adminSupportDrafts={};
+function adminSupportHTML(list,err,loaded){
+  var html='<div class="admin-sec"><h3>Support messages ('+list.length+')</h3>'
+    +'<p class="admin-sub">Contact / Support chat se aaye hue messages. Yahan jawab dein, jawab user ko usi support page par dikhega.</p>';
+  if(err)html+='<p style="color:#be123c;font-weight:700">'+esc(err)
+    +' — Support collection ka Firestore Rule lagna baqi hai.</p>';
+  if(!list.length&&!err)
+    html+='<p style="color:var(--muted);margin:0">'+(loaded?"No support messages yet.":"Loading…")+'</p>';
+  html+=list.map(function(t){
+    var when=t.updatedAt?new Date(tsMillis(t.updatedAt)).toLocaleString("en-GB",
+      {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+    var msgs=(t.messages||[]).map(function(m){
+      return '<div class="sup-msg'+(m.from!=="admin"?" me":"")+'"><b>'
+        +esc(m.from==="admin"?"Trust Sell Support":(m.name||t.name||"User"))+'</b>'
+        +'<p>'+esc(m.text)+'</p><small>'+esc(supportWhen(m.createdMs))+'</small></div>';
+    }).join("");
+    return '<div class="admin-card sup-admin-card"><div class="c-main">'+esc(t.name||"User")
+      +(t.unreadAdmin?' <span class="reported-tag">NEW</span>':"")
+      +(t.status==="resolved"?' <span class="admin-status">Resolved</span>':"")+'</div>'
+      +'<div class="c-email">'+esc(t.topic||"General question")
+      +(t.mobile?' · '+esc(t.mobile):"")+(t.uid?" · Logged-in user":" · Guest")
+      +(when?'<br>'+esc(when):"")+'</div>'
+      +'<div class="sup-thread sup-admin-thread">'+msgs+'</div>'
+      +'<textarea class="inp sup-admin-reply" id="supReply-'+esc(t.id)+'" rows="2" maxlength="1000" '
+      +'placeholder="Jawab likhein…" oninput="adminSupportDrafts['+jsArg(t.id)+']=this.value">'
+      +esc(adminSupportDrafts[t.id]||"")+'</textarea>'
+      +'<div class="c-acts"><button class="btn primary" onclick="adminReplySupport('+jsArg(t.id)+',this)">Send reply</button>'
+      +(t.status==="resolved"
+        ?'<button class="btn" onclick="adminResolveSupport('+jsArg(t.id)+',false,this)">Reopen</button>'
+        :'<button class="btn" onclick="adminResolveSupport('+jsArg(t.id)+',true,this)">Mark resolved</button>')
+      +'</div></div>';
+  }).join("");
+  return html+'</div>';
+}
+async function adminReplySupport(id,btn){
+  var box=$("supReply-"+id),text=box?box.value.trim():"";
+  if(!text){toast("Pehle jawab likhein");if(box)box.focus();return}
+  var t=adminData.support.filter(function(x){return x.id===id})[0];
+  if(!t)return;
+  btn.disabled=true;btn.textContent="Sending…";
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    var msgs=(t.messages||[]).concat([{from:"admin",name:"Trust Sell Support",
+      text:text,createdMs:Date.now()}]).slice(-60);
+    await withTimeout(fbDb.collection("support").doc(id).update({
+      messages:msgs,status:"replied",lastMessage:text,
+      unreadAdmin:false,unreadUser:true,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()}),"firestore");
+    delete adminSupportDrafts[id];
+    toast("Reply sent ✓");
+  }catch(err){
+    toast("Reply was not sent: "+fbErrorMessage(err,(err&&err.step)||"firestore"));
+    btn.disabled=false;btn.textContent="Send reply";
+  }
+}
+async function adminResolveSupport(id,resolved,btn){
+  btn.disabled=true;
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    await withTimeout(fbDb.collection("support").doc(id).update({
+      status:resolved?"resolved":"open",unreadAdmin:false,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()}),"firestore");
+    toast(resolved?"Support chat resolved ✓":"Support chat reopened");
+  }catch(err){
+    toast("Could not update: "+fbErrorMessage(err,(err&&err.step)||"firestore"));
+    btn.disabled=false;
+  }
 }
 
 /* ================= ad report (buyer ki taraf se) ================= */
@@ -2972,7 +3246,7 @@ async function confirmDeleteAd(){
   }
 }
 function showNumber(btn,id){var ad=ADS.filter(function(a){return String(a.id)===String(id)})[0];
-  if(ad&&ad.sellerMobile){btn.textContent=ad.sellerMobile;return}
+  if(ad&&ad.sellerMobile){btn.textContent=ad.sellerMobile+" · not verified yet";return}
   btn.textContent="Ask for number in chat";
   toast("The seller has not made the number public — ask in chat")}
 
@@ -4004,15 +4278,16 @@ function renderProfile(){
    +'<button type="button" class="pf-avatar-btn" aria-label="Change '+(shop?"shop picture":"profile picture")+'" '
    +((state.photoBusy||(block&&block.status!=="suspended"))?"disabled ":"")
    +'onclick="captureProfileDraft();document.getElementById(\'profilePhotoInput\').click()">'
-   +avatarHTML(u.name,u.photoURL,"width:84px;height:84px;font-size:32px")
+   +avatarHTML(u.name,u.photoURL,"width:62px;height:62px;font-size:24px")
    +'<span class="pf-cam">'+pfIcon("camera")+'</span></button>'
    +'<input type="file" id="profilePhotoInput" accept="image/*" hidden onchange="changeProfilePhoto(this)">'
    +'<div class="pf-hero-main"><h3>'+esc(u.name)+' '+verifiedBadge(19)+'</h3>'
-   +'<div class="pf-pills"><span class="pf-pill">'+(shop?"Shop account · FREE":"Personal account")+'</span>'
-   +'<span class="pf-pill ghost">'+pfIcon("pin")+esc(u.city)+'</span>'
-   +(memberSince?'<span class="pf-pill ghost">Member since '+esc(memberSince)+'</span>':"")
+   +'<div class="pf-subline">'+(shop?"Shop account · FREE":"Personal account")+' · '+esc(u.city)
+   +(memberSince?' · Member since '+esc(memberSince):"")+'</div>'
+   +'<div class="pf-pills">'
    +(block?'<span class="pf-pill warn">Account '+esc(statusLabel(block.status))+'</span>'
-          :'<span class="pf-pill ok">✓ Verified member</span>')
+          :(u.mobile?'<span class="pf-pill warn">Number not verified yet</span>'
+                    :'<span class="pf-pill ghost">Add mobile in Edit Profile</span>'))
    +'</div>'
    +'<div class="pf-trust">'+pfStars(u)+'</div>'
    +(shop&&u.addr?'<div class="pf-shop-line">'+esc(u.addr)+(u.timing?' · '+esc(u.timing):"")+'</div>':"")
@@ -4036,7 +4311,7 @@ function renderProfile(){
    +'<h3>Edit Profile</h3>'
    +'<label class="f" for="pfName">'+(shop?"Shop name":"Your name")+'</label>'
    +'<input class="inp" id="pfName" maxlength="60" autocomplete="name" value="'+esc(dv("name",u.name))+'">'
-   +'<label class="f" for="pfMobile">Mobile number <span style="color:var(--muted);font-weight:600">(optional — shown on your ad)</span></label>'
+   +'<label class="f" for="pfMobile">Mobile number <span style="color:var(--muted);font-weight:600">(optional — shown on your ad; number not verified yet, OTP verification at launch)</span></label>'
    +'<input class="inp" id="pfMobile" inputmode="tel" placeholder="03XX-XXXXXXX" autocomplete="off" value="'+esc(dv("mobile",u.mobile))+'">'
    +'<label class="f" for="pfCity">City</label>'
    +'<select class="inp" id="pfCity">'+cityOptions(dv("city",u.city))+'</select>'
@@ -4078,6 +4353,7 @@ function renderProfile(){
    +'<small class="pf-note pf-notif-note">'+esc(notifStatusText())+'</small>'
    /* ---- menu: help ---- */
    +'<h3 class="pf-group-title">Help &amp; Trust Sell</h3><div class="pf-menu">'
+   +pfRow("chat","Contact / Support chat","Message Trust Sell — reply yahin milega","openSupport()","")
    +pfRow("shield","Safety Tips","Avoid advance-payment scams","showPage('safety')","")
    +pfRow("truck","Delivery & Payment","Bykea rider and TCS / Leopards courier","showPage('delivery')","")
    +pfRow("doc","Terms of Use","","showPage('terms')","")
@@ -6215,7 +6491,19 @@ if(cachedUser){state.user=cachedUser;state.loginType=cachedUser.type||"personal"
   state.shopPin=cachedUser.pin||null;
   if(cachedUser.city&&CITIES[cachedUser.city])state.city=cachedUser.city;
   $("sellerBtn").textContent=((cachedUser.name||"Account").split(" ")[0]+" \u2713");}
-renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();applyRoute();initServiceWorker();initInstallApp();
+renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();applyRoute();initServiceWorker();initInstallApp();updateHelpPill();
+/* SEO SearchAction / shared search link: #/?q=mobile ya ?q=mobile */
+(function(){
+  var q="";
+  try{
+    q=new URLSearchParams(location.search).get("q")||"";
+    if(!q){var m=String(location.hash||"").match(/[?&]q=([^&]+)/);if(m)q=decodeURIComponent(m[1].replace(/\+/g," "))}
+  }catch(e){}
+  if(q&&currentRoute().name==="home"){
+    state.q=q.trim();state.cat="all";
+    $("heroSearch").value=state.q;$("hSearch").value=state.q;renderAds();
+  }
+})();
 /* Home pehle render ho chuka hai; Firebase foran background mein load hota
    hai (scripts head se preload bhi hote hain) taake yaad rakha hua login,
    profile aur ads bina intezar ke aa jayen. */

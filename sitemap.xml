@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- GitHub Pages par site ek hi page hai (hash routes). Search engines
+     hash wale alag pages index nahi karte, is liye sitemap mein sirf
+     asal home URL hai. trustsell.pk + server aane par har ad ka alag
+     URL aur sitemap banega. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://tameerkhi-help.github.io/TrustSell/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
