@@ -420,7 +420,9 @@ function startFbListeners(){
     if($("authError"))showFormError("authError",msg);
     if($("adminAuthError"))showFormError("adminAuthError",msg);
   });
-  listenRealAds();listenFeaturedAds();listenRealShops();
+  listenRealAds();
+  /* Chat ko pehle raasta mile: shops/featured thodi dair baad, home ads foran */
+  setTimeout(function(){listenRealShops();listenFeaturedAds()},1200);
 }
 function initFirebase(){
   if(state.fbReady)return true;
@@ -447,7 +449,7 @@ function initFirebase(){
     var started=false;
     var startOnce=function(){if(started)return;started=true;startFbListeners()};
     Promise.resolve(cacheReady).then(startOnce);
-    setTimeout(startOnce,700);
+    setTimeout(startOnce,150);
     return true;
   }catch(err){state.fbReady=false;state.authResolved=true;setFbStatus(fbErrorMessage(err,"firebase"),"err");return false}
 }
@@ -3395,9 +3397,10 @@ function applyUser(profile){
   state.shopPin=profile?profile.pin:null;
   if(profile&&profile.uid)cacheUserProfile(profile);else clearCachedUser();
   $("sellerBtn").textContent=profile?((profile.name||"Account").split(" ")[0]+" ✓"):"Seller Login";
-  renderHeaderAvatar();
+  renderHeaderAvatar();renderNotifPrompt();
+  if(profile)listenChats(); /* chat pehle, ads render baad mein */
   renderAds();
-  if(profile){listenChats();syncMyPhotoToAds();listenPriceAlerts()}
+  if(profile){syncMyPhotoToAds();listenPriceAlerts()}
   else{if(state.unsubPriceAlerts){state.unsubPriceAlerts();state.unsubPriceAlerts=null}state.priceAlerts={}}
   if(profile&&myAccountBlock()&&accountStatusOf(profile)!==prevStatus)
     setTimeout(function(){if(myAccountBlock())toast(accountBlockText(myAccountBlock()))},350);
@@ -3414,6 +3417,12 @@ async function handleAuthState(fbUser){
   state.authResolved=true;
   if(state.authBusy)return;
   if(!fbUser){clearMyChats();applyUser(null);return}
+  /* Chat listener profile fetch se PEHLE: uid milte hi chats live.
+     Cached profile ho to wahi rehta hai, warna provisional uid wala. */
+  if(!state.user||state.user.uid!==fbUser.uid)
+    state.user={uid:fbUser.uid,email:fbUser.email||"",
+      name:fbUser.displayName||"",type:"personal",city:state.city,pin:null,photoURL:fbUser.photoURL||""};
+  listenChats();
   if(state.user&&state.user.uid===fbUser.uid&&!state.user.profileMissing){
     /* Cache se instant dikhaya tha; auth confirm hote hi asal listeners
        shuru karo (profile taza, chats, price alerts). */
@@ -4427,6 +4436,45 @@ function notifStatusText(){
   }
   return "You will get a browser notification for new messages, including which ad they are about. The website must be open or in a background tab; a fully closed website cannot receive notifications.";
 }
+var NOTIF_DISMISS_KEY="ts-notif-dismissed-v1";
+function notifDismissedRecently(){
+  try{var t=Number(localStorage.getItem(NOTIF_DISMISS_KEY))||0;
+    return t&&Date.now()-t<7*24*3600*1000}catch(e){return false}
+}
+function dismissNotifPrompt(){
+  try{localStorage.setItem(NOTIF_DISMISS_KEY,String(Date.now()))}catch(e){}
+  renderNotifPrompt();
+}
+function notifUnblockStepsHTML(){
+  return '<small style="display:block;margin-top:6px;line-height:1.55">'
+   +'A website cannot open Chrome settings for you — please do this once: '
+   +'<b>1)</b> Tap the lock / tune icon left of the address bar (or Chrome \u22ee menu) '
+   +'<b>2)</b> Permissions / Site settings <b>3)</b> Notifications <b>4)</b> Allow. '
+   +'Then come back here and tap Turn on notifications. '
+   +'Note: alerts arrive while Trust Sell is open or in a background tab; '
+   +'fully-closed app push (like OLX) needs a push server setup that comes later.</small>';
+}
+function renderNotifPrompt(){
+  var box=document.getElementById("notifPrompt");if(!box)return;
+  var show=!!state.user&&notifSupported()
+    &&Notification.permission!=="granted"&&!notifDismissedRecently();
+  if(!show){box.className="hidden";box.innerHTML="";return}
+  box.className="";
+  if(Notification.permission==="denied"){
+    box.innerHTML='<div class="vcall-incoming" style="background:var(--warn-bg);border-color:#f2d492;margin:0">'
+     +'<span><b>🔔 Notifications are blocked</b>'
+     +'<small>Turn them on so you never miss a buyer or seller message.</small>'
+     +notifUnblockStepsHTML()+'</span>'
+     +'<span class="acts"><button class="btn ghost-violet" style="min-height:42px" onclick="dismissNotifPrompt()">Later</button></span></div>';
+  }else{
+    box.innerHTML='<div class="vcall-incoming" style="background:var(--soft);border-color:var(--line);margin:0">'
+     +'<span><b>🔔 Turn on notifications</b>'
+     +'<small>Get an alert the moment a buyer or seller messages you — with their name and the ad. '
+     +'Works while Trust Sell is open or in a background tab; fully-closed push comes later.</small></span>'
+     +'<span class="acts"><button class="btn primary" style="min-height:42px" onclick="enableNotifications(this)">Turn on notifications</button>'
+     +'<button class="btn ghost-violet" style="min-height:42px" onclick="dismissNotifPrompt()">Later</button></span></div>';
+  }
+}
 function notifButtonHTML(){
   if(notifSupported()&&Notification.permission==="granted")
     return '<button class="btn ghost-violet" style="width:100%;padding:13px;margin-top:10px" onclick="testNotification()">Notifications on ✓ — send a test notification</button>';
@@ -4434,11 +4482,17 @@ function notifButtonHTML(){
 }
 async function enableNotifications(btn){
   if(!notifSupported()){toast(notifStatusText());return}
-  if(Notification.permission==="denied"){toast(notifStatusText());return}
+  if(Notification.permission==="denied"){
+    try{localStorage.removeItem(NOTIF_DISMISS_KEY)}catch(e){}
+    renderNotifPrompt();
+    toast("Notifications are blocked — follow the steps shown at the top of the home page");
+    if(currentRoute().name!=="home")navigate("#/");
+    return}
   if(btn)btn.disabled=true;
   try{
     var perm=await Notification.requestPermission();
     if(perm==="granted"){
+      try{localStorage.removeItem(NOTIF_DISMISS_KEY)}catch(e){}
       toast("Notifications turned on — you will be alerted about new messages");
       testNotification();
     }else{
@@ -4449,7 +4503,7 @@ async function enableNotifications(btn){
     if(btn)btn.disabled=false;
     if(currentRoute().name==="profile")renderProfile();
     if(currentRoute().name==="chats")renderChatList();
-    updateInstallUI();
+    renderNotifPrompt();updateInstallUI();
   }
 }
 function testNotification(){
@@ -4461,7 +4515,7 @@ function testNotification(){
 function notifyNewMessages(){
   var first=state.chatsFirstLoad;
   myChats().forEach(function(chat){
-    var key=chat.id,stamp=tsMillis(chat.updatedAt)+"|"+(chat.lastMessage||"");
+    var key=chat.id,stamp=chatStampMs(chat)+"|"+(chat.lastSenderUid||"")+"|"+(chat.lastMessage||"")+"|"+chatUnread(chat);
     var changed=state.chatSeen[key]!==undefined&&state.chatSeen[key]!==stamp;
     state.chatSeen[key]=stamp;
     if(first||!changed)return;
@@ -4919,9 +4973,16 @@ function scamWarning(text){
   }
   return "";
 }
+function chatStampMs(chat){
+  if(!chat)return 0;
+  var c=Number(chat.updatedClientAt)||0;
+  var t=chat.updatedAt?tsMillis(chat.updatedAt):0;
+  return Math.max(c,t);
+}
 function listenChats(){
   if(!state.user||!fbDb)return;
   var uid=state.user.uid;
+  if(state.unsubChats&&state.chatsOwnerUid===uid)return; /* pehle se live hai, mat todo */
   if(state.unsubChats)state.unsubChats();
   if(state.chatsOwnerUid!==uid){state.chats=[];state.currentChat=null;state.chatId=null}
   state.chatsOwnerUid=uid;state.chatsLoaded=false;
@@ -4929,14 +4990,17 @@ function listenChats(){
   /* Query hi sirf woh chats lati hai jin mein main participant hoon —
      sab ki chats kabhi download hi nahi hotin. */
   state.unsubChats=fbDb.collection("chats").where("participants","array-contains",uid)
-   .onSnapshot(function(snap){
+   .onSnapshot({includeMetadataChanges:true},function(snap){
      if(!state.user||state.user.uid!==uid)return; /* purana account, ignore */
-     state.chats=[];snap.forEach(function(doc){var d=doc.data()||{};d.id=doc.id;
+     state.chats=[];snap.forEach(function(doc){
+       var d=doc.data({serverTimestamps:"estimate"})||{};d.id=doc.id;
        if(isMyChat(d))state.chats.push(d)});
-     state.chats.sort(function(a,b){return tsMillis(b.updatedAt)-tsMillis(a.updatedAt)});
+     state.chats.sort(function(a,b){return chatStampMs(b)-chatStampMs(a)});
      state.chatsLoaded=true;
      notifyNewMessages();renderUnreadBadges();
-     if(!$("chatList").classList.contains("hidden"))renderChatList();
+     renderChatList(); /* har snapshot par list taaza, screen jo bhi ho */
+     if(state.chatId){var live=myChats().filter(function(c){return c.id===state.chatId})[0];
+       if(live){state.currentChat=live;markChatRead(live)}}
      var r=currentRoute();
      if(r.name==="chat"&&state.chatId!==r.param){
        var routed=myChats().filter(function(c){return c.id===r.param})[0];
@@ -4946,7 +5010,7 @@ function listenChats(){
    },function(err){
      if(!state.user||state.user.uid!==uid)return;
      state.chats=[];state.chatsLoaded=true;
-     if(!$("chatList").classList.contains("hidden"))renderChatList();
+     renderChatList();
      setFbStatus(fbErrorMessage(err,"firestore"),"err")});
 }
 function setChatMode(listMode){
@@ -5013,7 +5077,7 @@ function renderChatList(){
   if(notifSupported()&&Notification.permission==="default")
     notifBanner+='<div class="vcall-incoming" style="background:var(--soft);border-color:var(--line)"><span><b>Want new message alerts?</b><small>Turn on notifications — alerts arrive even when the website is in a background tab. Not when it is fully closed.</small></span><span class="acts"><button class="btn primary" style="min-height:42px" onclick="enableNotifications(this)">Turn on notifications</button></span></div>';
   else if(notifSupported()&&Notification.permission==="denied")
-    notifBanner+='<div class="vcall-incoming" style="background:var(--warn-bg);border-color:#f2d492"><span><b>Notifications are blocked</b><small>Allow Notifications for this website in your browser settings, otherwise you will miss new message alerts.</small></span></div>';
+    notifBanner+='<div class="vcall-incoming" style="background:var(--warn-bg);border-color:#f2d492"><span><b>Notifications are blocked</b><small>Allow Notifications for this website, otherwise you will miss new message alerts.</small>'+notifUnblockStepsHTML()+'</span></div>';
   if(!mine.length){
     $("chatList").innerHTML=notifBanner+(state.chatsLoaded
       ?'<div class="empty"><b>No chats yet</b>Tap \u201cChat with seller\u201d on any ad \u2014 your message goes straight to that seller.<br><br><button class="btn primary" onclick="goHome();setTimeout(function(){document.getElementById(\'adsSection\').scrollIntoView({behavior:\'smooth\'})},80)">Browse ads</button></div>'
@@ -5031,7 +5095,7 @@ function renderChatList(){
     return '<button class="chat-item'+(unread?' has-unread':'')+'" onclick="openChatById('+jsArg(chat.id)+')">'
      +avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:52px;height:52px;font-size:19px")
      +'<span class="ci-main"><span class="ci-top"><b>'+esc(other.name)+'</b>'
-     +'<span class="ci-time">'+esc(fmtChatListTime(chat.updatedAt))+'</span></span>'
+     +'<span class="ci-time">'+esc(fmtChatListTime(chatStampMs(chat)||chat.updatedAt))+'</span></span>'
      +'<small class="ci-ad">'+esc(chat.adTitle||"Trust Sell ad")+(chat.adPrice?' · '+rs(chat.adPrice):'')+'</small>'
      +'<small class="ci-last">'+esc(chat.lastMessage||"Start chatting")+'</small></span>'
      +(adThumb?'<img class="ci-thumb" src="'+esc(adThumb)+'" alt="" onerror="this.style.display=\'none\'">':"")
@@ -5091,14 +5155,14 @@ function renderChatRating(chat){
 }
 function fmtChatTime(v){
   if(!v)return "";
-  var d=new Date(tsMillis(v));
+  var d=new Date(typeof v==="number"?v:tsMillis(v));
   var h=d.getHours(),m=d.getMinutes(),ap=h>=12?"PM":"AM";
   h=h%12;if(!h)h=12;
   return h+":"+(m<10?"0":"")+m+" "+ap;
 }
 function fmtChatDay(v){
   if(!v)return "";
-  var d=new Date(tsMillis(v)),now=new Date();
+  var d=new Date(typeof v==="number"?v:tsMillis(v)),now=new Date();
   var day=function(x){return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime()};
   var diff=Math.round((day(now)-day(d))/86400000);
   if(diff===0)return "Today";
@@ -5151,6 +5215,58 @@ function renderChatHead(chat,ad,other){
       +'<button type="button" class="safety-x" onclick="dismissChatSafety()" aria-label="Hide safety message">✕</button></div>');
   }
 }
+function chatMsgHTML(m,chat){
+  var out="";
+    var mine=m.senderUid===state.user.uid;
+    if(m.type==="proof-request"){
+      out+='<div class="msg'+(mine?' me':'')+'"><b>Video Proof Request</b><br>'
+        +esc(m.text||"Please send a live video proof of this item (recorded live, up to 12 seconds).")
+        +(!mine&&chatRole(chat)==="seller"?'<br><small>Tap “Send Live Video Proof” below to record it live.</small>':"")
+        +msgTimeHTML(m)+'</div>';
+    }else if(m.type==="proof-video"&&/^data:video\//.test(m.videoURL||"")){
+      out+='<div class="msg proof'+(mine?' me':'')+'"><span class="proof-tag">● LIVE VIDEO PROOF</span>'
+        +(m.duration?' <small>'+esc(m.duration)+' sec</small>':"")
+        +(mediaPlayable(m.videoURL)
+          ?'<video src="'+esc(m.videoURL)+'" controls playsinline preload="metadata" onerror="mediaPlayError(this)"></video>'
+          :mediaFallbackHTML("video"))
+        +msgTimeHTML(m)+'</div>';
+    }else if(m.type==="voice"&&/^data:audio\//.test(m.voiceURL||"")){
+      out+='<div class="msg voice'+(mine?' me':'')+'"><div class="voice-msg">'
+        +'<button type="button" class="voice-play" aria-label="Play voice message" data-duration="'+esc(m.duration||0)+'" data-audio="'+esc(m.voiceURL)+'" onclick="playVoiceMessage(this)">▶</button>'
+        +'<span class="voice-bars" aria-hidden="true">'+voiceBarsHTML(m.id)+'</span>'
+        +'<span class="voice-dur">'+fmtVoiceDur(m.duration)+'</span></div>'
+        +(mediaPlayable(m.voiceURL)?"":mediaFallbackHTML("voice"))
+        +'<small style="display:block;margin-top:5px;opacity:.75;font-weight:700">Voice message</small>'
+        +msgTimeHTML(m)+'</div>';
+    }else if(m.type==="videocall"){
+      out+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m)+'</div>';
+    }else if(m.type==="location"){
+      var locLabelTxt=m.label||"Shared location";
+      var locCoords=(isFinite(Number(m.lat))&&isFinite(Number(m.lng)))
+        ?Number(m.lat).toFixed(5)+", "+Number(m.lng).toFixed(5):"";
+      var chatDealAd=state.chatAd||ADS.filter(function(x){return String(x.id)===String(chat.adId)})[0];
+      var chatDealOpts=(chatDealAd&&chatDealAd.dealOptions)||chat.dealOptions;
+      var locAcc=Math.round(Number(m.accuracy)||0);
+      var locAccTxt=locAcc>0?(locAcc<=50?"Accurate to about "+locAcc+" m":"Approximate location \u2014 within about "+locAcc+" m"):"";
+      var locCopyTxt=hasCoords(m.lat,m.lng)?mapsLink(m.lat,m.lng):locLabelTxt;
+      out+='<div class="msg loc-card'+(mine?' me':'')+'"><span class="loc-pin" aria-hidden="true">📍</span> <b>'+esc(locLabelTxt)+'</b>'
+        +(locCoords?'<small class="loc-coords">'+esc(locCoords)+'</small>':"")
+        +(locAccTxt?'<small class="loc-coords">'+esc(locAccTxt)+'</small>':"")
+        +'<span class="loc-acts"><a target="_blank" rel="noopener" href="'+mapsLink(m.lat,m.lng,locLabelTxt)+'">Open in Maps</a>'
+        +'<button type="button" onclick="copyDeliveryText('+jsArg(locCopyTxt)+',\'Location link copied \u2014 paste it anywhere, exact pin will open\')">Copy location</button></span>'
+        +(normalizeDealOptions(chatDealOpts).indexOf("delivery")>=0
+          ?'<button type="button" class="loc-book-btn" onclick="openDeliveryChooser(\'chat\')">Book Delivery to this location</button>'
+           +'<small class="loc-note">Delivery &amp; payment stay between buyer, seller and rider/courier — not Trust Sell.</small>'
+          :"")
+        +msgTimeHTML(m)+'</div>';
+    }else{
+      out+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m)+'</div>';
+      if(!mine){var warn=scamWarning(m.text);
+        if(warn)out+='<div class="scam-warn" role="alert">⚠ '+esc(warn)+'</div>'}
+    }
+  
+  return out;
+}
 function renderChatMessages(){
   var box=$("chatBox");if(!box||!state.currentChat)return;
   var chat=state.currentChat;
@@ -5162,72 +5278,55 @@ function renderChatMessages(){
     box.innerHTML='<div class="chat-empty"><b>Assalam-o-Alaikum!</b>'
       +'Write your first message to start the conversation.<br>'
       +'Ask about the item, agree on a safe public meeting place, and check everything before paying.</div>';
-    return;
+    state._chatRender=null;return;
   }
-  var html="",lastDay="";
-  function daySep(v){
+  var nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<160;
+  var ids=msgs.map(function(m){return m.id+"|"+(m._pending?"p":"")});
+  var prev=state._chatRender;
+  function daySepHTML(v,lastDay){
     var d=fmtChatDay(v);
-    if(d&&d!==lastDay){lastDay=d;html+='<div class="chat-day">'+esc(d)+'</div>'}
+    return (d&&d!==lastDay)?{html:'<div class="chat-day">'+esc(d)+'</div>',day:d}:{html:"",day:lastDay};
   }
-  msgs.forEach(function(m){
-    var mine=m.senderUid===state.user.uid;
-    daySep(m.createdAt);
-    if(m.type==="proof-request"){
-      html+='<div class="msg'+(mine?' me':'')+'"><b>Video Proof Request</b><br>'
-        +esc(m.text||"Please send a live video proof of this item (recorded live, up to 12 seconds).")
-        +(!mine&&chatRole(chat)==="seller"?'<br><small>Tap “Send Live Video Proof” below to record it live.</small>':"")
-        +msgTimeHTML(m)+'</div>';
-    }else if(m.type==="proof-video"&&/^data:video\//.test(m.videoURL||"")){
-      html+='<div class="msg proof'+(mine?' me':'')+'"><span class="proof-tag">● LIVE VIDEO PROOF</span>'
-        +(m.duration?' <small>'+esc(m.duration)+' sec</small>':"")
-        +(mediaPlayable(m.videoURL)
-          ?'<video src="'+esc(m.videoURL)+'" controls playsinline preload="metadata" onerror="mediaPlayError(this)"></video>'
-          :mediaFallbackHTML("video"))
-        +msgTimeHTML(m)+'</div>';
-    }else if(m.type==="voice"&&/^data:audio\//.test(m.voiceURL||"")){
-      html+='<div class="msg voice'+(mine?' me':'')+'"><div class="voice-msg">'
-        +'<button type="button" class="voice-play" aria-label="Play voice message" data-duration="'+esc(m.duration||0)+'" data-audio="'+esc(m.voiceURL)+'" onclick="playVoiceMessage(this)">▶</button>'
-        +'<span class="voice-bars" aria-hidden="true">'+voiceBarsHTML(m.id)+'</span>'
-        +'<span class="voice-dur">'+fmtVoiceDur(m.duration)+'</span></div>'
-        +(mediaPlayable(m.voiceURL)?"":mediaFallbackHTML("voice"))
-        +'<small style="display:block;margin-top:5px;opacity:.75;font-weight:700">Voice message</small>'
-        +msgTimeHTML(m)+'</div>';
-    }else if(m.type==="videocall"){
-      html+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m)+'</div>';
-    }else if(m.type==="location"){
-      var locLabelTxt=m.label||"Shared location";
-      var locCoords=(isFinite(Number(m.lat))&&isFinite(Number(m.lng)))
-        ?Number(m.lat).toFixed(5)+", "+Number(m.lng).toFixed(5):"";
-      var chatDealAd=state.chatAd||ADS.filter(function(x){return String(x.id)===String(chat.adId)})[0];
-      var chatDealOpts=(chatDealAd&&chatDealAd.dealOptions)||chat.dealOptions;
-      var locAcc=Math.round(Number(m.accuracy)||0);
-      var locAccTxt=locAcc>0?(locAcc<=50?"Accurate to about "+locAcc+" m":"Approximate location \u2014 within about "+locAcc+" m"):"";
-      var locCopyTxt=hasCoords(m.lat,m.lng)?mapsLink(m.lat,m.lng):locLabelTxt;
-      html+='<div class="msg loc-card'+(mine?' me':'')+'"><span class="loc-pin" aria-hidden="true">📍</span> <b>'+esc(locLabelTxt)+'</b>'
-        +(locCoords?'<small class="loc-coords">'+esc(locCoords)+'</small>':"")
-        +(locAccTxt?'<small class="loc-coords">'+esc(locAccTxt)+'</small>':"")
-        +'<span class="loc-acts"><a target="_blank" rel="noopener" href="'+mapsLink(m.lat,m.lng,locLabelTxt)+'">Open in Maps</a>'
-        +'<button type="button" onclick="copyDeliveryText('+jsArg(locCopyTxt)+',\'Location link copied \u2014 paste it anywhere, exact pin will open\')">Copy location</button></span>'
-        +(normalizeDealOptions(chatDealOpts).indexOf("delivery")>=0
-          ?'<button type="button" class="loc-book-btn" onclick="openDeliveryChooser(\'chat\')">Book Delivery to this location</button>'
-           +'<small class="loc-note">Delivery &amp; payment stay between buyer, seller and rider/courier — not Trust Sell.</small>'
-          :"")
-        +msgTimeHTML(m)+'</div>';
-    }else{
-      html+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m)+'</div>';
-      if(!mine){var warn=scamWarning(m.text);
-        if(warn)html+='<div class="scam-warn" role="alert">⚠ '+esc(warn)+'</div>'}
+  /* Incremental: purane messages waisay ke waisay hon aur sirf naye
+     aaye hon to sirf naye append karo — poori chat (videos/voice
+     samait) har message par dobara nahi banti, is liye foran dikhta hai. */
+  var canAppend=prev&&prev.chatId===chat.id&&!pending.length&&!prev.pendingCount
+    &&ids.length>prev.ids.length
+    &&prev.ids.every(function(id,i){return ids[i]===id});
+  if(canAppend){
+    var lastDay=prev.lastDay,add="";
+    for(var i=prev.ids.length;i<msgs.length;i++){
+      var ds=daySepHTML(msgStampMs(msgs[i])||msgs[i].createdAt,lastDay);
+      lastDay=ds.day;add+=ds.html+chatMsgHTML(msgs[i],chat);
     }
-  });
-  pending.forEach(function(m){
-    html+='<div class="msg me pending">'+esc(m.text||"")+msgTimeHTML(m,true)+'</div>';
-  });
-  box.innerHTML=html;box.scrollTop=box.scrollHeight;
+    box.insertAdjacentHTML("beforeend",add);
+    state._chatRender={chatId:chat.id,ids:ids,pendingCount:0,lastDay:lastDay};
+  }else{
+    var html="",ld="";
+    msgs.forEach(function(m){
+      var ds=daySepHTML(msgStampMs(m)||m.createdAt,ld);ld=ds.day;
+      html+=ds.html+chatMsgHTML(m,chat);
+    });
+    pending.forEach(function(m){
+      html+='<div class="msg me pending">'+esc(m.text||"")+msgTimeHTML(m,true)+'</div>';
+    });
+    box.innerHTML=html;
+    state._chatRender={chatId:chat.id,ids:ids,pendingCount:pending.length,lastDay:ld};
+  }
+  var lastMsg=msgs[msgs.length-1];
+  if(nearBottom||pending.length||(lastMsg&&state.user&&lastMsg.senderUid===state.user.uid))
+    box.scrollTop=box.scrollHeight;
+}
+function msgStampMs(m){
+  if(!m)return 0;
+  var c=Number(m.clientTs)||0;
+  var t=m.createdAt?tsMillis(m.createdAt):0;
+  return Math.max(c,t);
 }
 function openChatDoc(chat,ad){
   if(!isMyChat(chat)){toast("Only the buyer and seller in a chat can open it");navigate("#/chats");return}
   if(typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
-  state.currentMessages=[];state.pendingMsgs=[];
+  state.currentMessages=[];state.pendingMsgs=[];state._chatRender=null;
   var other=otherParticipant(chat);
   state.currentChat=chat;
   state.chatId=chat.id;state.chatWith=other.name;state.chatOtherUid=other.uid;
@@ -5254,10 +5353,17 @@ function openChatDoc(chat,ad){
   if(state.unsubMessages)state.unsubMessages();
   var chatUid=state.user.uid;
   state.unsubMessages=fbDb.collection("chats").doc(chat.id).collection("messages")
-   .orderBy("createdAt","asc").limit(100).onSnapshot(function(snap){
+   .orderBy("createdAt","desc").limit(100)
+   .onSnapshot({includeMetadataChanges:true},function(snap){
      if(!state.user||state.user.uid!==chatUid||state.chatId!==chat.id)return;
      state.currentMessages=[];
-     snap.forEach(function(doc){var m=doc.data()||{};m.id=doc.id;state.currentMessages.push(m)});
+     snap.forEach(function(doc){
+       var m=doc.data({serverTimestamps:"estimate"})||{};m.id=doc.id;
+       m._pending=!!(doc.metadata&&doc.metadata.hasPendingWrites);
+       state.currentMessages.push(m)});
+     /* Latest 100 aaye hain (purani query pehle 100 par atak jati thi);
+        client time se sahi tartib, pending bhi foran apni jagah par. */
+     state.currentMessages.sort(function(a,b){return msgStampMs(a)-msgStampMs(b)});
      var liveChat=myChats().filter(function(c){return c.id===chat.id})[0];
      if(liveChat)markChatRead(liveChat);
      renderChatMessages();
@@ -5273,18 +5379,27 @@ async function addChatMessage(data,lastMessage){
      ||state.currentChat.id!==state.chatId||!isMyChat(state.currentChat))
     throw new Error("This chat is not yours, so the message was not sent. Open the chat from My Chats or from the seller\u2019s ad.");
   data.senderUid=state.user.uid;data.senderName=state.user.name;
+  data.clientTs=Date.now();
   data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
-  await fbDb.collection("chats").doc(state.chatId).collection("messages").add(data);
   var otherUid=(state.currentChat.participants||[]).filter(function(x){return x!==state.user.uid})[0];
   var upd={lastMessage:lastMessage,lastSenderUid:state.user.uid,lastSenderName:state.user.name,
+    updatedClientAt:Date.now(),
     updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   if(otherUid&&firebase.firestore.FieldValue.increment)
     upd["unread."+otherUid]=firebase.firestore.FieldValue.increment(1);
-  try{await fbDb.collection("chats").doc(state.chatId).update(upd)}
-  catch(e){
-    /* update na chale to purana merge wala rasta — message phir bhi jaye */
-    delete upd["unread."+otherUid];
-    await fbDb.collection("chats").doc(state.chatId).set(upd,{merge:true});
+  var chatRef=fbDb.collection("chats").doc(state.chatId);
+  try{
+    /* Ek hi commit: message + chat list update saath pohonchte hain,
+       dusre phone par dono foran, do alag round-trips nahi. */
+    var batch=fbDb.batch();
+    batch.set(chatRef.collection("messages").doc(),data);
+    batch.update(chatRef,upd);
+    await batch.commit();
+  }catch(e){
+    await chatRef.collection("messages").add(data);
+    try{await chatRef.update(upd)}
+    catch(e2){delete upd["unread."+otherUid];
+      await chatRef.set(upd,{merge:true})}
   }
 }
 async function sendMsg(e){
@@ -5615,6 +5730,15 @@ function initInstallApp(){
     }).catch(function(){});
   }
 }
+var lastNetKick=0;
+function kickFirestoreNetwork(){
+  var now=Date.now();if(now-lastNetKick<3000)return;lastNetKick=now;
+  if(fbDb&&fbDb.enableNetwork)fbDb.enableNetwork().catch(function(){});
+}
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)kickFirestoreNetwork()});
+window.addEventListener("online",kickFirestoreNetwork);
+window.addEventListener("focus",kickFirestoreNetwork);
 function initServiceWorker(){
   if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
   navigator.serviceWorker.register("sw.js").then(function(reg){
@@ -5642,7 +5766,7 @@ if(cachedUser){state.user=cachedUser;state.loginType=cachedUser.type||"personal"
   state.shopPin=cachedUser.pin||null;
   if(cachedUser.city&&CITIES[cachedUser.city])state.city=cachedUser.city;
   $("sellerBtn").textContent=((cachedUser.name||"Account").split(" ")[0]+" \u2713");}
-renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();applyRoute();initServiceWorker();initInstallApp();
+renderTrust();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();applyRoute();initServiceWorker();initInstallApp();
 /* Home pehle render ho chuka hai; Firebase foran background mein load hota
    hai (scripts head se preload bhi hote hain) taake yaad rakha hua login,
    profile aur ads bina intezar ke aa jayen. */
