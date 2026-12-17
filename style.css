@@ -912,11 +912,11 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
    Pattern sheet par hai taake messages + tools + input ke peeche ek
    hi musalsal background lage; chat list apni safed satah par rehti hai. */
 #ovChat .sheet.chat-sheet{
-  background-color:#f6f3fd;
-  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27144%27%20height%3D%27144%27%20viewBox%3D%270%200%20144%20144%27%3E%3Cg%20transform%3D%27translate%2816%2014%29%20rotate%28-8%2017%2017%29%20scale%281.42%29%27%20fill%3D%27none%27%20stroke%3D%27%236d28d9%27%20stroke-opacity%3D%27.10%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5%204.5%205v6c0%204.8%203.2%208.4%207.5%2010.5C16.3%2019.4%2019.5%2015.8%2019.5%2011V5L12%202.5Z%27%2F%3E%3Cpath%20d%3D%27m8.6%2011.8%202.4%202.4%204.4-4.7%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%2890%2082%29%20rotate%289%2014%2014%29%20scale%281.16%29%27%20fill%3D%27none%27%20stroke%3D%27%23f43f5e%27%20stroke-opacity%3D%27.07%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5%204.5%205v6c0%204.8%203.2%208.4%207.5%2010.5C16.3%2019.4%2019.5%2015.8%2019.5%2011V5L12%202.5Z%27%2F%3E%3Cpath%20d%3D%27m8.6%2011.8%202.4%202.4%204.4-4.7%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27104%27%20cy%3D%2730%27%20r%3D%272.2%27%20fill%3D%27%236d28d9%27%20fill-opacity%3D%27.08%27%2F%3E%3Ccircle%20cx%3D%2734%27%20cy%3D%27112%27%20r%3D%272.6%27%20fill%3D%27%23f43f5e%27%20fill-opacity%3D%27.06%27%2F%3E%3Ccircle%20cx%3D%27126%27%20cy%3D%27122%27%20r%3D%271.7%27%20fill%3D%27%236d28d9%27%20fill-opacity%3D%27.07%27%2F%3E%3C%2Fsvg%3E"),
-    radial-gradient(560px 340px at 88% -6%,rgba(139,92,246,.10),rgba(139,92,246,0) 62%),
-    radial-gradient(520px 360px at -8% 104%,rgba(244,63,94,.07),rgba(244,63,94,0) 62%);
-  background-size:144px 144px,auto,auto;
+  background-color:#f4f0fc;
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27196%27%20height%3D%27196%27%20viewBox%3D%270%200%20196%20196%27%3E%3Cg%20transform%3D%27translate%2818%2016%29%20rotate%28-8%2017%2017%29%20scale%281.55%29%27%20fill%3D%27none%27%20stroke%3D%27%236d28d9%27%20stroke-opacity%3D%27.15%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5%204.5%205v6c0%204.8%203.2%208.4%207.5%2010.5C16.3%2019.4%2019.5%2015.8%2019.5%2011V5L12%202.5Z%27%2F%3E%3Cpath%20d%3D%27m8.6%2011.8%202.4%202.4%204.4-4.7%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28128%20108%29%20rotate%289%2017%2017%29%20scale%281.25%29%27%20fill%3D%27none%27%20stroke%3D%27%23f43f5e%27%20stroke-opacity%3D%27.11%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5%204.5%205v6c0%204.8%203.2%208.4%207.5%2010.5C16.3%2019.4%2019.5%2015.8%2019.5%2011V5L12%202.5Z%27%2F%3E%3Cpath%20d%3D%27m8.6%2011.8%202.4%202.4%204.4-4.7%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28140%2018%29%20rotate%286%2017%2017%29%20scale%280.85%29%27%20fill%3D%27none%27%20stroke%3D%27%238b5cf6%27%20stroke-opacity%3D%27.10%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5%204.5%205v6c0%204.8%203.2%208.4%207.5%2010.5C16.3%2019.4%2019.5%2015.8%2019.5%2011V5L12%202.5Z%27%2F%3E%3Cpath%20d%3D%27m8.6%2011.8%202.4%202.4%204.4-4.7%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%2826%20132%29%20rotate%28-6%2017%2017%29%20scale%280.8%29%27%20fill%3D%27none%27%20stroke%3D%27%23f43f5e%27%20stroke-opacity%3D%27.08%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5%204.5%205v6c0%204.8%203.2%208.4%207.5%2010.5C16.3%2019.4%2019.5%2015.8%2019.5%2011V5L12%202.5Z%27%2F%3E%3Cpath%20d%3D%27m8.6%2011.8%202.4%202.4%204.4-4.7%27%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%2798%27%20y%3D%27102%27%20text-anchor%3D%27middle%27%20transform%3D%27rotate%28-14%2098%2096%29%27%20font-family%3D%27Arial%2CHelvetica%2Csans-serif%27%20font-size%3D%2721%27%20font-weight%3D%27800%27%20letter-spacing%3D%27-.5%27%20fill%3D%27%236d28d9%27%20fill-opacity%3D%27.075%27%3ETrustSell%3C%2Ftext%3E%3Ctext%20x%3D%2798%27%20y%3D%27120%27%20text-anchor%3D%27middle%27%20transform%3D%27rotate%28-14%2098%2096%29%27%20font-family%3D%27Arial%2CHelvetica%2Csans-serif%27%20font-size%3D%278.5%27%20font-weight%3D%27700%27%20letter-spacing%3D%273.2%27%20fill%3D%27%23f43f5e%27%20fill-opacity%3D%27.09%27%3EBUY%20%C2%B7%20SELL%20%C2%B7%20TRUST%3C%2Ftext%3E%3Ccircle%20cx%3D%27112%27%20cy%3D%2742%27%20r%3D%272.4%27%20fill%3D%27%236d28d9%27%20fill-opacity%3D%27.10%27%2F%3E%3Ccircle%20cx%3D%2752%27%20cy%3D%2786%27%20r%3D%272.8%27%20fill%3D%27%23f43f5e%27%20fill-opacity%3D%27.08%27%2F%3E%3Ccircle%20cx%3D%27168%27%20cy%3D%27168%27%20r%3D%272.0%27%20fill%3D%27%236d28d9%27%20fill-opacity%3D%27.09%27%2F%3E%3Ccircle%20cx%3D%2784%27%20cy%3D%27172%27%20r%3D%271.8%27%20fill%3D%27%23f43f5e%27%20fill-opacity%3D%27.08%27%2F%3E%3C%2Fsvg%3E"),
+    radial-gradient(560px 340px at 88% -6%,rgba(139,92,246,.14),rgba(139,92,246,0) 62%),
+    radial-gradient(520px 360px at -8% 104%,rgba(244,63,94,.10),rgba(244,63,94,0) 62%);
+  background-size:196px 196px,auto,auto;
   background-repeat:repeat,no-repeat,no-repeat;
   background-attachment:scroll,scroll,scroll;
 }
@@ -931,6 +931,33 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
   box-shadow:0 8px 24px rgba(76,29,149,.07);max-width:420px;width:calc(100% - 8px)}
 #ovChat .chat-list .empty .chat-empty-logo{width:64px;height:64px;border-radius:19px;margin-bottom:14px}
 @media(max-width:560px){
-  #ovChat .sheet.chat-sheet{background-size:124px 124px,auto,auto}
+  #ovChat .sheet.chat-sheet{background-size:172px 172px,auto,auto}
   .chat-empty-logo{width:66px;height:66px;border-radius:20px}
+}
+
+/* ===== 2026-12-18: My Chats list par bhi wahi premium wallpaper =====
+   Ahmed: dusre (list) mein bhi lagao, is se behtar lagao. List ki safed
+   satah hata di — sheet ka logo pattern + TrustSell wordmark watermark
+   peeche dikhta hai, har chat safed card ban kar upar tairti hai. Ek hi
+   chat ho to neeche ki khaali jagah safed blank nahi lagti. */
+#ovChat .chat-list{background:transparent;padding:6px 0 18px}
+#ovChat .chat-list-note{margin:8px 14px 2px;padding:9px 14px;border-radius:999px;
+  background:rgba(255,255,255,.78);border:1px solid rgba(231,225,245,.9);
+  box-shadow:0 4px 14px rgba(76,29,149,.06);text-align:center}
+#ovChat .chat-item{width:calc(100% - 24px);margin:10px 12px 0;background:rgba(255,255,255,.96);
+  border:1px solid rgba(231,225,245,.95);border-radius:20px;padding:13px 15px;
+  box-shadow:0 6px 20px rgba(76,29,149,.08),0 1px 3px rgba(28,18,51,.05);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;
+  transition:transform .12s ease,box-shadow .15s ease,background .15s ease}
+#ovChat .chat-item:hover{background:#fff;box-shadow:0 10px 26px rgba(76,29,149,.13),0 2px 5px rgba(28,18,51,.06)}
+#ovChat .chat-item:active,#ovChat .chat-item.opening{background:var(--soft);transform:scale(.985);
+  box-shadow:0 3px 10px rgba(76,29,149,.12)}
+#ovChat .chat-item.has-unread{background:#fff7f8;border-color:#fda4af}
+#ovChat .chat-item.has-unread:active,#ovChat .chat-item.has-unread.opening{background:#ffe4e6}
+#ovChat .chat-list .empty{background:rgba(255,255,255,.85);border:1px solid var(--line);
+  border-radius:22px;box-shadow:0 10px 28px rgba(76,29,149,.09);padding:30px 22px}
+#ovChat .chat-list .vcall-incoming{border-radius:18px;box-shadow:0 6px 20px rgba(76,29,149,.08)}
+@media(max-width:560px){
+  #ovChat .chat-item{width:calc(100% - 20px);margin:9px 10px 0;padding:12px 13px;border-radius:18px}
+  #ovChat .chat-list-note{margin:8px 10px 2px}
 }

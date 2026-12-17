@@ -5058,6 +5058,7 @@ function showChatRoute(chatId){
   setChatMode(true);
   /* Chats load ho chuki hain aur ye un mein nahi: ye meri chat nahi hai.
      Messages seedha ID se kabhi nahi mangwaye jate. */
+  _chatListHTML=null;
   $("chatList").innerHTML=state.chatsLoaded&&state.chatsOwnerUid===state.user.uid
     ?'<div class="empty"><b>This chat is not available</b>Only the buyer and seller in a chat can open it. Your own chats are in My Chats.<br><br><button class="btn primary" onclick="openChats()">My chats</button></div>'
     :'<div class="empty"><b>Loading your chat\u2026</b>Please wait a moment, or open it from your chats list.<br><br><button class="btn primary" onclick="openChats()">My chats</button></div>';
@@ -5070,8 +5071,17 @@ function otherParticipant(chat){
   var names=chat.participantNames||{};
   return{uid:uid,name:names[uid]||(uid===chat.sellerUid?"Seller":"Buyer")};
 }
+var _chatListHTML=null;
+function setChatListHTML(html){
+  /* Har snapshot par innerHTML badal dene se, agar banda usi pal chat
+     par tap kar raha ho, ungli ke neeche wala button hi gayab ho jata
+     tha aur click gum — dusra tap karna padta tha (Ahmed, 2026-12-18).
+     Wahi HTML ho to DOM ko haath hi mat lagao. */
+  if(html===_chatListHTML)return;
+  _chatListHTML=html;$("chatList").innerHTML=html;
+}
 function renderChatList(){
-  if(!state.user){$("chatList").innerHTML="";return}
+  if(!state.user){setChatListHTML("");return}
   var mine=myChats();
   var notifBanner=statusBannerHTML()+'<p class="chat-list-note">Only your own chats are shown here.</p>';
   if(notifSupported()&&Notification.permission==="default")
@@ -5079,12 +5089,12 @@ function renderChatList(){
   else if(notifSupported()&&Notification.permission==="denied")
     notifBanner+='<div class="vcall-incoming" style="background:var(--warn-bg);border-color:#f2d492"><span><b>Notifications are blocked</b><small>Allow Notifications for this website, otherwise you will miss new message alerts.</small>'+notifUnblockStepsHTML()+'</span></div>';
   if(!mine.length){
-    $("chatList").innerHTML=notifBanner+(state.chatsLoaded
+    setChatListHTML(notifBanner+(state.chatsLoaded
       ?'<div class="empty">'+'<span class="chat-empty-logo" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 24 24" fill="none"><path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.4 7.5 10.5C16.3 19.4 19.5 15.8 19.5 11V5L12 2.5Z" fill="#fff" opacity=".28"/><path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.4 7.5 10.5C16.3 19.4 19.5 15.8 19.5 11V5L12 2.5Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.6 11.8 2.4 2.4 4.4-4.7" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'+'<b>No chats yet</b>Tap \u201cChat with seller\u201d on any ad \u2014 your message goes straight to that seller.<br><br><button class="btn primary" onclick="goHome();setTimeout(function(){document.getElementById(\'adsSection\').scrollIntoView({behavior:\'smooth\'})},80)">Browse ads</button></div>'
-      :'<div class="empty"><b>Loading your chats\u2026</b>One moment.</div>');
+      :'<div class="empty"><b>Loading your chats\u2026</b>One moment.</div>'));
     return;
   }
-  $("chatList").innerHTML=notifBanner+mine.map(function(chat){
+  setChatListHTML(notifBanner+mine.map(function(chat){
     var other=otherParticipant(chat);
     var photos=chat.participantPhotos||{};
     ensureProfile(other.uid,{photoURL:photos[other.uid]||"",name:other.name});
@@ -5092,7 +5102,7 @@ function renderChatList(){
     var unread=chatUnread(chat);
     var adForThumb=ADS.filter(function(a){return String(a.id)===String(chat.adId)})[0];
     var adThumb=chat.adThumb||(adForThumb?(adForThumb.thumb||adForThumb.img):"");
-    return '<button class="chat-item'+(unread?' has-unread':'')+'" onclick="openChatById('+jsArg(chat.id)+')">'
+    return '<button type="button" class="chat-item'+(unread?' has-unread':'')+'" data-chat-id="'+esc(chat.id)+'" onclick="openChatById('+jsArg(chat.id)+',this)">'
      +avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:52px;height:52px;font-size:19px")
      +'<span class="ci-main"><span class="ci-top"><b>'+esc(other.name)+'</b>'
      +'<span class="ci-time">'+esc(fmtChatListTime(chatStampMs(chat)||chat.updatedAt))+'</span></span>'
@@ -5101,9 +5111,58 @@ function renderChatList(){
      +(adThumb?'<img class="ci-thumb" src="'+esc(adThumb)+'" alt="" onerror="this.style.display=\'none\'">':"")
      +(unread?'<span class="ci-unread" aria-label="'+unread+' unread messages">'+(unread>99?"99+":unread)+'</span>':"")
      +'</button>';
-  }).join("");
+  }).join(""));
 }
-function openChatById(chatId){navigate("#/chat/"+encodeURIComponent(chatId))}
+var _chatOpenGuard={id:"",at:0};
+function openChatById(chatId,el){
+  if(!chatId)return;
+  var now=Date.now();
+  /* pointerup + click dono aa jayein to chat sirf ek dafa khule */
+  if(_chatOpenGuard.id===String(chatId)&&now-_chatOpenGuard.at<800)return;
+  _chatOpenGuard={id:String(chatId),at:now};
+  if(el&&el.classList)el.classList.add("opening");
+  var route="#/chat/"+encodeURIComponent(chatId);
+  navigate(route);
+  /* hashchange ka intezaar kiye baghair usi pal chat kholo — pehla tap
+     hi kaam kare. Baad mein aane wala hashchange dobara nahi kholega,
+     openChatDoc mein same-chat guard hai. */
+  if(location.hash===route)applyRoute();
+}
+/* Ek tap pakka khule: list par delegation hai, is liye snapshot se list
+   dobara ban bhi jaye to tap gum nahi hota. pointerdown par chat yaad
+   rakho, pointerup par wahi chat kholo (scroll ho to nahi). Click
+   fallback bhi hai, guard double-open rokta hai. */
+var _chatTap=null;
+function chatRowFromEvent(e){
+  var t=e.target;
+  while(t&&t!==$("chatList")){
+    if(t.getAttribute&&t.getAttribute("data-chat-id"))return t;
+    t=t.parentNode;
+  }
+  return null;
+}
+function initChatListTap(){
+  var list=$("chatList");if(!list||list._tapInit)return;list._tapInit=true;
+  list.addEventListener("pointerdown",function(e){
+    var row=chatRowFromEvent(e);
+    _chatTap=row?{id:row.getAttribute("data-chat-id"),x:e.clientX,y:e.clientY,row:row}:null;
+    if(row)row.classList.add("opening");
+  });
+  list.addEventListener("pointerup",function(e){
+    var tap=_chatTap;_chatTap=null;
+    if(!tap)return;
+    if(Math.abs(e.clientX-tap.x)>12||Math.abs(e.clientY-tap.y)>12){
+      if(tap.row&&tap.row.classList)tap.row.classList.remove("opening");return;
+    }
+    var row=chatRowFromEvent(e);
+    openChatById(tap.id,row||tap.row);
+  });
+  list.addEventListener("pointercancel",function(){
+    if(_chatTap&&_chatTap.row&&_chatTap.row.classList)_chatTap.row.classList.remove("opening");
+    _chatTap=null;
+  });
+}
+initChatListTap();
 async function openChat(adId){
   var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
   if(!state.user){
@@ -5325,6 +5384,11 @@ function msgStampMs(m){
 }
 function openChatDoc(chat,ad){
   if(!isMyChat(chat)){toast("Only the buyer and seller in a chat can open it");navigate("#/chats");return}
+  /* Wahi chat pehle se khuli hai (maslan pehle tap par khul gayi aur
+     hashchange baad mein aaya) to dobara mat kholo — messages reload
+     honge aur banda ko lagega pehla tap kaam nahi kiya. */
+  if(state.chatId===chat.id&&document.body.classList.contains("chat-single")
+     &&$("ovChat").classList.contains("open"))return;
   if(typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
   state.currentMessages=[];state.pendingMsgs=[];state._chatRender=null;
   var other=otherParticipant(chat);
