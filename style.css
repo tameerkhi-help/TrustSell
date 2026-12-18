@@ -2222,3 +2222,24 @@ footer{margin-top:28px}
   .dt-stage{width:100%;border-radius:0}
   .dt-stage>img#dtStageImg{width:100%;height:auto;max-height:72dvh;object-fit:contain}
 }
+
+/* ===== Ad detail order (Ahmed 2026-12-18 22:48) =====
+   Mobile tartib: picture, price/title, Details, Description,
+   phir seller Chat/Show phone card. Description ki likhai dark
+   (muted halki thi). Sticky Call+Chat bar pehle bottom 108px par
+   bahut upar floating tha; ab 90px — Sell fab top (~84px) se ~6px
+   aur nav pill top (~71px) se ~19px upar, nav ke qareeb perfect,
+   overlap nahi. Sheet bottom padding usi hisab se 192 -> 176. */
+.dt-desc p{color:var(--ink);font-weight:500}
+.dt-desc .dt-delivery-note{color:var(--ink)}
+@media(max-width:900px){
+  .dt-gallery{order:1}
+  .dt-pricecard{order:2}
+  .dt-details{order:3}
+  .dt-desc{order:4}
+  .dt-seller{order:5}
+  .dt-safety{order:6}
+  .dt-promo{order:7}
+  .dt-stickybar{bottom:calc(90px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #ovDetail .sheet{padding:0 12px calc(176px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
