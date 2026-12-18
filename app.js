@@ -2267,8 +2267,28 @@ function stabilizeChatLayout(){
   var ov=$("ovChat");if(!ov||!ov.classList.contains("open"))return;
   var sheet=ov.querySelector(".chat-sheet");
   if(sheet){void sheet.offsetHeight}
+  /* Chat input gol nav ke BILKUL upar: asal nav + Sell fab ki unchai
+     naap kar clearance set karo (andaaza nahi). Keyboard khula ho to
+     nav chhupa hai, clearance sirf 8px. */
+  function measure(){
+    if(!ov.classList.contains("open"))return;
+    var kb=document.body.classList.contains("chat-kb")||
+      (window.visualViewport&&window.innerHeight-window.visualViewport.height>120);
+    if(window.innerWidth>900||kb){
+      document.documentElement.style.setProperty("--chat-nav-clear","8px");return;
+    }
+    var nav=document.querySelector(".bottom-nav");
+    var fab=document.querySelector(".bottom-nav .sell-fab");
+    if(!nav)return;
+    var top=nav.getBoundingClientRect().top;
+    if(fab)top=Math.min(top,fab.getBoundingClientRect().top);
+    var clear=Math.max(60,Math.round(window.innerHeight-top)+6);
+    document.documentElement.style.setProperty("--chat-nav-clear",clear+"px");
+  }
+  measure();
   if(window.requestAnimationFrame)requestAnimationFrame(function(){
     if(ov.classList.contains("open")&&sheet)void sheet.offsetHeight;
+    measure();
   });
 }
 window.addEventListener("resize",stabilizeChatLayout);
@@ -7486,8 +7506,8 @@ function kickFirestoreNetwork(){
   var now=Date.now();if(now-lastNetKick<3000)return;lastNetKick=now;
   if(fbDb&&fbDb.enableNetwork)fbDb.enableNetwork().catch(function(){});
 }
-document.addEventListener("focusin",function(e){if(e.target&&e.target.id==="chatInput")document.body.classList.add("chat-kb")});
-document.addEventListener("focusout",function(e){if(e.target&&e.target.id==="chatInput")setTimeout(function(){document.body.classList.remove("chat-kb")},80)});
+document.addEventListener("focusin",function(e){if(e.target&&e.target.id==="chatInput"){document.body.classList.add("chat-kb");stabilizeChatLayout()}});
+document.addEventListener("focusout",function(e){if(e.target&&e.target.id==="chatInput")setTimeout(function(){document.body.classList.remove("chat-kb");stabilizeChatLayout()},80)});
 document.addEventListener("visibilitychange",function(){
   if(!document.hidden)kickFirestoreNetwork()});
 window.addEventListener("online",kickFirestoreNetwork);

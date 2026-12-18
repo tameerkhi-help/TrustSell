@@ -2395,3 +2395,32 @@ img,video,iframe{max-width:100%}
   body.chat-single #ovChat .chat-left{display:flex}
   #ovChat .chat-left{flex:0 0 clamp(300px,32vw,380px)}
 }
+
+/* ===== Chat input gap FINAL (Ahmed 2026-12-19, baar baar wala masla) =====
+   Asal wajah: kai purani layers mein nav-clearance ikathi ho gayi thi
+   (sheet padding-bottom 118/104/88 + layout padding 84 + input margin
+   88) aur purana cached CSS bhi chipak jata tha — input gol nav se
+   ~120px upar floating lagta tha. Ab clearance SIRF EK jagah hai:
+   JS asal bottom-nav + Sell fab ki unchai naap kar --chat-nav-clear
+   set karta hai (fab ke top se sirf 6px upar), baaki har layer ki
+   padding-bottom pakki 0 hai (!important, koi purani rule nahi jeetegi).
+   Keyboard khule to nav chhupta hai aur clearance 8px ho jati hai,
+   input keyboard ke bilkul upar rehta hai. Tools (Video Proof /
+   Book Delivery) input ke foran upar compact hain. */
+@media(max-width:900px){
+  #ovChat .sheet.chat-sheet{padding-bottom:0!important;height:100%!important;max-height:100%!important}
+  #ovChat .chat-layout{padding-bottom:0!important}
+  #ovChat .chat-right{padding-bottom:0!important}
+  #ovChat .chat-box{padding-bottom:8px!important}
+  #ovChat .chat-tools{position:static!important;flex:none!important;margin:0!important;padding:2px 10px 0!important}
+  #proofPanel:empty,#ovChat .voice-rec:not(.on){display:none!important;margin:0!important;padding:0!important}
+  #ovChat .chat-send{position:static!important;flex:none!important;
+    margin:4px 10px var(--chat-nav-clear,84px)!important}
+  body.chat-kb #ovChat .chat-send{margin-bottom:8px!important}
+  body.chat-kb .bottom-nav{display:none!important}
+  #ovChat .chat-list{padding-bottom:var(--chat-nav-clear,84px)!important}
+}
+@media(min-width:901px){
+  #ovChat .chat-send{margin:8px 14px 14px!important}
+  #ovChat .chat-tools{padding:6px 14px 0!important}
+}
