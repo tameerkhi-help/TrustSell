@@ -2281,3 +2281,57 @@ footer{margin-top:28px}
   #ovChat .chat-send{margin:4px 10px 0}
   #ovChat .chat-tools{padding:4px 10px 0}
 }
+
+/* ===== Chat board pakka nav ke upar + har size responsive (Ahmed 2026-12-19 00:35) =====
+   Chat input ab flex height par nirbhar nahi: mobile par fixed hai,
+   gol nav ke bilkul upar (nav pill top ~69-71px, Sell fab top ~83px;
+   input bottom edge 86px = fab se ~3px, pill se ~15px upar — na zyada
+   upar, na overlap). Tools row us ke bilkul upar fixed, messages ke
+   neeche utni jagah chhodi hai taake aakhri message chhupe nahi.
+   Saath hi har screen size: chhota phone, bara phone, tablet, laptop,
+   bari PC screen — layout khud adjust hota hai, side scroll nahi. */
+:root{--nav-clear:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+html,body{overflow-x:clip;max-width:100%}
+img,video,iframe{max-width:100%}
+.wrap{padding-left:clamp(12px,3vw,24px);padding-right:clamp(12px,3vw,24px)}
+.hbar{flex-wrap:wrap}
+.hsearch{flex:1 1 min(420px,100%);min-width:0}
+.sheet{width:min(880px,100%)}
+#ovSell .sheet{width:min(760px,100%)}
+@media(max-width:900px){
+  #ovChat .sheet.chat-sheet{padding-bottom:0;height:100%;height:100dvh}
+  #ovChat .chat-layout{height:auto;flex:1 1 auto;min-height:0;padding-bottom:0}
+  #ovChat .chat-box{padding-bottom:196px}
+  #ovChat .chat-list{padding-bottom:calc(var(--nav-clear) + 10px)}
+  #ovChat .chat-tools{position:fixed;left:0;right:0;z-index:85;
+    bottom:calc(var(--nav-clear) + 56px);padding:4px 10px 2px;margin:0;
+    max-width:780px;margin-left:auto;margin-right:auto}
+  #ovChat .chat-send{position:fixed;left:10px;right:10px;z-index:86;
+    bottom:var(--nav-clear);margin:0 auto;max-width:760px}
+  #proofPanel,#ovChat .voice-rec{position:relative;z-index:84}
+}
+@media(min-width:901px){
+  #ovChat .chat-tools,#ovChat .chat-send{position:static}
+  #ovChat .chat-box{padding-bottom:14px}
+  .chat-left{flex:0 0 clamp(300px,32vw,380px)}
+  #ovChat .sheet.chat-sheet{width:min(1280px,100%)}
+  .dt-layout{grid-template-columns:minmax(0,1fr) clamp(320px,30vw,360px)}
+}
+@media(min-width:1600px){.wrap{max-width:1400px}}
+@media(max-width:1020px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}}
+@media(max-width:430px){.grid{gap:9px}.wrap{padding-left:12px;padding-right:12px}}
+@media(max-width:360px){
+  .grid{gap:7px}
+  .bottom-nav .nav-ic{width:32px;height:32px}
+  .bottom-nav .sell-fab{width:44px;height:44px;margin-top:-18px}
+  #ovChat .chat-loc-btn,#ovChat .chat-mic-btn,#ovChat .chat-send-btn{width:42px;height:42px}
+  #ovChat .chat-send input{min-height:42px;font-size:16px;padding:9px 12px}
+  #ovChat .chat-tools{bottom:calc(var(--nav-clear) + 50px)}
+  #ovChat .chat-box{padding-bottom:184px}
+  .sell-photos{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-height:500px) and (max-width:900px){
+  .wa-top{padding-top:4px;padding-bottom:4px}
+  #ovChat .chat-box{padding-bottom:186px}
+}
