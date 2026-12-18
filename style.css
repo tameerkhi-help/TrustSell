@@ -557,9 +557,6 @@ textarea.inp{min-height:96px;resize:vertical}
 .stars button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:21px;line-height:1;color:#c9c2dd;display:grid;place-items:center;padding:0}
 .stars button.on{color:#f59e0b;border-color:#d97706;background:#fff7e8}
 .stars button:disabled{cursor:default;opacity:.85}
-.chat-rate{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 15px;margin-bottom:14px}
-.chat-rate b{font-size:13.5px}.chat-rate small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
-.chat-rate .stars{margin:0 0 0 auto}.chat-rate .stars button{width:38px;height:38px;font-size:18px}
 .new-seller{color:var(--violet)!important}
 .profile-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;gap:17px;align-items:center;flex-wrap:wrap}
 .profile-card .avatar{width:64px;height:64px;font-size:24px}
@@ -720,14 +717,7 @@ body.chat-single #chatTitle{display:none}
 /* rating: patli strip, chat ki jagah nahi khati */
 #chatRating{flex:none}
 #chatRating:empty{display:none}
-#ovChat .chat-rate{margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;
-  background:var(--card);padding:5px 14px;gap:10px;flex-wrap:nowrap;min-height:42px}
-#ovChat .chat-rate b{font-size:13px;white-space:nowrap}
-#ovChat .chat-rate small{font-size:12px;color:var(--muted);font-weight:700}
-#ovChat .chat-rate .stars{margin:0 0 0 auto;gap:1px}
-#ovChat .chat-rate .stars button{width:31px;height:31px;font-size:17px;border:0;background:none}
-#ovChat .chat-rate .stars button.on{background:none}
-/* messages: poori bachi hui screen, scroll sirf yahin */
+#ovChat /* messages: poori bachi hui screen, scroll sirf yahin */
 #ovChat .chat-box{flex:1;min-height:0;max-height:none;border:0;border-radius:0;
   background:transparent;padding:14px 12px 8px;overflow-y:auto;overflow-x:hidden}
 #ovChat .msg{max-width:78%;background:var(--card);border-radius:12px;border-bottom-left-radius:4px;
@@ -1442,31 +1432,19 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
 /* card picture box bhi 4:3 — nayi picture poori frame bharegi, purani contain */
 .grid>.ad>.ph{aspect-ratio:4/3;height:auto}
 
-/* ===== Desktop chat + deal-confirm rating (Ahmed PC screenshot 2026-12-18 01:07) =====
+/* ===== Desktop chat (Ahmed PC screenshot 2026-12-18 01:07) =====
    Masla: body.chat-open .bottom-nav{display:grid!important} desktop par bhi
    mobile gol menu le aata tha, chat input/tools us ke peeche chhup jate thay.
    Desktop par gol menu bilkul nahi, chat column centre, input poora dikhe. */
-.deal-rate{gap:10px}
-.deal-rate-t{display:flex;flex-direction:column;min-width:0;flex:1}
-.deal-rate-t small{white-space:normal;line-height:1.35}
-.deal-confirm-btn{flex:none;border:0;border-radius:999px;background:var(--grad);color:#fff;
-  font-weight:800;font-size:12.5px;padding:9px 14px;min-height:38px;cursor:pointer;
-  box-shadow:0 6px 16px rgba(147,51,234,.30);white-space:nowrap}
-.deal-confirm-btn[disabled]{opacity:.6;cursor:wait}
-.deal-done-pill{flex:none;background:#e7f8f1;color:#087a52;font-weight:800;font-size:12px;
-  padding:8px 13px;border-radius:999px;white-space:nowrap}
 @media(max-width:560px){
-  .deal-rate{flex-wrap:wrap!important;padding:8px 12px!important}
-  .deal-confirm-btn{width:100%;white-space:normal}
-}
+    }
 @media(min-width:901px){
   body.chat-open .bottom-nav{display:none!important}
   body.chat-open header{display:none!important}
   #ovChat .sheet.chat-sheet{width:min(860px,100%);padding-bottom:0!important}
   #ovChat .chat-tools{flex-wrap:wrap;padding:8px 14px 2px}
   #ovChat .chat-send{margin:8px 14px 14px}
-  #ovChat .chat-rate{padding:7px 16px}
-  #ovChat .msg{max-width:68%}
+  #ovChat   #ovChat .msg{max-width:68%}
   .help-pill{bottom:18px}
   body.chat-open .help-pill{display:none!important}
 }
@@ -1657,12 +1635,11 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
 .dt-seller-id{display:flex;flex-direction:column;gap:1px;min-width:0}
 .dt-seller-id b{display:flex;gap:5px;align-items:center;font-size:16.5px}
 .dt-seller-id small{color:var(--muted);font-size:12.5px}
-.dt-trust{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13.5px;font-weight:800}
-.dt-trust b{color:var(--good)}
-.dt-seller .meter{width:100%;height:8px;margin:8px 0 5px}
-.dt-trust-note{color:var(--muted);font-size:12.5px;line-height:1.5;display:block}
-.dt-seller .rate-box{margin-top:14px}
-.dt-wide{width:100%;margin-top:14px;min-height:50px;font-size:15.5px}
+.dt-trust-line{color:var(--muted);font-size:12.5px}
+.dt-trust-line b{color:var(--good)}
+.dt-trust-line .new-seller{color:var(--violet)}
+.dt-seller .rate-box{margin-top:12px;padding:11px 13px;border-radius:13px}
+.dt-wide{width:100%;margin-top:12px;min-height:50px;font-size:15.5px}
 .dt-chatbtn{font-size:16px}
 .dt-btnrow{display:flex;gap:9px;margin-top:9px}
 .dt-btnrow .btn{flex:1;min-height:48px}

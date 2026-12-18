@@ -69,7 +69,7 @@ var PAGES={
   '<h3>Another city \u2014 TCS / Leopards courier</h3><ul><li>Tap <b>Book Delivery</b> and choose TCS or Leopards \u2014 their website opens, no app download needed.</li><li>The seller books the pickup on the courier website using the buyer details shown.</li><li>The courier collects the parcel, the buyer pays cash on delivery, and the courier pays the seller.</li></ul>'+
   '<h3>Important</h3><p><b>Delivery and payment are between the buyer, seller and Bykea/courier only. Trust Sell does not take, hold or guarantee any payment and is not responsible for delivery.</b> Never send advance payment to anyone, and never pay anyone claiming to collect money for Trust Sell \u2014 that is a scam, report it.</p>'},
  trustscore:{t:"Trust Score",b:'<p class="sub">Trust Score is built only from buyer ratings. A new seller gets no automatic number — they show as <b>New seller</b> on the ad page (never on the ad card).</p>'+
-  '<h3>How the score is built</h3><ul><li>Rating unlocks only after buyer and seller both confirm the deal in chat; then the buyer rates the seller 1 to 5 stars.</li><li>Score = average stars ÷ 5 × 100. Example: 5-star average = 100/100, 4 stars = 80/100.</li><li>Each buyer can rate an ad only once and only after a confirmed deal, so the score stays genuine. No one can rate before buying.</li><li>The more ratings a seller has, the more reliable the score.</li></ul>'+
+  '<h3>How the score is built</h3><ul><li>Trust Score is built from buyer ratings of 1 to 5 stars.</li><li>Score = average stars ÷ 5 × 100. Example: 5-star average = 100/100, 4 stars = 80/100.</li><li>The more ratings a seller has, the more reliable the score.</li></ul>'+
   '<h3>What “New seller” means</h3><p>No buyer has rated this seller yet. It does not mean the seller is bad — just rate them after your first deal to help other buyers.</p>'+
   '<p>Always rate the seller after a deal, and always inspect the item yourself before paying.</p>'},
  founder:{t:"Founder",b:'<div class="founder-hero"><img class="founder-avatar" src="img/founder.svg" alt="Ahmed Raza" width="560" height="719"><div><span class="f-tag">FOUNDER</span><h2>Ahmed Raza</h2><p class="f-role">Founder, Trust Sell · Web Developer</p></div></div>'+
@@ -2453,17 +2453,18 @@ function detailHTML(ad,st,deal){
     +(distLabelFor(ad,"ad")?' · '+esc(distLabelFor(ad,"ad")):"")
     +' · '+esc(dtPosted(ad))+'</span></div></section>';
   /* seller card */
+  /* Ahmed 2026-12-18 22:14: seller card compact. Trust Score bara
+     block/paragraph nahi — naam ke neeche sirf ek chhoti line. */
   h+='<section class="dt-card dt-seller">'
-    +'<div class="dt-seller-head">'+avatarHTML(st.name,st.photoURL,"width:54px;height:54px;font-size:20px")
+    +'<div class="dt-seller-head">'+avatarHTML(st.name,st.photoURL,"width:48px;height:48px;font-size:18px")
     +'<span class="dt-seller-id"><b>'+esc(st.name)+(st.tick?' '+verifiedBadge(16):'')+'</b>'
-    +'<small>'+(st.tick?"Verified by Trust Sell":"Seller on Trust Sell")+'</small>'
-    +'<small>'+(member?"Member since "+esc(member)+" · ":"")+activeAds+(activeAds===1?" active ad":" active ads")+'</small></span></div>'
+    +'<small>'+(st.tick?"Verified by Trust Sell":"Seller on Trust Sell")
+    +(member?" · Member since "+esc(member):"")
+    +' · '+activeAds+(activeAds===1?" active ad":" active ads")+'</small>'
     +(st.count>0
-      ?'<div class="dt-trust"><span>Trust Score</span><b>'+st.score+'/100</b></div>'
-       +'<div class="meter"><i style="width:'+st.score+'%"></i></div>'
-       +'<small class="dt-trust-note">'+st.count+(st.count===1?" buyer":" buyers")+' rated after a confirmed deal · average '+(st.sum/st.count).toFixed(1)+' stars</small>'
-      :'<div class="dt-trust"><span>Trust Score</span><b class="new-seller">New seller</b></div>'
-       +'<small class="dt-trust-note">No buyer rating yet. The score starts with the first confirmed-deal rating.</small>')
+      ?'<small class="dt-trust-line">★ Trust Score <b>'+st.score+'/100</b> · '+st.count+(st.count===1?" rating":" ratings")+'</small>'
+      :'<small class="dt-trust-line"><b class="new-seller">New seller</b></small>')
+    +'</span></div>'
     +ratingBoxHTML(ad);
   if(own){
     h+='<details class="dt-own"><summary>Manage your ad</summary><div class="dt-own-body">'
@@ -2553,22 +2554,10 @@ function dealConfirmedChat(sellerUid,adId){
     &&c.dealBuyerConfirmed===true&&c.dealSellerConfirmed===true})[0]||null;
 }
 function ratingBoxHTML(ad){
-  if(state.user&&ad.sellerUid===state.user.uid)return "";
-  var mine=state.user?state.myRatings[ad.sellerUid+"_"+ad.id]:undefined;
-  if(mine>0)return '<div class="rate-box"><b>You rated '+mine+' stars \u2713</b><small>Thank you \u2014 the seller Trust Score is updated with your rating.</small>'+starsHTML(ad.sellerUid,ad.id,mine,true)+'</div>';
-  /* Ahmed 2026-12-18: rating sirf deal confirm hone ke baad. Pehle stars
-     dikhte thay, koi bhi baghair khareede achi/buri rating de sakta tha. */
-  if(state.user&&dealConfirmedChat(ad.sellerUid,ad.id)){
-    if(mine==="loading")return '<div class="rate-box"><b>Deal confirmed \u2713</b><small>Checking your rating\u2026</small></div>';
-    return '<div class="rate-box"><b>Deal confirmed \u2014 rate the seller</b><small>Choose 1 to 5 stars. Trust Score grows only from confirmed-deal buyer ratings.</small>'
-      +starsHTML(ad.sellerUid,ad.id,0,false)+'</div>';
-  }
-  return '<div class="rate-box"><b>Rating after deal confirmation</b>'
-    +'<small>Stars unlock only when buyer and seller both confirm the deal in chat. No one can rate before buying.</small>'
-    +(state.user
-      ?'<button class="btn ghost-violet" style="margin-top:11px" onclick="openChat('+jsArg(ad.id)+')">Open chat to confirm deal</button>'
-      :'<button class="btn ghost-violet" style="margin-top:11px" onclick="state.pendingAction={type:\'ad\',adId:'+jsArg(ad.id)+'};openLogin(\'personal\',\'login\')">Log in</button>')
-    +'</div>';
+  /* Ahmed 2026-12-18 22:14: ad page aur chat dono par deal-confirm /
+     rating UI nahi. Rating baad mein kisi aur tareeqay se hogi —
+     abhi koi naya system nahi, chat aur seller card saaf rakho. */
+  return "";
 }
 function loadMyRating(sellerUid,adId){
   if(!state.user||!sellerUid||!adId||sellerUid===state.user.uid)return;
@@ -2592,7 +2581,7 @@ async function rateSeller(sellerUid,adId,stars,btn){
   if(guardAccount("rate sellers"))return;
   if(sellerUid===state.user.uid){toast("You cannot rate yourself");return}
   var dealChat=dealConfirmedChat(sellerUid,adId);
-  if(!dealChat){toast("Rating unlocks after deal confirmation — both sides must confirm in chat first");refreshRatingUI(adId);return}
+  if(!dealChat){toast("Rating is not available yet");refreshRatingUI(adId);return}
   var key=sellerUid+"_"+adId;
   if(state.myRatings[key]>0){toast("You have already rated this ad");return}
   /* Foran response: star usi lamhe rang badle, save peeche hota rahe.
@@ -6734,84 +6723,10 @@ async function openChat(adId){
   }
 }
 function renderChatRating(chat){
-  var box=$("chatRating");if(!box)return;
-  if(!chat||!state.user||!chat.sellerUid||!chat.buyerUid
-     ||(chat.buyerUid!==state.user.uid&&chat.sellerUid!==state.user.uid)){
-    box.innerHTML="";return}
-  var isBuyer=chat.buyerUid===state.user.uid;
-  var buyerDone=chat.dealBuyerConfirmed===true;
-  var sellerDone=chat.dealSellerConfirmed===true;
-  var both=buyerDone&&sellerDone;
-  var mine=isBuyer?state.myRatings[chat.sellerUid+"_"+chat.adId]:undefined;
-  if(isBuyer&&mine>0){
-    box.innerHTML='<div class="chat-rate"><b>Deal confirmed \u2713 &nbsp;You rated '+mine+' stars \u2713</b>'
-      +starsHTML(chat.sellerUid,chat.adId,mine,true)+'</div>';return;
-  }
-  if(both){
-    if(isBuyer){
-      var right=mine==="loading"?'<small>Checking your rating\u2026</small>'
-        :starsHTML(chat.sellerUid,chat.adId,0,false);
-      box.innerHTML='<div class="chat-rate"><b>Deal confirmed \u2713 &nbsp;Rate seller</b>'+right+'</div>';
-    }else{
-      box.innerHTML='<div class="chat-rate"><b>Deal confirmed \u2713</b>'
-        +'<small>The buyer can now leave a rating</small></div>';
-    }
-    return;
-  }
-  /* Deal confirm nahi: stars bilkul nahi. Dono apna confirm dabayein. */
-  var myDone=isBuyer?buyerDone:sellerDone;
-  var otherDone=isBuyer?sellerDone:buyerDone;
-  var label=isBuyer?"Deal done \u2014 I bought this":"Deal done \u2014 sold to this buyer";
-  var status=myDone
-    ?(isBuyer?"You confirmed — waiting for the seller to confirm"
-             :"You confirmed — waiting for the buyer to confirm")
-    :(otherDone
-      ?(isBuyer?"The seller confirmed — please confirm too, then rating will unlock"
-               :"The buyer confirmed — please confirm too")
-      :"Rating unlocks after deal confirmation");
-  box.innerHTML='<div class="chat-rate deal-rate"><span class="deal-rate-t"><b>Deal confirm</b>'
-    +'<small>'+esc(status)+'</small></span>'
-    +(myDone?'<span class="deal-done-pill">Confirmed \u2713</span>'
-      :'<button type="button" class="deal-confirm-btn" onclick="confirmDeal(this)">'+esc(label)+'</button>')
-    +'</div>';
-}
-async function confirmDeal(btn){
-  var chat=state.currentChat;
-  if(!chat||!state.user||!isMyChat(chat)){toast("Open the chat first");return}
-  if(guardAccount("confirm deals"))return;
-  var isBuyer=chat.buyerUid===state.user.uid;
-  var isSeller=chat.sellerUid===state.user.uid;
-  if(!isBuyer&&!isSeller){toast("Only the buyer and seller can confirm this deal");return}
-  if(btn){btn.disabled=true;btn.textContent="Confirming\u2026"}
-  try{
-    await ensureFirebase();
-    var upd={updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedClientAt:Date.now()};
-    if(isBuyer){upd.dealBuyerConfirmed=true;
-      upd.dealBuyerConfirmedAt=firebase.firestore.FieldValue.serverTimestamp()}
-    else{upd.dealSellerConfirmed=true;
-      upd.dealSellerConfirmedAt=firebase.firestore.FieldValue.serverTimestamp()}
-    await withTimeout(fbDb.collection("chats").doc(chat.id).set(upd,{merge:true}),"firestore");
-    if(isBuyer)chat.dealBuyerConfirmed=true;else chat.dealSellerConfirmed=true;
-    /* Seller confirm kare to ad bhi SOLD ho jaye — wahi deal hai. */
-    if(isSeller&&chat.adId){
-      try{
-        await fbDb.collection("ads").doc(String(chat.adId)).update({
-          sold:true,soldAt:firebase.firestore.FieldValue.serverTimestamp(),
-          soldToUid:chat.buyerUid||"",
-          updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-        var ad=ADS.filter(function(a){return String(a.id)===String(chat.adId)})[0];
-        if(ad){ad.sold=true;renderAds()}
-      }catch(ignore){/* chat confirm ho gaya; ad sold alag se Mark as Sold se ho sakta hai */}
-    }
-    var both=chat.dealBuyerConfirmed===true&&chat.dealSellerConfirmed===true;
-    toast(both?"Deal confirmed \u2713 Rating is now unlocked"
-      :"Deal confirmed \u2713 Rating unlocks after the other side confirms");
-    renderChatRating(chat);
-  }catch(err){
-    var message=fbErrorMessage(err,"firestore");setFbStatus(message,"err");
-    toast("Deal was not confirmed: "+message);
-    if(btn){btn.disabled=false;renderChatRating(chat)}
-  }
+  /* Ahmed 2026-12-18 22:14: chat ke andar deal-confirm / rating
+     UI nahi rakho. Container hamesha khaali (CSS :empty se hidden),
+     chat saaf rehti hai. Rating baad mein dusre tareeqay se hogi. */
+  var box=$("chatRating");if(box)box.innerHTML="";
 }
 function fmtChatTime(v){
   if(!v)return "";
