@@ -347,9 +347,8 @@ function shopPinButtonHTML(u,context){
     +'</small>'}
 
 var toastTimer;
-function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3400)}
-function setFbStatus(msg,kind){var el=$("firebaseStatus");if(!el)return;
-  el.textContent=msg||"";el.className="fb-status"+(msg?" on "+(kind||"ok"):"")}
+function toast(msg){var t=$("toast");msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>72)msg=msg.slice(0,69).trim()+"\u2026";t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2300)}
+function setFbStatus(msg,kind){var el=$("firebaseStatus");if(!el)return;msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>110)msg=msg.slice(0,107).trim()+"\u2026";el.textContent=msg;el.className="fb-status"+(msg?" on "+(kind||"ok"):"")}
 function showFormError(id,msg){var el=$(id);if(!el)return;
   el.textContent=msg||"";el.className="form-error"+(msg?" on":"")}
 function withTimeout(promise,step){
@@ -663,10 +662,10 @@ function fetchSellerProfiles(){
   });
 }
 function listenRealAds(){
-  fbDb.collection("ads").orderBy("createdAt","desc").limit(60).onSnapshot(function(snap){
+  fbDb.collection("ads").orderBy("createdAt","desc").limit(40).onSnapshot(function(snap){
     var firstLoad=!state.adsLoaded;
     REAL_ADS=[];snap.forEach(function(doc){REAL_ADS.push(mapRealAd(doc))});
-    state.adsLoaded=true;syncAds();renderCats();
+    state.adsLoaded=true;syncAds();try{localStorage.setItem("ts-ads-cache-v1",JSON.stringify(REAL_ADS.slice(0,24).map(function(a){var c=Object.assign({},a);c.imgs=[];c.videoURL="";c.img=c.thumb||"";return c})))}catch(e){} renderCats();
     if(firstLoad)renderAds();else scheduleRenderAds();
     renderShops();fetchSellerProfiles();maybeShowRoutedAd();checkPriceDrops();
     writeProfileStatsCache();refreshProfileIfOpen();
@@ -904,7 +903,7 @@ var CAT_PHOTO={mobiles:"img/mobiles.svg",cars:"img/cars.svg",bikes:"img/bikes.sv
 var MAIN_CATS=["mobiles","cars","bikes","property","electronics","furniture","fashion","jobs"];
 function catBtn(c,full){
   var pic=CAT_PHOTO[c.id];
-  var inner=pic?'<img src="'+pic+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">'
+  var inner=pic?'<img src="'+pic+'" alt="" loading="eager" decoding="async" width="128" height="128" onerror="this.remove()">'
     :'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg>';
   /* Naam hamesha chhota poora (Appliances/Fashion/Pets...) — kata hua
      "Home Applia..." kabhi nahi. Neeche ads ki ginti NAHI (Ahmed
@@ -7444,6 +7443,8 @@ function kickFirestoreNetwork(){
   var now=Date.now();if(now-lastNetKick<3000)return;lastNetKick=now;
   if(fbDb&&fbDb.enableNetwork)fbDb.enableNetwork().catch(function(){});
 }
+document.addEventListener("focusin",function(e){if(e.target&&e.target.id==="chatInput")document.body.classList.add("chat-kb")});
+document.addEventListener("focusout",function(e){if(e.target&&e.target.id==="chatInput")setTimeout(function(){document.body.classList.remove("chat-kb")},80)});
 document.addEventListener("visibilitychange",function(){
   if(!document.hidden)kickFirestoreNetwork()});
 window.addEventListener("online",kickFirestoreNetwork);
@@ -7454,8 +7455,7 @@ function initServiceWorker(){
     reg.addEventListener("updatefound",function(){
       var nw=reg.installing;if(!nw)return;
       nw.addEventListener("statechange",function(){
-        if(nw.state==="installed"&&navigator.serviceWorker.controller)
-          toast("Trust Sell updated — reload the page to get the new version");
+        /* silent update: no long toast (Ahmed 2026-12-19) */
       });
     });
     document.addEventListener("visibilitychange",function(){
@@ -7475,7 +7475,7 @@ if(cachedUser){state.user=cachedUser;state.loginType=cachedUser.type||"personal"
   state.shopPin=cachedUser.pin||null;
   if(cachedUser.city&&CITIES[cachedUser.city])state.city=cachedUser.city;
   $("sellerBtn").textContent=((cachedUser.name||"Account").split(" ")[0]+" \u2713");}
-renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();
+try{var __ac=JSON.parse(localStorage.getItem("ts-ads-cache-v1")||"[]");if(__ac&&__ac.length){REAL_ADS=__ac;syncAds()}}catch(e){} renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();
 /* SEO SearchAction / shared search link: #/?q=mobile ya ?q=mobile */
 (function(){
   var q="";

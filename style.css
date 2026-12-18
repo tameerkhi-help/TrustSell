@@ -2335,3 +2335,24 @@ img,video,iframe{max-width:100%}
   .wa-top{padding-top:4px;padding-bottom:4px}
   #ovChat .chat-box{padding-bottom:186px}
 }
+
+/* ===== Full audit fix (Ahmed 2026-12-19 01:33) =====
+   Chat: fixed tools/input messages ko dhak rahe thay (aadhi cheezein
+   kat rahi theen). Ab koi fixed overlay nahi: poora column flex hai —
+   header, messages (scroll sirf yahin), tools, input, phir nav ki jagah.
+   Keyboard khule to bottom nav chhup jata hai, jagah messages ko milti hai.
+   Toast: chhota sa pill, lamba gol message nahi. */
+.toast{max-width:min(340px,calc(100vw - 32px));padding:10px 16px;font-size:13px;
+  border-radius:999px;line-height:1.35;text-align:center}
+@media(max-width:900px){
+  #ovChat .sheet.chat-sheet{height:100dvh;display:flex;flex-direction:column;padding-bottom:0}
+  #ovChat .chat-layout{flex:1 1 auto;min-height:0;display:flex;padding-bottom:0}
+  #ovChat .chat-right{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%}
+  #ovChat .chat-box{flex:1 1 auto;min-height:0;overflow-y:auto;padding-bottom:14px}
+  #ovChat .chat-tools{position:static;flex:none;margin:0;padding:4px 10px 2px}
+  #ovChat .chat-send{position:static;flex:none;margin:4px 10px calc(var(--nav-clear) + 2px)}
+  #ovChat .chat-list{padding-bottom:calc(var(--nav-clear) + 10px)}
+  body.chat-kb .bottom-nav{display:none}
+  body.chat-kb #ovChat .chat-send{margin-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+}
+.ad>.ph{background:linear-gradient(160deg,#e9e1fc,#f4f0fd)}
