@@ -2377,3 +2377,21 @@ img,video,iframe{max-width:100%}
 /* Guest avatar person icon */
 .guest-avatar{display:grid;place-items:center;background:var(--grad);color:#fff}
 .cats-wrap.hidden{display:none}
+
+/* ===== My Chats duplicate fix (Ahmed 2026-12-19) =====
+   Mobile: sirf list (ya sirf chat). Desktop: do pane side by side.
+   Pehle #ovChat .chat-right{display:flex} listmode wale hide ko
+   hara raha tha — dono pane mobile par upar-neeche aa rahe thay. */
+@media(max-width:900px){
+  body.chat-listmode #ovChat .chat-right{display:none!important}
+  body.chat-single #ovChat .chat-left{display:none!important}
+  body.chat-single #ovChat .chat-right{display:flex!important}
+  #ovChat .chat-left{flex:1 1 auto;min-height:0;width:100%}
+  #ovChat .chat-list{flex:1 1 auto;min-height:0;overflow-y:auto}
+  #ovChat .chat-empty-pane{display:none!important}
+}
+@media(min-width:901px){
+  body.chat-listmode #ovChat .chat-right,
+  body.chat-single #ovChat .chat-left{display:flex}
+  #ovChat .chat-left{flex:0 0 clamp(300px,32vw,380px)}
+}
