@@ -2356,3 +2356,24 @@ img,video,iframe{max-width:100%}
   body.chat-kb #ovChat .chat-send{margin-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 }
 .ad>.ph{background:linear-gradient(160deg,#e9e1fc,#f4f0fd)}
+
+/* ===== Browser-test faults fix (Ahmed 2026-12-19) ===== */
+/* Toast upar — form ke button/input kabhi na dhake */
+.toast{top:calc(14px + env(safe-area-inset-top,0px));bottom:auto;transform:translate(-50%,-16px);z-index:300}
+.toast.show{transform:translate(-50%,0)}
+@media(min-width:901px){.toast{top:82px;bottom:auto}}
+/* Sell label hamesha dikhe, fab ke neeche kata na ho */
+.bottom-nav button.sell .nav-label{display:block;position:relative;z-index:2;line-height:1.15;margin-top:1px;color:var(--coral)}
+.bottom-nav button.sell{overflow:visible}
+.bottom-nav{overflow:visible}
+/* Chat tab highlight saaf */
+.bottom-nav button.active{color:var(--violet)}
+.bottom-nav button.active .nav-ic{background:var(--grad);color:#fff}
+.bottom-nav button[data-nav="chats"].active{color:var(--violet)}
+.bottom-nav button[data-nav="chats"].active .nav-ic{box-shadow:0 8px 18px rgba(147,51,234,.45),inset 0 0 0 2px #fff}
+/* Related: ek hi card aadha na lage */
+.dt-related-row.single{grid-auto-columns:minmax(240px,340px)}
+@media(max-width:900px){.dt-related-row.single{grid-auto-columns:minmax(220px,86vw)}}
+/* Guest avatar person icon */
+.guest-avatar{display:grid;place-items:center;background:var(--grad);color:#fff}
+.cats-wrap.hidden{display:none}

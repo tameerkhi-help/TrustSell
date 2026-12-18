@@ -88,7 +88,7 @@ var PAGES={
 var REAL_ADS=[],REAL_SHOPS=[],FEATURED_ADS=[];
 var ADS_PAGE_SIZE=20; /* main page par ek dafa mein itni ads; Show More par agle 20 */
 var state={cat:"all",q:"",sort:"near",city:"Karachi",lat:CITIES.Karachi[0],lng:CITIES.Karachi[1],located:false,
-  adsShown:ADS_PAGE_SIZE,adsLoaded:false,user:null,loginType:"personal",authMode:"create",pendingAction:null,pendingProfile:null,favs:{},
+  adsShown:ADS_PAGE_SIZE,adsLoaded:false,adsError:"",adsRetryCount:0,user:null,loginType:"personal",authMode:"create",pendingAction:null,pendingProfile:null,favs:{},
   chatWith:null,chatAd:null,chatId:null,chatOtherUid:null,chats:[],chatsOwnerUid:"",chatsLoaded:false,unsubMessages:null,unsubChats:null,pendingMsgs:[],publishBusy:false,nameBusy:false,
   photoURL:"",videoURL:"",photoFile:null,photoFiles:[],videoFile:null,photoSource:"",videoSource:"",videoDuration:0,videoBusy:false,shopPin:null,fbReady:false,fbListeners:false,
   pendingProfilePhotoFile:null,pendingProfilePhotoURL:"",photoBusy:false,unsubProfile:null,authResolved:false,currentChat:null,sellerProfiles:{},myRatings:{},priceAlerts:{},unsubPriceAlerts:null,chatSeen:{},chatsFirstLoad:true,favPrices:{},priceDropMarks:{},thumbBackfill:{},myAds:[],myAdsLoaded:false,myAdsOwnerUid:"",unsubMyAds:null};
@@ -661,16 +661,41 @@ function fetchSellerProfiles(){
     ensureProfile(ad.sellerUid,{ratingSum:ad.ratingSum,ratingCount:ad.ratingCount,photoURL:ad.sellerPhotoURL,name:ad.seller});
   });
 }
+var unsubRealAds=null;
 function listenRealAds(){
-  fbDb.collection("ads").orderBy("createdAt","desc").limit(40).onSnapshot(function(snap){
+  if(unsubRealAds){try{unsubRealAds()}catch(e){}unsubRealAds=null}
+  unsubRealAds=fbDb.collection("ads").orderBy("createdAt","desc").limit(40).onSnapshot(function(snap){
     var firstLoad=!state.adsLoaded;
     REAL_ADS=[];snap.forEach(function(doc){REAL_ADS.push(mapRealAd(doc))});
-    state.adsLoaded=true;syncAds();try{localStorage.setItem("ts-ads-cache-v1",JSON.stringify(REAL_ADS.slice(0,24).map(function(a){var c=Object.assign({},a);c.imgs=[];c.videoURL="";c.img=c.thumb||"";return c})))}catch(e){} renderCats();
+    state.adsLoaded=true;state.adsError="";state.adsRetryCount=0;syncAds();try{localStorage.setItem("ts-ads-cache-v1",JSON.stringify(REAL_ADS.slice(0,24).map(function(a){var c=Object.assign({},a);c.imgs=[];c.videoURL="";c.img=c.thumb||"";return c})))}catch(e){} renderCats();
     if(firstLoad)renderAds();else scheduleRenderAds();
     renderShops();fetchSellerProfiles();maybeShowRoutedAd();checkPriceDrops();
     writeProfileStatsCache();refreshProfileIfOpen();
     setFbStatus("");
-  },function(err){state.adsLoaded=true;renderAds();setFbStatus(fbErrorMessage(err,"firestore"),"err")});
+  },function(err){state.adsError=fbErrorMessage(err,"firestore");
+    /* Cache wali ads dikhti rahein — pehli load par khaali "No ads" nahi.
+       Khud dobara koshish bhi ho, banda refresh par majboor na ho. */
+    if(!REAL_ADS.length)state.adsLoaded=true;
+    renderAds();setFbStatus(REAL_ADS.length?"Showing saved ads — reconnecting\u2026":state.adsError,"err");
+    scheduleAdsRetry()});
+}
+var adsRetryTimer=null;
+function scheduleAdsRetry(){
+  if(adsRetryTimer||state.adsRetryCount>=4)return;
+  var delay=[2500,5000,10000,20000][state.adsRetryCount]||20000;
+  adsRetryTimer=setTimeout(function(){adsRetryTimer=null;retryAdsConnection(true)},delay);
+}
+function retryAdsConnection(auto){
+  if(!auto)state.adsRetryCount=0;
+  state.adsRetryCount++;
+  state.adsError="";if(!REAL_ADS.length)state.adsLoaded=false;
+  renderAds();setFbStatus("Reconnecting\u2026","");
+  ensureFirebase().then(function(){
+    if(state.fbReady){try{listenRealAds()}catch(e){scheduleAdsRetry()}}
+  }).catch(function(){state.adsError="Could not connect. Check your internet and tap Retry.";
+    if(!REAL_ADS.length)state.adsLoaded=true;renderAds();
+    setFbStatus(REAL_ADS.length?"Showing saved ads — reconnecting\u2026":state.adsError,"err");
+    scheduleAdsRetry()});
 }
 function listenFeaturedAds(){
   /* Admin ne jin ads ko upar kiya hai (adminRank) wo alag se bhi aati
@@ -917,9 +942,13 @@ function renderCats(){
   if(mainIds.indexOf(state.cat)<0)mainIds.splice(1,0,state.cat);
   $("cats").innerHTML=mainIds.map(function(id){return catBtn(catById(id),false)}).join("");
   $("catsAll").innerHTML=CATS.map(function(c){return catBtn(c,true)}).join("");
+  var row=document.querySelector(".cats-wrap");if(row)row.classList.toggle("hidden",catsOpen);
 }
+var catsOpen=false;
 function toggleCats(btn){
   var box=$("catsAll"),open=box.classList.toggle("hidden")===false;
+  catsOpen=open;
+  var row=document.querySelector(".cats-wrap");if(row)row.classList.toggle("hidden",open);
   btn.classList.toggle("open",open);
   btn.setAttribute("aria-expanded",open?"true":"false");
   btn.querySelector("span").textContent=open?"Show less":"See all";
@@ -1252,6 +1281,8 @@ function renderAds(){
   if(!list.length&&!state.adsLoaded&&!state.q&&state.cat==="all"){
     var sk="";for(var si=0;si<8;si++)sk+='<div class="ad skel" aria-hidden="true"><div class="ph skel-ph"></div><div class="bd"><div class="skel-line w40"></div><div class="skel-line w85"></div><div class="skel-line w60"></div></div></div>';
     $("adsGrid").innerHTML=sk;return}
+  if(!list.length&&state.adsError&&!state.q&&state.cat==="all"){
+    $("adsGrid").innerHTML='<div class="empty"><b>Ads could not load</b>Check your internet connection, then tap Retry. Saved ads will appear here automatically when available.<br><br><button class="btn primary" onclick="retryAdsConnection()">Retry</button></div>';return}
   if(!list.length){
     var searching=!!(state.q||state.cat!=="all");
     $("adsGrid").innerHTML='<div class="empty"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span>'
@@ -2205,7 +2236,9 @@ function navigate(route){
 navInit();
 function setActiveNav(name){
   var btns=document.querySelectorAll(".bottom-nav button[data-nav]");
-  for(var i=0;i<btns.length;i++)btns[i].classList.toggle("active",btns[i].getAttribute("data-nav")===name);
+  for(var i=0;i<btns.length;i++){var on=btns[i].getAttribute("data-nav")===name;
+    btns[i].classList.toggle("active",on);
+    if(on)btns[i].setAttribute("aria-current","page");else btns[i].removeAttribute("aria-current")}
 }
 function showScreen(id){
   var changed=id!==lastScreenId;lastScreenId=id;
@@ -2446,6 +2479,10 @@ function detailHTML(ad,st,deal){
   var member=st.memberMs?new Date(st.memberMs).toLocaleDateString("en-GB",{month:"short",year:"numeric"}):"";
   var related=ADS.filter(function(a){return String(a.id)!==String(ad.id)&&a.cat===ad.cat&&!sellerBlocked(a.sellerUid)})
     .sort(function(a,b){return (a.sold?1:0)-(b.sold?1:0)||a.hrs-b.hrs}).slice(0,8);
+  if(related.length<4){var seen={};related.forEach(function(a){seen[a.id]=1});
+    ADS.filter(function(a){return String(a.id)!==String(ad.id)&&!seen[a.id]&&!sellerBlocked(a.sellerUid)&&!a.sold})
+      .sort(function(a,b){return a.hrs-b.hrs}).slice(0,4-related.length)
+      .forEach(function(a){related.push(a)})}
   var priceNote=ad.prevPrice&&ad.price<ad.prevPrice
     ?'<span class="dt-drop">↓ Price dropped · was '+rs(ad.prevPrice)+'</span>'
     :deal?'<span class="dt-drop">'+deal+'% below market ('+rs(ad.market)+')</span>':"";
@@ -2561,7 +2598,7 @@ function detailHTML(ad,st,deal){
   if(related.length){
     h+='<section class="dt-related"><div class="dt-related-head"><h3>Related ads</h3>'
       +'<button type="button" onclick="setCat('+jsArg(ad.cat)+')">View all</button></div>'
-      +'<div class="dt-related-row">'+related.map(adCardHTML).join("")+'</div></section>';
+      +'<div class="dt-related-row'+(related.length===1?' single':'')+'">'+related.map(adCardHTML).join("")+'</div></section>';
   }
   /* mobile sticky bar */
   if(!own&&!ad.sold){
@@ -3681,7 +3718,7 @@ function updateHelpPill(){
   var hideUntil=0;
   try{hideUntil=Number(localStorage.getItem("ts-help-pill-hide")||0)}catch(e){}
   var r=currentRoute().name;
-  var show=Date.now()>hideUntil&&["home","terms","privacy","safety","delivery","trustscore","founder","about"].indexOf(r)>=0
+  var show=Date.now()>hideUntil&&["terms","privacy","safety","delivery","trustscore","founder","about"].indexOf(r)>=0
     &&!document.body.classList.contains("screen-open");
   el.hidden=!show;
 }
@@ -4964,12 +5001,18 @@ function showProfileScreen(){
   if(state.user){if(state.user.profileMissing)renderCompleteProfile();else renderProfile();return}
   $("loginTitle").textContent="Your Profile";
   $("loginBody").innerHTML=
-   '<div style="text-align:center;padding:8px 0 4px"><span class="avatar" style="width:72px;height:72px;font-size:30px;margin:0 auto">?</span>'
+   '<div style="text-align:center;padding:8px 0 4px"><span class="avatar guest-avatar" style="width:72px;height:72px;margin:0 auto" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg></span>'
    +'<h3 style="margin:14px 0 6px">You are browsing as a guest</h3>'
    +'<p style="color:var(--muted);line-height:1.65;margin:0 auto;max-width:420px">Buyers never need an account. Create a profile only when you want to sell or chat with a seller — personal account for yourself, or a shop account for your business.</p></div>'
    +'<button class="btn primary" style="width:100%;padding:15px;margin-top:18px" onclick="openLogin(\'personal\',\'create\')">Create new profile</button>'
    +'<button class="btn ghost-violet" style="width:100%;padding:14px;margin-top:10px" onclick="openLogin(\'shop\',\'create\')">Create shop account</button>'
-   +'<button class="btn" style="width:100%;padding:14px;margin-top:10px" onclick="openLogin(\'personal\',\'login\')">Seller Login</button>';
+   +'<button class="btn" style="width:100%;padding:14px;margin-top:10px" onclick="openLogin(\'personal\',\'login\')">Seller Login</button>'
+   +favouritesHTML()
+   +'<div class="pf-menu" style="margin-top:14px">'
+   +pfRow("ads","Browse ads near you","Cars, mobiles, bikes and more — no account needed","goHome()","")
+   +pfRow("chat","Contact / Support","Message Trust Sell — reply yahin milega","openSupport()","")
+   +pfRow("shield","Safety Tips","Avoid advance-payment scams","showPage('safety')","")
+   +'</div>';
   showScreen("ovLogin");setActiveNav("profile");
 }
 function favouritesHTML(){
@@ -5136,8 +5179,8 @@ function renderProfile(){
    +avatarHTML(u.name,u.photoURL,"width:62px;height:62px;font-size:24px")
    +'<span class="pf-cam">'+pfIcon("camera")+'</span></button>'
    +'<input type="file" id="profilePhotoInput" accept="image/*" hidden onchange="changeProfilePhoto(this)">'
-   +'<div class="pf-hero-main"><h3>'+esc(u.name)+tickHTML(u,19)+'</h3>'
-   +'<div class="pf-subline">'+(shop?"Shop account":"Personal account")+' · '+esc(u.city)
+   +'<div class="pf-hero-main"><h3>'+esc(u.name||"Seller")+tickHTML(u,19)+'</h3>'
+   +'<div class="pf-subline">'+(shop?"Shop account":"Personal account")+' · '+esc(u.city||"Pakistan")
    +(memberSince?' · Member since '+esc(memberSince):"")+'</div>'
    +'<div class="pf-pills">'
    +(block?'<span class="pf-pill warn">Account '+esc(statusLabel(block.status))+'</span>'
@@ -7492,7 +7535,9 @@ try{var __ac=JSON.parse(localStorage.getItem("ts-ads-cache-v1")||"[]");if(__ac&&
    hai (scripts head se preload bhi hote hain) taake yaad rakha hua login,
    profile aur ads bina intezar ke aa jayen. */
 ensureFirebase().catch(function(err){
-  state.authResolved=true;state.adsLoaded=true;renderAds();
-  setFbStatus("Could not connect. Check your internet and refresh the page.","err");
+  state.authResolved=true;state.adsError="Could not connect. Check your internet and tap Retry.";
+  if(!REAL_ADS.length)state.adsLoaded=true;renderAds();
+  setFbStatus(REAL_ADS.length?"Showing saved ads — reconnecting\u2026":state.adsError,"err");
+  scheduleAdsRetry();
   if(["profile","sell","chats","chat","login","signup","admin"].indexOf(currentRoute().name)>=0)applyRoute();
 });
