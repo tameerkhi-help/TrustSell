@@ -2272,6 +2272,14 @@ function stabilizeChatLayout(){
      nav chhupa hai, clearance sirf 8px. */
   function measure(){
     if(!ov.classList.contains("open"))return;
+    /* Input pin keyboard ke upar: visual screen ka neeche wala hissa
+       kitna chhupa hai, utna pin upar. Keyboard band = 0. */
+    var vb=0;
+    if(window.visualViewport){
+      vb=Math.max(0,Math.round(window.innerHeight-
+        window.visualViewport.height-window.visualViewport.offsetTop));
+    }
+    document.documentElement.style.setProperty("--chat-vb",vb+"px");
     var kb=document.body.classList.contains("chat-kb")||
       (window.visualViewport&&window.innerHeight-window.visualViewport.height>120);
     if(window.innerWidth>900||kb||document.body.classList.contains("chat-single")){
@@ -2296,7 +2304,7 @@ function stabilizeChatLayout(){
 }
 window.addEventListener("resize",stabilizeChatLayout);
 window.addEventListener("orientationchange",stabilizeChatLayout);
-if(window.visualViewport)window.visualViewport.addEventListener("resize",stabilizeChatLayout);
+if(window.visualViewport){window.visualViewport.addEventListener("resize",stabilizeChatLayout);window.visualViewport.addEventListener("scroll",stabilizeChatLayout)}
 function goHome(){
   if(currentRoute().name==="home"){showScreen(null);$("view-page").classList.add("hidden");$("view-home").classList.remove("hidden");setActiveNav("home");scrollMem[navHash()]=0;window.scrollTo({top:0,behavior:"smooth"});return}
   goBackTo("#/","ui");

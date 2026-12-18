@@ -46,44 +46,58 @@
 <!-- Firebase SDK page ke saath hi background mein download ho jaye, taake
      login/profile aur ads ke liye intezar na karna pade -->
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=1805500000">
+<link rel="stylesheet" href="style.css?v=1805600000">
 <style id="ts-chat-fix">
-/* ===== Chat FINAL WhatsApp style (Ahmed video 2026-12-19 02:07) =====
-   Single chat ke andar neeche wala gol menu (Sell fab samet) BILKUL
-   chhupa hai — WhatsApp ki tarah. Input screen ke bilkul neeche hai,
-   koi fixed hisaab, koi clearance, koi khaali gap, koi overlap nahi.
-   Poora column flex hai: header -> messages (scroll) -> tools ->
-   input. List mode mein menu wapas aata hai aur list us ke upar
-   khatam hoti hai. List/conversation kabhi ek saath nahi dikhte. */
+/* ===== CHAT REBUILD FROM SCRATCH (Ahmed 2026-12-19 02:10) =====
+   Purani saari chat layers ke upar ek hi saaf system:
+   - Single chat: gol menu chhupa, input screen ke BILKUL neeche PIN
+     (fixed bottom), tools us ke foran upar, messages beech mein scroll.
+   - Flex height / 100dvh par koi bharosa nahi: fixed pin ki jagah
+     sirf screen ke neeche se naapi jati hai, khaali jagah ban hi
+     nahi sakti. Keyboard khule to JS --chat-vb se pin keyboard ke
+     upar aa jata hai (visualViewport naap).
+   - List mode: sirf list + gol menu. Desktop: two-pane, static. */
 @media(max-width:900px){
   body.chat-open.chat-single .bottom-nav{display:none!important}
   body.chat-open.chat-single header{display:none!important}
-  #ovChat.open{position:fixed!important;inset:0!important;height:100dvh!important;z-index:80!important}
-  #ovChat .sheet.chat-sheet{height:100%!important;max-height:100%!important;
-    display:flex!important;flex-direction:column!important;
-    padding:0!important;margin:0 auto!important;overflow:hidden!important}
-  #ovChat .chat-layout{flex:1 1 auto!important;min-height:0!important;
-    display:flex!important;flex-direction:column!important;padding:0!important}
+  #ovChat.open{position:fixed!important;top:0!important;left:0!important;
+    right:0!important;bottom:0!important;height:auto!important;z-index:80!important}
+  #ovChat .sheet.chat-sheet{position:absolute!important;inset:0!important;
+    width:100%!important;height:auto!important;max-height:none!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+    display:block!important}
+  #ovChat .chat-layout{position:absolute!important;inset:0!important;
+    display:block!important;height:auto!important;padding:0!important;margin:0!important}
   body.chat-listmode #ovChat .chat-right{display:none!important}
   body.chat-single #ovChat .chat-left{display:none!important}
-  body.chat-single #ovChat .chat-right{display:flex!important;flex-direction:column!important;
-    flex:1 1 auto!important;min-height:0!important;height:100%!important;padding:0!important}
+  body.chat-single #ovChat .chat-right{position:absolute!important;inset:0!important;
+    display:flex!important;flex-direction:column!important;
+    height:auto!important;padding:0!important;margin:0!important}
+  body.chat-listmode #ovChat .chat-left{position:absolute!important;inset:0!important;
+    display:flex!important;flex-direction:column!important;height:auto!important}
   #ovChat .hidden{display:none!important}
-  #ovChat .chat-box{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;
-    padding:14px 12px 10px!important}
-  #ovChat .chat-tools{position:static!important;flex:none!important;
-    margin:0!important;padding:4px 10px 2px!important}
-  #proofPanel{position:static!important;flex:none!important;margin:0!important;padding:0 10px!important}
-  #proofPanel:empty{display:none!important}
-  #ovChat .voice-rec{position:static!important;flex:none!important;margin:6px 10px!important}
-  #ovChat .voice-rec:not(.on){display:none!important}
-  #ovChat .chat-send{position:static!important;flex:none!important;
-    margin:4px 10px calc(8px + env(safe-area-inset-bottom,0px))!important}
-  body.chat-listmode #ovChat .chat-list{padding-bottom:96px!important}
+  #ovChat .chat-empty-pane{display:none!important}
+  #ovChat .chat-box{flex:1 1 auto!important;min-height:0!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+    padding:14px 12px 132px!important;margin:0!important}
+  #ovChat .chat-list{flex:1 1 auto!important;min-height:0!important;
+    overflow-y:auto!important;padding-bottom:104px!important}
+  #ovChat .chat-tools{position:fixed!important;left:0!important;right:0!important;
+    z-index:86!important;flex:none!important;margin:0!important;
+    padding:4px 10px 2px!important;
+    bottom:calc(var(--chat-vb,0px) + 62px + env(safe-area-inset-bottom,0px))!important}
+  #ovChat .chat-send{position:fixed!important;left:10px!important;right:10px!important;
+    z-index:87!important;flex:none!important;margin:0!important;
+    bottom:calc(var(--chat-vb,0px) + 8px + env(safe-area-inset-bottom,0px))!important}
+  #proofPanel:not(:empty),#ovChat .voice-rec.on{position:fixed!important;
+    left:10px!important;right:10px!important;z-index:88!important;margin:0!important;
+    bottom:calc(var(--chat-vb,0px) + 112px + env(safe-area-inset-bottom,0px))!important}
+  #proofPanel:empty,#ovChat .voice-rec:not(.on){display:none!important}
   #ovChat .chat-item{transition:none!important;transform:none!important}
 }
 @media(min-width:901px){
   #ovChat .chat-send,#ovChat .chat-tools{position:static!important}
+  #ovChat .chat-box{padding-bottom:14px!important}
 }
 </style>
 
@@ -607,5 +621,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1805500000"></script></body>
+<script src="app.js?v=1805600000"></script></body>
 </html>
