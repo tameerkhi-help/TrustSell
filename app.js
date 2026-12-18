@@ -2274,7 +2274,9 @@ function stabilizeChatLayout(){
     if(!ov.classList.contains("open"))return;
     var kb=document.body.classList.contains("chat-kb")||
       (window.visualViewport&&window.innerHeight-window.visualViewport.height>120);
-    if(window.innerWidth>900||kb){
+    if(window.innerWidth>900||kb||document.body.classList.contains("chat-single")){
+      /* Single chat mein gol menu chhupa hai, input bilkul neeche hai:
+         koi clearance nahi chahiye. */
       document.documentElement.style.setProperty("--chat-nav-clear","8px");return;
     }
     var nav=document.querySelector(".bottom-nav");

@@ -2462,3 +2462,41 @@ img,video,iframe{max-width:100%}
 @media(min-width:901px){
   #ovChat .chat-send,#ovChat .chat-tools{position:static!important}
 }
+
+/* ===== Chat FINAL WhatsApp style (Ahmed video 2026-12-19 02:07) =====
+   Single chat ke andar neeche wala gol menu (Sell fab samet) BILKUL
+   chhupa hai — WhatsApp ki tarah. Input screen ke bilkul neeche hai,
+   koi fixed hisaab, koi clearance, koi khaali gap, koi overlap nahi.
+   Poora column flex hai: header -> messages (scroll) -> tools ->
+   input. List mode mein menu wapas aata hai aur list us ke upar
+   khatam hoti hai. List/conversation kabhi ek saath nahi dikhte. */
+@media(max-width:900px){
+  body.chat-open.chat-single .bottom-nav{display:none!important}
+  body.chat-open.chat-single header{display:none!important}
+  #ovChat.open{position:fixed!important;inset:0!important;height:100dvh!important;z-index:80!important}
+  #ovChat .sheet.chat-sheet{height:100%!important;max-height:100%!important;
+    display:flex!important;flex-direction:column!important;
+    padding:0!important;margin:0 auto!important;overflow:hidden!important}
+  #ovChat .chat-layout{flex:1 1 auto!important;min-height:0!important;
+    display:flex!important;flex-direction:column!important;padding:0!important}
+  body.chat-listmode #ovChat .chat-right{display:none!important}
+  body.chat-single #ovChat .chat-left{display:none!important}
+  body.chat-single #ovChat .chat-right{display:flex!important;flex-direction:column!important;
+    flex:1 1 auto!important;min-height:0!important;height:100%!important;padding:0!important}
+  #ovChat .hidden{display:none!important}
+  #ovChat .chat-box{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;
+    padding:14px 12px 10px!important}
+  #ovChat .chat-tools{position:static!important;flex:none!important;
+    margin:0!important;padding:4px 10px 2px!important}
+  #proofPanel{position:static!important;flex:none!important;margin:0!important;padding:0 10px!important}
+  #proofPanel:empty{display:none!important}
+  #ovChat .voice-rec{position:static!important;flex:none!important;margin:6px 10px!important}
+  #ovChat .voice-rec:not(.on){display:none!important}
+  #ovChat .chat-send{position:static!important;flex:none!important;
+    margin:4px 10px calc(8px + env(safe-area-inset-bottom,0px))!important}
+  body.chat-listmode #ovChat .chat-list{padding-bottom:96px!important}
+  #ovChat .chat-item{transition:none!important;transform:none!important}
+}
+@media(min-width:901px){
+  #ovChat .chat-send,#ovChat .chat-tools{position:static!important}
+}
