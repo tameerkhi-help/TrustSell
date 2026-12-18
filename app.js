@@ -891,12 +891,16 @@ function normalizeCat(raw,title,desc,tags){
 }
 /* Category gol purple VIP circle ke andar asal cheez ki chhoti picture
    (Ahmed 2026-12-18: OLX se behtar, copy nahi — gol hamari pehchan,
-   picture se foran samajh). Jin ki asal picture nahi (Services/Pets/
-   Books/Business/Other/All) wahan saaf icon tint circle mein. */
+   picture se foran samajh). Har picture naam se milti hai: Jobs par
+   briefcase, Kids par khilonay, Property par Pakistani ghar, Services
+   par tools, Pets par billi/kutta, Books par kitab+cricket bat,
+   Business par dukaan, Other par ghar ki cheezein. Sirf All Ads icon. */
 var CAT_PHOTO={mobiles:"img/mobiles.svg",cars:"img/cars.svg",bikes:"img/bikes.svg",
  property:"img/property.svg",electronics:"img/electronics.svg",appliances:"img/appliances.svg",
  fashion:"img/fashion.svg",furniture:"img/furniture.svg",jobs:"img/jobs.svg",
- kids:"img/kids.svg",watches:"img/watches.svg"};
+ services:"img/services.svg",animals:"img/animals.svg",kids:"img/kids.svg",
+ books:"img/books.svg",business:"img/business.svg",watches:"img/watches.svg",
+ other:"img/other.svg"};
 var MAIN_CATS=["mobiles","cars","bikes","property","electronics","furniture","fashion","jobs"];
 function catBtn(c,full){
   var n=c.id==="all"?ADS.length:ADS.filter(function(a){return a.cat===c.id}).length;
@@ -5794,8 +5798,8 @@ function resetUploadBoxes(){
 }
 var CAT_IMG={mobiles:"img/mobiles.svg",cars:"img/cars.svg",bikes:"img/bikes.svg",property:"img/property.svg",
  electronics:"img/electronics.svg",appliances:"img/appliances.svg",fashion:"img/fashion.svg",furniture:"img/furniture.svg",
- jobs:"img/jobs.svg",services:"img/jobs.svg",animals:"img/property.svg",kids:"img/kids.svg",
- books:"img/jobs.svg",business:"img/property.svg",watches:"img/watches.svg",other:"img/property.svg"};
+ jobs:"img/jobs.svg",services:"img/services.svg",animals:"img/animals.svg",kids:"img/kids.svg",
+ books:"img/books.svg",business:"img/business.svg",watches:"img/watches.svg",other:"img/other.svg"};
 async function publishAd(e){
   e.preventDefault();
   if(state.publishBusy)return false;
