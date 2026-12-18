@@ -559,11 +559,11 @@ async function savePromo(){
   var btn=$("promoSaveBtn");
   if(btn){btn.disabled=true;btn.textContent="Saving…"}
   try{
-    await ensureFirebase();
-    await fbDb.collection("settings").doc("promo").set({
+    await withTimeout(ensureFirebase(),"sdk");
+    await withTimeout(fbDb.collection("settings").doc("promo").set({
       enabled:p.enabled,title:p.title,text:p.text,cta:p.cta,link:p.link,image:p.image,
       updatedBy:state.user.email||"",
-      updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}),"firestore");
     promoState=p;promoDraft=null;renderPromoSlots();renderAdminContent();
     toast("Advertisement slot updated ✓");
   }catch(err){
@@ -2648,6 +2648,20 @@ function showAd(id,force){
   showScreen("ovDetail");setActiveNav("");
   if(!ad){state.shownAdId="";$("dTitle").textContent="Ad";
     $("detailBody").innerHTML='<div class="empty"><b>Loading ad…</b>Please wait a moment on a slow connection. If the ad does not appear, the seller may have removed it.<br><br><button class="btn primary" onclick="goHome()">Go to home</button></div>';
+    /* Admin panel / purana link: ad home list mein na ho to seedha
+       database se lao, warna Loading par atka rehta tha. */
+    ensureFirebase().then(function(){
+      return withTimeout(fbDb.collection("ads").doc(String(id)).get(),"firestore");
+    }).then(function(doc){
+      if(currentRoute().name!=="ad"||String(currentRoute().param)!==String(id))return;
+      if(doc&&doc.exists){var fetched=mapRealAd(doc);
+        if(!REAL_ADS.some(function(a){return String(a.id)===String(id)}))REAL_ADS.push(fetched);
+        syncAds();showAd(id,true);}
+      else $("detailBody").innerHTML='<div class="empty"><b>This ad is not available</b>It may have been removed by the seller or admin.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';
+    }).catch(function(){
+      if(currentRoute().name==="ad"&&String(currentRoute().param)===String(id))
+        $("detailBody").innerHTML='<div class="empty"><b>Could not load this ad</b>Check your internet and try again.<br><br><button class="btn primary" onclick="showAd('+jsArg(id)+',true)">Try again</button></div>';
+    });
     return}
   state.shownAdId=String(id);
   if(sellerBlocked(ad.sellerUid)&&!isAdmin()&&!(state.user&&ad.sellerUid===state.user.uid)){
@@ -2874,7 +2888,8 @@ async function submitAdminAuth(e){
       photoURL:"",photoError:"",ratingSum:0,ratingCount:0,
       profileSaved:false,profileMissing:true,profileError:""};
     applyUser(profile);
-    toast("Admin logged in — panel is open");
+    if(isAdminEmail(email))toast("Admin logged in — panel is open");
+    else toast("This account has no admin access");
   }catch(err){
     showFormError("adminAuthError",fbErrorMessage(err,(err&&err.step)||"auth"));
     if(document.body.contains(btn)){btn.disabled=false;btn.textContent="Log in and open panel"}
@@ -2895,6 +2910,10 @@ function showAdminScreen(){
   syncRouteChrome("admin");
   setActiveNav("");
   showScreen("ovAdmin");
+  if(!state.user&&!state.authResolved){
+    $("adminBody").innerHTML='<div class="admin-login"><h3>Admin Panel</h3><p>Checking your account… one second.</p></div>';
+    return;
+  }
   if(!state.user){
     /* Guest: seedha yahin admin email/password manga jata hai.
        Pehle se admin login ho to auth resolve hote hi panel khud khul jayega. */
@@ -2920,6 +2939,7 @@ var adminData={users:[],chats:[],reports:[],support:[],counts:{users:null,ads:nu
 var adminOpenReportId=null;
 var adminOpenChatId=null,adminChatMsgs={},adminChatErr={},adminChatLoading={};
 var adminUnsubs=[],adminSearchQ="",adminFilter="all",adminCountTimer=null;
+var adminListenersStarting=false,adminLastHtml="",adminCountsAt=0,adminMobileMode=null;
 function stopAdminListeners(){
   adminUnsubs.forEach(function(u){try{u()}catch(e){}});
   adminUnsubs=[];
@@ -2929,6 +2949,9 @@ function stopAdminListeners(){
   adminAdsCache=[];adminOpenReportId=null;adminOpenChatId=null;adminChatMsgs={};adminChatErr={};adminChatLoading={};
   adminData={users:[],chats:[],reports:[],support:[],counts:{users:null,ads:null,chats:null},
     loaded:{ads:false,users:false,chats:false,reports:false,support:false},errors:{}};
+  adminLastHtml="";adminCountsAt=0;adminSearchQ="";
+  if(typeof adminSupportDrafts!=="undefined")adminSupportDrafts={};
+  promoDraft=null;
 }
 function startAdminPanel(){
   /* Toolbar ek dafa banta hai — live updates sirf neeche wala hissa
@@ -2963,9 +2986,9 @@ function adminCount(name){
   return col.limit(500).get().then(function(snap){return snap.size});
 }
 function refreshAdminCounts(){
-  if(adminCountTimer)return;
+  if(adminCountTimer||Date.now()-adminCountsAt<30000)return;
   adminCountTimer=setTimeout(function(){
-    adminCountTimer=null;
+    adminCountTimer=null;adminCountsAt=Date.now();
     if(!isAdmin()||currentRoute().name!=="admin")return;
     [["users","profiles"],["ads","ads"],["chats","chats"]].forEach(function(pair){
       adminCount(pair[1]).then(function(n){
@@ -2974,15 +2997,22 @@ function refreshAdminCounts(){
     });
   },400);
 }
+function restartAdminListeners(){
+  stopAdminListeners();
+  if(currentRoute().name==="admin"&&isAdmin())startAdminPanel();
+}
 async function startAdminListeners(){
-  if(adminUnsubs.length||!isAdmin())return;
+  if(adminUnsubs.length||adminListenersStarting||!isAdmin())return;
+  adminListenersStarting=true;
   try{await withTimeout(ensureFirebase(),"sdk")}
   catch(err){
     var c=$("adminContent");
     if(c)c.innerHTML='<div class="empty"><b>Firebase did not connect</b>'+esc(fbErrorMessage(err,"sdk"))
       +'<br><br><button class="btn primary" onclick="startAdminListeners()">Try again</button></div>';
+    adminListenersStarting=false;
     return;
   }
+  adminListenersStarting=false;
   if(!isAdmin()||currentRoute().name!=="admin"||adminUnsubs.length)return;
   function onErr(key){return function(err){
     adminData.errors[key]=fbErrorMessage(err,"firestore");adminData.loaded[key]=true;renderAdminContent()}}
@@ -2993,6 +3023,7 @@ async function startAdminListeners(){
   },onErr("ads")));
   adminUnsubs.push(fbDb.collection("profiles").limit(100).onSnapshot(function(snap){
     adminData.users=[];snap.forEach(function(d){var u=d.data()||{};u.uid=d.id;adminData.users.push(u)});
+    adminData.users.sort(function(a,b){return tsMillis(b.createdAt)-tsMillis(a.createdAt)});
     adminData.loaded.users=true;delete adminData.errors.users;
     refreshAdminCounts();renderAdminContent();
   },onErr("users")));
@@ -3075,13 +3106,18 @@ function adminUserActionsHTML(u){
   out+='<button class="btn ghost-violet" onclick="adminToggleTick('+id+')">'+(hasVerifiedTick(u)?"Remove tick":"Give tick")+'</button>';
   return '<span class="admin-acts">'+out+'</span>';
 }
+var adminTickBusy={};
 function adminToggleTick(uid){
-  if(!isAdmin()||!fbDb)return;
+  if(!isAdmin()||!fbDb||adminTickBusy[uid])return;
   var u=adminUserByUid(uid);if(!u)return;
-  var give=!hasVerifiedTick(u);
-  fbDb.collection("profiles").doc(uid).set({verifiedTick:give,adminGrantedTick:give},{merge:true})
+  var give=!(u.verifiedTick===true||u.adminGrantedTick===true);
+  if(!give&&(u.subscriptionActive===true||u.subscription==="active")){
+    toast("Tick stays — this seller has an active subscription");return}
+  adminTickBusy[uid]=true;
+  withTimeout(fbDb.collection("profiles").doc(uid).set({verifiedTick:give,adminGrantedTick:give},{merge:true}),"firestore")
     .then(function(){toast(give?"Tick granted \u2713 The Verified by Trust Sell tick is now shown":"Tick removed")})
-    .catch(function(e){toast("Tick was not saved — Firebase Rules must allow the admin to write verifiedTick. ("+((e&&e.code)||"error")+")")});
+    .catch(function(e){toast("Tick was not saved — Rules must allow admin verifiedTick write")})
+    .finally(function(){delete adminTickBusy[uid]});
 }
 var pendingAdminAction=null,adminActionBusy=false;
 function askAdminAction(uid,action){
@@ -3452,7 +3488,7 @@ function adminOrderHTML(a,pos){
     +'<button class="btn ghost-violet"'+dis+' onclick="adminMoveAd('+jsArg(a.id)+',\'top\')">Move to top</button>'
     +'<button class="btn ghost-violet"'+dis+' aria-label="Move up" onclick="adminMoveAd('+jsArg(a.id)+',\'up\')">↑ Up</button>'
     +'<button class="btn ghost-violet"'+dis+' aria-label="Move down" onclick="adminMoveAd('+jsArg(a.id)+',\'down\')">↓ Down</button>'
-    +'<span class="admin-pos-wrap"><input class="admin-pos-input" type="number" min="1" inputmode="numeric"'
+    +'<span class="admin-pos-wrap"><input class="admin-pos-input" data-pos-id="'+esc(a.id)+'" type="number" min="1" inputmode="numeric"'
     +' placeholder="No." value="'+(pos||"")+'" aria-label="Featured position number for '+esc(a.title)+'"'
     +' onkeydown="if(event.key===\'Enter\'){event.preventDefault();adminSetAdPosition(this.nextElementSibling,'+jsArg(a.id)+')}">'
     +'<button class="btn ghost-violet"'+dis+' onclick="adminSetAdPosition(this,'+jsArg(a.id)+')">Set position</button></span>'
@@ -3460,11 +3496,22 @@ function adminOrderHTML(a,pos){
     +'</span>';
 }
 
+function adminIsMobile(){return window.innerWidth<=680}
+window.addEventListener("resize",function(){
+  if(currentRoute().name!=="admin")return;
+  var m=adminIsMobile();
+  if(adminMobileMode!==null&&m!==adminMobileMode)renderAdminContent();
+});
 function renderAdminContent(){
-  if($("promoTitle")&&document.activeElement&&document.activeElement.id
-     &&document.activeElement.id.indexOf("promo")===0)capturePromoDraft();
+  /* Draft oninput se save hota hai; yahan sirf focused wala pakro,
+     warna reset/reply ke baad purana text draft mein wapas aa jata hai. */
+  var _ae=document.activeElement;
+  if(_ae&&_ae.id&&_ae.id.indexOf("promo")===0)capturePromoDraft();
+  if(_ae&&_ae.classList&&_ae.classList.contains("sup-admin-reply"))
+    adminSupportDrafts[_ae.id.replace("supReply-","")]=_ae.value;
   var box=$("adminContent");
   if(!box||currentRoute().name!=="admin"||!isAdmin())return;
+  var mobile=adminIsMobile();adminMobileMode=mobile;
   var counts=adminData.counts;
   var users=adminData.users.filter(function(u){return adminMatch((u.name||"")+" "+(u.email||"")+" "+(u.city||"")+" "+(u.type||""))});
   var adminPos=adminAdPositions();
@@ -3483,14 +3530,16 @@ function renderAdminContent(){
     return adminMatch((t.name||"")+" "+(t.mobile||"")+" "+(t.topic||"")+" "+(t.lastMessage||""))});
   var openSupport=(adminData.support||[]).filter(function(t){return t.unreadAdmin}).length;
   var violChats=adminData.chats.map(function(c){return{chat:c,v:violationOfChat(c)}})
-    .filter(function(x){return x.v});
+    .filter(function(x){return x.v&&adminMatch(x.v.category+" "+x.v.senderName+" "+x.v.text+" "+(x.chat.adTitle||""))});
   var violBySender={};
   violChats.forEach(function(x){
     if(x.v.senderUid)violBySender[x.v.senderUid]=(violBySender[x.v.senderUid]||0)+x.v.count});
   var show=function(k){return adminFilter==="all"||adminFilter===k};
   function errLine(key){
-    return adminData.errors[key]?'<p style="color:#be123c;font-weight:700">'+esc(adminData.errors[key])+'</p>':"";
+    return adminData.errors[key]?'<p style="color:#be123c;font-weight:700">'+esc(adminData.errors[key])
+      +' <button class="btn" onclick="restartAdminListeners()">Try again</button></p>':"";
   }
+  function capNote(n,what){return n>=100?'<p class="admin-sub">Showing the latest 100 '+what+' — use search to narrow down.</p>':""}
   function emptyLine(loaded,text){
     return '<p style="color:var(--muted);margin:0">'+(loaded?text:"Loading…")+'</p>';
   }
@@ -3539,11 +3588,11 @@ function renderAdminContent(){
   if(show("users")){
     html+='<div class="admin-sec"><h3>Login IDs / Accounts ('+users.length+')</h3>'
       +'<p class="admin-sub">Every account name, email, city and type. Give the tick only to verified, major or subscribed sellers (<b>Give tick</b>). For a wrong account use <b>Suspend</b> (ads/chat stopped), <b>Lock</b> (everything stopped) or <b>Delete</b> (ads/shop removed, login blocked) — the user will see the reason.</p>'
-      +errLine("users");
+      +errLine("users")+capNote(adminData.users.length,"accounts");
     if(!users.length&&!adminData.errors.users)
       html+=emptyLine(adminData.loaded.users,adminSearchQ?"No user matches this search.":"No users yet.");
     else if(users.length){
-      html+='<table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>City / Type</th><th>Ads</th><th>Action</th></tr></thead><tbody>'
+      if(!mobile)html+='<table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>City / Type</th><th>Ads</th><th>Action</th></tr></thead><tbody>'
       +users.map(function(u){
         var myCount=adminAdsCache.filter(function(a){return a.sellerUid===u.uid}).length;
         var st=accountStatusOf(u);
@@ -3556,7 +3605,7 @@ function renderAdminContent(){
           +'<td>'+adminUserActionsHTML(u)+'</td></tr>';
       }).join("")+'</tbody></table>';
       /* Mobile card list: naam upar, email wrap, type/city/ads pills */
-      html+='<div class="admin-cards">'+users.map(function(u){
+      if(mobile)html+='<div class="admin-cards">'+users.map(function(u){
         var myCount=adminAdsCache.filter(function(a){return a.sellerUid===u.uid}).length;
         var st=accountStatusOf(u);
         return '<div class="admin-card"><div class="c-main">'+esc(u.name||"User")+'</div>'
@@ -3575,11 +3624,11 @@ function renderAdminContent(){
   if(show("ads")){
     html+='<div class="admin-sec"><h3>Ads ('+ads.length+')</h3>'
       +'<p class="admin-sub">Who posted each ad, with price and city. Use <b>Move to top</b>, <b>↑ Up</b>, <b>↓ Down</b> or write a number and tap <b>Set position</b> — Featured ads show first on the main page in this order (position 1 is the very top), normal ads follow after them. Wrong ads can be deleted from here.</p>'
-      +errLine("ads");
+      +errLine("ads")+capNote(adminAdsCache.length,"ads");
     if(!ads.length&&!adminData.errors.ads)
       html+=emptyLine(adminData.loaded.ads,adminSearchQ?"No ad matches this search.":"No ads yet.");
     else if(ads.length){
-      html+='<table class="admin-table"><thead><tr><th>Ad</th><th>Price</th><th>City</th><th>Action</th></tr></thead><tbody>'
+      if(!mobile)html+='<table class="admin-table"><thead><tr><th>Ad</th><th>Price</th><th>City</th><th>Action</th></tr></thead><tbody>'
       +ads.map(function(a){
         var seller=adminPerson(a.sellerUid,null);
         return '<tr><td><span class="t-main">'+esc(a.title)
@@ -3595,7 +3644,7 @@ function renderAdminContent(){
           +adminOrderHTML(a,adminPos[String(a.id)])+'</td></tr>';
       }).join("")+'</tbody></table>';
       /* Mobile card list */
-      html+='<div class="admin-cards">'+ads.map(function(a){
+      if(mobile)html+='<div class="admin-cards">'+ads.map(function(a){
         var seller=adminPerson(a.sellerUid,null);
         return '<div class="admin-card"><div class="c-main">'+esc(a.title)
           +(adminPos[String(a.id)]?' <span class="featured-pill">★ Featured #'+adminPos[String(a.id)]+'</span>':'')
@@ -3618,11 +3667,11 @@ function renderAdminContent(){
   if(show("chats")){
     html+='<div class="admin-sec"><h3>Chats ('+chats.length+')</h3>'
       +'<p class="admin-sub">Who is chatting with whom, and on which ad. Tap <b>View chat</b> to open the full chat — messages, location, voice and video proof. Suspend or lock from there if anything is wrong.</p>'
-      +errLine("chats");
+      +errLine("chats")+capNote(adminData.chats.length,"chats");
     if(!chats.length&&!adminData.errors.chats)
       html+=emptyLine(adminData.loaded.chats,adminSearchQ?"No chat matches this search.":"No chats yet.");
     else if(chats.length){
-      html+='<table class="admin-table"><thead><tr><th>Chat between</th><th>Ad</th><th>Last activity</th><th>Report</th></tr></thead><tbody>'
+      if(!mobile)html+='<table class="admin-table"><thead><tr><th>Chat between</th><th>Ad</th><th>Last activity</th><th>Report</th></tr></thead><tbody>'
       +chats.map(function(c){
         var names=c.participantNames||{};
         var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);
@@ -3648,7 +3697,7 @@ function renderAdminContent(){
         return row;
       }).join("")+'</tbody></table>';
       /* Mobile card list: dono naam, dono email alag line par wrap */
-      html+='<div class="admin-cards">'+chats.map(function(c){
+      if(mobile)html+='<div class="admin-cards">'+chats.map(function(c){
         var names=c.participantNames||{};
         var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);
         var when=c.updatedAt?new Date(tsMillis(c.updatedAt)).toLocaleString("en-GB",
@@ -3714,7 +3763,23 @@ function renderAdminContent(){
     }
     html+='</div>';
   }
+  if(html===adminLastHtml)return;
+  var ae=document.activeElement,focusId=ae&&box.contains(ae)?ae.id:"",sel=null,posVals={};
+  box.querySelectorAll(".admin-pos-input").forEach(function(el){
+    if(el.value)posVals[el.getAttribute("data-pos-id")]=el.value});
+  var focusPos=ae&&ae.classList&&ae.classList.contains("admin-pos-input")
+    ?ae.getAttribute("data-pos-id"):"";
+  try{if(ae&&typeof ae.selectionStart==="number")sel=[ae.selectionStart,ae.selectionEnd]}catch(e){}
+  var scrollY=window.scrollY;
+  adminLastHtml=html;
   box.innerHTML=html;
+  box.querySelectorAll(".admin-pos-input").forEach(function(el){
+    var v=posVals[el.getAttribute("data-pos-id")];
+    if(v!==undefined)el.value=v});
+  var target=focusId?$(focusId):(focusPos?box.querySelector('.admin-pos-input[data-pos-id="'+focusPos+'"]'):null);
+  if(target){target.focus({preventScroll:true});
+    if(sel&&target.setSelectionRange)try{target.setSelectionRange(sel[0],sel[1])}catch(e){}}
+  if(Math.abs(window.scrollY-scrollY)>2)window.scrollTo(0,scrollY);
 }
 
 /* ================= Contact / Support chat =================
@@ -3948,7 +4013,9 @@ async function adminReplySupport(id,btn){
   btn.disabled=true;btn.textContent="Sending…";
   try{
     await withTimeout(ensureFirebase(),"sdk");
-    var msgs=(t.messages||[]).concat([{from:"admin",name:"Trust Sell Support",
+    var fresh=await withTimeout(fbDb.collection("support").doc(id).get(),"firestore");
+    var cur=fresh.exists?(fresh.data()||{}):t;
+    var msgs=(cur.messages||[]).concat([{from:"admin",name:"Trust Sell Support",
       text:text,createdMs:Date.now()}]).slice(-60);
     await withTimeout(fbDb.collection("support").doc(id).update({
       messages:msgs,status:"replied",lastMessage:text,
@@ -4105,10 +4172,16 @@ async function confirmChatReport(){
 
 /* ================= apni ad delete (sirf owner) ================= */
 var pendingDeleteAdId=null,deletingAd=false;
-function askDeleteAd(id){
+async function askDeleteAd(id){
   var ad=REAL_ADS.filter(function(a){return String(a.id)===String(id)})[0]
     ||adminAdsCache.filter(function(a){return String(a.id)===String(id)})[0];
-  if(!ad){toast("Ad not found — refresh the page and try again");return}
+  if(!ad&&isAdmin()){
+    try{await withTimeout(ensureFirebase(),"sdk");
+      var doc=await withTimeout(fbDb.collection("ads").doc(String(id)).get(),"firestore");
+      if(doc.exists){ad=mapRealAd(doc);adminAdsCache.push(ad)}
+    }catch(e){}
+  }
+  if(!ad){toast("Ad not found — it may already be deleted");return}
   if(!state.user||(ad.sellerUid!==state.user.uid&&!isAdmin())){toast("Only the ad owner can delete this ad");return}
   pendingDeleteAdId=String(id);
   $("deleteConfirmBody").textContent="“"+ad.title+"” ("+rs(ad.price)+") will be permanently deleted and removed from the home page right away. This cannot be undone.";
