@@ -889,12 +889,30 @@ function normalizeCat(raw,title,desc,tags){
   for(var r=0;r<rules.length;r++)if(rules[r][1].test(text))return rules[r][0];
   return "other";
 }
+/* Category gol purple VIP circle ke andar asal cheez ki chhoti picture
+   (Ahmed 2026-12-18: OLX se behtar, copy nahi — gol hamari pehchan,
+   picture se foran samajh). Jin ki asal picture nahi (Services/Pets/
+   Books/Business/Other/All) wahan saaf icon tint circle mein. */
+var CAT_PHOTO={mobiles:"img/mobiles.svg",cars:"img/cars.svg",bikes:"img/bikes.svg",
+ property:"img/property.svg",electronics:"img/electronics.svg",appliances:"img/appliances.svg",
+ fashion:"img/fashion.svg",furniture:"img/furniture.svg",jobs:"img/jobs.svg",
+ kids:"img/kids.svg",watches:"img/watches.svg"};
+var MAIN_CATS=["mobiles","cars","bikes","property","electronics","furniture","fashion","jobs"];
 function catBtn(c,full){
   var n=c.id==="all"?ADS.length:ADS.filter(function(a){return a.cat===c.id}).length;
-  return '<button class="cat'+(state.cat===c.id?" active":"")+'" style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="setCat(\''+c.id+'\')" aria-label="'+esc(c.name)+'"><span class="cic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg></span><span class="cname">'+esc(full?c.name:(c.s||c.name))+'</span>'+(full&&n?'<span class="ccount">'+n+(n===1?" ad":" ads")+'</span>':"")+'</button>';
+  var pic=CAT_PHOTO[c.id];
+  var inner=pic?'<img src="'+pic+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">'
+    :'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg>';
+  /* Naam hamesha chhota poora (Appliances/Fashion/Pets...) — kata hua
+     "Home Applia..." kabhi nahi. Ginti har category ke neeche. */
+  return '<button class="cat'+(state.cat===c.id?" active":"")+'" style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="setCat(\''+c.id+'\')" aria-label="'+esc(c.name)+'"><span class="cic'+(pic?" has-photo":"")+'">'+inner+'</span><span class="cname">'+esc(c.s||c.name)+'</span><span class="ccount">'+n+(n===1?" ad":" ads")+'</span></button>';
 }
 function renderCats(){
-  $("cats").innerHTML=CATS.map(function(c){return catBtn(c,false)}).join("");
+  /* Home par sirf All Ads + 8 bari categories; baaki See all mein.
+     Chuni hui category bari list se bahar ho to wo bhi row mein dikhe. */
+  var mainIds=["all"].concat(MAIN_CATS);
+  if(mainIds.indexOf(state.cat)<0)mainIds.splice(1,0,state.cat);
+  $("cats").innerHTML=mainIds.map(function(id){return catBtn(catById(id),false)}).join("");
   $("catsAll").innerHTML=CATS.map(function(c){return catBtn(c,true)}).join("");
 }
 function toggleCats(btn){
@@ -1034,6 +1052,13 @@ function filteredAds(){
     if(state.sort==="high")return b.price-a.price;
     if(state.sort==="trust")return sellerTrust(b).score-sellerTrust(a).score||adDist(a)-adDist(b);
     if(state.sort==="new")return a.hrs-b.hrs;
+    /* GPS on ho to asal pin wali ads pehle, exact doori ki tartib mein;
+       bina pin wali us ke baad (centre se jhooti doori ki tartib nahi). */
+    if(state.located){
+      var ea=exactLatLng(a),eb=exactLatLng(b);
+      if(!!ea!==!!eb)return ea?-1:1;
+      if(ea&&eb)return distKm(state.lat,state.lng,ea.lat,ea.lng)-distKm(state.lat,state.lng,eb.lat,eb.lng);
+      return a.hrs-b.hrs}
     return adDist(a)-adDist(b)});
   return scored.map(function(x){return x.ad});
 }
@@ -1735,6 +1760,10 @@ function renderShops(){
   if(!visibleShops.length){$("shopsGrid").innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span><b>No shops yet — open the first one</b>Shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></div>';return}
   var shops=visibleShops.slice().sort(function(a,b){
     var ea=exactLatLng(a),eb=exactLatLng(b);
+    if(state.located){
+      if(!!ea!==!!eb)return ea?-1:1;
+      if(ea&&eb)return distKm(state.lat,state.lng,ea.lat,ea.lng)-distKm(state.lat,state.lng,eb.lat,eb.lng);
+      return 0}
     return distKm(state.lat,state.lng,ea?ea.lat:a.lat,ea?ea.lng:a.lng)
           -distKm(state.lat,state.lng,eb?eb.lat:b.lat,eb?eb.lng:b.lng)});
   $("shopsGrid").innerHTML=shops.map(function(s){
@@ -2008,29 +2037,41 @@ function requestMyLocation(manual){
   },9000)}
 function useMyLocation(manual){requestMyLocation(manual!==false)}
 function scheduleAutoLocation(){
-  /* Sirf home par, thodi dair baad, sirf ek dafa Chrome ka prompt.
-     Pehle se Allow hai to khamoshi se location lag jati hai, koi
-     prompt nahi. Block/denied ya pehle poochha hua hai to kabhi
-     dobara auto-prompt nahi. */
-  setTimeout(function(){
-    if(state.located||currentRoute().name!=="home")return;
-    if(!navigator.geolocation)return;
-    if(locStore(LOC_CHOICE_KEY)==="denied")return;
-    function askOnce(){
-      if(locStore(LOC_ASKED_KEY)==="1")return;
-      locStore(LOC_ASKED_KEY,"1");
-      requestMyLocation(false)}
-    if(navigator.permissions&&navigator.permissions.query){
-      navigator.permissions.query({name:"geolocation"}).then(function(st){
-        if(st.state==="granted"){locStore(LOC_ASKED_KEY,"1");requestMyLocation(false)}
-        else if(st.state==="denied"){locStore(LOC_CHOICE_KEY,"denied");locStore(LOC_ASKED_KEY,"1")}
-        else askOnce();
-        if(st.addEventListener)st.addEventListener("change",function(){
-          if(st.state==="granted"&&!state.located)requestMyLocation(false);
-          if(st.state==="denied")locStore(LOC_CHOICE_KEY,"denied")});
-      }).catch(askOnce);
-    }else askOnce();
-  },1800)}
+  /* Ahmed 2026-12-18: website khulte hi location NA mango — pehle banda
+     website chalaye, phir poocho. Pehle se Allow hai to khamoshi se lag
+     jati hai (koi prompt nahi). Naya prompt sirf ~20 second browsing ya
+     scroll ke baad, sirf home par, sirf ek dafa. Mana kar dein to dobara
+     auto-prompt kabhi nahi — chhota Near me button haath ke liye hai. */
+  if(state.located||!navigator.geolocation)return;
+  if(locStore(LOC_CHOICE_KEY)==="denied")return;
+  var asked=false;
+  function askOnce(){
+    if(asked||state.located||currentRoute().name!=="home")return;
+    if(locStore(LOC_ASKED_KEY)==="1")return;
+    asked=true;locStore(LOC_ASKED_KEY,"1");
+    requestMyLocation(false)}
+  function afterBrowsing(){
+    var t0=Date.now(),done=false;
+    function go(){if(done)return;done=true;
+      window.removeEventListener("scroll",onScroll);
+      /* Scroll jaldi ho jaye to bhi kam az kam ~12s browsing ke baad */
+      var wait=Math.max(0,12000-(Date.now()-t0));
+      setTimeout(askOnce,wait)}
+    function onScroll(){if(window.scrollY>420)go()}
+    window.addEventListener("scroll",onScroll,{passive:true});
+    setTimeout(go,20000)}
+  if(navigator.permissions&&navigator.permissions.query){
+    navigator.permissions.query({name:"geolocation"}).then(function(st){
+      if(st.state==="granted"){locStore(LOC_ASKED_KEY,"1");
+        setTimeout(function(){if(!state.located)requestMyLocation(false)},1200)}
+      else if(st.state==="denied"){locStore(LOC_CHOICE_KEY,"denied");locStore(LOC_ASKED_KEY,"1")}
+      else afterBrowsing();
+      if(st.addEventListener)st.addEventListener("change",function(){
+        if(st.state==="granted"&&!state.located)requestMyLocation(false);
+        if(st.state==="denied")locStore(LOC_CHOICE_KEY,"denied")});
+    }).catch(afterBrowsing);
+  }else afterBrowsing();
+}
 /* ================= alag-alag pages (hash routes) =================
    Home #/ · Ad lagana #/sell · Chats #/chats · Chat #/chat/<id>
    Profile #/profile · Login #/login · Signup #/signup/<type>
