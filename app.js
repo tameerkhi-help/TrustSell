@@ -1674,41 +1674,43 @@ var locCityView="";
 function locationListHTML(q){
   q=normText(q||"");
   if(q){
-    var hits='<button type="button" class="loc-item loc-all" onclick="pickLocation(\'Pakistan\',\'\')"><span>Pakistan</span><small>All cities</small></button>';
+    var hits='<button type="button" class="loc-item loc-all" data-loc="pick" data-city="Pakistan" data-area=""><span>Pakistan</span><small>All cities</small></button>';
     var found=0;
     Object.keys(CITIES).forEach(function(city){
       if(normText(city).indexOf(q)>=0){found++;
-        hits+='<button type="button" class="loc-item" onclick="pickLocation('+jsArg(city)+',\'\')"><span>'+esc(city)+'</span><small>City</small></button>';}
+        hits+='<button type="button" class="loc-item loc-city" data-loc="areas" data-city="'+esc(city)+'"><span>'+esc(city)+'</span><small>'+(CITY_AREAS[city]||[]).length+' areas \u203a</small></button>';}
       (CITY_AREAS[city]||[]).forEach(function(a){
         if(normText(a).indexOf(q)>=0){found++;
-          hits+='<button type="button" class="loc-item loc-area" onclick="pickLocation('+jsArg(city)+','+jsArg(a)+')"><span>'+esc(a)+'</span><small>'+esc(city)+'</small></button>';}
+          hits+='<button type="button" class="loc-item loc-area" data-loc="pick" data-city="'+esc(city)+'" data-area="'+esc(a)+'"><span>'+esc(a)+'</span><small>'+esc(city)+'</small></button>';}
       });
     });
     return found?hits:'<div class="loc-empty">No city or area matches. Try Karachi, Lahore or Islamabad.</div>';
   }
   if(locCityView&&CITIES[locCityView]){
     var city=locCityView;
-    var html='<button type="button" class="loc-item loc-back" onclick="showLocationCities()"><span>← All cities</span><small>Pakistan</small></button>'
-      +'<button type="button" class="loc-item loc-all" onclick="pickLocation('+jsArg(city)+',\'\')"><span>All '+esc(city)+'</span><small>Whole city</small></button>';
+    var html='<button type="button" class="loc-item loc-back" data-loc="back"><span>← All cities</span><small>Pakistan</small></button>'
+      +'<button type="button" class="loc-item loc-all" data-loc="pick" data-city="'+esc(city)+'" data-area=""><span>All '+esc(city)+'</span><small>Whole city</small></button>';
     (CITY_AREAS[city]||[]).forEach(function(a){
-      html+='<button type="button" class="loc-item loc-area" onclick="pickLocation('+jsArg(city)+','+jsArg(a)+')"><span>'+esc(a)+'</span><small>'+esc(city)+'</small></button>';
+      html+='<button type="button" class="loc-item loc-area" data-loc="pick" data-city="'+esc(city)+'" data-area="'+esc(a)+'"><span>'+esc(a)+'</span><small>'+esc(city)+'</small></button>';
     });
     return html;
   }
-  var out='<button type="button" class="loc-item loc-all" onclick="pickLocation(\'Pakistan\',\'\')"><span>Pakistan</span><small>All cities</small></button>';
+  var out='<button type="button" class="loc-item loc-all" data-loc="pick" data-city="Pakistan" data-area=""><span>Pakistan</span><small>All cities</small></button>';
   Object.keys(CITIES).forEach(function(city){
-    out+='<button type="button" class="loc-item loc-city" onclick="showLocationAreas('+jsArg(city)+')"><span>'+esc(city)+'</span><small>'+(CITY_AREAS[city]||[]).length+' areas ›</small></button>';
+    out+='<button type="button" class="loc-item loc-city" data-loc="areas" data-city="'+esc(city)+'"><span>'+esc(city)+'</span><small>'+(CITY_AREAS[city]||[]).length+' areas ›</small></button>';
   });
   return out;
 }
 function showLocationAreas(city){
   locCityView=city;
+  var panel=$("locPanel");if(panel)panel.scrollTop=0;
   var inp=$("locSearch");if(inp)inp.value="";
   var list=$("locList");if(list)list.innerHTML=locationListHTML("");
   var head=$("locPanelTitle");if(head)head.textContent=city+" — choose area";
 }
 function showLocationCities(){
   locCityView="";
+  var panel=$("locPanel");if(panel)panel.scrollTop=0;
   var inp=$("locSearch");if(inp)inp.value="";
   var list=$("locList");if(list)list.innerHTML=locationListHTML("");
   var head=$("locPanelTitle");if(head)head.textContent="Choose location";
@@ -1719,7 +1721,7 @@ function toggleLocationPanel(e){
   var open=panel.classList.toggle("hidden")===false;
   var btn=$("locBtn");if(btn)btn.setAttribute("aria-expanded",open?"true":"false");
   if(open){locCityView="";var _h=$("locPanelTitle");if(_h)_h.textContent="Choose location";$("locList").innerHTML=locationListHTML("");
-    var inp=$("locSearch");if(inp){inp.value="";setTimeout(function(){inp.focus()},50)}}
+    var inp=$("locSearch");if(inp){inp.value="";if(!window.matchMedia||!window.matchMedia("(pointer:coarse)").matches)setTimeout(function(){inp.focus()},50)}}
 }
 function closeLocationPanel(){
   var panel=$("locPanel");if(panel)panel.classList.add("hidden");
@@ -1748,9 +1750,22 @@ function pickLocation(city,area){
     toast("Showing ads in "+city);
   }
 }
+/* Location list click: ek hi delegated handler. Pehle inline onclick
+   list badal deta tha, phir document click par target DOM se hat chuka
+   hota tha, closest("#locPanel") null aata aur panel band ho jata tha —
+   sheher tap karne par areas khulte hi nahi thay (Ahmed 2026-12-18). */
 document.addEventListener("click",function(e){
+  var item=e.target&&e.target.closest?e.target.closest("#locList [data-loc]"):null;
+  if(item){
+    e.stopPropagation();
+    var act=item.getAttribute("data-loc"),city=item.getAttribute("data-city")||"",area=item.getAttribute("data-area")||"";
+    if(act==="areas")showLocationAreas(city);
+    else if(act==="back")showLocationCities();
+    else if(act==="pick")pickLocation(city,area);
+    return;
+  }
   var panel=$("locPanel");
-  if(panel&&!panel.classList.contains("hidden")&&e.target.closest
+  if(panel&&!panel.classList.contains("hidden")&&e.target.closest&&document.contains(e.target)
      &&!e.target.closest("#locPanel,#locBtn"))closeLocationPanel();
   var menu=$("sortMenu");
   if(menu&&!menu.classList.contains("hidden")&&e.target.closest

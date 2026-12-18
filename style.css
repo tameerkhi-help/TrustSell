@@ -2181,3 +2181,8 @@ footer{margin-top:28px}
   .dt-stage>img{width:100%;height:auto;max-height:72dvh}
   .dt-thumbs{padding:9px 12px 4px;background:#fff}
 }
+
+/* Location picker tap fix (Ahmed 2026-12-18): bare tap target, panel sab se upar */
+.loc-panel{position:relative;z-index:70}
+.loc-item{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(109,40,217,.12);width:100%}
+.loc-item:active{background:#f5f0ff;color:var(--violet)}
