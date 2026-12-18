@@ -518,7 +518,7 @@ function promoSlotHTML(place){
   var cta=(p.placeholder||!external)
     ?'<button type="button" class="promo-cta" onclick="openSupport()">'+esc(p.placeholder?p.cta:"Contact support")+'</button>'
     :'<a class="promo-cta" href="'+esc(p.link)+'" target="_blank" rel="noopener sponsored">'+esc(p.cta)+'</a>';
-  return '<aside class="promo-slot'+(place==="detail"?" dt-promo":"")+'" aria-label="Advertisement">'
+  return '<aside class="promo-slot'+(place==="detail"?" dt-promo":place==="footer"?" footer-slot":"")+'" aria-label="Advertisement">'
     +'<span class="promo-label">Advertisement</span>'
     +(place==="admin"?"":'<button type="button" class="promo-x" aria-label="Hide this advertisement" onclick="dismissPromo()">✕</button>')
     +'<div class="promo-body"><div class="promo-copy"><b>'+esc(p.title)+'</b>'
@@ -531,7 +531,7 @@ function promoGo(link){
   goHome();
 }
 function renderPromoSlots(){
-  var home=$("homePromo");if(home)home.innerHTML=promoSlotHTML("home");
+  var foot=$("footerPromo");if(foot)foot.innerHTML=promoSlotHTML("footer");
 }
 function listenPromo(){
   if(!fbDb)return;
@@ -586,7 +586,7 @@ function adminPromoHTML(){
       +'oninput="capturePromoDraft()"></label>';
   }
   return '<div class="admin-sec"><h3>Advertisement Slot</h3>'
-    +'<p class="admin-sub">This banner shows on the home page between sections and on every ad page below the seller card, labelled <b>Advertisement</b>. '
+    +'<p class="admin-sub">This banner shows above the footer on the home and info pages and on every ad page below the seller card, labelled <b>Advertisement</b>. '
     +'This space is only for an outside brand, company or property advertisement (paid marketing) — never for Trust Sell own Post an ad promo. Link must be the advertiser website (https://…). '
     +'Picture link must be https. Saving needs the Firestore Rules allowance for <b>settings/promo</b> (public read, admin write) — until a brand ad is saved, the Advertise here placeholder shows.</p>'
     +'<div class="promo-form">'
@@ -1253,17 +1253,22 @@ function adCardHTML(ad){
     +'<div class="ph"><img class="ph-main" onload="fitCardImg(this)" src="'+esc(ad.thumb||ad.img)+'" alt="'+esc(ad.title)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
     +(ad.videoURL?'<video class="card-video" muted loop playsinline preload="none" poster="'+esc(ad.thumb||ad.img)+'" data-src="'+esc(ad.videoURL)+'" aria-hidden="true"></video>':"")
     +(ad.sold?'<span class="sold-tag">SOLD</span>':"")
-    +(!ad.sold&&typeof ad.adminRank==="number"?'<span class="badge featured-tag">★ Featured</span>':"")
-    +(state.priceDropMarks[ad.id]?'<span class="badge fav-drop-tag">↓ Price dropped</span>':"")
-    +(dropped?'<span class="badge price-drop-tag">↓ Was '+rs(ad.prevPrice)+'</span>':"")
-    +(deal>=8&&!dropped?'<span class="badge deal">'+deal+'% below market</span>':"")
+    /* Featured / Was / Price dropped: ek hi column stack — pehle teeno
+       top-left par ikatthe chadh jate thay aur ek dusre ko dhak dete thay. */
+    +((!ad.sold&&typeof ad.adminRank==="number")||state.priceDropMarks[ad.id]||dropped||(deal>=8&&!dropped)
+      ?'<span class="badge-stack">'
+      +(!ad.sold&&typeof ad.adminRank==="number"?'<span class="badge featured-tag">★ Featured</span>':"")
+      +(dropped?'<span class="badge price-drop-tag">↓ Was '+rs(ad.prevPrice)+'</span>'
+        :state.priceDropMarks[ad.id]?'<span class="badge fav-drop-tag">↓ Price dropped</span>':"")
+      +(deal>=8&&!dropped&&!state.priceDropMarks[ad.id]?'<span class="badge deal">'+deal+'% below market</span>':"")
+      +'</span>':"")
     +(ad.videoURL?(ad.videoSource==="live"
         ?'<span class="badge live-video-tag"><i></i>LIVE VIDEO'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'
         :'<span class="badge video-tag">▶ Video'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'):"")
     +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button></div>'
     +'<div class="bd"><div class="price-row"><div class="price">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div>'+photoTagHTML(ad)+'</div>'
     +'<h3>'+esc(ad.title)+'</h3>'
-    +'<div class="card-meta"><div class="meta meta-loc">'+pinSvg()+'<span>'+esc(locLabel(ad))+(cardDistText(ad)?' \u00b7 '+esc(cardDistText(ad)):"")+'</span></div>'
+    +'<div class="card-meta"><div class="meta meta-loc" title="'+esc(locLabel(ad))+'">'+pinSvg()+'<span class="loc-txt">'+esc(locLabel(ad))+'</span>'+(cardDistText(ad)?'<span class="loc-dist">\u00b7 '+esc(cardDistText(ad))+'</span>':"")+'</div>'
     +'<div class="meta meta-sub">'+esc(ad.cond)+' \u00b7 '+(ad.hrs<24?ad.hrs+"h ago":Math.round(ad.hrs/24)+"d ago")+'</div></div>'
     +dealBadgesHTML(ad)
     +'</div></article>';
@@ -1276,7 +1281,7 @@ function renderAds(){
     $("adsSub").textContent="Featured first · "+$("adsSub").textContent;
   var bar=$("activeSearch");
   if(state.q||state.cat!=="all"){bar.className="active-search on";
-    bar.innerHTML='<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+(state.q&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+' — '+list.length+' ads found</span><button onclick="clearSearch()">✕ Show all ads</button>';
+    bar.innerHTML='<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+(state.q&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span><button onclick="clearSearch()">✕ Show all ads</button>';
   }else{bar.className="active-search";bar.innerHTML=""}
   if(!list.length&&!state.adsLoaded&&!state.q&&state.cat==="all"){
     var sk="";for(var si=0;si<8;si++)sk+='<div class="ad skel" aria-hidden="true"><div class="ph skel-ph"></div><div class="bd"><div class="skel-line w40"></div><div class="skel-line w85"></div><div class="skel-line w60"></div></div></div>';
@@ -1291,10 +1296,10 @@ function renderAds(){
     +'<br><br>'+(searching?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>';return}
   $("adsGrid").innerHTML=list.slice(0,state.adsShown).map(adCardHTML).join("")
   +(list.length>ADS_PAGE_SIZE
-    ?'<div class="ads-more"><p>Showing '+Math.min(state.adsShown,list.length)+' of '+list.length+' ads</p>'
+    ?'<div class="ads-more"><p>Showing '+Math.min(state.adsShown,list.length)+' of '+list.length+(list.length===1?' ad':' ads')+'</p>'
       +(list.length>state.adsShown
         ?'<button class="btn ghost-violet" onclick="showMoreAds()">Show more ads</button>'
-        :'<p class="ads-more-end">You have seen all '+list.length+' ads</p>')
+        :'<p class="ads-more-end">You have seen all '+list.length+(list.length===1?' ad':' ads')+'</p>')
       +'</div>'
     :"");
   renderCatSections();
@@ -1668,11 +1673,16 @@ async function toggleSold(adId,btn){
 function renderCatSections(){
   var box=$("catSections");if(!box)return;
   if(state.q||state.cat!=="all"||!ADS.length){box.innerHTML="";return}
+  /* Jo ads upar "Ads near you" mein dikh chuki hain wo neeche category
+     sections mein dobara nahi aayengi — pehle wahi 8 ads do dafa dikhti
+     theen. Section sirf tab jab us category ki aur ads bachi hon. */
+  var shownIds={};
+  filteredAds().slice(0,state.adsShown).forEach(function(a){shownIds[String(a.id)]=1});
   var order=["mobiles","cars","bikes","property","electronics","appliances","furniture"];
   var names={mobiles:"Mobile Phones",cars:"Cars",bikes:"Bikes",property:"Property",electronics:"Electronics",appliances:"Home Appliances",furniture:"Furniture"};
   var html="";
   order.forEach(function(id){
-    var list=filteredAdsForCat(id);
+    var list=filteredAdsForCat(id).filter(function(a){return !shownIds[String(a.id)]});
     if(list.length<2)return;
     html+='<section class="block cat-sec" aria-label="'+esc(names[id])+'"><div class="sec-head"><div><h2>'+esc(names[id])+'</h2></div>'
       +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'
@@ -1842,6 +1852,7 @@ function shopAds(name){state.q=name;state.cat="all";
 
 /* ================= search & location ================= */
 function runSearch(q){
+  clearTimeout(liveSearchTimer);
   state.adsShown=ADS_PAGE_SIZE;state.q=String(q||"").trim().replace(/^#+/,"");
   $("heroSearch").value=state.q;$("hSearch").value=state.q;hideSuggest();
   if(currentRoute().name!=="home")navigate("#/");
@@ -1852,7 +1863,7 @@ function doSearch(e,form){e.preventDefault();
   var input=form?form.querySelector("input[type=search]"):null;
   runSearch(input?input.value:($("heroSearch").value||$("hSearch").value));
   return false}
-function clearSearch(){state.adsShown=ADS_PAGE_SIZE;state.q="";state.cat="all";$("heroSearch").value="";$("hSearch").value="";
+function clearSearch(){clearTimeout(liveSearchTimer);state.adsShown=ADS_PAGE_SIZE;state.q="";state.cat="all";$("heroSearch").value="";$("hSearch").value="";hideSuggest();
   renderCats();renderAds();
   setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60)}
 function hideSuggest(){var a=$("heroSuggest"),b=$("hSuggest");if(a)a.classList.add("hidden");if(b)b.classList.add("hidden")}
@@ -1863,6 +1874,8 @@ function liveSearch(q){
   clearTimeout(liveSearchTimer);
   liveSearchTimer=setTimeout(function(){
     if(currentRoute().name!=="home")return; /* dusre page se likha to Enter par search hoga */
+    var cur=(($("hSearch")&&$("hSearch").value)||"").trim().replace(/^#+/,"");
+    if(cur!==q)return; /* is darmiyan likha badal/clear ho gaya — purani search stale hai */
     state.adsShown=ADS_PAGE_SIZE;state.q=q;
     renderAds();
   },220);
@@ -1870,7 +1883,12 @@ function liveSearch(q){
 function searchSuggest(input,boxId){
   var box=$(boxId);if(!box)return;
   var q=input.value.trim();
+  /* Dono search box ek hi baat kahen: ek mein likha to dusra bhi wahi,
+     ek khaali kiya to dusra bhi khaali — purana lafz chipka nahi rahega. */
+  var other=$(input.id==="hSearch"?"heroSearch":"hSearch");
+  if(other&&other.value!==input.value)other.value=input.value;
   if(q.length<1){box.classList.add("hidden");box.innerHTML="";
+    clearTimeout(liveSearchTimer);
     if(state.q){state.q="";state.adsShown=ADS_PAGE_SIZE;renderAds()}return}
   liveSearch(q.replace(/^#+/,""));
   var nq=normText(q),items=[],seen={};
@@ -2642,28 +2660,39 @@ function detailHTML(ad,st,deal){
   }
   return h;
 }
+var adFetchState={id:"",status:""}; /* fetching | missing | error — ek ad, ek hi koshish */
 function showAd(id,force){
   if(!force&&state.shownAdId===String(id)&&$("ovDetail").classList.contains("open"))return;
   var ad=ADS.filter(function(a){return String(a.id)===String(id)||adNumericId(a)===String(id)})[0];
   showScreen("ovDetail");setActiveNav("");
-  if(!ad){state.shownAdId="";$("dTitle").textContent="Ad";
+  if(!ad){
+    /* Ghalat/purana link: har snapshot par Loading dobara aur fetch dobara
+       hota tha, is liye "Loading ad…" kabhi khatam hi nahi hota tha.
+       Ab ek fetch; jawab aa jaye to wahi jawab rehta hai. */
+    if(!force&&adFetchState.id===String(id)&&adFetchState.status)return;
+    adFetchState={id:String(id),status:"fetching"};
+    state.shownAdId="";$("dTitle").textContent="Ad";
     $("detailBody").innerHTML='<div class="empty"><b>Loading ad…</b>Please wait a moment on a slow connection. If the ad does not appear, the seller may have removed it.<br><br><button class="btn primary" onclick="goHome()">Go to home</button></div>';
     /* Admin panel / purana link: ad home list mein na ho to seedha
        database se lao, warna Loading par atka rehta tha. */
-    ensureFirebase().then(function(){
+    withTimeout(ensureFirebase(),"sdk").then(function(){
       return withTimeout(fbDb.collection("ads").doc(String(id)).get(),"firestore");
     }).then(function(doc){
       if(currentRoute().name!=="ad"||String(currentRoute().param)!==String(id))return;
-      if(doc&&doc.exists){var fetched=mapRealAd(doc);
+      if(doc&&doc.exists){adFetchState={id:String(id),status:""};var fetched=mapRealAd(doc);
         if(!REAL_ADS.some(function(a){return String(a.id)===String(id)}))REAL_ADS.push(fetched);
         syncAds();showAd(id,true);}
-      else $("detailBody").innerHTML='<div class="empty"><b>This ad is not available</b>It may have been removed by the seller or admin.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';
+      else{adFetchState={id:String(id),status:"missing"};
+        $("dTitle").textContent="Ad not available";
+        $("detailBody").innerHTML='<div class="empty"><b>This ad is not available</b>It may have been removed by the seller or admin.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';}
     }).catch(function(){
+      adFetchState={id:String(id),status:"error"};
       if(currentRoute().name==="ad"&&String(currentRoute().param)===String(id))
         $("detailBody").innerHTML='<div class="empty"><b>Could not load this ad</b>Check your internet and try again.<br><br><button class="btn primary" onclick="showAd('+jsArg(id)+',true)">Try again</button></div>';
     });
     return}
   state.shownAdId=String(id);
+  if(adFetchState.id===String(id))adFetchState={id:"",status:""};
   if(sellerBlocked(ad.sellerUid)&&!isAdmin()&&!(state.user&&ad.sellerUid===state.user.uid)){
     $("dTitle").textContent="Ad unavailable";
     $("detailBody").innerHTML='<div class="empty"><b>This ad is not available</b>The seller account is currently suspended or removed by the admin, so this ad cannot be viewed or chatted on.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';
