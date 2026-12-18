@@ -2282,10 +2282,11 @@ function stabilizeChatLayout(){
     if(!nav)return;
     var top=nav.getBoundingClientRect().top;
     if(fab)top=Math.min(top,fab.getBoundingClientRect().top);
-    var clear=Math.max(60,Math.round(window.innerHeight-top)+6);
+    var clear=Math.min(124,Math.max(70,Math.round(window.innerHeight-top)+6));
     document.documentElement.style.setProperty("--chat-nav-clear",clear+"px");
   }
   measure();
+  setTimeout(measure,350);
   if(window.requestAnimationFrame)requestAnimationFrame(function(){
     if(ov.classList.contains("open")&&sheet)void sheet.offsetHeight;
     measure();
@@ -6702,7 +6703,7 @@ function setChatMode(listMode){
   if(listMode){closeProofRecorder();if(typeof cancelVoiceRecord==="function")cancelVoiceRecord(true);
     if(typeof stopVoicePlayback==="function")stopVoicePlayback()}
   document.body.classList.toggle("chat-single",!listMode);
-  document.body.classList.toggle("chat-listmode",listMode);
+  document.body.classList.toggle("chat-listmode",listMode);stabilizeChatLayout();
   if($("chatEmptyPane"))$("chatEmptyPane").classList.toggle("hidden",!listMode);
   if($("chatHead"))$("chatHead").classList.toggle("hidden",listMode);
   if($("chatSafety"))$("chatSafety").classList.toggle("hidden",listMode);
@@ -7514,13 +7515,14 @@ window.addEventListener("online",kickFirestoreNetwork);
 window.addEventListener("focus",kickFirestoreNetwork);
 function initServiceWorker(){
   if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
-  navigator.serviceWorker.register("sw.js").then(function(reg){
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(reg){
     reg.addEventListener("updatefound",function(){
       var nw=reg.installing;if(!nw)return;
       nw.addEventListener("statechange",function(){
         /* silent update: no long toast (Ahmed 2026-12-19) */
       });
     });
+    reg.update().catch(function(){});
     document.addEventListener("visibilitychange",function(){
       if(!document.hidden)reg.update().catch(function(){});
     });

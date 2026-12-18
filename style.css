@@ -2424,3 +2424,41 @@ img,video,iframe{max-width:100%}
   #ovChat .chat-send{margin:8px 14px 14px!important}
   #ovChat .chat-tools{padding:6px 14px 0!important}
 }
+
+/* ===== Chat input khaali gap PAKKA khatam (Ahmed 2026-12-19 02:04) =====
+   Laal gole wali khaali lavender jagah ki wajah: input flex column ke
+   andar tha, is liye sheet/layout ki koi bhi purani padding ya height
+   ka hisaab use gol nav se upar dhakel deta tha. Ab input aur tools
+   FIXED hain — un ki jagah sirf gol nav se naapi jati hai, column ki
+   height/padding se un ka koi lena dena nahi. JS asal nav+Sell fab
+   naap kar --chat-nav-clear set karta hai (fab top se 6px upar);
+   CSS use 70-124px ke andar band rakhti hai taake koi ghalat naap
+   gap na bana sake. Yahi rules index.html mein inline bhi hain, taake
+   purana cached style.css bhi is fix ko rok na sake. */
+@media(max-width:900px){
+  #ovChat .sheet.chat-sheet{padding-bottom:0!important}
+  #ovChat .chat-layout,#ovChat .chat-right{padding-bottom:0!important}
+  #ovChat .chat-send{position:fixed!important;z-index:86!important;
+    left:max(10px,calc(50% - 380px))!important;right:max(10px,calc(50% - 380px))!important;
+    bottom:min(max(var(--chat-nav-clear,104px),70px),124px)!important;margin:0!important}
+  #ovChat .chat-tools{position:fixed!important;z-index:85!important;
+    left:max(10px,calc(50% - 380px))!important;right:max(10px,calc(50% - 380px))!important;
+    bottom:calc(min(max(var(--chat-nav-clear,104px),70px),124px) + 56px)!important;
+    margin:0!important;padding:2px 0 0!important}
+  #proofPanel:not(:empty),#ovChat .voice-rec.on{position:fixed!important;z-index:87!important;
+    left:max(10px,calc(50% - 380px))!important;right:max(10px,calc(50% - 380px))!important;
+    bottom:calc(min(max(var(--chat-nav-clear,104px),70px),124px) + 106px)!important;margin:0!important}
+  #proofPanel:empty,#ovChat .voice-rec:not(.on){display:none!important}
+  /* messages fixed bars ke peeche na chhupain: aakhri message hamesha
+     tools ke upar scroll ho sakta hai */
+  #ovChat .chat-box{padding-bottom:calc(min(max(var(--chat-nav-clear,104px),70px),124px) + 112px)!important}
+  #ovChat .chat-list{padding-bottom:calc(min(max(var(--chat-nav-clear,104px),70px),124px) + 10px)!important}
+  body.chat-kb #ovChat .chat-send{bottom:8px!important}
+  body.chat-kb #ovChat .chat-tools{bottom:64px!important}
+  body.chat-kb #proofPanel:not(:empty),body.chat-kb #ovChat .voice-rec.on{bottom:114px!important}
+  body.chat-kb #ovChat .chat-box{padding-bottom:172px!important}
+  body.chat-kb .bottom-nav{display:none!important}
+}
+@media(min-width:901px){
+  #ovChat .chat-send,#ovChat .chat-tools{position:static!important}
+}

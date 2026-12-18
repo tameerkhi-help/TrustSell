@@ -10,12 +10,12 @@
      naya URL = nayi file. Cache-first sirf in versioned files par.
    - Naya service worker aate hi purane saare cache saaf ho jate
      hain (activate) aur skipWaiting se foran lag jata hai. */
-var CACHE_NAME = "trustsell-v1805300000";
+var CACHE_NAME = "trustsell-v1805400000";
 var CORE_FILES = [
   "./",
   "./index.html",
-  "./style.css?v=1805300000",
-  "./app.js?v=1805300000",
+  "./style.css?v=1805400000",
+  "./app.js?v=1805400000",
   "./img/favicon.svg",
   "./manifest.json",
   "./img/icon-192.svg",
@@ -72,7 +72,7 @@ self.addEventListener("fetch", function (event) {
   /* Page khulna: pehle network (naya version), net na ho to cache */
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req,{cache:"no-store"}).then(function (res) {
         var copy = res.clone();
         caches.open(CACHE_NAME).then(function (cache) {
           cache.put("./index.html", copy);
@@ -93,7 +93,7 @@ self.addEventListener("fetch", function (event) {
     event.respondWith(
       caches.match(req).then(function (cached) {
         if (cached) return cached;
-        return fetch(req).then(function (res) {
+        return fetch(req,{cache:"no-store"}).then(function (res) {
           if (res && res.ok) {
             var copy = res.clone();
             caches.open(CACHE_NAME).then(function (cache) { cache.put(req, copy); });
