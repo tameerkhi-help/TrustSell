@@ -903,13 +903,13 @@ var CAT_PHOTO={mobiles:"img/mobiles.svg",cars:"img/cars.svg",bikes:"img/bikes.sv
  other:"img/other.svg"};
 var MAIN_CATS=["mobiles","cars","bikes","property","electronics","furniture","fashion","jobs"];
 function catBtn(c,full){
-  var n=c.id==="all"?ADS.length:ADS.filter(function(a){return a.cat===c.id}).length;
   var pic=CAT_PHOTO[c.id];
   var inner=pic?'<img src="'+pic+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">'
     :'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg>';
   /* Naam hamesha chhota poora (Appliances/Fashion/Pets...) — kata hua
-     "Home Applia..." kabhi nahi. Ginti har category ke neeche. */
-  return '<button class="cat'+(state.cat===c.id?" active":"")+'" style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="setCat(\''+c.id+'\')" aria-label="'+esc(c.name)+'"><span class="cic'+(pic?" has-photo":"")+'">'+inner+'</span><span class="cname">'+esc(c.s||c.name)+'</span><span class="ccount">'+n+(n===1?" ad":" ads")+'</span></button>';
+     "Home Applia..." kabhi nahi. Neeche ads ki ginti NAHI (Ahmed
+     2026-12-18 23:02) — sirf category ka naam. */
+  return '<button class="cat'+(state.cat===c.id?" active":"")+'" style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="setCat(\''+c.id+'\')" aria-label="'+esc(c.name)+'"><span class="cic'+(pic?" has-photo":"")+'">'+inner+'</span><span class="cname">'+esc(c.s||c.name)+'</span></button>';
 }
 function renderCats(){
   /* Home par sirf All Ads + 8 bari categories; baaki See all mein.
