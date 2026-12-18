@@ -2552,3 +2552,29 @@ img,video,iframe{max-width:100%}
   #ovChat .chat-send,#ovChat .chat-tools{position:static!important}
   #ovChat .chat-box{padding-bottom:14px!important}
 }
+
+/* ===== 2026-12-19: chat beech wali lakeer khatam (Ahmed circled) =====
+   Asal wajah: purani rule "#ovChat .chat-box{border:0;max-height:none}"
+   ke selector se pehle ek aur "#ovChat" chipka tha, wo rule kabhi
+   lagi hi nahi. Is liye .chat-box par purana border + gol kinare +
+   max-height:54dvh reh gaya: messages wala dabba aadhi screen par
+   ruk jata tha aur us ki neeche wali lakeer messages ko kaat ti thi.
+   Ab koi dabba nahi: border/radius/shadow/background sab khatam,
+   height ki koi hadd nahi, messages tools tak poora scroll hote
+   hain. Input neeche pin waisa hi hai, usay nahi chheda. */
+#ovChat .chat-box{border:0!important;border-radius:0!important;
+  box-shadow:none!important;background:transparent!important;
+  max-height:none!important;outline:0!important}
+#ovChat .chat-right,#ovChat .chat-layout,#ovChat .sheet.chat-sheet{
+  border:0!important;box-shadow:none!important;outline:0!important}
+@media(max-width:900px){
+  #ovChat .chat-box{flex:1 1 auto!important;min-height:0!important;
+    height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;
+    padding:14px 12px 132px!important;margin:0!important}
+}
+@media(min-width:901px){
+  #ovChat .sheet.chat-sheet{border-left:1px solid var(--line)!important;
+    border-right:1px solid var(--line)!important}
+  #ovChat .chat-box{flex:1 1 auto!important;min-height:0!important;
+    overflow-y:auto!important;padding-bottom:14px!important}
+}
