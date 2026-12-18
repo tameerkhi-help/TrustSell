@@ -90,7 +90,7 @@ var ADS_PAGE_SIZE=20; /* main page par ek dafa mein itni ads; Show More par agle
 var state={cat:"all",q:"",sort:"near",city:"Karachi",lat:CITIES.Karachi[0],lng:CITIES.Karachi[1],located:false,
   adsShown:ADS_PAGE_SIZE,adsLoaded:false,user:null,loginType:"personal",authMode:"create",pendingAction:null,pendingProfile:null,favs:{},
   chatWith:null,chatAd:null,chatId:null,chatOtherUid:null,chats:[],chatsOwnerUid:"",chatsLoaded:false,unsubMessages:null,unsubChats:null,pendingMsgs:[],publishBusy:false,nameBusy:false,
-  photoURL:"",videoURL:"",photoFile:null,videoFile:null,photoSource:"",videoSource:"",videoDuration:0,videoBusy:false,shopPin:null,fbReady:false,fbListeners:false,
+  photoURL:"",videoURL:"",photoFile:null,photoFiles:[],videoFile:null,photoSource:"",videoSource:"",videoDuration:0,videoBusy:false,shopPin:null,fbReady:false,fbListeners:false,
   pendingProfilePhotoFile:null,pendingProfilePhotoURL:"",photoBusy:false,unsubProfile:null,authResolved:false,currentChat:null,sellerProfiles:{},myRatings:{},priceAlerts:{},unsubPriceAlerts:null,chatSeen:{},chatsFirstLoad:true,favPrices:{},priceDropMarks:{},thumbBackfill:{},myAds:[],myAdsLoaded:false,myAdsOwnerUid:"",unsubMyAds:null};
 var firebaseConfig={
   apiKey:"AIzaSyBIK4s9b31Yn_CC6ftUKco4G-LQZ9SsQBs",
@@ -620,7 +620,7 @@ function mapRealAd(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES
   return{id:doc.id,adNo:validAdNo(d.adNo)||adNoFromId(doc.id),cat:ncat,title:d.title||"Untitled ad",price:Number(d.price)||0,prevPrice:Number(d.prevPrice)||0,market:Number(d.market)||0,
     area:d.area||city,city:city,lat:hasCoords(d.lat,d.lng)?Number(d.lat):c[0],lng:hasCoords(d.lat,d.lng)?Number(d.lng):c[1],
     locApprox:approx,pinSet:!approx,
-    img:d.photoURL||CAT_IMG[ncat]||"img/property.svg",thumb:d.thumbURL||"",sold:d.sold===true,adminRank:(typeof d.adminRank==="number"&&isFinite(d.adminRank)&&d.adminRank>0)?d.adminRank:null,videoURL:d.videoURL||"",videoSource:d.videoSource||"",videoDuration:Number(d.videoDuration)||0,
+    img:(Array.isArray(d.photoURLs)&&d.photoURLs[0])||d.photoURL||CAT_IMG[ncat]||"img/property.svg",imgs:(Array.isArray(d.photoURLs)&&d.photoURLs.length?d.photoURLs.filter(function(u){return typeof u==="string"&&u}).slice(0,10):(d.photoURL?[d.photoURL]:[])),thumb:d.thumbURL||"",sold:d.sold===true,adminRank:(typeof d.adminRank==="number"&&isFinite(d.adminRank)&&d.adminRank>0)?d.adminRank:null,videoURL:d.videoURL||"",videoSource:d.videoSource||"",videoDuration:Number(d.videoDuration)||0,
     seller:d.sellerName||"Trust Sell seller",sellerUid:d.sellerUid||"",sellerMobile:d.sellerMobile||"",sellerPhotoURL:d.sellerPhotoURL||"",
     accountType:d.accountType||"personal",ratingSum:Number(d.sellerRatingSum)||0,ratingCount:Number(d.sellerRatingCount)||0,cond:d.cond||"Used — good",
     photoSource:(d.photoSource==="live"||d.livePhoto===true)?"live":(d.photoSource==="upload"?"upload":""),
@@ -1235,7 +1235,8 @@ function adCardHTML(ad){
     +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button></div>'
     +'<div class="bd"><div class="price-row"><div class="price">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div>'+photoTagHTML(ad)+'</div>'
     +'<h3>'+esc(ad.title)+'</h3>'
-    +'<div class="meta meta-one">'+pinSvg()+'<span>'+esc(locLabel(ad))+' \u00b7 '+esc(ad.cond)+' \u00b7 '+(ad.hrs<24?ad.hrs+"h ago":Math.round(ad.hrs/24)+"d ago")+(cardDistText(ad)?' \u00b7 '+esc(cardDistText(ad)):"")+'</span></div>'
+    +'<div class="card-meta"><div class="meta meta-loc">'+pinSvg()+'<span>'+esc(locLabel(ad))+(cardDistText(ad)?' \u00b7 '+esc(cardDistText(ad)):"")+'</span></div>'
+    +'<div class="meta meta-sub">'+esc(ad.cond)+' \u00b7 '+(ad.hrs<24?ad.hrs+"h ago":Math.round(ad.hrs/24)+"d ago")+'</div></div>'
     +dealBadgesHTML(ad)
     +'</div></article>';
 }
@@ -2354,13 +2355,13 @@ function openAd(id){navigate("#/ad/"+encodeURIComponent(id))}
 /* Full-screen picture: poori picture, kuch kata nahi. Back button,
    bahar tap, X ya Escape — sab se band ho kar wapas ad par. */
 var imgViewerPushed=false;
-function openImgViewer(adId){
+function openImgViewer(adId,idx){
   var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];
   if(!ad)return;
   var v=$("imgViewer");if(!v)return;
-  $("imgViewerImg").src=ad.img;
+  var _imgs=(ad.imgs&&ad.imgs.length)?ad.imgs:[ad.img];var _i=Math.min(Math.max(idx||0,0),_imgs.length-1);$("imgViewerImg").src=_imgs[_i];
   $("imgViewerImg").alt=ad.title||"Ad picture";
-  $("imgViewerCap").textContent=(ad.title||"")+(ad.price?"  ·  "+rs(ad.price):"");
+  $("imgViewerCap").textContent=(ad.title||"")+(ad.price?"  \u00b7  "+rs(ad.price):"")+(_imgs.length>1?"  \u00b7  "+(_i+1)+"/"+_imgs.length:"");
   v.classList.add("open");document.body.classList.add("img-viewer-open");
   try{history.pushState({tsImgViewer:1},"");imgViewerPushed=true}catch(e){imgViewerPushed=false}
   var c=$("imgViewerClose");if(c)c.focus({preventScroll:true});
@@ -2401,6 +2402,27 @@ function dtShowMedia(kind,btn){
   var thumbs=document.querySelectorAll(".dt-thumb");
   for(var i=0;i<thumbs.length;i++)thumbs[i].classList.toggle("on",thumbs[i]===btn);
 }
+var dtPhotos=[],dtPhotoIdx=0,dtTouchX=null;
+function dtShowPhoto(i){
+  if(!dtPhotos.length)return;
+  dtPhotoIdx=(i+dtPhotos.length)%dtPhotos.length;
+  var im=$("dtStageImg");if(im)im.src=dtPhotos[dtPhotoIdx];
+  var c=$("dtCount");if(c)c.textContent=(dtPhotoIdx+1)+"/"+dtPhotos.length;
+  var dots=document.querySelectorAll(".dt-dot");
+  for(var d=0;d<dots.length;d++)dots[d].classList.toggle("on",d===dtPhotoIdx);
+  var thumbs=document.querySelectorAll(".dt-thumb[data-pi]");
+  for(var t=0;t<thumbs.length;t++)thumbs[t].classList.toggle("on",Number(thumbs[t].getAttribute("data-pi"))===dtPhotoIdx);
+  var stage=$("dtMainImg"),vid=$("dtMainVideo");
+  if(stage)stage.classList.remove("hidden");
+  if(vid){vid.classList.add("hidden");var v=vid.querySelector("video");if(v)try{v.pause()}catch(e){}}
+}
+function dtNavPhoto(dir,ev){if(ev)ev.stopPropagation();dtShowPhoto(dtPhotoIdx+dir)}
+function dtTouchStart(ev){dtTouchX=ev.changedTouches&&ev.changedTouches[0]?ev.changedTouches[0].clientX:null}
+function dtTouchEnd(ev){
+  if(dtTouchX===null||!ev.changedTouches||!ev.changedTouches[0])return;
+  var dx=ev.changedTouches[0].clientX-dtTouchX;dtTouchX=null;
+  if(Math.abs(dx)>42)dtShowPhoto(dtPhotoIdx+(dx<0?1:-1));
+}
 function detailHTML(ad,st,deal){
   var own=state.user&&ad.sellerUid===state.user.uid;
   var delivery=normalizeDealOptions(ad.dealOptions).indexOf("delivery")>=0;
@@ -2413,22 +2435,31 @@ function detailHTML(ad,st,deal){
     :deal?'<span class="dt-drop">'+deal+'% below market ('+rs(ad.market)+')</span>':"";
   var h="";
   h+='<div class="dt-layout"><div class="dt-main">';
-  /* gallery */
+  /* gallery: up to 10 pictures, swipe + arrows + count + thumbnails */
+  dtPhotos=(ad.imgs&&ad.imgs.length)?ad.imgs.slice(0,10):[ad.img];dtPhotoIdx=0;
   h+='<section class="dt-gallery">'
-    +'<div class="dt-stage" id="dtMainImg" role="button" tabindex="0" aria-label="View full picture" title="Tap to view full picture" onclick="openImgViewer('+jsArg(ad.id)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openImgViewer('+jsArg(ad.id)+')}">'
-    +'<img src="'+esc(ad.img)+'" alt="'+esc(ad.title)+'" fetchpriority="high" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+    +'<div class="dt-stage" id="dtMainImg" role="button" tabindex="0" aria-label="View full picture" title="Tap to view full picture" onclick="openImgViewer('+jsArg(ad.id)+',dtPhotoIdx)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openImgViewer('+jsArg(ad.id)+',dtPhotoIdx)}" ontouchstart="dtTouchStart(event)" ontouchend="dtTouchEnd(event)">'
+    +'<img id="dtStageImg" src="'+esc(dtPhotos[0])+'" alt="'+esc(ad.title)+'" fetchpriority="high" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
     +(ad.sold?'<span class="dt-soldtag">SOLD</span>':"")
+    +(dtPhotos.length>1
+      ?'<button type="button" class="dt-arrow dt-prev" aria-label="Previous picture" onclick="dtNavPhoto(-1,event)">\u2039</button>'
+       +'<button type="button" class="dt-arrow dt-next" aria-label="Next picture" onclick="dtNavPhoto(1,event)">\u203a</button>'
+       +'<span class="dt-count" id="dtCount">1/'+dtPhotos.length+'</span>'
+       +'<span class="dt-dots">'+dtPhotos.map(function(_,i){return '<i class="dt-dot'+(i===0?" on":"")+'"></i>'}).join("")+'</span>'
+      :"")
     +'<span class="dt-hint">Tap to view full picture</span></div>';
   if(ad.videoURL){
     h+='<div class="dt-stage dt-video hidden" id="dtMainVideo">'
       +(mediaPlayable(ad.videoURL)
         ?'<video src="'+esc(ad.videoURL)+'" poster="'+esc(ad.img)+'" controls playsinline preload="metadata" onerror="mediaPlayError(this)"></video>'
         :mediaFallbackHTML("video"))
-      +'<span class="dt-vidtag">'+(ad.videoSource==="live"?"● Seller LIVE video":"Item video")+'</span></div>';
+      +'<span class="dt-vidtag">'+(ad.videoSource==="live"?"\u25cf Seller LIVE video":"Item video")+'</span></div>';
   }
   h+='<div class="dt-thumbs">'
-    +'<button type="button" class="dt-thumb on" onclick="dtShowMedia(\'img\',this)" aria-label="Picture"><img src="'+esc(ad.thumb||ad.img)+'" alt=""></button>'
-    +(ad.videoURL?'<button type="button" class="dt-thumb dt-thumb-vid" onclick="dtShowMedia(\'video\',this)" aria-label="Video"><img src="'+esc(ad.thumb||ad.img)+'" alt=""><span>▶'+(ad.videoSource==="live"?" LIVE":" Video")+'</span></button>':"")
+    +dtPhotos.map(function(u,i){
+      return '<button type="button" class="dt-thumb'+(i===0?" on":"")+'" data-pi="'+i+'" onclick="dtShowPhoto('+i+')" aria-label="Picture '+(i+1)+'"><img src="'+esc(i===0?(ad.thumb||u):u)+'" alt=""></button>';
+    }).join("")
+    +(ad.videoURL?'<button type="button" class="dt-thumb dt-thumb-vid" onclick="dtShowMedia(\'video\',this)" aria-label="Video"><img src="'+esc(ad.thumb||ad.img)+'" alt=""><span>\u25b6'+(ad.videoSource==="live"?" LIVE":" Video")+'</span></button>':"")
     +'<span class="dt-thumbs-note">'+photoTagHTML(ad)+'</span></div></section>';
   /* details */
   h+='<section class="dt-card dt-details"><h3>Details</h3><div class="dt-table">'
@@ -2447,7 +2478,11 @@ function detailHTML(ad,st,deal){
   h+='</div><aside class="dt-side">';
   /* price card */
   h+='<section class="dt-card dt-pricecard">'
-    +'<div class="dt-price">'+rs(ad.price)+priceNote+'</div>'
+    +'<div class="dt-price-top"><div class="dt-price">'+rs(ad.price)+priceNote+'</div>'
+    +'<div class="dt-actions">'
+    +'<button type="button" class="dt-iconbtn fav-dt'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="toggleFav('+jsArg(ad.id)+',this)"><svg width="20" height="20" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button>'
+    +'<button type="button" class="dt-iconbtn" aria-label="Share ad" onclick="shareAd('+jsArg(ad.id)+')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>'
+    +'</div></div>'
     +'<h1 class="dt-title">'+esc(ad.title)+'</h1>'
     +'<div class="dt-loc">'+pinSvg()+'<span>'+esc(locLabel(ad))
     +(distLabelFor(ad,"ad")?' · '+esc(distLabelFor(ad,"ad")):"")
@@ -2513,7 +2548,9 @@ function detailHTML(ad,st,deal){
   /* mobile sticky bar */
   if(!own&&!ad.sold){
     h+='<div class="dt-stickybar">'
-      +(ad.sellerMobile?'<a class="btn ghost-violet" href="tel:'+esc(String(ad.sellerMobile).replace(/[^0-9+]/g,""))+'">Call</a>':"")
+      +(ad.sellerMobile
+        ?'<a class="btn ghost-violet" href="tel:'+esc(String(ad.sellerMobile).replace(/[^0-9+]/g,""))+'">Call</a>'
+        :'<button type="button" class="btn ghost-violet" onclick="toast(\'Seller has not added a phone number — please chat here\')">Call</button>')
       +'<button class="btn primary" onclick="openChat('+jsArg(ad.id)+')">Chat with seller</button>'
       +'</div>';
   }
@@ -4423,7 +4460,7 @@ function drawCrop43(ctx,bmp,iw,ih,w,h){
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
   ctx.drawImage(bmp,sx,sy,sw,sh,0,0,w,h);
 }
-async function compressImageToDataURL(file){
+async function compressImageToDataURL(file,maxChars){
   var bmp;
   try{bmp=await loadImageBitmap(file)}
   catch(err){if(err&&err.code)throw err;
@@ -4435,7 +4472,7 @@ async function compressImageToDataURL(file){
   /* 4:3 frame crop (Ahmed 2026-12-18): front card ka size 4:3 hai, picture
      beech se usi frame mein crop hoti hai taake front page par poori, saaf,
      bina stretch/blur dikhe. Preview mein bhi wahi frame dikhta hai. */
-  var attempts=[[960,0.72],[880,0.68],[800,0.64],[720,0.6],[640,0.54],[560,0.48],[480,0.42]];
+  var attempts=[[960,0.72],[880,0.68],[800,0.64],[720,0.6],[640,0.54],[560,0.48],[480,0.42],[420,0.36],[360,0.3]];
   var best="";
   for(var i=0;i<attempts.length;i++){
     var maxDim=attempts[i][0],quality=attempts[i][1];
@@ -4446,7 +4483,7 @@ async function compressImageToDataURL(file){
     drawCrop43(ctx,bmp,iw,ih,canvas.width,canvas.height);
     var dataURL=canvas.toDataURL("image/jpeg",quality);
     best=dataURL;
-    if(dataURL.length<=MAX_PHOTO_DATAURL)break;
+    if(dataURL.length<=(maxChars||MAX_PHOTO_DATAURL))break;
   }
   if(bmp.close)bmp.close();
   if(!best||best.length>700*1024){
@@ -5342,25 +5379,58 @@ function showSellScreen(){
   renderSellPinBox();
   showScreen("ovSell");setActiveNav("sell");
 }
+var MAX_AD_PHOTOS=10;
+function renderSellPhotos(){
+  var list=state.photoFiles||[];
+  state.photoFile=list.length?list[0].file:null;
+  state.photoURL=list.length?list[0].url:"";
+  state.photoSource=list.length?list[0].source:"";
+  $("photoLiveBox").classList.toggle("selected",list.some(function(x){return x.source==="live"}));
+  $("photoUploadBox").classList.toggle("selected",list.some(function(x){return x.source==="upload"}));
+  var pv=$("photoPreview");
+  if(!list.length){pv.classList.add("hidden");pv.innerHTML="";return}
+  pv.classList.remove("hidden");
+  pv.innerHTML='<div class="sell-photos-head"><b>'+list.length+'/'+MAX_AD_PHOTOS+' pictures</b>'
+    +'<small>'+(list.length<MAX_AD_PHOTOS?"Add more from Live or Gallery. First picture is the cover.":"Maximum 10 pictures added.")
+    +' Pictures are compressed to fit free storage.</small></div>'
+    +'<div class="sell-photos">'
+    +list.map(function(x,i){
+      return '<div class="sell-photo"><img src="'+x.url+'" alt="Picture '+(i+1)+'">'
+        +(i===0?'<span class="sell-photo-cover">Cover</span>':"")
+        +'<span class="sell-photo-src'+(x.source==="live"?" live":"")+'">'+(x.source==="live"?"\u25cf Live":"Uploaded")+'</span>'
+        +'<button type="button" class="sell-photo-x" aria-label="Remove picture '+(i+1)+'" onclick="removeSellPhoto('+i+')">\u00d7</button></div>';
+    }).join("")
+    +'</div>';
+}
+function removeSellPhoto(i){
+  var list=state.photoFiles||[];
+  if(list[i]&&list[i].url.indexOf("blob:")===0)URL.revokeObjectURL(list[i].url);
+  list.splice(i,1);renderSellPhotos();
+}
 function previewFile(input,kind,source){
-  var f=input.files&&input.files[0];if(!f)return;
-  if(kind==="photo"&&f.type&&f.type.indexOf("image/")!==0){toast("Please select a picture (image) only");input.value="";return}
-  if(kind==="video"&&f.type&&f.type.indexOf("video/")!==0){toast("Please select a video only");input.value="";return}
-  if(kind==="photo"&&f.size>10*1024*1024){toast("Please keep the photo under 10 MB");input.value="";return}
-  if(kind==="video"){handleVideoSelection(f,source);input.value="";return}
-  var url=URL.createObjectURL(f);
-  if(kind==="photo"){
-    if(state.photoURL&&state.photoURL.indexOf("blob:")===0)URL.revokeObjectURL(state.photoURL);
-    state.photoFile=f;state.photoURL=url;state.photoSource=(source==="live"?"live":"upload");
-    $("photoLiveBox").classList.toggle("selected",state.photoSource==="live");
-    $("photoUploadBox").classList.toggle("selected",state.photoSource==="upload");
-    var pv=$("photoPreview");pv.classList.remove("hidden");
-    pv.innerHTML='<div class="photo-frame"><img src="'+url+'" alt="Ad picture preview"><span class="photo-frame-tag">Front-page frame</span></div>'
-      +(state.photoSource==="live"?'<span class="pic-chip is-live">● Live pic</span>':'<span class="pic-chip">Uploaded pic</span>')
-      +'<small>'+(state.photoSource==="live"?"Live picture added. The picture in this frame is exactly what the front page will show — keep the item centred. Tap the option above again to change it."
-                                        :"Picture added. The picture in this frame is exactly what the front page will show — centred items look best. Tap the option above again to change it.")+'</small>';
-    input.value="";
+  var files=input.files?Array.prototype.slice.call(input.files):[];
+  if(!files.length)return;
+  if(kind==="video"){
+    var vf=files[0];
+    if(vf.type&&vf.type.indexOf("video/")!==0){toast("Please select a video only");input.value="";return}
+    handleVideoSelection(vf,source);input.value="";return;
   }
+  if(kind!=="photo")return;
+  state.photoFiles=state.photoFiles||[];
+  var room=MAX_AD_PHOTOS-state.photoFiles.length;
+  if(room<=0){toast("Maximum 10 pictures — remove one to add another");input.value="";return}
+  var added=0,skipped=0;
+  files.slice(0,room).forEach(function(f){
+    if(f.type&&f.type.indexOf("image/")!==0){skipped++;return}
+    if(f.size>10*1024*1024){skipped++;return}
+    state.photoFiles.push({file:f,url:URL.createObjectURL(f),source:(source==="live"?"live":"upload")});
+    added++;
+  });
+  if(files.length>room)skipped+=files.length-room;
+  renderSellPhotos();
+  if(added)toast(added+(added===1?" picture":" pictures")+" added — "+state.photoFiles.length+"/10");
+  if(skipped)toast(skipped+" picture(s) skipped — maximum 10, each under 10 MB");
+  input.value="";
 }
 
 /* ================= live video: record + browser compress =================
@@ -5775,7 +5845,8 @@ function closeVideoRecorder(){
 function resetUploadBoxes(){
   closeVideoRecorder();
   state.photoFile=null;state.videoFile=null;state.photoSource="";state.videoSource="";state.videoDuration=0;
-  if(state.photoURL&&state.photoURL.indexOf("blob:")===0)URL.revokeObjectURL(state.photoURL);
+  (state.photoFiles||[]).forEach(function(x){if(x.url&&x.url.indexOf("blob:")===0)URL.revokeObjectURL(x.url)});
+  state.photoFiles=[];
   if(state.videoURL&&state.videoURL.indexOf("blob:")===0)URL.revokeObjectURL(state.videoURL);
   state.photoURL="";state.videoURL="";
   $("photoLiveBox").classList.remove("selected");$("photoUploadBox").classList.remove("selected");
@@ -5806,15 +5877,27 @@ async function publishAd(e){
   try{
     /* Picture compress karke data URL Firestore ad document mein save hoti hai,
        is liye sab buyers ko dikhti hai aur koi paid setup/card nahi chahiye. */
-    var photoURL=state.photoFile?await withTimeout(compressImageToDataURL(state.photoFile),"photo"):"";
-    var thumbURL=state.photoFile?await makeThumbDataURL(state.photoFile):"";
+    var photoList=(state.photoFiles&&state.photoFiles.length)?state.photoFiles.slice(0,MAX_AD_PHOTOS)
+      :(state.photoFile?[{file:state.photoFile,source:state.photoSource||"upload"}]:[]);
+    /* Firestore doc 1MB: pictures ka kul budget mehdood rakho.
+       1 pic 95KB, 4 tak 75KB, 7 tak 55KB, 10 tak 42KB har picture —
+       10 pictures + thumb + seller photo bhi limit ke andar. */
+    var perPicCap=photoList.length<=1?95*1024:photoList.length<=4?75*1024:photoList.length<=7?55*1024:42*1024;
+    var photoURLs=[];
+    for(var pi=0;pi<photoList.length;pi++){
+      btn.textContent="Compressing picture "+(pi+1)+"/"+photoList.length+"\u2026";
+      photoURLs.push(await withTimeout(compressImageToDataURL(photoList[pi].file,perPicCap),"photo"));
+    }
+    var photoURL=photoURLs[0]||"";
+    var thumbURL=photoList.length?await makeThumbDataURL(photoList[0].file):"";
     var videoURL="",videoSkipped=false;
     if(state.videoFile){
       if(state.videoFile.size>MAX_VIDEO_BYTES){videoSkipped=true}
       else{
         var candidate=await fileToDataURL(state.videoFile);
         var sellerPhoto=state.user.photoURL||"";
-        if(photoURL.length+thumbURL.length+sellerPhoto.length+candidate.length<=MAX_AD_DOC_CHARS)videoURL=candidate;
+        var photosChars=photoURLs.join("").length;
+        if(photosChars+thumbURL.length+sellerPhoto.length+candidate.length<=MAX_AD_DOC_CHARS)videoURL=candidate;
         else videoSkipped=true; /* picture + seller picture ke saath Firestore 1MB limit cross ho jati */
       }
     }
@@ -5837,18 +5920,21 @@ async function publishAd(e){
       adNo:newAdNo,
       cat:cat,title:$("sTitle").value.trim(),price:priceVal,
       area:$("sArea").value.trim(),city:city,lat:lat,lng:lng,locApprox:locApprox,pinSet:!locApprox,
-      photoURL:photoURL,thumbURL:thumbURL,sold:false,photoSource:(photoURL?(state.photoSource||"upload"):""),livePhoto:!!(photoURL&&state.photoSource==="live"),videoURL:videoURL,videoSource:(videoURL?(state.videoSource||"upload"):""),videoDuration:(videoURL?Math.round(state.videoDuration||0):0),cond:$("sCond").value,dealOptions:selectedDealOptions(),desc:$("sDesc").value.trim(),tags:tags,
+      photoURL:photoURL,photoURLs:photoURLs,photoSources:photoList.map(function(x){return x.source||"upload"}),thumbURL:thumbURL,sold:false,photoSource:(photoURL?(state.photoSource||"upload"):""),livePhoto:!!(photoURL&&state.photoSource==="live"),videoURL:videoURL,videoSource:(videoURL?(state.videoSource||"upload"):""),videoDuration:(videoURL?Math.round(state.videoDuration||0):0),cond:$("sCond").value,dealOptions:selectedDealOptions(),desc:$("sDesc").value.trim(),tags:tags,
       sellerUid:state.user.uid,sellerName:state.user.name,sellerMobile:state.user.mobile||"",sellerPhotoURL:state.user.photoURL||"",
       accountType:state.user.type,sellerRatingSum:Number(state.user.ratingSum)||0,sellerRatingCount:Number(state.user.ratingCount)||0,trust:trustFromRatings(state.user.ratingSum,state.user.ratingCount),
       createdAt:firebase.firestore.FieldValue.serverTimestamp(),
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
     };
+    var photosTrimmed=false;
     try{await fbDb.collection("ads").add(adDoc)}
     catch(pubErr){
       /* Rules adNo field na dein to ad phir bhi lage — number doc id
          se khud ban jata hai, wahi har jagah dikhta hai. */
       if(pubErr&&(pubErr.code==="permission-denied"||pubErr.code==="firestore/permission-denied")){
         delete adDoc.adNo;
+        if(adDoc.photoURLs&&adDoc.photoURLs.length>1)photosTrimmed=true;
+        delete adDoc.photoURLs;delete adDoc.photoSources;
         await fbDb.collection("ads").add(adDoc);
       }else throw pubErr;
     }
@@ -5858,7 +5944,8 @@ async function publishAd(e){
     setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},80);
     toast("Your ad is live · Ad ID "+newAdNo+""+(publishedSource==="live"?" ✓ with the Live pic tag":publishedSource==="upload"?" with the Uploaded pic tag":"")
       +(locApprox?" — exact location is not pinned yet, so only your area shows. Pin your live location from Profile/Sell to show the exact pin":"")
-      +(videoSkipped?" — the video was not added due to the Firestore limit; the ad published with the picture":""));
+      +(videoSkipped?" — the video was not added due to the free storage limit; the ad published with the pictures":"")
+      +(photosTrimmed?" — only the first picture was saved (storage rules); please tell the admin":""));
   }catch(err){
     var service=(err&&(err.code==="trustsell/photo-read"||err.step==="photo"))?"photo":"firestore";
     var message=fbErrorMessage(err,service);
@@ -6854,8 +6941,8 @@ function renderChatMessages(){
   var pending=(state.pendingMsgs||[]).filter(function(m){return !seenClient[m.clientId]});
   if(!msgs.length&&!pending.length){
     box.innerHTML='<div class="chat-empty">'+'<span class="chat-empty-logo" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 24 24" fill="none"><path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.4 7.5 10.5C16.3 19.4 19.5 15.8 19.5 11V5L12 2.5Z" fill="#fff" opacity=".28"/><path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.4 7.5 10.5C16.3 19.4 19.5 15.8 19.5 11V5L12 2.5Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.6 11.8 2.4 2.4 4.4-4.7" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'+'<b>Assalam-o-Alaikum!</b>'
-      +'Write your first message to start the conversation.<br>'
-      +'Ask about the item, agree on a safe public meeting place, and check everything before paying.</div>';
+      +'Write your first message to start the conversation. '
+      +'Meet in a safe public place and check everything before paying.</div>';
     state._chatRender=null;return;
   }
   var nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<160;

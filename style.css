@@ -2065,3 +2065,96 @@ footer{margin-top:28px}
   #ovChat .sheet.chat-sheet{padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #ovChat .chat-send{margin-bottom:8px}
 }
+
+/* ===== Professional polish + 10 pictures (Ahmed 2026-12-18 22:23) =====
+   OLX/Daraz quality bar, copy nahi: purple VIP, full-width detail frame,
+   price/title/location saaf, heart/share, compact details, sticky
+   Call+Chat dono, home card poori picture soft bg par, chat welcome
+   chhota aur input nav ke perfect upar. Categories/hero/location/
+   deal-confirm-removed barkarar. */
+/* --- home cards --- */
+.ad>.ph,.grid>.ad>.ph{position:relative;width:100%;aspect-ratio:1/1;height:auto;flex:0 0 auto;overflow:hidden;
+  background:linear-gradient(160deg,#efe9fd,#f7f5fd)}
+.ad>.ph>img.ph-main,.grid>.ad>.ph>img.ph-main{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:contain;object-position:center;background:transparent;display:block}
+.ad>.ph>video.card-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
+.ad .bd{padding:11px 12px 13px;gap:4px}
+.ad h3{font-size:14px;min-height:0}
+.ad .price{font-size:17px;color:var(--violet)}
+.card-meta{margin-top:auto;padding-top:3px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.ad .meta-loc{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-size:12px;line-height:1.35}
+.ad .meta-loc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ad .meta-sub{display:block;font-size:11.5px;line-height:1.35;color:var(--muted)}
+/* --- ad detail --- */
+.dt-layout{width:100%}
+.dt-gallery{padding:0;overflow:hidden}
+.dt-stage{width:100%;aspect-ratio:4/3;max-height:min(62dvh,640px);background:linear-gradient(160deg,#efe9fd,#f7f5fd)}
+.dt-stage>img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;margin:0}
+.dt-thumbs{padding:9px 10px 10px;margin-top:0;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.dt-thumb{width:64px;height:50px}
+.dt-price-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dt-actions{display:flex;gap:8px;flex:none}
+.dt-iconbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--soft);
+  color:var(--violet);display:grid;place-items:center;cursor:pointer;padding:0}
+.dt-iconbtn:hover{background:#e9e2ff}
+.dt-iconbtn.fav-dt.on{color:var(--coral);background:#fff1f2;border-color:#fecdd3}
+.dt-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border-radius:50%;
+  border:0;background:rgba(255,255,255,.94);color:var(--violet);font-size:26px;font-weight:900;line-height:1;
+  display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(46,16,101,.20);padding:0 0 3px}
+.dt-prev{left:10px}.dt-next{right:10px}
+.dt-count{position:absolute;right:10px;bottom:10px;z-index:3;background:rgba(28,18,51,.82);color:#fff;
+  font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;pointer-events:none}
+.dt-stage:has(.dt-count) .dt-hint{display:none}
+.dt-dots{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;display:flex;gap:5px;pointer-events:none}
+.dt-dot{width:7px;height:7px;border-radius:50%;background:rgba(28,18,51,.28)}
+.dt-dot.on{background:var(--violet);width:18px;border-radius:999px}
+@media(max-width:900px){
+  #ovDetail .sheet{padding:10px 12px calc(192px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .dt-layout{display:flex;flex-direction:column;gap:12px;width:100%}
+  .dt-main,.dt-side{display:contents}
+  .dt-layout section,.dt-layout aside,.dt-safety,.dt-promo{width:100%;max-width:100%;align-self:stretch;
+    box-sizing:border-box;margin-left:0;margin-right:0}
+  .dt-gallery{order:1;border-radius:16px;padding:0}
+  .dt-pricecard{order:2}.dt-seller{order:3}.dt-details{order:4}.dt-desc{order:5}.dt-safety{order:6}.dt-promo{order:7}
+  .dt-card{padding:15px;border-radius:16px}
+  .dt-stage{aspect-ratio:4/3;max-height:54dvh}
+  .dt-price{font-size:25px}
+  .dt-title{font-size:17.5px;margin:5px 0 6px}
+  .dt-table>div{padding:8px 0;font-size:13.5px}
+  .dt-desc p{line-height:1.6}
+  .dt-stickybar{bottom:calc(108px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    left:12px;right:12px;padding:8px;border-radius:16px}
+  .dt-stickybar .btn{min-height:50px}
+  .dt-stickybar .btn.primary{flex:1.5}
+}
+/* --- sell: up to 10 pictures --- */
+.photo-preview{background:transparent;overflow:visible}
+.sell-photos-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:2px 0 9px}
+.sell-photos-head b{font-size:14px}
+.sell-photos-head small{color:var(--muted);font-size:12px;font-weight:600}
+.sell-photos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sell-photo{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--soft);
+  border:1px solid var(--line)}
+.sell-photo img{width:100%;height:100%;max-height:none;object-fit:cover;display:block;background:var(--soft)}
+.sell-photo-cover{position:absolute;left:5px;bottom:5px;background:var(--grad);color:#fff;font-size:9.5px;
+  font-weight:900;padding:3px 7px;border-radius:999px}
+.sell-photo-src{position:absolute;left:5px;top:5px;background:rgba(28,18,51,.78);color:#fff;font-size:9px;
+  font-weight:800;padding:3px 6px;border-radius:999px}
+.sell-photo-src.live{background:#e11d48}
+.sell-photo-x{position:absolute;right:5px;top:5px;width:26px;height:26px;border-radius:50%;border:0;
+  background:rgba(255,255,255,.95);color:#be123c;font-size:16px;font-weight:900;line-height:1;cursor:pointer;padding:0}
+@media(max-width:560px){.sell-photos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* --- chat: welcome chhota, input nav ke perfect upar --- */
+.chat-empty{max-width:340px;padding:18px 16px;font-size:13.5px;line-height:1.55;border-radius:18px}
+.chat-empty b{font-size:17px;margin-bottom:4px}
+.chat-empty-logo{width:52px;height:52px;border-radius:16px;margin:0 auto 10px}
+.chat-empty-logo svg{width:28px;height:28px}
+@media(max-width:900px){
+  /* nav top screen bottom se ~82px, Sell fab ~107px tak ubhra hai.
+     Sheet padding 104 + input margin 0 = input bottom edge 104px:
+     fab ko chhoota hai, side gap sirf ~22px, hawa mein floating nahi. */
+  #ovChat .sheet.chat-sheet{padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #ovChat .chat-send{margin:4px 10px 0}
+  #ovChat .chat-tools{padding:4px 10px 0}
+}
