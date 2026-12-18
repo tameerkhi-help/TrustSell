@@ -2198,6 +2198,7 @@ function showScreen(id){
   ["ovDetail","ovLogin","ovSell","ovChat","ovAdmin"].forEach(function(x){$(x).classList.toggle("open",x===id)});
   document.body.classList.toggle("screen-open",!!id);
   document.body.classList.toggle("chat-open",id==="ovChat");
+  document.body.classList.toggle("detail-open",id==="ovDetail");
   /* Nayi screen = foran top (picture pehle). Wahi screen dobara render
      ho (snapshot update) to jagah mat hilao. Back par applyRoute is ke
      baad purani jagah restore kar deta hai. */
@@ -2447,7 +2448,7 @@ function detailHTML(ad,st,deal){
        +'<span class="dt-count" id="dtCount">1/'+dtPhotos.length+'</span>'
        +'<span class="dt-dots">'+dtPhotos.map(function(_,i){return '<i class="dt-dot'+(i===0?" on":"")+'"></i>'}).join("")+'</span>'
       :"")
-    +'<span class="dt-hint">Tap to view full picture</span></div>';
+    +'<span class="dt-picchip">'+photoTagHTML(ad)+'</span></div>';
   if(ad.videoURL){
     h+='<div class="dt-stage dt-video hidden" id="dtMainVideo">'
       +(mediaPlayable(ad.videoURL)
@@ -2455,12 +2456,13 @@ function detailHTML(ad,st,deal){
         :mediaFallbackHTML("video"))
       +'<span class="dt-vidtag">'+(ad.videoSource==="live"?"\u25cf Seller LIVE video":"Item video")+'</span></div>';
   }
-  h+='<div class="dt-thumbs">'
+  if(dtPhotos.length>1||ad.videoURL)h+='<div class="dt-thumbs">'
     +dtPhotos.map(function(u,i){
       return '<button type="button" class="dt-thumb'+(i===0?" on":"")+'" data-pi="'+i+'" onclick="dtShowPhoto('+i+')" aria-label="Picture '+(i+1)+'"><img src="'+esc(i===0?(ad.thumb||u):u)+'" alt=""></button>';
     }).join("")
     +(ad.videoURL?'<button type="button" class="dt-thumb dt-thumb-vid" onclick="dtShowMedia(\'video\',this)" aria-label="Video"><img src="'+esc(ad.thumb||ad.img)+'" alt=""><span>\u25b6'+(ad.videoSource==="live"?" LIVE":" Video")+'</span></button>':"")
-    +'<span class="dt-thumbs-note">'+photoTagHTML(ad)+'</span></div></section>';
+    +'</div></section>';
+  else h+='</section>';
   /* details */
   h+='<section class="dt-card dt-details"><h3>Details</h3><div class="dt-table">'
     +'<div><span>Category</span><b>'+esc(catById(ad.cat).name)+'</b></div>'
@@ -4453,13 +4455,6 @@ function loadImageBitmap(file){
     img.src=url;
   });
 }
-function drawCrop43(ctx,bmp,iw,ih,w,h){
-  var target=4/3,src=iw/ih,sx=0,sy=0,sw=iw,sh=ih;
-  if(src>target){sw=Math.round(ih*target);sx=Math.round((iw-sw)/2)}
-  else{sh=Math.round(iw/target);sy=Math.round((ih-sh)/2)}
-  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
-  ctx.drawImage(bmp,sx,sy,sw,sh,0,0,w,h);
-}
 async function compressImageToDataURL(file,maxChars){
   var bmp;
   try{bmp=await loadImageBitmap(file)}
@@ -4469,18 +4464,21 @@ async function compressImageToDataURL(file,maxChars){
   if(!iw||!ih){var e2=new Error("Picture could not be read");e2.code="trustsell/photo-read";throw e2}
   /* Pehli koshish: max 800px, JPEG quality 0.65. Agar phir bhi bari ho to
      quality/size thora thora kam karke 200KB se neeche lao. */
-  /* 4:3 frame crop (Ahmed 2026-12-18): front card ka size 4:3 hai, picture
-     beech se usi frame mein crop hoti hai taake front page par poori, saaf,
-     bina stretch/blur dikhe. Preview mein bhi wahi frame dikhta hai. */
-  var attempts=[[960,0.72],[880,0.68],[800,0.64],[720,0.6],[640,0.54],[560,0.48],[480,0.42],[420,0.36],[360,0.3]];
+  /* POORI picture, crop bilkul nahi (Ahmed 2026-12-18 22:28): pehle
+     4:3 centre-crop se portrait LED ki picture mein sirf deewar reh gayi
+     thi. Ab asal shakl barkarar — portrait lambi, landscape chauri —
+     sirf size/quality kam hota hai, hissa koi nahi kat-ta. */
+  var attempts=[[1080,0.72],[960,0.68],[880,0.64],[800,0.6],[720,0.54],[640,0.48],[560,0.42],[480,0.36],[420,0.3]];
   var best="";
   for(var i=0;i<attempts.length;i++){
     var maxDim=attempts[i][0],quality=attempts[i][1];
+    var scale=Math.min(1,maxDim/Math.max(iw,ih));
     var canvas=document.createElement("canvas");
-    canvas.width=maxDim;canvas.height=Math.round(maxDim*3/4);
+    canvas.width=Math.max(1,Math.round(iw*scale));canvas.height=Math.max(1,Math.round(ih*scale));
     var ctx=canvas.getContext("2d");
     ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
-    drawCrop43(ctx,bmp,iw,ih,canvas.width,canvas.height);
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+    ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
     var dataURL=canvas.toDataURL("image/jpeg",quality);
     best=dataURL;
     if(dataURL.length<=(maxChars||MAX_PHOTO_DATAURL))break;
@@ -4503,11 +4501,13 @@ async function makeThumbDataURL(file){
     if(!iw||!ih)return "";
     var attempts=[[480,0.62],[400,0.56],[320,0.5]],best="";
     for(var i=0;i<attempts.length;i++){
+      var tscale=Math.min(1,attempts[i][0]/Math.max(iw,ih));
       var canvas=document.createElement("canvas");
-      canvas.width=attempts[i][0];canvas.height=Math.round(attempts[i][0]*3/4);
+      canvas.width=Math.max(1,Math.round(iw*tscale));canvas.height=Math.max(1,Math.round(ih*tscale));
       var ctx=canvas.getContext("2d");
       ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
-      drawCrop43(ctx,bmp,iw,ih,canvas.width,canvas.height);
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+      ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
       best=canvas.toDataURL("image/jpeg",attempts[i][1]);
       if(best.length<=MAX_THUMB_DATAURL)break;
     }

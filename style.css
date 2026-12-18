@@ -2158,3 +2158,26 @@ footer{margin-top:28px}
   #ovChat .chat-send{margin:4px 10px 0}
   #ovChat .chat-tools{padding:4px 10px 0}
 }
+
+/* ===== Ad detail alag page (Ahmed 2026-12-18 22:28) =====
+   OLX/Daraz quality bar, copy nahi: mobile par upar wala purple
+   header/search gayab, sirf back arrow + title, phir full-width
+   gallery, neeche price/title. Picture POORI — frame picture ki
+   asal shakl ke hisaab se (portrait lamba, landscape chaura),
+   crop/zoom bilkul nahi. Desktop par header barkarar. */
+.dt-stage{aspect-ratio:auto;max-height:none;min-height:220px}
+.dt-stage>img{width:auto;height:auto;max-width:100%;max-height:min(72dvh,640px);
+  object-fit:contain;object-position:center;margin:0 auto}
+.dt-picchip{position:absolute;left:10px;bottom:10px;z-index:3}
+.dt-picchip .pic-chip{background:rgba(255,255,255,.94);box-shadow:0 4px 14px rgba(46,16,101,.16)}
+@media(max-width:900px){
+  body.detail-open header{display:none!important}
+  #ovDetail .sheet{padding:0 12px calc(192px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #ovDetail .sheet-head{margin:0 -12px;padding:10px 12px 8px;background:#fff;
+    position:sticky;top:0;z-index:40;border-bottom:1px solid var(--line)}
+  #ovDetail .sheet-head h2{font-size:16px}
+  .dt-gallery{margin:0 -12px;border:0;border-radius:0;box-shadow:none}
+  .dt-stage{border-radius:0;min-height:0}
+  .dt-stage>img{width:100%;height:auto;max-height:72dvh}
+  .dt-thumbs{padding:9px 12px 4px;background:#fff}
+}
