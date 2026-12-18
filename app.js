@@ -2423,6 +2423,7 @@ function dtShowPhoto(i){
   if(!dtPhotos.length)return;
   dtPhotoIdx=(i+dtPhotos.length)%dtPhotos.length;
   var im=$("dtStageImg");if(im)im.src=dtPhotos[dtPhotoIdx];
+  var bg=$("dtStageBg");if(bg)bg.src=dtPhotos[dtPhotoIdx];
   var c=$("dtCount");if(c)c.textContent=(dtPhotoIdx+1)+"/"+dtPhotos.length;
   var dots=document.querySelectorAll(".dt-dot");
   for(var d=0;d<dots.length;d++)dots[d].classList.toggle("on",d===dtPhotoIdx);
@@ -2455,6 +2456,7 @@ function detailHTML(ad,st,deal){
   dtPhotos=(ad.imgs&&ad.imgs.length)?ad.imgs.slice(0,10):[ad.img];dtPhotoIdx=0;
   h+='<section class="dt-gallery">'
     +'<div class="dt-stage" id="dtMainImg" role="button" tabindex="0" aria-label="View full picture" title="Tap to view full picture" onclick="openImgViewer('+jsArg(ad.id)+',dtPhotoIdx)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openImgViewer('+jsArg(ad.id)+',dtPhotoIdx)}" ontouchstart="dtTouchStart(event)" ontouchend="dtTouchEnd(event)">'
+    +'<img class="dt-stage-bg" id="dtStageBg" src="'+esc(dtPhotos[0])+'" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">'
     +'<img id="dtStageImg" src="'+esc(dtPhotos[0])+'" alt="'+esc(ad.title)+'" fetchpriority="high" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
     +(ad.sold?'<span class="dt-soldtag">SOLD</span>':"")
     +(dtPhotos.length>1
