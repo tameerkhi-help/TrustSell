@@ -1661,20 +1661,18 @@ async function toggleSold(adId,btn){
 function renderCatSections(){
   var box=$("catSections");if(!box)return;
   if(state.q||state.cat!=="all"||!ADS.length){box.innerHTML="";return}
-  /* Jo ads upar "Ads near you" mein dikh chuki hain wo neeche category
-     sections mein dobara nahi aayengi — pehle wahi 8 ads do dafa dikhti
-     theen. Section sirf tab jab us category ki aur ads bachi hon. */
-  var shownIds={};
-  filteredAds().slice(0,state.adsShown).forEach(function(a){shownIds[String(a.id)]=1});
-  var order=["mobiles","cars","bikes","property","electronics","appliances","furniture"];
-  var names={mobiles:"Mobile Phones",cars:"Cars",bikes:"Bikes",property:"Property",electronics:"Electronics",appliances:"Home Appliances",furniture:"Furniture"};
+  /* Popular categories ki alag lines (Ahmed 2026-12-19): Mobiles, Cars,
+     Bikes waghaira har category ki apni line, sirf Trending nahi.
+     Jis category mein ad hai us ki line aayegi, ek ad ho tab bhi. */
+  var order=["mobiles","cars","bikes","electronics","property","furniture","appliances","fashion"];
+  var names={mobiles:"Mobile Phones",cars:"Cars",bikes:"Bikes",electronics:"Electronics",property:"Property",furniture:"Furniture",appliances:"Home Appliances",fashion:"Fashion & Beauty"};
   var html="";
   order.forEach(function(id){
-    var list=filteredAdsForCat(id).filter(function(a){return !shownIds[String(a.id)]});
-    if(list.length<2)return;
+    var list=filteredAdsForCat(id);
+    if(!list.length)return;
     html+='<section class="block cat-sec" aria-label="'+esc(names[id])+'"><div class="sec-head"><div><h2>'+esc(names[id])+'</h2></div>'
       +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'
-      +'<div class="grid cat-grid">'+list.slice(0,8).map(adCardHTML).join("")+'</div></section>';
+      +'<div class="cat-row">'+list.slice(0,10).map(adCardHTML).join("")+'</div></section>';
   });
   box.innerHTML=html;
 }

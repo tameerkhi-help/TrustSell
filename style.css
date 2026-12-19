@@ -3209,6 +3209,36 @@ footer{margin-top:20px}
   .pf-hero{grid-template-columns:minmax(0,1fr) 360px}
 }
 
+/* ===== Professional theme + logo hover + category lines (Ahmed 2026-12-19) =====
+   Rang gehra aur saaf: ink/muted/line modern, violet sirf pehchan par.
+   Logo hover: purani purple-header rule Trust ko safed kar deti thi —
+   ab hover par rang bilkul nahi mitta. */
+:root{--ink:#101828;--muted:#475467;--line:#eaecf0;--soft:#f4f3ff;
+  --violet:#6941c6;--violet2:#7f56d9;--grad:linear-gradient(120deg,#6941c6,#7f56d9);
+  --shadow:0 8px 24px rgba(16,24,40,.08)}
+header .logo:hover .logo-name,header .logo:focus-visible .logo-name{color:var(--ink)}
+header .logo:hover .logo-name span,header .logo:focus-visible .logo-name span{color:var(--violet)}
+header .logo:hover .logo-sub{color:var(--muted)}
+header .logo:hover{background:none}
+.btn.primary:hover,.sell-btn:hover,.hsearch>button[type=submit]:hover{background:#53389e}
+.hero{background:linear-gradient(180deg,#faf9ff,#fff)}
+.cat{background:#fff}
+.cat:hover{box-shadow:0 6px 18px rgba(16,24,40,.07)}
+.sec-head h2{color:var(--ink)}
+/* Popular categories ki alag lines: har category ek saaf line */
+section.block.cat-sec{padding:26px 0 2px}
+.cat-sec .sec-head{margin-bottom:14px}
+.cat-sec .sec-head h2{font-size:22px}
+.cat-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(215px,245px);
+  gap:14px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 12px;
+  scrollbar-width:thin;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.cat-row>.ad{scroll-snap-align:start}
+@media(max-width:680px){
+  section.block.cat-sec{padding-top:20px}
+  .cat-sec .sec-head h2{font-size:18px}
+  .cat-row{grid-auto-columns:minmax(158px,72vw);gap:11px}
+}
+
 /* ===== Chat final system (moved from index.html inline, same rules) ===== */
 /* ===== CHAT REBUILD FROM SCRATCH (Ahmed 2026-12-19 02:10) =====
    Purani saari chat layers ke upar ek hi saaf system:
