@@ -11,17 +11,23 @@ var CATS=[
  {id:"mobiles",name:"Mobiles",s:"Mobiles",alias:"mobile phone smartphone cell",tint:"#e3edff",tintc:"#2563eb",icon:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5.2h3"/><circle cx="12" cy="18.4" r=".6" fill="currentColor"/>'},
  {id:"cars",name:"Cars",s:"Cars",alias:"car gadi gaari vehicle",tint:"#ffe8ec",tintc:"#d81b4c",icon:'<path d="M2.5 16.5v-2.3c0-.8.5-1.5 1.3-1.7l2.2-.6 2-3.1A2 2 0 0 1 9.7 7.9h4.1a2 2 0 0 1 1.7.9l2.1 3.1 2.3.7c.8.2 1.3.9 1.3 1.7v2.2"/><path d="M8.1 11.9l1.7-2.7h2v2.7M12.8 11.9V9.2h1.1l1.8 2.7"/><path d="M2.5 16.5h2.7M9.2 16.5h5.6M18.8 16.5h2.7"/><circle cx="7.2" cy="16.8" r="1.9"/><circle cx="16.8" cy="16.8" r="1.9"/>'},
  {id:"bikes",name:"Bikes",s:"Bikes",alias:"bike motorcycle motorbike",tint:"#fff1d6",tintc:"#b45309",icon:'<circle cx="5" cy="17" r="3.2"/><circle cx="19" cy="17" r="3.2"/><path d="M5 17l4.2-6.5h3.6L15.5 15M9.2 10.5 7.8 6.5H5.4M12.8 10.5l1.6-4h2.2M9.5 17h5"/>'},
+ {id:"vehicleparts",name:"Vehicle Parts",s:"Parts",alias:"parts tyre tire alloy wheel rim battery car parts bike parts spare",tint:"#e8eaf6",tintc:"#3949ab",icon:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v5.5M12 15v5.5M3.5 12H9M15 12h5.5M6 6l3.9 3.9M14.1 14.1 18 18M18 6l-3.9 3.9M9.9 14.1 6 18"/>'},
  {id:"property",name:"Property",s:"Property",alias:"ghar house flat plot rent kiraya zameen apartment",tint:"#dcf5ec",tintc:"#047857",icon:'<path d="m3.5 11 8.5-7.5L20.5 11"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.8 20v-5.2h4.4V20"/>'},
  {id:"electronics",name:"Electronics",s:"Electronics",alias:"tv computer gaming camera electronics breaker mcb electrical switch wire inverter solar",tint:"#e6e9ff",tintc:"#4338ca",icon:'<rect x="2.5" y="4.5" width="19" height="12.5" rx="2"/><path d="M10.2 8.3l4.3 2.5-4.3 2.5z"/><path d="M8.5 21h7M12 17v4"/>'},
+ {id:"computers",name:"Computers & Laptops",s:"Computers",alias:"laptop computer macbook pc desktop monitor keyboard printer",tint:"#e0f2fe",tintc:"#0369a1",icon:'<rect x="4" y="4.5" width="16" height="11" rx="1.8"/><path d="M2.5 19.5h19l-1.6-2.6H4.1z"/>'},
+ {id:"gaming",name:"Gaming",s:"Gaming",alias:"ps5 ps4 xbox gaming console controller games nintendo",tint:"#ede9fe",tintc:"#6d28d9",icon:'<path d="M6.5 8h11a4.5 4.5 0 0 1 4.4 5.6l-.7 2.6a2.4 2.4 0 0 1-4.1 1.1L15.4 15H8.6l-1.7 2.3a2.4 2.4 0 0 1-4.1-1.1l-.7-2.6A4.5 4.5 0 0 1 6.5 8Z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="16" cy="11.2" r=".7" fill="currentColor"/><circle cx="18" cy="13.2" r=".7" fill="currentColor"/>'},
  {id:"appliances",name:"Home Appliances",s:"Appliances",alias:"fridge refrigerator washing machine freezer geyser appliances fan ceiling pedestal exhaust iron kettle oven dryer",tint:"#dff4fb",tintc:"#0369a1",icon:'<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 9.5h12M9 5.6v1.9M9 12v3.2"/>'},
- {id:"fashion",name:"Fashion & Beauty",s:"Fashion",alias:"kapre jootay dress beauty makeup fashion",tint:"#fde7f3",tintc:"#be185d",icon:'<path d="M8.5 3.5 3.5 7 6 10.5l2-1.2V20.5h8V9.3l2 1.2L20.5 7l-5-3.5a3.8 3.8 0 0 1-7 0Z"/>'},
+ {id:"fashion",name:"Fashion",s:"Fashion",alias:"kapre jootay dress kurta suit fashion",tint:"#fde7f3",tintc:"#be185d",icon:'<path d="M8.5 3.5 3.5 7 6 10.5l2-1.2V20.5h8V9.3l2 1.2L20.5 7l-5-3.5a3.8 3.8 0 0 1-7 0Z"/>'},
+ {id:"beauty",name:"Beauty & Health",s:"Beauty",alias:"beauty makeup perfume cosmetics lipstick skincare health",tint:"#fce7f3",tintc:"#be185d",icon:'<path d="M12 3.5c1.8 2.4 4.5 3.4 4.5 6.2a4.5 4.5 0 1 1-9 0C7.5 6.9 10.2 5.9 12 3.5Z"/><path d="M5 20.5h14M7.5 17.5h9"/>'},
  {id:"furniture",name:"Furniture",s:"Furniture",alias:"sofa bed table chair almari dining",tint:"#ffedd5",tintc:"#c2410c",icon:'<path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><path d="M3 13.5A2.5 2.5 0 0 1 8 13v2h8v-2a2.5 2.5 0 0 1 5 .5V18H3z"/><path d="M5 18v2.5M19 18v2.5"/>'},
+ {id:"homegarden",name:"Home & Garden",s:"Garden",alias:"garden plants poday decor lamp curtains home decor",tint:"#dcfce7",tintc:"#15803d",icon:'<path d="M12 21v-8"/><path d="M12 13c0-3.6-2.8-6-7-6 0 4.2 2.4 7 7 6Z"/><path d="M12 11c0-3.2 2.4-5.4 6.2-5.4 0 3.8-2 6.2-6.2 5.4Z"/><path d="M5 21h14"/>'},
  {id:"jobs",name:"Jobs",s:"Jobs",alias:"nokri naukri job kaam employment vacancy",tint:"#ece9f7",tintc:"#5b4b8a",icon:'<rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M9 7.5V6a3 3 0 0 1 6 0v1.5M3 13h18M10.5 13h3v2.2h-3z"/>'},
  {id:"services",name:"Services",s:"Services",alias:"service repair plumber electrician mechanic tutor",tint:"#e0f2f1",tintc:"#0f766e",icon:'<path d="M14.7 6.3a4.2 4.2 0 0 1 5.5-4l-2.9 2.9.9 2.5 2.5.9a4.2 4.2 0 0 1-5.5 4.4L7.4 21a2 2 0 0 1-2.8-2.8l7.8-7.8a4.2 4.2 0 0 1 2.3-4.1Z"/>'},
  {id:"animals",name:"Animals & Pets",s:"Pets",alias:"janwar bakra goat cow gai dog kutta cat billi parrot",tint:"#e6f4d7",tintc:"#4d7c0f",icon:'<circle cx="6.5" cy="8.5" r="2.1"/><circle cx="12" cy="5.8" r="2.1"/><circle cx="17.5" cy="8.5" r="2.1"/><path d="M12 11.5c3.3 0 5.8 2.4 5.8 5 0 1.9-1.5 3.2-3.4 3.2-1 0-1.5-.4-2.4-.4s-1.4.4-2.4.4c-1.9 0-3.4-1.3-3.4-3.2 0-2.6 2.5-5 5.8-5Z"/>'},
  {id:"kids",name:"Kids & Toys",s:"Kids",alias:"bachay toys khilonay baby pram cycle kids",tint:"#ffe4e6",tintc:"#be123c",icon:'<circle cx="6.8" cy="6.8" r="2.3"/><circle cx="17.2" cy="6.8" r="2.3"/><circle cx="12" cy="10.5" r="4.6"/><ellipse cx="12" cy="12" rx="1.9" ry="1.4"/><path d="M8.6 14.6c-.9 1.3-1.4 2.8-1.4 4.4h9.6c0-1.6-.5-3.1-1.4-4.4"/>'},
  {id:"books",name:"Books & Sports",s:"Books",alias:"kitab book cricket bat gym dumbbell sports cycle",tint:"#f3e8ff",tintc:"#7e22ce",icon:'<path d="M12 6.2C10.5 4.7 8 4.2 5 4.2v14c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2v-14c-3 0-5.5.5-7 2Z"/><path d="M12 6.2v14"/>'},
- {id:"business",name:"Business & Farming",s:"Business",alias:"dukan shop business tractor agriculture machinery farming",tint:"#f5e6d3",tintc:"#92400e",icon:'<path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9.5H4z"/><path d="M9.5 19.5v-5h5v5"/>'},
+ {id:"business",name:"Business & Shops",s:"Business",alias:"dukan shop business machinery restaurant equipment",tint:"#f5e6d3",tintc:"#92400e",icon:'<path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9.5H4z"/><path d="M9.5 19.5v-5h5v5"/>'},
+ {id:"agriculture",name:"Agriculture",s:"Agriculture",alias:"tractor agriculture farming kheti zameen machinery seeds",tint:"#ecfccb",tintc:"#4d7c0f",icon:'<circle cx="7" cy="17" r="3.6"/><circle cx="18.5" cy="18.5" r="2.2"/><path d="M7 17h6.5M10.5 13.5V6h5l2 5h3.4v5.2M10.5 9.5H5.5l-1 4"/>'},
  {id:"watches",name:"Watches & Jewellery",s:"Watches",alias:"watch ghari gold sona jewellery ring chain",tint:"#fef3c7",tintc:"#a16207",icon:'<circle cx="12" cy="12" r="5.2"/><path d="M12 9.2V12l1.9 1.3M9.6 3.6 10.1 6.9M14.4 3.6 13.9 6.9M9.6 20.4l.5-3.3M14.4 20.4l-.5-3.3"/>'},
  {id:"other",name:"Other",s:"Other",alias:"other miscellaneous general items",tint:"#ece9f7",tintc:"#5b4b8a",icon:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>'}
 ];
@@ -31,16 +37,22 @@ var SUBCATS={
  cars:["Corolla","Civic","Mehran","Cultus","Alto","Wagon R","City","Fortuner","Automatic Car","Suzuki","Toyota","Honda"],
  bikes:["CG 125","CD 70","Yamaha","Suzuki Bike","Road Prince","Unique","Honda Bike","70cc","125cc","Heavy Bike"],
  property:["Flat for Sale","Flat for Rent","House for Sale","House for Rent","Plot","Portion","Shop for Rent","Office","DHA","Gulshan","Nazimabad"],
- electronics:["Smart TV","LED TV","Laptop","MacBook","PS5","PS4","Gaming PC","Camera","Generator","UPS","AirPods","Breaker","MCB Breaker","Electrical Switch","Wire","Inverter","Solar Panel"],
+ electronics:["Smart TV","LED TV","Camera","Generator","UPS","AirPods","Breaker","MCB Breaker","Electrical Switch","Wire","Inverter","Solar Panel"],
+ computers:["Laptop","MacBook","Gaming PC","Desktop PC","Monitor","Keyboard","Printer","SSD","RAM"],
+ gaming:["PS5","PS4","Xbox","Gaming Console","Controller","Nintendo","Gaming Chair"],
+ vehicleparts:["Tyre","Alloy Rims","Car Battery","Bike Parts","Car Parts","Headlights","Engine Parts"],
  appliances:["Fridge","Deep Freezer","Washing Machine","AC","Microwave","Geyser","Water Dispenser","Air Cooler","Ceiling Fan","Pedestal Fan","Exhaust Fan","Iron","Electric Kettle","Oven","Clothes Dryer"],
- fashion:["Kurta","Shalwar Kameez","Shoes","Sneakers","Ladies Suit","Abaya","Watch","Sunglasses","Handbag","Makeup"],
+ fashion:["Kurta","Shalwar Kameez","Shoes","Sneakers","Ladies Suit","Abaya","Sunglasses","Handbag"],
+ beauty:["Perfume","Makeup","Lipstick","Skincare","Hair Dryer","Straightener","Trimmer"],
+ homegarden:["Plants","Home Decor","Lamp","Curtains","Garden Tools","Wall Clock"],
+ agriculture:["Tractor","Farming Machinery","Seeds","Water Pump","Trolley"],
  furniture:["Sofa Set","Double Bed","Dining Table","Wardrobe","Almari","Study Table","Office Chair","Dressing Table"],
  jobs:["Sales Job","Delivery Rider","Office Job","Accountant","Driver Job","Teacher","Data Entry","Part Time"],
  services:["Mobile Repair","AC Service","Plumber","Electrician","Car Mechanic","Home Tutor","Cleaning Service","Painter"],
  animals:["Goat","Cow","Bakra","Dog","Cat","Parrot","Pigeons","Fish Aquarium"],
  kids:["Baby Pram","Kids Cycle","Toys","Baby Cot","School Bag","Kids Shoes"],
  books:["Cricket Bat","Dumbbells","Gym Equipment","Bicycle","Books","Novels","Football"],
- business:["Tractor","Shop for Sale","Machinery","Generator","Restaurant Equipment","Farming"],
+ business:["Shop for Sale","Machinery","Restaurant Equipment","Shop Counter","Freezer for Shop"],
  watches:["Watch","Smart Watch","Gold Ring","Gold Chain","Bracelet","Sunglasses"],
  other:["Other Items","General Items"]
 };
@@ -667,12 +679,29 @@ function listenRealAds(){
     renderShops();fetchSellerProfiles();maybeShowRoutedAd();checkPriceDrops();checkSavedSearches();checkFollowedSellers();renderTrending();renderRecentSearches();
     writeProfileStatsCache();refreshProfileIfOpen();
     setFbStatus("");
-  },function(err){state.adsError=fbErrorMessage(err,"firestore");
-    /* Cache wali ads dikhti rahein — pehli load par khaali "No ads" nahi.
+  },function(err){
+    /* Cache wali ads dikhti rahein, error grace ke baad hi aaye.
        Khud dobara koshish bhi ho, banda refresh par majboor na ho. */
-    if(!REAL_ADS.length)state.adsLoaded=true;
-    renderAds();setFbStatus(REAL_ADS.length?"Showing saved ads — reconnecting\u2026":state.adsError,"err");
-    scheduleAdsRetry()});
+    showAdsConnectError(fbErrorMessage(err,"firestore"))});
+}
+/* Ads load grace: refresh ke pehle secondon mein koi error nahi —
+   skeleton (ya saved ads) dikhta hai, connection khud retry hota hai.
+   Error sirf tab jab ~10 second tak asal mein connect na ho. */
+var adsLoadStart=Date.now(),adsErrorTimer=null;
+function adsErrorVisible(){return Date.now()-adsLoadStart>10000||state.adsRetryCount>=3}
+function showAdsConnectError(msg){
+  state.adsError=msg;
+  if(!REAL_ADS.length)state.adsLoaded=adsErrorVisible();
+  renderAds();
+  if(adsErrorVisible()){
+    setFbStatus(REAL_ADS.length?"Showing saved ads \u2014 reconnecting\u2026":msg,"err");
+  }else{
+    setFbStatus("");
+    if(!adsErrorTimer)adsErrorTimer=setTimeout(function(){adsErrorTimer=null;
+      if(state.adsError)showAdsConnectError(state.adsError)},
+      Math.max(600,10050-(Date.now()-adsLoadStart)));
+  }
+  scheduleAdsRetry();
 }
 var adsRetryTimer=null;
 function scheduleAdsRetry(){
@@ -681,16 +710,14 @@ function scheduleAdsRetry(){
   adsRetryTimer=setTimeout(function(){adsRetryTimer=null;retryAdsConnection(true)},delay);
 }
 function retryAdsConnection(auto){
-  if(!auto)state.adsRetryCount=0;
+  if(!auto){state.adsRetryCount=0;adsLoadStart=Date.now()}
   state.adsRetryCount++;
   state.adsError="";if(!REAL_ADS.length)state.adsLoaded=false;
-  renderAds();setFbStatus("Reconnecting\u2026","");
+  renderAds();setFbStatus("","");
   ensureFirebase().then(function(){
     if(state.fbReady){try{listenRealAds()}catch(e){scheduleAdsRetry()}}
-  }).catch(function(){state.adsError="Could not connect. Check your internet and tap Retry.";
-    if(!REAL_ADS.length)state.adsLoaded=true;renderAds();
-    setFbStatus(REAL_ADS.length?"Showing saved ads — reconnecting\u2026":state.adsError,"err");
-    scheduleAdsRetry()});
+  }).catch(function(){
+    showAdsConnectError("Could not connect. Check your internet and tap Retry.")});
 }
 function listenFeaturedAds(){
   /* Admin ne jin ads ko upar kiya hai (adminRank) wo alag se bhi aati
@@ -783,8 +810,10 @@ function startFbListeners(){
 function initFirebase(){
   if(state.fbReady)return true;
   if(typeof firebase==="undefined"||!firebase.auth||!firebase.firestore){
-    state.authResolved=true;
-    setFbStatus("Could not connect. Check your internet and refresh the page.","err");return false}
+    /* SDK abhi load ho raha hai — ye error NAHI hai. Refresh par
+       "Could not connect" banner bilkul nahi aana chahiye (Ahmed
+       2026-12-19); asal fail ho to neeche grace ke baad dikhega. */
+    return false}
   try{
     if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
     fbAuth=firebase.auth();fbDb=firebase.firestore();state.fbReady=true;
@@ -888,7 +917,10 @@ var CAT_ALIASES={mobile:"mobiles",phone:"mobiles",smartphone:"mobiles",car:"cars
  bike:"bikes",motorcycle:"bikes",home:"appliances",homeliving:"appliances","home-living":"appliances",
  appliance:"appliances",electronic:"electronics",electrical:"electronics",fashionbeauty:"fashion",
  pet:"animals",pets:"animals",toy:"kids",book:"books",sport:"books",sports:"books",
- watch:"watches",jewellery:"watches",jewelry:"watches",misc:"other",general:"other"};
+ watch:"watches",jewellery:"watches",jewelry:"watches",computer:"computers",laptop:"computers",
+ game:"gaming",games:"gaming",parts:"vehicleparts",tyre:"vehicleparts",tire:"vehicleparts",
+ farming:"agriculture",garden:"homegarden",plants:"homegarden",cosmetics:"beauty",
+ misc:"other",general:"other"};
 function normalizeCat(raw,title,desc,tags){
   var id=String(raw||"").trim().toLowerCase().replace(/\s+/g,"");
   if(CAT_ALIASES[id])id=CAT_ALIASES[id];
@@ -899,7 +931,9 @@ function normalizeCat(raw,title,desc,tags){
   if(/ (ceiling fan|pedestal fan|exhaust fan|fan) /.test(text))return "appliances";
   for(var i=0;i<CATS.length;i++)if(CATS[i].id===id&&id!=="all")return id;
   var rules=[["appliances",/ (fridge|refrigerator|freezer|washing machine|geyser|microwave|air cooler|kettle) /],
-   ["electronics",/ (led tv|smart tv|laptop|macbook|ps5|ps4|generator|ups|inverter|solar panel|camera) /],
+   ["computers",/ (laptop|macbook|desktop pc|gaming pc) /],
+   ["gaming",/ (ps5|ps4|xbox|nintendo|gaming console) /],
+   ["electronics",/ (led tv|smart tv|generator|ups|inverter|solar panel|camera) /],
    ["mobiles",/ (iphone|samsung|infinix|tecno|smartphone|mobile phone) /],
    ["cars",/ (corolla|civic|mehran|cultus|alto|fortuner) /],
    ["bikes",/ (cg 125|cd 70|motorcycle|motorbike) /],
@@ -915,11 +949,13 @@ function normalizeCat(raw,title,desc,tags){
    par tools, Pets par billi/kutta, Books par kitab+cricket bat,
    Business par dukaan, Other par ghar ki cheezein. Sirf All Ads icon. */
 var CAT_PHOTO={mobiles:"img/mobiles.svg",cars:"img/cars.svg",bikes:"img/bikes.svg",
- property:"img/property.svg",electronics:"img/electronics.svg",appliances:"img/appliances.svg",
- fashion:"img/fashion.svg",furniture:"img/furniture.svg",jobs:"img/jobs.svg",
+ vehicleparts:"img/vehicleparts.svg",property:"img/property.svg",electronics:"img/electronics.svg",
+ computers:"img/computers.svg",gaming:"img/gaming.svg",appliances:"img/appliances.svg",
+ fashion:"img/fashion.svg",beauty:"img/beauty.svg",furniture:"img/furniture.svg",
+ homegarden:"img/homegarden.svg",jobs:"img/jobs.svg",
  services:"img/services.svg",animals:"img/animals.svg",kids:"img/kids.svg",
- books:"img/books.svg",business:"img/business.svg",watches:"img/watches.svg",
- other:"img/other.svg"};
+ books:"img/books.svg",agriculture:"img/agriculture.svg",business:"img/business.svg",
+ watches:"img/watches.svg",other:"img/other.svg"};
 var MAIN_CATS=["mobiles","cars","bikes","property","electronics","furniture","fashion","jobs"];
 function catBtn(c,full){
   var pic=CAT_PHOTO[c.id];
@@ -1271,7 +1307,8 @@ function renderAds(){
   if(state.q||state.cat!=="all"){bar.className="active-search on";
     bar.innerHTML='<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+(state.q&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span>'+(state.q?'<button class="save-search-btn" onclick="toggleSavedSearch()">'+(isSearchSaved(state.q)?'✓ Search saved':'Save search alert')+'</button>':"")+'<button onclick="clearSearch()">✕ Show all ads</button>';
   }else{bar.className="active-search";bar.innerHTML=""}
-  if(!list.length&&!state.adsLoaded&&!state.q&&state.cat==="all"){
+  if(!list.length&&!state.adsLoaded){
+    $("adsSub").textContent="Loading ads\u2026";
     var sk="";for(var si=0;si<8;si++)sk+='<div class="ad skel" aria-hidden="true"><div class="ph skel-ph"></div><div class="bd"><div class="skel-line w40"></div><div class="skel-line w85"></div><div class="skel-line w60"></div></div></div>';
     $("adsGrid").innerHTML=sk;return}
   if(!list.length&&state.adsError&&!state.q&&state.cat==="all"){
@@ -7985,9 +8022,7 @@ try{var __ac=JSON.parse(localStorage.getItem("ts-ads-cache-v1")||"[]");if(__ac&&
    hai (scripts head se preload bhi hote hain) taake yaad rakha hua login,
    profile aur ads bina intezar ke aa jayen. */
 ensureFirebase().catch(function(err){
-  state.authResolved=true;state.adsError="Could not connect. Check your internet and tap Retry.";
-  if(!REAL_ADS.length)state.adsLoaded=true;renderAds();
-  setFbStatus(REAL_ADS.length?"Showing saved ads — reconnecting\u2026":state.adsError,"err");
-  scheduleAdsRetry();
+  state.authResolved=true;
+  showAdsConnectError("Could not connect. Check your internet and tap Retry.");
   if(["profile","sell","chats","chat","login","signup","admin"].indexOf(currentRoute().name)>=0)applyRoute();
 });
