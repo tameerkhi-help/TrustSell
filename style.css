@@ -2726,3 +2726,485 @@ footer{margin-top:20px}
   #ovChat .chat-send,#ovChat .chat-tools{position:static!important}
   #ovChat .chat-box{padding-bottom:14px!important}
 }
+
+/* ===== 2026-12-19 Ahmed: safed professional look =====
+   Bari websites jaisa: safed background, rang sirf logo / Sell /
+   khaas button par. Purple pehchan barkarar, har jagah nahi.
+   Chat ka final system (input neeche pin, nav hidden) nahi chheda. */
+:root{--bg:#ffffff;--card:#ffffff;--line:#e5e7eb;--ink:#171321;--muted:#667085;
+  --soft:#f4f1fb;--violet:#6d28d9;--violet2:#7c3aed;--coral:#e11d48;
+  --grad:linear-gradient(120deg,#6d28d9,#7c3aed);
+  --shadow:0 8px 24px rgba(23,19,33,.08)}
+body{background:#fff;color:var(--ink)}
+header{background:#fff!important;border-bottom:1px solid var(--line)!important;
+  box-shadow:0 1px 8px rgba(23,19,33,.05)!important;backdrop-filter:none}
+.hbar{padding-top:8px;padding-bottom:8px}
+.logo-mark{width:40px;height:40px;border-radius:11px;background:var(--violet);
+  border:0;box-shadow:none}
+.logo-name{color:var(--ink);font-size:22px}
+.logo-name span{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--violet)}
+.logo-sub{color:var(--muted)}
+.loc-btn{background:#fff;border:1.5px solid var(--line);color:var(--ink);border-radius:999px;min-height:40px}
+.loc-btn svg{stroke:var(--violet)}
+.loc-chev{color:var(--muted)}
+.hsearch{background:#f3f4f6;border:1.5px solid transparent;border-radius:999px;box-shadow:none;min-height:44px}
+.hsearch:focus-within{background:#fff;border-color:var(--violet2)}
+.hsearch>button[type=submit]{background:var(--violet);border-radius:999px;padding:9px 18px}
+.mic-btn{background:#fff;color:var(--violet)}
+.desk-nav{color:var(--ink)}
+.desk-nav:hover{color:var(--violet)}
+.download-app-btn{color:var(--violet)}
+.btn{border-color:var(--line);background:#fff}
+.btn.primary{background:var(--violet);box-shadow:0 6px 16px rgba(109,40,217,.22)}
+.btn.ghost-violet{background:#fff;color:var(--violet);border:1.5px solid #ddd3f5}
+.btn.login-btn{background:#fff;color:var(--violet);border:1.5px solid #ddd3f5}
+.sell-btn{background:var(--violet)!important;color:#fff!important;box-shadow:0 6px 16px rgba(109,40,217,.25)}
+.icon-btn{background:#fff;border-color:var(--line);color:var(--violet)}
+.icon-btn.has-photo{border-color:#ddd3f5}
+header .desk-nav:hover,header .desk-nav:focus-visible{color:var(--violet);background:var(--soft)}
+header .loc-btn:hover,header .btn.login-btn:hover,header .icon-btn:hover{background:var(--soft);color:var(--violet);border-color:#ddd3f5}
+
+/* Hero chhota, safed: ads jald samne */
+.hero{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:0}
+.hero-in{gap:24px;padding-top:20px;padding-bottom:18px}
+.hero h1{color:var(--ink);font-size:clamp(26px,3.4vw,38px)}
+.hero h1 em{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--violet)}
+.hero p{color:var(--muted);margin-bottom:12px}
+.hero-points{color:var(--ink)}
+.hero .hero-points span{color:var(--ink)}
+.hero .hero-art{min-height:216px}
+.hero .hc1{top:34px}
+.hero .hero-card{border:1px solid var(--line);box-shadow:0 12px 28px rgba(23,19,33,.12)}
+.hero .hero-card .tag{background:rgba(255,255,255,.94);color:var(--ink)}
+.voice-status{color:var(--muted)}
+.voice-status.listening{color:var(--ink)}
+
+/* Categories: PC par bare dabbe, saaf picture; mobile par scroll dabbe */
+section.block{padding:28px 0 4px}
+section.block.cat-block{padding:18px 0 0}
+#adsSection{padding-top:18px}
+.cat-head h2{font-size:20px}
+.cat-all-btn{background:#fff;border:1.5px solid var(--line);color:var(--violet);border-radius:999px;padding:7px 14px}
+.cats{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:12px;overflow:visible;
+  padding:2px 0 4px;margin:0;-webkit-mask-image:none;mask-image:none}
+.cats-arrow{display:none!important}
+.cat{flex:none;width:100%;background:#f8f7fc;border:1.5px solid var(--line);border-radius:18px;
+  padding:12px 6px 10px;font-size:13px;font-weight:700;min-height:118px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.cat:hover{border-color:#c9b8f2;background:#fff}
+.cat .cic{width:72px;height:72px;margin:0 auto 8px;border-radius:16px;overflow:hidden;
+  background:#fff!important;color:var(--violet)!important;box-shadow:none;flex:none}
+.cat .cic.has-photo{background:#fff!important}
+.cat .cic img{width:100%;height:100%;object-fit:cover;border-radius:16px;display:block}
+.cat .cname{display:block;line-height:1.25;overflow-wrap:break-word}
+.cat.active{background:var(--soft);border-color:var(--violet)}
+.cat.active .cic{background:#fff!important;color:var(--violet)!important;
+  box-shadow:0 0 0 2px var(--violet);color:inherit}
+.cat.active .cname{color:var(--violet);font-weight:800}
+.cats-all{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;
+  background:#fff;border:0;border-radius:0;padding:14px 0 4px;margin-top:6px;box-shadow:none}
+.cats-all .cat{width:100%}
+@media(max-width:1020px){.cats{grid-template-columns:repeat(5,minmax(0,1fr))}.cats-all{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:900px){
+  .hero-in{padding-top:14px;padding-bottom:12px;gap:12px}
+  .hero .hero-art{min-height:210px}
+  .cats{display:flex;overflow-x:auto;overflow-y:hidden;gap:10px;padding:2px 2px 8px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .cats::-webkit-scrollbar{display:none}
+  .cat{flex:0 0 82px;min-height:104px;padding:10px 5px 8px;font-size:12px}
+  .cat .cic{width:58px;height:58px;border-radius:14px;margin-bottom:6px}
+  .cat .cic img{border-radius:14px}
+  .cats-all{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .cats-all .cat{flex:none;width:100%}
+}
+@media(max-width:680px){
+  .hero h1{font-size:23px}
+  .hero p,.hero-points{display:none}
+  .hero .hero-art{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:0}
+  .cat{flex-basis:78px;min-height:100px}
+  .download-app-btn{display:none}
+}
+@media(max-width:430px){.cat{flex-basis:74px}.cat .cic{width:54px;height:54px}.cats-all{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Cards / sections saaf safed */
+.ad{border:1px solid var(--line);border-radius:16px;box-shadow:none;background:#fff}
+.ad:hover{box-shadow:var(--shadow);border-color:#d8ccf5}
+.ad .price{color:var(--ink)}
+.shop{border:1px solid var(--line);border-radius:16px;box-shadow:none}
+.banner.safe{background:#f8f7fc;border:1px solid var(--line);color:var(--ink);box-shadow:none}
+.banner.safe h2,.banner.safe .step span{color:var(--ink)}
+.banner.safe p{color:var(--muted)}
+.banner.safe .soon{background:var(--soft);color:var(--violet)}
+.banner.safe .step{background:#fff;border:1px solid var(--line)}
+.how-card{background:#fff;border:1px solid var(--line);box-shadow:none}
+.how-card .ic{background:var(--violet)}
+.cta{background:var(--violet);box-shadow:none}
+.cta .btn{background:#fff;color:var(--violet)}
+.active-search{background:#f8f7fc;border-color:var(--line)}
+.save-search-btn{background:var(--violet)!important;color:#fff!important}
+.sort-btn,.loc-mini{background:#fff;border-color:var(--line)}
+.bottom-nav{background:#fff!important;border:1px solid var(--line);box-shadow:0 10px 30px rgba(23,19,33,.14)}
+.bottom-nav .nav-ic{background:#f3f4f6}
+.bottom-nav button.active{color:var(--violet)}
+.bottom-nav button.active .nav-ic{background:var(--violet);color:#fff;box-shadow:none}
+.bottom-nav .sell-fab{background:var(--violet);box-shadow:0 10px 22px rgba(109,40,217,.3)}
+.bottom-nav button.sell{color:var(--violet)}
+
+/* Footer safed/halka */
+footer{background:#f7f7f8!important;color:var(--muted);border-top:1px solid var(--line)}
+.foot h4{color:var(--ink)}
+.foot p{color:var(--muted)}
+.foot button,.foot a{color:var(--muted)}
+.foot button:hover,.foot a:hover{color:var(--violet)}
+.foot .logo-name{color:var(--ink)}
+.foot-base{border-top:1px solid var(--line);color:var(--muted)}
+.follow-row button{border-color:var(--line);color:var(--muted);background:#fff}
+.install-app-box{border-bottom:1px solid var(--line)}
+.install-help{color:var(--muted)}
+.install-app-btn{background:var(--violet);color:#fff;box-shadow:none}
+.install-notif-btn{background:#fff;color:var(--violet);border:1.5px solid #ddd3f5}
+
+/* Recent searches */
+.recent-block{padding:14px 0 0!important}
+.recent-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.recent-head h2{font-size:17px;margin:0;letter-spacing:-.01em}
+.recent-head button{background:none;border:0;color:var(--muted);font-weight:800;font-size:13px;padding:8px 2px;min-height:36px}
+.recent-chips{display:flex;gap:8px;flex-wrap:wrap}
+.recent-chips button{display:inline-flex;align-items:center;gap:7px;background:#fff;
+  border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:700;
+  font-size:13.5px;min-height:40px;color:var(--ink)}
+.recent-chips button:hover{border-color:#c9b8f2;color:var(--violet)}
+
+/* Trending */
+.trending-block{padding-top:24px}
+.trending-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,240px);
+  gap:14px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 10px;
+  scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+@media(max-width:680px){.trending-row{grid-auto-columns:minmax(158px,72vw);gap:11px}}
+
+/* Seller page */
+.seller-hero{display:flex;gap:18px;align-items:flex-start;background:#fff;
+  border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:8px}
+.seller-hero-main{min-width:0;flex:1}
+.seller-hero h1{margin:0;font-size:clamp(22px,3vw,30px);letter-spacing:-.02em;
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.seller-hero p{margin:6px 0 0;color:var(--muted);line-height:1.55;font-size:14.5px}
+.seller-shop-line a{color:var(--violet);font-weight:800}
+.seller-hero-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.seller-ads{padding-top:22px}
+@media(max-width:560px){.seller-hero{padding:18px 16px;gap:14px}.seller-hero-acts .btn{flex:1 1 140px}}
+.dt-seller-open{display:flex;gap:12px;align-items:center;background:none;border:0;
+  padding:0;text-align:left;min-width:0;flex:1;color:inherit}
+.dt-seller-acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.dt-seller-acts .btn{min-height:42px;padding:9px 10px;font-size:13.5px}
+@media(max-width:420px){.dt-seller-acts{grid-template-columns:1fr}}
+
+/* Make Offer */
+.offer-btn{background:#fff;color:var(--violet);border:1.5px solid var(--violet)}
+.offer-btn:hover{background:var(--soft)}
+.dt-offer-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.quick-offers{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.quick-offers button{background:var(--soft);color:var(--violet);border:0;border-radius:999px;
+  padding:9px 14px;font-weight:800;font-size:13px;min-height:38px}
+#ovChat .msg.offer-msg{display:flex;flex-direction:column;gap:4px;min-width:min(260px,78vw)}
+.offer-tag{font-size:10.5px;font-weight:900;letter-spacing:.08em;color:var(--violet)}
+.msg.me .offer-tag{color:#ddd6fe}
+.offer-amount{font-size:22px;letter-spacing:-.02em}
+.offer-msg small{opacity:.78;font-weight:700;line-height:1.4}
+.offer-status{font-weight:800;font-size:13px}
+.offer-status.ok{color:#0a7a55}
+.msg.me .offer-status.ok{color:#a7f3d0}
+.offer-status.no{color:#be123c}
+.msg.me .offer-status.no{color:#fecdd3}
+.offer-acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+.offer-acts button{border:1.5px solid var(--line);background:#fff;color:var(--ink);
+  border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px;min-height:38px}
+.offer-acts .offer-accept{background:var(--violet);border-color:var(--violet);color:#fff}
+.offer-acts .offer-reject{color:#be123c;border-color:#fecdd3}
+.offer-response small{display:block;margin-top:4px;opacity:.8;font-weight:700;line-height:1.45}
+.dt-stickybar .offer-btn{flex:none;padding-left:16px;padding-right:16px}
+
+/* Google prompt card */
+.google-prompt{position:fixed;top:76px;right:18px;z-index:130;width:min(340px,calc(100vw - 24px));
+  background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;
+  box-shadow:0 24px 60px rgba(23,19,33,.22)}
+.google-prompt-head{display:flex;gap:12px;align-items:flex-start;padding-right:28px}
+.google-prompt-head b{display:block;font-size:16px}
+.google-prompt-head small{display:block;color:var(--muted);line-height:1.45;margin-top:3px;font-size:13px}
+.google-prompt-x{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;
+  background:none;color:var(--muted);font-size:15px;border-radius:50%}
+.google-prompt-btn{margin-top:16px;min-height:48px}
+.google-prompt-later{display:block;width:100%;background:none;border:0;color:var(--muted);
+  font-weight:800;padding:11px 6px 2px;min-height:40px}
+body.screen-open .google-prompt,body.chat-open .google-prompt,html.route-admin .google-prompt{display:none!important}
+@media(max-width:900px){.google-prompt{top:128px;right:12px}}
+@media(max-width:560px){.google-prompt{top:auto;bottom:calc(112px + env(safe-area-inset-bottom,0px));left:12px;right:12px;width:auto}}
+
+/* ===== Chat FINAL WhatsApp style (Ahmed video 2026-12-19 02:07) =====
+   Single chat ke andar neeche wala gol menu (Sell fab samet) BILKUL
+   chhupa hai — WhatsApp ki tarah. Input screen ke bilkul neeche hai,
+   koi fixed hisaab, koi clearance, koi khaali gap, koi overlap nahi.
+   Poora column flex hai: header -> messages (scroll) -> tools ->
+   input. List mode mein menu wapas aata hai aur list us ke upar
+   khatam hoti hai. List/conversation kabhi ek saath nahi dikhte. */
+@media(max-width:900px){
+  body.chat-open.chat-single .bottom-nav{display:none!important}
+  body.chat-open.chat-single header{display:none!important}
+  #ovChat.open{position:fixed!important;inset:0!important;height:100dvh!important;z-index:80!important}
+  #ovChat .sheet.chat-sheet{height:100%!important;max-height:100%!important;
+    display:flex!important;flex-direction:column!important;
+    padding:0!important;margin:0 auto!important;overflow:hidden!important}
+  #ovChat .chat-layout{flex:1 1 auto!important;min-height:0!important;
+    display:flex!important;flex-direction:column!important;padding:0!important}
+  body.chat-listmode #ovChat .chat-right{display:none!important}
+  body.chat-single #ovChat .chat-left{display:none!important}
+  body.chat-single #ovChat .chat-right{display:flex!important;flex-direction:column!important;
+    flex:1 1 auto!important;min-height:0!important;height:100%!important;padding:0!important}
+  #ovChat .hidden{display:none!important}
+  #ovChat .chat-box{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;
+    padding:14px 12px 10px!important}
+  #ovChat .chat-tools{position:static!important;flex:none!important;
+    margin:0!important;padding:4px 10px 2px!important}
+  #proofPanel{position:static!important;flex:none!important;margin:0!important;padding:0 10px!important}
+  #proofPanel:empty{display:none!important}
+  #ovChat .voice-rec{position:static!important;flex:none!important;margin:6px 10px!important}
+  #ovChat .voice-rec:not(.on){display:none!important}
+  #ovChat .chat-send{position:static!important;flex:none!important;
+    margin:4px 10px calc(8px + env(safe-area-inset-bottom,0px))!important}
+  body.chat-listmode #ovChat .chat-list{padding-bottom:96px!important}
+  #ovChat .chat-item{transition:none!important;transform:none!important}
+}
+@media(min-width:901px){
+  #ovChat .chat-send,#ovChat .chat-tools{position:static!important}
+}
+
+/* ===== CHAT REBUILD FROM SCRATCH (Ahmed 2026-12-19 02:10) =====
+   Purani saari chat layers ke upar ek hi saaf system:
+   - Single chat: gol menu chhupa, input screen ke BILKUL neeche PIN
+     (fixed bottom), tools us ke foran upar, messages beech mein scroll.
+   - Flex height / 100dvh par koi bharosa nahi: fixed pin ki jagah
+     sirf screen ke neeche se naapi jati hai, khaali jagah ban hi
+     nahi sakti. Keyboard khule to JS --chat-vb se pin keyboard ke
+     upar aa jata hai (visualViewport naap).
+   - List mode: sirf list + gol menu. Desktop: two-pane, static. */
+@media(max-width:900px){
+  body.chat-open.chat-single .bottom-nav{display:none!important}
+  body.chat-open.chat-single header{display:none!important}
+  #ovChat.open{position:fixed!important;top:0!important;left:0!important;
+    right:0!important;bottom:0!important;height:auto!important;z-index:80!important}
+  #ovChat .sheet.chat-sheet{position:absolute!important;inset:0!important;
+    width:100%!important;height:auto!important;max-height:none!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+    display:block!important}
+  #ovChat .chat-layout{position:absolute!important;inset:0!important;
+    display:block!important;height:auto!important;padding:0!important;margin:0!important}
+  body.chat-listmode #ovChat .chat-right{display:none!important}
+  body.chat-single #ovChat .chat-left{display:none!important}
+  body.chat-single #ovChat .chat-right{position:absolute!important;inset:0!important;
+    display:flex!important;flex-direction:column!important;
+    height:auto!important;padding:0!important;margin:0!important}
+  body.chat-listmode #ovChat .chat-left{position:absolute!important;inset:0!important;
+    display:flex!important;flex-direction:column!important;height:auto!important}
+  #ovChat .hidden{display:none!important}
+  #ovChat .chat-empty-pane{display:none!important}
+  #ovChat .chat-box{flex:1 1 auto!important;min-height:0!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+    padding:14px 12px 132px!important;margin:0!important}
+  #ovChat .chat-list{flex:1 1 auto!important;min-height:0!important;
+    overflow-y:auto!important;padding-bottom:104px!important}
+  #ovChat .chat-tools{position:fixed!important;left:0!important;right:0!important;
+    z-index:86!important;flex:none!important;margin:0!important;
+    padding:4px 10px 2px!important;
+    bottom:calc(var(--chat-vb,0px) + 62px + env(safe-area-inset-bottom,0px))!important}
+  #ovChat .chat-send{position:fixed!important;left:10px!important;right:10px!important;
+    z-index:87!important;flex:none!important;margin:0!important;
+    bottom:calc(var(--chat-vb,0px) + 8px + env(safe-area-inset-bottom,0px))!important}
+  #proofPanel:not(:empty),#ovChat .voice-rec.on{position:fixed!important;
+    left:10px!important;right:10px!important;z-index:88!important;margin:0!important;
+    bottom:calc(var(--chat-vb,0px) + 112px + env(safe-area-inset-bottom,0px))!important}
+  #proofPanel:empty,#ovChat .voice-rec:not(.on){display:none!important}
+  #ovChat .chat-item{transition:none!important;transform:none!important}
+}
+@media(min-width:901px){
+  #ovChat .chat-send,#ovChat .chat-tools{position:static!important}
+  #ovChat .chat-box{padding-bottom:14px!important}
+}
+
+/* ===== 2026-12-19: chat beech wali lakeer khatam (Ahmed circled) =====
+   Asal wajah: purani rule "#ovChat .chat-box{border:0;max-height:none}"
+   ke selector se pehle ek aur "#ovChat" chipka tha, wo rule kabhi
+   lagi hi nahi. Is liye .chat-box par purana border + gol kinare +
+   max-height:54dvh reh gaya: messages wala dabba aadhi screen par
+   ruk jata tha aur us ki neeche wali lakeer messages ko kaat ti thi.
+   Ab koi dabba nahi: border/radius/shadow/background sab khatam,
+   height ki koi hadd nahi, messages tools tak poora scroll hote
+   hain. Input neeche pin waisa hi hai, usay nahi chheda. */
+#ovChat .chat-box{border:0!important;border-radius:0!important;
+  box-shadow:none!important;background:transparent!important;
+  max-height:none!important;outline:0!important}
+#ovChat .chat-right,#ovChat .chat-layout,#ovChat .sheet.chat-sheet{
+  border:0!important;box-shadow:none!important;outline:0!important}
+@media(max-width:900px){
+  #ovChat .chat-box{flex:1 1 auto!important;min-height:0!important;
+    height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;
+    padding:14px 12px 132px!important;margin:0!important}
+}
+@media(min-width:901px){
+  #ovChat .sheet.chat-sheet{border-left:1px solid var(--line)!important;
+    border-right:1px solid var(--line)!important}
+  #ovChat .chat-box{flex:1 1 auto!important;min-height:0!important;
+    overflow-y:auto!important;padding-bottom:14px!important}
+}
+
+/* Admin support/violations cards desktop par bhi card jaisi dikhen */
+.admin-sec .sup-admin-card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 15px;margin-bottom:10px;min-width:0}
+.admin-sec .sup-admin-card .c-main{font-weight:800;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.admin-sec .sup-admin-card .c-email{color:var(--muted);font-size:13px;line-height:1.55;margin-top:3px;overflow-wrap:anywhere}
+.admin-sec .sup-admin-card .c-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.admin-sec .sup-admin-card .c-acts .btn{flex:1 1 140px;min-height:42px}
+#ovAdmin .sheet{max-width:1180px}
+@media(max-width:680px){.admin-search{min-width:0;width:100%}.admin-filters button{flex:1 1 auto}}
+
+/* ===== Browser-test faults + Ahmed adds (2026-12-19) =====
+   Header headings ko kaat raha tha, bottom nav content dhak raha tha,
+   Help pill overlap, toast header ke upar, badge overlap, location
+   truncation, desktop par do search bar, footer bara.
+   Purple VIP look barkarar, sirf ye faults theek. */
+/* Ek hi search bar: header wala (sticky, har page par). Hero wala
+   duplicate hata diya — PC par do search bar aa rahe thay. */
+.hero-search{display:none!important}
+.hero p{margin-bottom:14px}
+.hero-points{margin-top:2px}
+/* Header ke neeche heading na kate: mobile header do line ka hai
+   (logo row + search row ~119px), desktop ek line (~76px, wrap par
+   zyada). Scroll margin usi hisaab se. */
+html{scroll-padding-top:96px;scroll-padding-bottom:132px}
+section[id],.block[id],h1[id],h2[id],#adsSection,#catSections{scroll-margin-top:96px}
+@media(max-width:900px){
+  html{scroll-padding-top:136px}
+  section[id],.block[id],h1[id],h2[id],#adsSection,#catSections{scroll-margin-top:136px}
+}
+/* Bottom nav (pill + ubhra Sell fab, kul ~111px) aakhri content na
+   dhake: footer/page/sheet ke neeche pakki jagah. Desktop par nav
+   nahi hai, wahan jagah chhoti. */
+@media(max-width:900px){
+  footer{padding-bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .page{padding-bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .sheet{padding-bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #view-home{padding-bottom:8px}
+}
+/* Help pill: floating cheez content dhakti thi — khatam. Support
+   Profile menu + footer Help se milta hai. */
+.help-pill{display:none!important}
+/* Toast header ke upar nahi: neeche, gol nav ke upar saaf jagah par.
+   Form ke button bhi nahi dhakta (wo upar hote hain). */
+.toast{top:auto!important;bottom:calc(124px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
+  transform:translate(-50%,16px)!important}
+.toast.show{transform:translate(-50%,0)!important}
+@media(min-width:901px){.toast{bottom:26px!important}}
+/* Badge stack: Featured / Was / Price dropped ek column mein,
+   heart (top-right) se alag, kabhi overlap nahi. */
+.badge-stack{position:absolute;top:8px;left:8px;z-index:3;display:flex;
+  flex-direction:column;align-items:flex-start;gap:4px;max-width:calc(100% - 56px)}
+.badge-stack .badge{position:static;top:auto;left:auto;right:auto;bottom:auto;
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:10px;font-weight:800;padding:4px 8px;line-height:1.25}
+.badge-stack .featured-tag{background:var(--grad)}
+.badge-stack .price-drop-tag,.badge-stack .fav-drop-tag{background:#0a7a55}
+.badge-stack .deal{background:#0a7a55}
+@media(max-width:680px){.badge-stack .badge{font-size:9.5px;padding:3.5px 7px}}
+/* Location poori dikhe: area + city wrap ho jaye, ... se kate nahi.
+   Distance usi line mein ya agli line par saaf. */
+.ad .meta-loc{display:flex;align-items:flex-start;gap:4px;flex-wrap:wrap;
+  white-space:normal;overflow:visible;text-overflow:clip;
+  font-size:12px;line-height:1.35;min-width:0}
+.ad .meta-loc svg{flex:none;margin-top:1px}
+.ad .meta-loc .loc-txt{white-space:normal;overflow:visible;text-overflow:clip;
+  overflow-wrap:anywhere;min-width:0}
+.ad .meta-loc .loc-dist{white-space:nowrap;color:var(--muted);font-weight:700}
+/* Header location label bhi zyada kate nahi */
+.loc-btn #locLabel{max-width:150px}
+@media(max-width:560px){.loc-btn #locLabel{max-width:96px}}
+@media(max-width:380px){.loc-btn #locLabel{max-width:78px}}
+/* Footer ke upar advertisement slot: professional chauri patti,
+   footer se pehle, content ke baad. Admin Ad Slot se hi chalta hai. */
+.footer-promo{margin-top:26px}
+.footer-promo:empty{display:none}
+.footer-promo .promo-slot{margin:0}
+body.screen-open .footer-promo,html.route-admin .footer-promo{display:none!important}
+/* Footer chhota: tight padding, chhota type, links saaf parhe jayen */
+footer{margin-top:20px}
+.install-app-box{padding:12px 0 10px;gap:8px}
+.install-app-btn,.install-notif-btn{min-height:40px;padding:8px 18px;font-size:13.5px}
+.install-help{font-size:11px}
+.foot{gap:16px;padding-top:16px;padding-bottom:12px}
+.foot p{font-size:12px;line-height:1.45}
+.foot h4{margin-bottom:6px}
+.foot button,.foot a{font-size:12.5px;padding:3px 0;min-height:26px}
+.follow-row{margin-top:8px}
+.follow-row button{width:28px;height:28px;min-height:28px}
+.foot-base{padding:9px 0;font-size:11px}
+@media(max-width:680px){
+  footer{margin-top:16px}
+  .footer-promo{margin-top:18px}
+  .install-app-box{padding:10px 0 8px}
+  .install-app-btn,.install-notif-btn{min-height:38px;font-size:12.5px}
+  .foot{gap:12px 14px;padding-top:12px;padding-bottom:8px}
+  .foot button,.foot a{font-size:12px;min-height:25px}
+  .foot-base{padding:8px 0}
+}
+
+/* ===== Chat final system (moved from index.html inline, same rules) ===== */
+/* ===== CHAT REBUILD FROM SCRATCH (Ahmed 2026-12-19 02:10) =====
+   Purani saari chat layers ke upar ek hi saaf system:
+   - Single chat: gol menu chhupa, input screen ke BILKUL neeche PIN
+     (fixed bottom), tools us ke foran upar, messages beech mein scroll.
+   - Flex height / 100dvh par koi bharosa nahi: fixed pin ki jagah
+     sirf screen ke neeche se naapi jati hai, khaali jagah ban hi
+     nahi sakti. Keyboard khule to JS --chat-vb se pin keyboard ke
+     upar aa jata hai (visualViewport naap).
+   - List mode: sirf list + gol menu. Desktop: two-pane, static. */
+#ovChat .chat-box{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;max-height:none!important;outline:0!important}
+#ovChat .chat-right,#ovChat .chat-layout{border:0!important;box-shadow:none!important;outline:0!important}
+@media(max-width:900px){
+  body.chat-open.chat-single .bottom-nav{display:none!important}
+  body.chat-open.chat-single header{display:none!important}
+  #ovChat.open{position:fixed!important;top:0!important;left:0!important;
+    right:0!important;bottom:0!important;height:auto!important;z-index:80!important}
+  #ovChat .sheet.chat-sheet{position:absolute!important;inset:0!important;
+    width:100%!important;height:auto!important;max-height:none!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+    display:block!important}
+  #ovChat .chat-layout{position:absolute!important;inset:0!important;
+    display:block!important;height:auto!important;padding:0!important;margin:0!important}
+  body.chat-listmode #ovChat .chat-right{display:none!important}
+  body.chat-single #ovChat .chat-left{display:none!important}
+  body.chat-single #ovChat .chat-right{position:absolute!important;inset:0!important;
+    display:flex!important;flex-direction:column!important;
+    height:auto!important;padding:0!important;margin:0!important}
+  body.chat-listmode #ovChat .chat-left{position:absolute!important;inset:0!important;
+    display:flex!important;flex-direction:column!important;height:auto!important}
+  #ovChat .hidden{display:none!important}
+  #ovChat .chat-empty-pane{display:none!important}
+  #ovChat .chat-box{flex:1 1 auto!important;min-height:0!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+    padding:14px 12px 132px!important;margin:0!important}
+  #ovChat .chat-list{flex:1 1 auto!important;min-height:0!important;
+    overflow-y:auto!important;padding-bottom:104px!important}
+  #ovChat .chat-tools{position:fixed!important;left:0!important;right:0!important;
+    z-index:86!important;flex:none!important;margin:0!important;
+    padding:4px 10px 2px!important;
+    bottom:calc(var(--chat-vb,0px) + 62px + env(safe-area-inset-bottom,0px))!important}
+  #ovChat .chat-send{position:fixed!important;left:10px!important;right:10px!important;
+    z-index:87!important;flex:none!important;margin:0!important;
+    bottom:calc(var(--chat-vb,0px) + 8px + env(safe-area-inset-bottom,0px))!important}
+  #proofPanel:not(:empty),#ovChat .voice-rec.on{position:fixed!important;
+    left:10px!important;right:10px!important;z-index:88!important;margin:0!important;
+    bottom:calc(var(--chat-vb,0px) + 112px + env(safe-area-inset-bottom,0px))!important}
+  #proofPanel:empty,#ovChat .voice-rec:not(.on){display:none!important}
+  #ovChat .chat-item{transition:none!important;transform:none!important}
+}
+@media(min-width:901px){
+  #ovChat .chat-send,#ovChat .chat-tools{position:static!important}
+  #ovChat .chat-box{padding-bottom:14px!important}
+}

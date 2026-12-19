@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Trust Sell">
 <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__tsInstallPrompt=e;});</script>
-<meta name="theme-color" content="#6d28d9">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Trust Sell">
 <meta property="og:title" content="Trust Sell — Buy &amp; Sell with Trust">
@@ -46,7 +46,7 @@
 <!-- Firebase SDK page ke saath hi background mein download ho jaye, taake
      login/profile aur ads ke liye intezar na karna pade -->
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=1806000000">
+<link rel="stylesheet" href="style.css?v=1806100000">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -76,6 +76,7 @@
       <button type="submit">Search</button>
       <div class="suggest hidden" id="hSuggest"></div>
     </form>
+    <button class="desk-nav download-app-btn" onclick="installTrustSellApp(this)">Download App</button>
     <button class="desk-nav" onclick="openChats()">Chats<span class="unread-badge hidden" aria-label="Unread messages"></span></button>
     <button class="btn ghost-violet login-btn" id="sellerBtn" onclick="openLogin('personal','login')">Seller Login</button>
     <button class="btn primary sell-btn" onclick="openSell()">
@@ -144,6 +145,8 @@
     </section>
 
 
+    <section class="block recent-block hidden" id="recentSection" aria-label="Recent searches"></section>
+
     <section class="block" id="adsSection" aria-label="Ads near you">
       <div class="sec-head">
         <div><h2 id="adsTitle">Ads near you</h2><p id="adsSub">Sorted by distance — the closest seller is always on top.</p></div>
@@ -173,6 +176,7 @@
     </section>
 
     <div id="catSections"></div>
+    <section class="block trending-block hidden" id="trendingSection" aria-label="Trending now"></section>
 
 
     <section class="block" aria-label="Shops near you">
@@ -454,6 +458,21 @@
   </div>
 </div>
 
+<div class="confirm-backdrop" id="offerBox" role="dialog" aria-modal="true" aria-labelledby="offerTitle">
+  <div class="confirm-box" style="text-align:left">
+    <h3 id="offerTitle">Make an offer</h3>
+    <p id="offerBody">Send your price to the seller. It will be saved in your chat.</p>
+    <label class="f" for="offerInput">Your offer (Rs)</label>
+    <input class="inp" id="offerInput" type="number" min="1" inputmode="numeric" placeholder="e.g. 40000">
+    <div class="quick-offers" id="quickOffers"></div>
+    <div class="form-error" id="offerError" role="alert"></div>
+    <div class="c-acts">
+      <button class="btn" onclick="closeOffer()">Cancel</button>
+      <button class="btn primary" id="offerSendBtn" onclick="submitOffer()">Send offer</button>
+    </div>
+  </div>
+</div>
+
 <!-- Ad delete: in-page confirm box -->
 <div class="confirm-backdrop" id="deleteConfirm" role="alertdialog" aria-modal="true" aria-labelledby="deleteConfirmTitle">
   <div class="confirm-box">
@@ -557,6 +576,7 @@
   <button type="button" class="help-pill-main" onclick="openSupport()" aria-label="Contact Trust Sell support">? Help</button>
   <button type="button" class="help-pill-x" onclick="dismissHelpPill()" aria-label="Hide help button">✕</button>
 </div>
+<div class="google-prompt hidden" id="googlePrompt" role="dialog" aria-label="Continue with Google"></div>
 <div class="toast" id="toast" role="status"></div>
 
 
@@ -569,5 +589,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1806000000"></script></body>
+<script src="app.js?v=1806100000"></script></body>
 </html>

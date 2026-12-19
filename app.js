@@ -664,7 +664,7 @@ function listenRealAds(){
     REAL_ADS=[];snap.forEach(function(doc){REAL_ADS.push(mapRealAd(doc))});
     state.adsLoaded=true;state.adsError="";state.adsRetryCount=0;syncAds();try{localStorage.setItem("ts-ads-cache-v1",JSON.stringify(REAL_ADS.slice(0,24).map(function(a){var c=Object.assign({},a);c.imgs=[];c.videoURL="";c.img=c.thumb||"";return c})))}catch(e){} renderCats();
     if(firstLoad)renderAds();else scheduleRenderAds();
-    renderShops();fetchSellerProfiles();maybeShowRoutedAd();checkPriceDrops();
+    renderShops();fetchSellerProfiles();maybeShowRoutedAd();checkPriceDrops();checkSavedSearches();checkFollowedSellers();renderTrending();renderRecentSearches();
     writeProfileStatsCache();refreshProfileIfOpen();
     setFbStatus("");
   },function(err){state.adsError=fbErrorMessage(err,"firestore");
@@ -928,7 +928,7 @@ function catBtn(c,full){
   /* Naam hamesha chhota poora (Appliances/Fashion/Pets...) — kata hua
      "Home Applia..." kabhi nahi. Neeche ads ki ginti NAHI (Ahmed
      2026-12-18 23:02) — sirf category ka naam. */
-  return '<button class="cat'+(state.cat===c.id?" active":"")+'" style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="setCat(\''+c.id+'\')" aria-label="'+esc(c.name)+'"><span class="cic'+(pic?" has-photo":"")+'">'+inner+'</span><span class="cname">'+esc(c.s||c.name)+'</span></button>';
+  return '<button class="cat'+(state.cat===c.id?" active":"")+'" style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="setCat(\''+c.id+'\')" aria-label="'+esc(c.name)+'"><span class="cic'+(pic?" has-photo":"")+'">'+inner+'</span><span class="cname">'+esc(c.name||c.s)+'</span></button>';
 }
 function renderCats(){
   /* Home par sirf All Ads + 8 bari categories; baaki See all mein.
@@ -1276,7 +1276,7 @@ function renderAds(){
     $("adsSub").textContent="Featured first · "+$("adsSub").textContent;
   var bar=$("activeSearch");
   if(state.q||state.cat!=="all"){bar.className="active-search on";
-    bar.innerHTML='<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+(state.q&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span><button onclick="clearSearch()">✕ Show all ads</button>';
+    bar.innerHTML='<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+(state.q&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span>'+(state.q?'<button class="save-search-btn" onclick="toggleSavedSearch()">'+(isSearchSaved(state.q)?'✓ Search saved':'Save search alert')+'</button>':"")+'<button onclick="clearSearch()">✕ Show all ads</button>';
   }else{bar.className="active-search";bar.innerHTML=""}
   if(!list.length&&!state.adsLoaded&&!state.q&&state.cat==="all"){
     var sk="";for(var si=0;si<8;si++)sk+='<div class="ad skel" aria-hidden="true"><div class="ph skel-ph"></div><div class="bd"><div class="skel-line w40"></div><div class="skel-line w85"></div><div class="skel-line w60"></div></div></div>';
@@ -1832,7 +1832,8 @@ function renderShops(){
       ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(approxAreaText(s))+'</span></span></div>'
       :'<a class="row" style="text-decoration:none" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(sLabel||"Tap Near me to see distance")+'</span> \u00b7 Tap to open in Google Maps</span></a>')
     +'<div class="row"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>'+esc(s.timing)+'</span></div>'
-    +'<div class="acts"><button class="btn primary" onclick="shopAds('+jsArg(s.name)+')">View shop ads</button>'
+    +'<div class="acts"><button class="btn primary" onclick="openSeller('+jsArg(s.uid)+')">View shop</button>'
+    +((!state.user||state.user.uid!==s.uid)?'<button class="btn ghost-violet" onclick="toggleFollowSeller('+jsArg(s.uid)+','+jsArg(s.name)+',this)">'+(isFollowingSeller(s.uid)?'✓ Following':'Follow')+'</button>':"")
     +(locIsApprox(s)
       ?'<button class="btn ghost-violet" onclick="copyDeliveryText('+jsArg(approxAreaText(s))+',\'Shop area copied \u2014 exact location is not pinned yet\')">Copy area</button>'
       :'<a class="btn ghost-violet" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">Directions</a>')+'</div>'
@@ -1848,7 +1849,7 @@ function shopAds(name){state.q=name;state.cat="all";
 /* ================= search & location ================= */
 function runSearch(q){
   clearTimeout(liveSearchTimer);
-  state.adsShown=ADS_PAGE_SIZE;state.q=String(q||"").trim().replace(/^#+/,"");
+  state.adsShown=ADS_PAGE_SIZE;state.q=String(q||"").trim().replace(/^#+/,"");if(state.q)recordRecentSearch(state.q);
   $("heroSearch").value=state.q;$("hSearch").value=state.q;hideSuggest();
   if(currentRoute().name!=="home")navigate("#/");
   renderAds();
@@ -2392,6 +2393,7 @@ function applyRouteInner(){
   if(r.name==="profile"){showProfileScreen();return}
   if(r.name==="login"){showLoginScreen("login",r.param);return}
   if(r.name==="signup"){showLoginScreen("create",r.param);return}
+  if(r.name==="seller"){showSellerPage(r.param);return}
   if(r.name==="ad"){showAd(r.param);return}
   if(r.name==="admin"){showAdminScreen();return}
   /* Ghalat/anjaan route: current entry ko hi home se badlo, nayi entry
@@ -2417,6 +2419,7 @@ document.addEventListener("keydown",function(e){
   hideSuggest();
   if($("deleteConfirm").classList.contains("open")){closeDeleteConfirm();return}
   if($("reportConfirm").classList.contains("open")){closeReportConfirm();return}
+  if($("offerBox")&&$("offerBox").classList.contains("open")){closeOffer();return}
   if($("priceEdit").classList.contains("open")){closePriceEdit();return}
   if($("deliveryChooser")&&$("deliveryChooser").classList.contains("open")){closeDeliveryChooser();return}
   if($("chatReportConfirm").classList.contains("open")){closeChatReport();return}
@@ -2590,7 +2593,7 @@ function detailHTML(ad,st,deal){
   /* Ahmed 2026-12-18 22:14: seller card compact. Trust Score bara
      block/paragraph nahi — naam ke neeche sirf ek chhoti line. */
   h+='<section class="dt-card dt-seller">'
-    +'<div class="dt-seller-head">'+avatarHTML(st.name,st.photoURL,"width:48px;height:48px;font-size:18px")
+    +'<div class="dt-seller-head"><button type="button" class="dt-seller-open" onclick="openSeller('+jsArg(ad.sellerUid)+')" aria-label="View seller page">'+avatarHTML(st.name,st.photoURL,"width:48px;height:48px;font-size:18px")
     +'<span class="dt-seller-id"><b>'+esc(st.name)+(st.tick?' '+verifiedBadge(16):'')+'</b>'
     +'<small>'+(st.tick?"Verified by Trust Sell":"Seller on Trust Sell")
     +(member?" · Member since "+esc(member):"")
@@ -2598,7 +2601,8 @@ function detailHTML(ad,st,deal){
     +(st.count>0
       ?'<small class="dt-trust-line">★ Trust Score <b>'+st.score+'/100</b> · '+st.count+(st.count===1?" rating":" ratings")+'</small>'
       :'<small class="dt-trust-line"><b class="new-seller">New seller</b></small>')
-    +'</span></div>'
+    +'</span></button></div>'
+    +(!own&&ad.sellerUid?'<div class="dt-seller-acts"><button type="button" class="btn ghost-violet" onclick="toggleFollowSeller('+jsArg(ad.sellerUid)+','+jsArg(st.name)+',this)">'+(isFollowingSeller(ad.sellerUid)?'✓ Following':'Follow seller')+'</button><button type="button" class="btn" onclick="openSeller('+jsArg(ad.sellerUid)+')">All ads by seller</button></div>':"")
     +ratingBoxHTML(ad);
   if(own){
     h+='<details class="dt-own"><summary>Manage your ad</summary><div class="dt-own-body">'
@@ -2612,7 +2616,8 @@ function detailHTML(ad,st,deal){
     h+='<button class="btn dt-wide" disabled>Sold — no longer available</button>';
   }else{
     h+='<button class="btn primary dt-wide dt-chatbtn" onclick="openChat('+jsArg(ad.id)+')">Chat with seller</button>'
-      +'<div class="dt-btnrow">'
+      +'<div class="dt-btnrow dt-offer-row">'
+      +'<button class="btn offer-btn" onclick="askOffer('+jsArg(ad.id)+')">Make Offer</button>'
       +'<button class="btn ghost-violet" onclick="showNumber(this,'+jsArg(ad.id)+')">Show phone number</button>'
       +'</div>'
       +'<small class="num-note">Please chat inside Trust Sell — video proof, location and safety checks work here.</small>'
@@ -2650,7 +2655,8 @@ function detailHTML(ad,st,deal){
       +(ad.sellerMobile
         ?'<a class="btn ghost-violet" href="tel:'+esc(String(ad.sellerMobile).replace(/[^0-9+]/g,""))+'">Call</a>'
         :'<button type="button" class="btn ghost-violet" onclick="toast(\'Seller has not added a phone number — please chat here\')">Call</button>')
-      +'<button class="btn primary" onclick="openChat('+jsArg(ad.id)+')">Chat with seller</button>'
+      +'<button class="btn offer-btn" onclick="askOffer('+jsArg(ad.id)+')">Offer</button>'
+      +'<button class="btn primary" onclick="openChat('+jsArg(ad.id)+')">Chat</button>'
       +'</div>';
   }
   return h;
@@ -2686,7 +2692,7 @@ function showAd(id,force){
         $("detailBody").innerHTML='<div class="empty"><b>Could not load this ad</b>Check your internet and try again.<br><br><button class="btn primary" onclick="showAd('+jsArg(id)+',true)">Try again</button></div>';
     });
     return}
-  state.shownAdId=String(id);
+  state.shownAdId=String(id);recordAdView(ad.id);
   if(adFetchState.id===String(id))adFetchState={id:"",status:""};
   if(sellerBlocked(ad.sellerUid)&&!isAdmin()&&!(state.user&&ad.sellerUid===state.user.uid)){
     $("dTitle").textContent="Ad unavailable";
@@ -3304,6 +3310,10 @@ function adminChatHTML(c){
     else if(m.type==="proof-video")
       inner='● Live video proof'+(m.duration?" — "+esc(m.duration)+" sec":"")
         +(/^data:video\//.test(m.videoURL||"")?'<br><video controls playsinline preload="metadata" style="max-width:280px;width:100%;border-radius:12px" src="'+esc(m.videoURL)+'"></video>':"");
+    else if(m.type==="offer")
+      inner='<b>Offer: '+esc(rs(m.amount||0))+'</b> (asking '+esc(rs(m.askingPrice||0))+')';
+    else if(m.type==="offer-response")
+      inner='<b>'+esc(m.status==="accepted"?"Offer accepted at "+rs(m.amount||0):m.status==="rejected"?"Offer rejected":"Counter offer: "+rs(m.amount||0))+'</b>';
     else if(m.type==="proof-request")
       inner='<b>Video Proof Request</b><br>'+esc(m.text||"");
     else inner=esc(m.text||"");
@@ -4875,7 +4885,7 @@ function applyUser(profile){
   state.shopPin=profile?profile.pin:null;
   if(profile&&profile.uid)cacheUserProfile(profile);else clearCachedUser();
   $("sellerBtn").textContent=profile?((profile.name||"Account").split(" ")[0]+" ✓"):"Seller Login";
-  renderHeaderAvatar();renderNotifPrompt();
+  renderHeaderAvatar();renderNotifPrompt();if(profile)hideGooglePrompt();
   if(profile){listenChats();listenMyAds()} /* chat + apni ads pehle, render baad mein */
   renderAds();
   if(profile){syncMyPhotoToAds();listenPriceAlerts()}
@@ -4951,6 +4961,7 @@ function runPendingAction(){
   if(!action){navigate("#/profile");return}
   if(action.type==="sell")openSell();
   else if(action.type==="chat")openChat(action.adId);
+  else if(action.type==="offer"){openAd(action.adId);setTimeout(function(){askOffer(action.adId)},350)}
   else if(action.type==="chats")openChats();
   else if(action.type==="ad")openAd(action.adId);
   else if(action.type==="admin")navigate("#/admin");
@@ -6893,7 +6904,7 @@ function initChatListTap(){
   });
 }
 initChatListTap();
-async function openChat(adId){
+async function openChat(adId,offerAmount){
   var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
   if(!state.user){
     state.pendingAction={type:"chat",adId:ad.id};
@@ -6924,8 +6935,15 @@ async function openChat(adId){
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
     },{merge:true});
     openChatDoc(chat,ad);
+    if(offerAmount){
+      await addChatMessage({type:"offer",amount:Number(offerAmount),askingPrice:ad.price,adId:ad.id,adTitle:ad.title,
+        text:"Offer: "+rs(offerAmount)+" for "+ad.title+" (asking "+rs(ad.price)+")"},
+        "Offer "+rs(offerAmount)+" for "+ad.title);
+      toast("Offer sent — the seller can accept, counter or reject it in chat");
+    }
   }catch(err){
     var message=fbErrorMessage(err,"firestore");setFbStatus(message,"err");toast(message);
+    throw err;
   }
 }
 function renderChatRating(chat){
@@ -6999,7 +7017,29 @@ function renderChatHead(chat,ad,other){
 function chatMsgHTML(m,chat){
   var out="";
     var mine=m.senderUid===state.user.uid;
-    if(m.type==="proof-request"){
+    if(m.type==="offer"){
+      var resp=offerResponseFor(m.id);
+      var status=resp?(resp.status==="accepted"?"Accepted":resp.status==="rejected"?"Rejected":"Counter offer "+rs(resp.amount)):"Waiting for seller reply";
+      out+='<div class="msg offer-msg'+(mine?' me':'')+'"><span class="offer-tag">MAKE OFFER</span>'
+        +'<b class="offer-amount">'+esc(rs(m.amount||0))+'</b>'
+        +'<small>Asking price '+esc(rs(m.askingPrice||0))+(m.adTitle?" · "+esc(m.adTitle):"")+'</small>'
+        +'<span class="offer-status'+(resp&&resp.status==="accepted"?" ok":resp&&resp.status==="rejected"?" no":"")+'">'+esc(status)+'</span>'
+        +(!mine&&chatRole(chat)==="seller"&&!resp
+          ?'<span class="offer-acts"><button type="button" class="offer-accept" onclick="respondOffer('+jsArg(m.id)+',\'accepted\','+Number(m.amount||0)+',this)">Accept</button>'
+           +'<button type="button" onclick="askCounterOffer('+jsArg(m.id)+','+Number(m.amount||0)+')">Counter</button>'
+           +'<button type="button" class="offer-reject" onclick="respondOffer('+jsArg(m.id)+',\'rejected\','+Number(m.amount||0)+',this)">Reject</button></span>'
+          :"")
+        +(mine&&resp&&resp.status==="counter"
+          ?'<span class="offer-acts"><button type="button" class="offer-accept" onclick="respondOffer('+jsArg(m.id)+',\'accepted\','+Number(resp.amount||0)+',this)">Accept counter</button>'
+           +'<button type="button" class="offer-reject" onclick="respondOffer('+jsArg(m.id)+',\'rejected\','+Number(resp.amount||0)+',this)">Reject</button></span>'
+          :"")
+        +msgTimeHTML(m)+'</div>';
+    }else if(m.type==="offer-response"){
+      var rtxt=m.status==="accepted"?"Offer accepted at "+rs(m.amount||0):m.status==="rejected"?"Offer rejected":"Counter offer: "+rs(m.amount||0);
+      out+='<div class="msg offer-response'+(mine?' me':'')+'"><b>'+esc(rtxt)+'</b>'
+        +(m.status==="accepted"?'<small>Meet safely, inspect the item, then pay. Never pay in advance.</small>':"")
+        +msgTimeHTML(m)+'</div>';
+    }else if(m.type==="proof-request"){
       out+='<div class="msg'+(mine?' me':'')+'"><b>Video Proof Request</b><br>'
         +esc(m.text||"Please send a live video proof of this item (recorded live, up to 12 seconds).")
         +(!mine&&chatRole(chat)==="seller"?'<br><small>Tap “Send Live Video Proof” below to record it live.</small>':"")
@@ -7074,7 +7114,7 @@ function renderChatMessages(){
   /* Incremental: purane messages waisay ke waisay hon aur sirf naye
      aaye hon to sirf naye append karo — poori chat (videos/voice
      samait) har message par dobara nahi banti, is liye foran dikhta hai. */
-  var canAppend=prev&&prev.chatId===chat.id&&!pending.length&&!prev.pendingCount
+  var canAppend=prev&&prev.chatId===chat.id&&!pending.length&&!prev.pendingCount&&!msgs.some(function(m){return m.type==="offer"||m.type==="offer-response"})
     &&ids.length>prev.ids.length
     &&prev.ids.every(function(id,i){return ids[i]===id});
   if(canAppend){
@@ -7568,6 +7608,375 @@ function initServiceWorker(){
   }).catch(function(){/* SW na chale to website aam tarah chalti rahe */});
 }
 
+
+/* ===== 2026-12-19 Ahmed approved features =====
+   Make Offer, Saved Search alert, Follow Seller, Recent searches,
+   Trending, Seller page, Google prompt card.
+   Delivery badge / Reserve NAHI banaye (Ahmed ne mana kiya tha).
+   Saved search/follow pehle isi phone par save hote hain; login ho to
+   account mein bhi save karne ki koshish hoti hai. Rules rok dein to
+   plain baat: is phone par save hai, jhooti kamyabi nahi. */
+function tsStore(key,fallback){
+  try{var v=JSON.parse(localStorage.getItem(key)||"null");
+    return v==null?fallback:v}catch(e){return fallback}
+}
+function tsSave(key,val){try{localStorage.setItem(key,JSON.stringify(val))}catch(e){}}
+
+/* ---- Recent searches ---- */
+function recentSearches(){var r=tsStore("ts-recent-searches",[]);
+  return Array.isArray(r)?r.filter(function(x){return typeof x==="string"&&x}):[]}
+function recordRecentSearch(q){
+  q=String(q||"").trim();if(q.length<2)return;
+  var r=recentSearches().filter(function(x){return x.toLowerCase()!==q.toLowerCase()});
+  r.unshift(q);tsSave("ts-recent-searches",r.slice(0,8));renderRecentSearches();
+}
+function clearRecentSearches(){tsSave("ts-recent-searches",[]);renderRecentSearches()}
+function renderRecentSearches(){
+  var box=$("recentSection");if(!box)return;
+  var r=recentSearches();
+  if(!r.length||state.q){box.classList.add("hidden");box.innerHTML="";return}
+  box.classList.remove("hidden");
+  box.innerHTML='<div class="recent-head"><h2>Recent searches</h2>'
+    +'<button type="button" onclick="clearRecentSearches()">Clear</button></div>'
+    +'<div class="recent-chips">'+r.map(function(q){
+      return '<button type="button" onclick="runSearch('+jsArg(q)+')">'
+        +'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+        +esc(q)+'</button>'}).join("")+'</div>';
+}
+
+/* ---- Saved Search alert ---- */
+function savedSearches(){var r=tsStore("ts-saved-searches",[]);
+  return Array.isArray(r)?r.filter(function(x){return x&&x.q}):[]}
+function isSearchSaved(q){
+  q=String(q||"").trim().toLowerCase();if(!q)return false;
+  return savedSearches().some(function(x){return x.q.toLowerCase()===q});
+}
+async function toggleSavedSearch(){
+  var q=String(state.q||"").trim();if(!q)return;
+  var list=savedSearches();
+  if(isSearchSaved(q)){
+    list=list.filter(function(x){return x.q.toLowerCase()!==q.toLowerCase()});
+    tsSave("ts-saved-searches",list);renderAds();
+    toast("Saved search removed");
+    if(state.user&&fbDb){
+      try{await fbDb.collection("savedSearches").doc(state.user.uid+"_"+adNoFromId(q.toLowerCase())).delete()}catch(e){}
+    }
+    return;
+  }
+  var seen={};
+  ADS.forEach(function(ad){if(searchScore(ad,q)>0)seen[String(ad.id)]=1});
+  list.unshift({q:q,cat:state.cat,seen:seen,savedMs:Date.now()});
+  tsSave("ts-saved-searches",list.slice(0,10));renderAds();
+  var accountSaved=false;
+  if(state.user&&fbDb){
+    try{
+      await fbDb.collection("savedSearches").doc(state.user.uid+"_"+adNoFromId(q.toLowerCase()))
+        .set({uid:state.user.uid,q:q,cat:state.cat,
+          createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      accountSaved=true;
+    }catch(e){/* Rules rok dein to phone wali copy phir bhi kaam karegi */}
+  }
+  toast(accountSaved
+    ?"Search saved — new matching ads will be shown to you here"
+    :"Search saved on this phone — new matching ads will be shown to you here");
+}
+function checkSavedSearches(){
+  var list=savedSearches();if(!list.length||!ADS.length)return;
+  var changed=false;
+  list.forEach(function(s){
+    s.seen=s.seen||{};
+    var fresh=ADS.filter(function(ad){
+      return !ad.sold&&!s.seen[String(ad.id)]&&searchScore(ad,s.q)>0
+        &&!(state.user&&ad.sellerUid===state.user.uid);
+    });
+    if(fresh.length&&s.savedMs){
+      var msg=fresh.length+(fresh.length===1?" new ad":" new ads")+" for \""+s.q+"\": "+fresh[0].title;
+      toast(msg);
+      if(notifSupported()&&Notification.permission==="granted")
+        showTrustNotification("Trust Sell — saved search",msg,"trustsell-search-"+s.q,"#/");
+    }
+    fresh.forEach(function(ad){s.seen[String(ad.id)]=1;changed=true});
+    /* seen list phoolay nahi: sirf aakhri 200 ids */
+    var keys=Object.keys(s.seen);
+    if(keys.length>200){keys.slice(0,keys.length-200).forEach(function(k){delete s.seen[k]});changed=true}
+  });
+  if(changed)tsSave("ts-saved-searches",list);
+}
+
+/* ---- Follow Seller ---- */
+function followedSellers(){var r=tsStore("ts-follows",{});
+  return r&&typeof r==="object"&&!Array.isArray(r)?r:{}}
+function isFollowingSeller(uid){return !!(uid&&followedSellers()[uid])}
+async function toggleFollowSeller(uid,name,btn){
+  if(!uid)return;
+  if(state.user&&state.user.uid===uid){toast("This is your own account");return}
+  var follows=followedSellers();
+  if(follows[uid]){
+    delete follows[uid];tsSave("ts-follows",follows);
+    toast("Unfollowed "+(name||"seller"));
+    if(state.user&&fbDb){
+      try{await fbDb.collection("follows").doc(state.user.uid+"_"+uid).delete()}catch(e){}
+    }
+  }else{
+    var seen={};
+    ADS.forEach(function(ad){if(ad.sellerUid===uid)seen[String(ad.id)]=1});
+    follows[uid]={name:name||"Seller",seen:seen,savedMs:Date.now()};
+    tsSave("ts-follows",follows);
+    var accountSaved=false;
+    if(state.user&&fbDb){
+      try{
+        await fbDb.collection("follows").doc(state.user.uid+"_"+uid)
+          .set({uid:state.user.uid,sellerUid:uid,sellerName:name||"Seller",
+            createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+        accountSaved=true;
+      }catch(e){/* phone wali copy phir bhi kaam karegi */}
+    }
+    toast(accountSaved
+      ?"Following "+(name||"seller")+" — new ads will be shown to you here"
+      :"Following "+(name||"seller")+" on this phone — new ads will be shown to you here");
+  }
+  if(currentRoute().name==="ad")showAd(currentRoute().param,true);
+  else if(currentRoute().name==="seller")showSellerPage(uid);
+  else renderShops();
+}
+function checkFollowedSellers(){
+  var follows=followedSellers(),uids=Object.keys(follows);
+  if(!uids.length||!ADS.length)return;
+  var changed=false;
+  uids.forEach(function(uid){
+    var f=follows[uid];f.seen=f.seen||{};
+    var fresh=ADS.filter(function(ad){
+      return ad.sellerUid===uid&&!ad.sold&&!f.seen[String(ad.id)];
+    });
+    if(fresh.length&&f.savedMs){
+      var msg=(f.name||"A seller you follow")+" posted: "+fresh[0].title;
+      toast(msg);
+      if(notifSupported()&&Notification.permission==="granted")
+        showTrustNotification("Trust Sell — new ad",msg,"trustsell-follow-"+uid,"#/ad/"+fresh[0].id);
+    }
+    fresh.forEach(function(ad){f.seen[String(ad.id)]=1;changed=true});
+  });
+  if(changed)tsSave("ts-follows",follows);
+}
+
+/* ---- Trending ---- */
+function recordAdView(id){
+  if(!id)return;
+  var views=tsStore("ts-ad-views",{});
+  if(!views||typeof views!=="object")views={};
+  views[String(id)]=(Number(views[String(id)])||0)+1;
+  var keys=Object.keys(views);
+  if(keys.length>300)keys.slice(0,keys.length-300).forEach(function(k){delete views[k]});
+  tsSave("ts-ad-views",views);
+}
+function trendingAds(){
+  var views=tsStore("ts-ad-views",{});
+  return ADS.filter(function(ad){return !ad.sold&&!sellerBlocked(ad.sellerUid)})
+    .map(function(ad){
+      var score=(Number(views[String(ad.id)])||0)*10
+        +(state.favs[ad.id]?25:0)
+        +(typeof ad.adminRank==="number"?30:0)
+        +(ad.prevPrice&&ad.price<ad.prevPrice?20:0)
+        +(ad.videoURL?8:0)+(ad.live?6:0)
+        +Math.max(0,24-Math.min(24,ad.hrs||24));
+      return{ad:ad,score:score};
+    })
+    .sort(function(a,b){return b.score-a.score||a.ad.hrs-b.ad.hrs})
+    .slice(0,8).map(function(x){return x.ad});
+}
+function renderTrending(){
+  var box=$("trendingSection");if(!box)return;
+  if(state.q||state.cat!=="all"){box.classList.add("hidden");box.innerHTML="";return}
+  var list=trendingAds();
+  if(list.length<2){box.classList.add("hidden");box.innerHTML="";return}
+  box.classList.remove("hidden");
+  box.innerHTML='<div class="sec-head"><div><h2>Trending now</h2>'
+    +'<p>Ads people are opening and saving most.</p></div></div>'
+    +'<div class="trending-row">'+list.map(adCardHTML).join("")+'</div>';
+  observeCardVideos();
+}
+
+/* ---- Seller page: saare ads + member since + follow ---- */
+function openSeller(uid){
+  if(!uid){toast("Seller page is not available for this ad");return}
+  navigate("#/seller/"+encodeURIComponent(uid));
+}
+function showSellerPage(uid){
+  showScreen(null);setActiveNav("");
+  $("view-home").classList.add("hidden");$("view-page").classList.remove("hidden");
+  ensureProfile(uid,{});
+  var shop=SHOPS.filter(function(s){return s.uid===uid})[0]||null;
+  var ads=ADS.filter(function(a){return a.sellerUid===uid&&!sellerBlocked(a.sellerUid)})
+    .sort(function(a,b){return (a.sold?1:0)-(b.sold?1:0)||a.hrs-b.hrs});
+  var first=ads[0]||null;
+  var prof=state.sellerProfiles[uid]||{};
+  var name=prof.name||(shop&&shop.name)||(first&&first.seller)||"Trust Sell seller";
+  var photo=prof.photoURL||(first&&first.sellerPhotoURL)||"";
+  var tick=hasVerifiedTick(prof)||(shop&&hasVerifiedTick(shop));
+  var member=prof.memberMs?new Date(prof.memberMs).toLocaleDateString("en-GB",{month:"short",year:"numeric"}):"";
+  var active=ads.filter(function(a){return !a.sold}).length;
+  var own=state.user&&state.user.uid===uid;
+  var shopLine="";
+  if(shop){
+    shopLine='<p class="seller-shop-line"><b>'+esc(shop.name)+'</b> · '+esc(shop.addr||shop.area||shop.city)
+      +(shop.timing?" · "+esc(shop.timing):"")+'</p>';
+    if(!locIsApprox(shop)){
+      var ex=exactLatLng(shop);
+      if(ex)shopLine+='<p class="seller-shop-line"><a target="_blank" rel="noopener" href="'+mapsLink(ex.lat,ex.lng)+'">Open shop location in Google Maps</a>'
+        +(distLabelFor(shop,"shop")?" · "+esc(distLabelFor(shop,"shop")):"")+'</p>';
+    }
+  }
+  $("pageBody").innerHTML=
+    '<section class="seller-hero">'
+    +avatarHTML(name,photo,"width:76px;height:76px;font-size:30px")
+    +'<div class="seller-hero-main"><h1>'+esc(name)+(tick?" "+verifiedBadge(20):"")+'</h1>'
+    +'<p>'+(tick?"Verified by Trust Sell":shop?"Shop on Trust Sell":"Seller on Trust Sell")
+    +(member?" · Member since "+esc(member):"")
+    +' · '+active+(active===1?" active ad":" active ads")+'</p>'
+    +shopLine
+    +'<div class="seller-hero-acts">'
+    +(own?'<button type="button" class="btn primary" onclick="openProfile()">Your profile</button>'
+      :'<button type="button" class="btn primary" onclick="toggleFollowSeller('+jsArg(uid)+','+jsArg(name)+',this)">'
+        +(isFollowingSeller(uid)?"✓ Following":"Follow seller")+'</button>')
+    +(first&&!own&&!first.sold
+      ?'<button type="button" class="btn" onclick="openChat('+jsArg(first.id)+')">Chat with seller</button>':"")
+    +'</div></div></section>'
+    +'<section class="block seller-ads"><div class="sec-head"><div><h2>Ads by '+esc(name)+'</h2>'
+    +'<p>'+ads.length+(ads.length===1?" ad":" ads")+' · newest first, sold ads at the end.</p></div></div>'
+    +(ads.length
+      ?'<div class="grid">'+ads.map(adCardHTML).join("")+'</div>'
+      :'<div class="empty"><b>No live ads right now</b>Follow this seller and new ads will be shown to you here.</div>')
+    +'</section>';
+  observeCardVideos();
+}
+
+/* ---- Make Offer ---- */
+var offerCtx=null;
+function askOffer(adId){
+  var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
+  if(ad.sold){toast("This item is sold — please choose another ad.");return}
+  if(state.user&&ad.sellerUid===state.user.uid){toast("This is your own ad");return}
+  if(!state.user){
+    state.pendingAction={type:"offer",adId:ad.id};
+    toast("Log in first to make an offer — it will be saved in your chat");
+    openLogin("personal","login");return;
+  }
+  if(guardAccount("make offers"))return;
+  offerCtx={mode:"offer",adId:ad.id,asking:ad.price};
+  $("offerTitle").textContent="Make an offer";
+  $("offerBody").innerHTML="Asking price is <b>"+rs(ad.price)+"</b> for <b>"+esc(ad.title)
+    +"</b>. Send your price — the seller can accept, counter or reject it in chat. "
+    +"Payment stays between you and the seller; never pay in advance.";
+  $("offerInput").value="";
+  $("offerSendBtn").textContent="Send offer";
+  showFormError("offerError","");
+  var quick=$("quickOffers");
+  if(quick){
+    quick.innerHTML=[0.9,0.8,0.7].map(function(p){
+      var v=Math.max(1,Math.round(ad.price*p/10)*10);
+      return '<button type="button" onclick="document.getElementById(\'offerInput\').value='+v+'">'+rs(v)+'</button>';
+    }).join("");
+  }
+  $("offerBox").classList.add("open");
+  setTimeout(function(){$("offerInput").focus()},60);
+}
+function askCounterOffer(offerId,buyerAmount){
+  offerCtx={mode:"counter",offerId:offerId,asking:buyerAmount};
+  $("offerTitle").textContent="Counter offer";
+  $("offerBody").innerHTML="Buyer offered <b>"+rs(buyerAmount)
+    +"</b>. Write the price you can accept — it will be saved in this chat.";
+  $("offerInput").value="";
+  $("offerSendBtn").textContent="Send counter offer";
+  showFormError("offerError","");
+  var quick=$("quickOffers");if(quick)quick.innerHTML="";
+  $("offerBox").classList.add("open");
+  setTimeout(function(){$("offerInput").focus()},60);
+}
+function closeOffer(){
+  var b=$("offerBox");if(b)b.classList.remove("open");
+  offerCtx=null;
+}
+async function submitOffer(){
+  if(!offerCtx)return;
+  var amount=Math.round(Number($("offerInput").value)||0);
+  if(!amount||amount<1){
+    showFormError("offerError","Write your offer price in rupees, for example 40000.");
+    $("offerInput").focus();return;
+  }
+  var btn=$("offerSendBtn");btn.disabled=true;
+  try{
+    if(offerCtx.mode==="counter"){
+      await respondOffer(offerCtx.offerId,"counter",amount,btn);
+      closeOffer();
+    }else{
+      var adId=offerCtx.adId;
+      closeOffer();
+      await openChat(adId,amount);
+    }
+  }catch(err){
+    showFormError("offerError",fbErrorMessage(err,"firestore"));
+  }finally{btn.disabled=false}
+}
+function offerResponseFor(offerId){
+  var msgs=state.currentMessages||[],found=null;
+  msgs.forEach(function(m){
+    if(m.type==="offer-response"&&String(m.offerId)===String(offerId))found=m;
+  });
+  return found;
+}
+async function respondOffer(offerId,status,amount,btn){
+  if(guardAccount("send messages"))return;
+  if(!state.user||!state.chatId){toast("Open the chat first");return}
+  if(btn)btn.disabled=true;
+  try{
+    var label=status==="accepted"?"Offer accepted at "+rs(amount)
+      :status==="rejected"?"Offer rejected":"Counter offer: "+rs(amount);
+    await addChatMessage({type:"offer-response",offerId:String(offerId),status:status,
+      amount:Number(amount)||0,text:label},label);
+    toast(label+" — saved in this chat");
+    renderChatMessages();
+  }catch(err){
+    var message=fbErrorMessage(err,"firestore");setFbStatus(message,"err");toast(message);
+    if(btn&&document.body.contains(btn))btn.disabled=false;
+    throw err;
+  }
+}
+
+/* ---- Google prompt card (upar side par, band kar sakte hain) ----
+   Asal Google One Tap ke liye Google ka OAuth Client ID chahiye jo
+   is code mein nahi hai; ye card wahi kaam karta hai — ek tap par
+   maujooda Continue with Google login khulta hai. Band karne par
+   kuch din dobara nahi aata. */
+function hideGooglePrompt(){
+  var box=$("googlePrompt");if(box){box.classList.add("hidden");box.innerHTML=""}
+}
+function dismissGooglePrompt(){
+  tsSave("ts-google-prompt-dismissed",Date.now());
+  hideGooglePrompt();
+}
+function scheduleGooglePrompt(){
+  setTimeout(function(){
+    if(state.user||readCachedUser())return;
+    if(isInAppBrowser())return;
+    var route=currentRoute().name;
+    if(route!=="home")return;
+    var dismissed=Number(tsStore("ts-google-prompt-dismissed",0))||0;
+    if(dismissed&&Date.now()-dismissed<3*24*3600*1000)return;
+    var box=$("googlePrompt");if(!box)return;
+    box.innerHTML='<button type="button" class="google-prompt-x" onclick="dismissGooglePrompt()" aria-label="Close">✕</button>'
+      +'<div class="google-prompt-head">'
+      +'<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>'
+      +'<span><b>Sign in to Trust Sell</b><small>Chat with sellers and post ads faster.</small></span></div>'
+      +'<button type="button" class="btn google-btn google-prompt-btn" onclick="hideGooglePrompt();signInWithGoogle(\'personal\',this)">Continue with Google</button>'
+      +'<button type="button" class="google-prompt-later" onclick="dismissGooglePrompt()">Not now</button>';
+    box.classList.remove("hidden");
+  },2600);
+}
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.id==="offerBox")closeOffer();
+});
+
+
 /* ================= init ================= */
 $("year").textContent=new Date().getFullYear();
 $("sCat").innerHTML=CATS.filter(function(c){return c.id!=="all"}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("");
@@ -7579,7 +7988,7 @@ if(cachedUser){state.user=cachedUser;state.loginType=cachedUser.type||"personal"
   state.shopPin=cachedUser.pin||null;
   if(cachedUser.city&&CITIES[cachedUser.city])state.city=cachedUser.city;
   $("sellerBtn").textContent=((cachedUser.name||"Account").split(" ")[0]+" \u2713");}
-try{var __ac=JSON.parse(localStorage.getItem("ts-ads-cache-v1")||"[]");if(__ac&&__ac.length){REAL_ADS=__ac;syncAds()}}catch(e){} renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();
+try{var __ac=JSON.parse(localStorage.getItem("ts-ads-cache-v1")||"[]");if(__ac&&__ac.length){REAL_ADS=__ac;syncAds()}}catch(e){} renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();renderRecentSearches();renderTrending();scheduleGooglePrompt();
 /* SEO SearchAction / shared search link: #/?q=mobile ya ?q=mobile */
 (function(){
   var q="";
