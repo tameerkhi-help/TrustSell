@@ -269,7 +269,8 @@ function cacheUserProfile(profile){
       name:profile.name||"Seller",type:profile.type||"personal",city:profile.city||state.city,
       mobile:profile.mobile||"",addr:profile.addr||"",timing:profile.timing||"",pin:pin,
       photoURL:photo,ratingSum:Number(profile.ratingSum)||0,ratingCount:Number(profile.ratingCount)||0,
-      status:profile.status||"",statusReason:profile.statusReason||"",createdMs:Number(profile.createdMs)||0}));
+      status:profile.status||"",statusReason:profile.statusReason||"",createdMs:Number(profile.createdMs)||0,
+      emailVerified:profile.emailVerified===true,authProvider:profile.authProvider||""}));
   }catch(e){}}
 function readCachedUser(){
   try{var raw=localStorage.getItem(USER_CACHE_KEY);if(!raw)return null;
@@ -279,7 +280,7 @@ function readCachedUser(){
       pin:realPin(d.pin,d.city),photoURL:d.photoURL||"",photoError:"",
       ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
       profileSaved:true,profileMissing:false,profileError:"",
-      status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",createdMs:Number(d.createdMs)||0,cachedUser:true};
+      status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",createdMs:Number(d.createdMs)||0,emailVerified:d.emailVerified===true,authProvider:d.authProvider||"",cachedUser:true};
   }catch(e){return null}}
 function clearCachedUser(){try{localStorage.removeItem(USER_CACHE_KEY)}catch(e){}}
 /* Profile stats instant: aakhri My ads / Sold / Chats / Rating ka halka
@@ -4346,7 +4347,7 @@ function profilePhotoField(u){
   var name=u.name||(shop?"Shop":"Profile");
   return '<div class="photo-pick"><button type="button" class="photo-pick-btn" onclick="document.getElementById(\'lPhoto\').click()">'
    +'<span id="lPhotoPreview">'+avatarHTML(name,preview,"width:58px;height:58px;font-size:22px")+'</span>'
-   +'<span><b>'+(shop?"Shop picture / logo (optional)":"Profile picture (optional)")+'</b>'
+   +'<span class="photo-pick-copy"><b>'+(shop?"Shop picture / logo (optional)":"Profile picture (optional)")+'</b>'
    +'<small>'+(shop?"Add a shop picture or logo \u2014 optional. Without one, the first letter of your shop name is shown. You can add or change it later from your profile."
                     :"Add your picture \u2014 optional. Without one, the first letter of your name is shown. You can add or change it later from your profile.")+'</small></span>'
    +'<span class="pick-cta" id="lPhotoCta">'+(preview?"Change":"Add photo")+'</span></button>'
@@ -4481,7 +4482,7 @@ async function loadOrCreateGoogleProfile(fbUser,context){
       addr:d.addr||"",timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),
       photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",
       ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
-      profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||""};
+      profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)};
   }
   /* Profile nahi hai — Google ke naam/email/picture se khud bana dein.
      Shop account choose kiya tha to type shop rahega, address/timing
@@ -4492,7 +4493,7 @@ async function loadOrCreateGoogleProfile(fbUser,context){
     name:fbUser.displayName||String(fbUser.email||"Seller").split("@")[0],
     city:state.city,mobile:"",addr:"",timing:"",pin:null,
     photoURL:fbUser.photoURL||"",photoError:"",ratingSum:0,ratingCount:0,
-    profileSaved:false,profileMissing:type==="shop",profileError:docError};
+    profileSaved:false,profileMissing:type==="shop",profileError:docError,emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)};
   try{await saveProfileToFirebase(profile);
     if(type==="shop")profile.profileMissing=true;
   }catch(saveErr){
@@ -4501,6 +4502,117 @@ async function loadOrCreateGoogleProfile(fbUser,context){
     setFbStatus(profile.profileError,"err");
   }
   return profile;
+}
+
+/* ===== Email verification (naram, tang nahi) =====
+   Account bante hi Firebase verification link bhejta hai, lekin
+   browsing, chat aur ad lagana rukta NAHI. Profile/Sell par sirf
+   halki si yaad-dihani aati hai. Email verified hone par koi tick
+   ya badge NAHI milta (Ahmed correction 2026-12-19): tick sirf
+   admin bare/checked seller ko deta hai. Google login ki email
+   Google ki taraf se pehle hi verified hoti hai. */
+function authProviderOf(fbUser){
+  if(!fbUser||!fbUser.providerData)return "";
+  for(var i=0;i<fbUser.providerData.length;i++){
+    var p=fbUser.providerData[i];
+    if(p&&p.providerId)return p.providerId;
+  }
+  return "";
+}
+function authEmailVerified(fbUser){
+  return !!(fbUser&&(fbUser.emailVerified===true||isGoogleUser(fbUser)));
+}
+function isEmailVerified(u){
+  return !!(u&&(u.emailVerified===true||u.authProvider==="google.com"));
+}
+function withAuthState(profile,fbUser){
+  if(profile&&fbUser){
+    profile.emailVerified=authEmailVerified(fbUser);
+    profile.authProvider=authProviderOf(fbUser);
+  }
+  return profile;
+}
+function emailVerifyDismissed(){
+  try{return !!(state.user&&sessionStorage.getItem("ts-email-verify-dismissed-"+state.user.uid))}catch(e){return false}
+}
+function dismissEmailVerify(){
+  try{if(state.user)sessionStorage.setItem("ts-email-verify-dismissed-"+state.user.uid,"1")}catch(e){}
+  renderSellEmailNotice();
+  if(currentRoute().name==="profile")renderProfile();
+}
+function emailVerifyBannerHTML(context){
+  var u=state.user;
+  if(!u||isEmailVerified(u)||emailVerifyDismissed())return "";
+  return '<div class="email-verify" role="note">'
+    +'<span class="email-verify-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>'
+    +'<span class="email-verify-main"><b>Verify your email when you have a moment</b>'
+    +'<small>We sent a link to '+esc(u.email||"your email")+'. You can keep using Trust Sell now — verifying only helps protect your account.</small></span>'
+    +'<span class="email-verify-acts">'
+    +'<button type="button" class="btn ghost-violet" onclick="resendEmailVerification(this)">Resend link</button>'
+    +'<button type="button" class="btn" onclick="checkEmailVerification(this)">I have verified</button>'
+    +'<button type="button" class="email-verify-x" aria-label="Hide for now" onclick="dismissEmailVerify()">×</button>'
+    +'</span></div>';
+}
+function renderSellEmailNotice(){
+  var box=$("sellEmailNotice");
+  if(box)box.innerHTML=emailVerifyBannerHTML("sell");
+}
+function emailActionSettings(){
+  try{return {url:location.origin+location.pathname,handleCodeInApp:false}}catch(e){return undefined}
+}
+async function sendVerificationEmail(fbUser){
+  if(!fbUser||authEmailVerified(fbUser)||!fbUser.sendEmailVerification)return false;
+  await withTimeout(fbUser.sendEmailVerification(emailActionSettings()),"auth");
+  try{localStorage.setItem("ts-email-verify-sent-"+fbUser.uid,String(Date.now()))}catch(e){}
+  return true;
+}
+async function resendEmailVerification(btn){
+  if(btn){btn.disabled=true;btn.textContent="Sending…"}
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    var fbUser=fbAuth&&fbAuth.currentUser;
+    if(!fbUser)throw new Error("Please log in again, then resend the link.");
+    if(authEmailVerified(fbUser)){
+      withAuthState(state.user,fbUser);cacheUserProfile(state.user);
+      toast("Email verified — your account is protected");
+      renderSellEmailNotice();if(currentRoute().name==="profile")renderProfile();
+      return;
+    }
+    var last=0;
+    try{last=Number(localStorage.getItem("ts-email-verify-sent-"+fbUser.uid))||0}catch(e){}
+    if(Date.now()-last<60000){
+      toast("Link already sent — please check your inbox and spam folder");
+      return;
+    }
+    await sendVerificationEmail(fbUser);
+    toast("Verification link sent — you can keep using Trust Sell");
+  }catch(err){
+    toast("The link could not be sent right now. You can keep using Trust Sell and try again from Profile.");
+  }finally{
+    if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Resend link"}
+  }
+}
+async function checkEmailVerification(btn){
+  if(btn){btn.disabled=true;btn.textContent="Checking…"}
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    var fbUser=fbAuth&&fbAuth.currentUser;
+    if(!fbUser)throw new Error("Please log in again.");
+    await withTimeout(fbUser.reload(),"auth");
+    fbUser=fbAuth.currentUser;
+    withAuthState(state.user,fbUser);cacheUserProfile(state.user);
+    if(isEmailVerified(state.user)){
+      toast("Email verified — your account is protected");
+      renderSellEmailNotice();
+      if(currentRoute().name==="profile")renderProfile();
+    }else{
+      toast("Not verified yet — open the link in your email, then tap I have verified");
+    }
+  }catch(err){
+    toast("Verification could not be checked right now. You can keep using Trust Sell.");
+  }finally{
+    if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="I have verified"}
+  }
 }
 function togglePasswordVisibility(btn){
   var inp=$("lPassword");if(!inp)return;
@@ -4523,6 +4635,7 @@ function renderLogin(){
    +'<form onsubmit="return submitAuth(event)">'
    +(creating?profileFields(null):"")
    +'<label class="f">Email</label><input class="inp" id="lEmail" type="email" placeholder="you@example.com" required autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email">'
+   +(creating?'<small class="field-hint auth-email-hint">We will email you a verification link. You can start using Trust Sell right away — there is no need to wait.</small>':"")
    +'<label class="f">Password</label><div class="pw-wrap"><input class="inp" id="lPassword" type="password" placeholder="At least 6 characters" required minlength="6" autocomplete="'+(creating?"new-password":"current-password")+'">'
    +'<button type="button" class="btn pw-toggle" onclick="togglePasswordVisibility(this)" aria-label="Show password">Show</button></div>'
    +'<div class="form-error" id="authError" role="alert"></div>'
@@ -4808,7 +4921,7 @@ function collectProfile(uid,email){
     mobile:$("lMobile")?$("lMobile").value.trim():"",
     addr:state.loginType==="shop"&&$("lAddr")?$("lAddr").value.trim():"",
     timing:state.loginType==="shop"&&$("lTiming")?$("lTiming").value.trim():"",
-    pin:pin,ratingSum:(state.user&&state.user.uid===uid&&state.user.ratingSum)||0,ratingCount:(state.user&&state.user.uid===uid&&state.user.ratingCount)||0,photoURL:(state.user&&state.user.uid===uid&&state.user.photoURL)||"",photoError:"",profileMissing:false,profileError:"",profileSaved:!!(state.user&&state.user.uid===uid&&state.user.profileSaved),status:(state.user&&state.user.uid===uid&&state.user.status)||"",statusReason:(state.user&&state.user.uid===uid&&state.user.statusReason)||""};
+    pin:pin,ratingSum:(state.user&&state.user.uid===uid&&state.user.ratingSum)||0,ratingCount:(state.user&&state.user.uid===uid&&state.user.ratingCount)||0,photoURL:(state.user&&state.user.uid===uid&&state.user.photoURL)||"",photoError:"",profileMissing:false,profileError:"",profileSaved:!!(state.user&&state.user.uid===uid&&state.user.profileSaved),status:(state.user&&state.user.uid===uid&&state.user.status)||"",statusReason:(state.user&&state.user.uid===uid&&state.user.statusReason)||"",emailVerified:!!(state.user&&state.user.uid===uid&&state.user.emailVerified),authProvider:(state.user&&state.user.uid===uid&&state.user.authProvider)||""};
 }
 async function saveProfileToFirebase(profile){
   var now=firebase.firestore.FieldValue.serverTimestamp();
@@ -4939,12 +5052,12 @@ async function handleAuthState(fbUser){
      Cached profile ho to wahi rehta hai, warna provisional uid wala. */
   if(!state.user||state.user.uid!==fbUser.uid)
     state.user={uid:fbUser.uid,email:fbUser.email||"",
-      name:fbUser.displayName||"",type:"personal",city:state.city,pin:null,photoURL:fbUser.photoURL||""};
+      name:fbUser.displayName||"",type:"personal",city:state.city,pin:null,photoURL:fbUser.photoURL||"",emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)};
   listenChats();listenMyAds();
   if(state.user&&state.user.uid===fbUser.uid&&!state.user.profileMissing){
     /* Cache se instant dikhaya tha; auth confirm hote hi asal listeners
        shuru karo (profile taza, chats, price alerts). */
-    var wasCached=state.user.cachedUser;state.user.cachedUser=false;cacheUserProfile(state.user);
+    var wasCached=state.user.cachedUser;state.user.cachedUser=false;withAuthState(state.user,fbUser);cacheUserProfile(state.user);
     if(wasCached){listenMyProfile(fbUser.uid);listenChats();listenMyAds();listenPriceAlerts();syncMyPhotoToAds();
       var rn=currentRoute().name;
       if(rn==="chats")showChatsScreen();else if(rn==="chat")showChatRoute(currentRoute().param);
@@ -4958,14 +5071,14 @@ async function handleAuthState(fbUser){
     var cached=await fbDb.collection("profiles").doc(fbUser.uid).get({source:"cache"});
     if(cached.exists){var cd=cached.data();profile={uid:fbUser.uid,email:fbUser.email,type:cd.type||"personal",
       name:cd.name||fbUser.displayName||"Seller",city:cd.city||state.city,mobile:cd.mobile||"",addr:cd.addr||"",
-      timing:cd.timing||"",pin:realPin(cd.pin,cd.city||state.city),photoURL:cd.photoURL||fbUser.photoURL||"",photoError:"",ratingSum:Number(cd.ratingSum)||0,ratingCount:Number(cd.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:cd.status||"",statusReason:cd.statusReason||""}}
+      timing:cd.timing||"",pin:realPin(cd.pin,cd.city||state.city),photoURL:cd.photoURL||fbUser.photoURL||"",photoError:"",ratingSum:Number(cd.ratingSum)||0,ratingCount:Number(cd.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:cd.status||"",statusReason:cd.statusReason||"",emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)}}
   }catch(ignoreCache){}
   if(!profile){
     try{
       var doc=await withTimeout(fbDb.collection("profiles").doc(fbUser.uid).get(),"firestore");
       if(doc.exists){var d=doc.data();profile={uid:fbUser.uid,email:fbUser.email,type:d.type||"personal",
         name:d.name||fbUser.displayName||"Seller",city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",
-        timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",createdMs:d.createdAt?tsMillis(d.createdAt):0,ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||""}}
+        timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",createdMs:d.createdAt?tsMillis(d.createdAt):0,ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)}}
     }catch(err){profileError=fbErrorMessage(err,"firestore");setFbStatus(profileError,"err")}
   }
   if(!profile&&isGoogleUser(fbUser)){
@@ -4975,7 +5088,7 @@ async function handleAuthState(fbUser){
   }
   if(!profile)profile={uid:fbUser.uid,email:fbUser.email,type:state.loginType,
     name:fbUser.displayName||String(fbUser.email||"Seller").split("@")[0],city:state.city,mobile:"",
-    addr:"",timing:"",pin:null,photoURL:fbUser.photoURL||"",photoError:"",ratingSum:0,ratingCount:0,profileSaved:false,profileMissing:true,profileError:profileError};
+    addr:"",timing:"",pin:null,photoURL:fbUser.photoURL||"",photoError:"",ratingSum:0,ratingCount:0,profileSaved:false,profileMissing:true,profileError:profileError,emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)};
   applyUser(profile);
   if(intent){
     clearGoogleIntent();
@@ -5016,8 +5129,12 @@ async function submitAuth(e){
     if(state.authMode==="create"){
       btn.textContent="Step 1/3: Creating Auth account\u2026";
       var cred=await withTimeout(fbAuth.createUserWithEmailAndPassword(email,password),"auth");
-      var profile=collectProfile(cred.user.uid,email);
+      var profile=withAuthState(collectProfile(cred.user.uid,email),cred.user);
       try{await withTimeout(cred.user.updateProfile({displayName:profile.name}),"auth")}catch(ignore){}
+      var verificationSent=false;
+      if(!isEmailVerified(profile)){
+        try{verificationSent=await sendVerificationEmail(cred.user)}catch(ignoreVerify){verificationSent=false}
+      }
       btn.textContent="Step 2/3: Saving profile to Firestore\u2026";
       try{await saveProfileToFirebase(profile)}
       catch(saveErr){
@@ -5037,7 +5154,9 @@ async function submitAuth(e){
       applyUser(profile);
       toast(profile.profileError?"Account created, you are logged in \u2014 complete your profile later"
         :profile.photoError?"Account created, but the picture was not saved"
-        :"Account created \u2014 welcome to Trust Sell");
+        :isEmailVerified(profile)?"Account created \u2014 welcome to Trust Sell"
+        :verificationSent?"Account created \u2014 welcome to Trust Sell. We sent an email verification link; you can use Trust Sell now and verify anytime"
+        :"Account created \u2014 welcome to Trust Sell. The verification link could not be sent; you can resend it from Profile anytime");
       if(profile.profileError)renderCompleteProfile();
       else if(profile.photoError)renderProfile();
       else runPendingAction();
@@ -5051,7 +5170,7 @@ async function submitAuth(e){
       if(!doc||!doc.exists){
         applyUser({uid:loginCred.user.uid,email:email,type:state.loginType,
           name:loginCred.user.displayName||email.split("@")[0],city:state.city,mobile:"",addr:"",timing:"",
-          pin:null,photoURL:"",photoError:"",ratingSum:0,ratingCount:0,profileSaved:false,profileMissing:true,profileError:docError});
+          pin:null,photoURL:"",photoError:"",ratingSum:0,ratingCount:0,profileSaved:false,profileMissing:true,profileError:docError,emailVerified:authEmailVerified(loginCred.user),authProvider:authProviderOf(loginCred.user)});
         toast("Logged in \u2014 now complete your profile");
         renderCompleteProfile();
       }else{
@@ -5059,7 +5178,7 @@ async function submitAuth(e){
         applyUser({uid:loginCred.user.uid,email:email,type:d.type||"personal",name:d.name||"Seller",
           city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),
           photoURL:d.photoURL||"",photoError:"",
-          ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||""});
+          ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",emailVerified:authEmailVerified(loginCred.user),authProvider:authProviderOf(loginCred.user)});
         toast("Logged in \u2014 welcome back");
         runPendingAction();
       }
@@ -5349,6 +5468,7 @@ function renderProfile(){
    +'<div><b>'+snap.chatsCount+'</b><small>Chats</small></div>'
    +'<div><b>'+favCount+'</b><small>Favourites</small></div>'
    +'</div></div>'
+   +emailVerifyBannerHTML("profile")
    +'<div class="pf-actions">'
    +'<button type="button" class="btn primary" onclick="toggleProfileEdit()">'+pfIcon("edit")+' Edit Profile</button>'
    +'<button type="button" class="btn ghost-violet" onclick="openSell()">'+pfIcon("plus")+' Post an ad</button>'
@@ -5383,7 +5503,8 @@ function renderProfile(){
                :(shop?"Add shop picture / logo":"Add profile picture"))+'</button>'
    +(u.photoURL?'<button type="button" class="btn" onclick="captureProfileDraft();removeProfilePhoto()">Remove picture</button>':"")
    +'</div>'
-   +'<small class="pf-note">Your email ('+esc(u.email)+') is your login ID and stays private — it is never shown on your ads. A blue verified tick is given by Trust Sell after checking.</small>'
+   +'<small class="pf-note">Your email ('+esc(u.email)+') is your login ID and stays private — it is never shown on your ads. '+(isEmailVerified(u)?'Email verified for account protection.':'Email not verified yet — verifying is optional and only helps protect your account.')+' Email verification does not give a verified tick; ticks are given by Trust Sell after checking.</small>'
+   +(!isEmailVerified(u)?'<div class="email-verify-edit"><button type="button" class="btn ghost-violet" onclick="resendEmailVerification(this)">Resend verification link</button><button type="button" class="btn" onclick="checkEmailVerification(this)">I have verified</button></div>':"")
    +'<div class="form-error" id="pfEditError" role="alert"></div>'
    +'<div class="pf-edit-acts"><button type="button" class="btn" onclick="toggleProfileEdit(true)">Cancel</button>'
    +'<button type="button" class="btn primary" id="pfSaveBtn" onclick="saveProfileEdit()">Save changes</button></div>'
@@ -5532,6 +5653,7 @@ function openSell(){navigate("#/sell")}
 function showSellScreen(){
   if(!state.user&&!state.authResolved){showAuthLoading("Post your ad","sell");return}
   if(!state.user){
+    if($("sellEmailNotice"))$("sellEmailNotice").innerHTML="";
     state.pendingAction={type:"sell"};
     toast("Create an account or log in first to post an ad");
     replaceHash("#/signup/personal");state.loginType="personal";state.authMode="create";
@@ -5542,7 +5664,7 @@ function showSellScreen(){
   showFormError("sellError",block?accountBlockText(block,"post ads"):"");
   var pub=$("publishBtn");
   if(pub){pub.disabled=!!block;pub.textContent=block?"Ad posting is "+block.status:"Publish ad"}
-  renderSellPinBox();
+  renderSellPinBox();renderSellEmailNotice();
   showScreen("ovSell");setActiveNav("sell");
 }
 var MAX_AD_PHOTOS=10;

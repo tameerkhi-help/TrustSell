@@ -3239,6 +3239,100 @@ section.block.cat-sec{padding:26px 0 2px}
   .cat-row{grid-auto-columns:minmax(158px,72vw);gap:11px}
 }
 
+
+/* ===== Professional clean look + email verification (Ahmed 2026-12-19) =====
+   Safed, saaf, simple lekin behtar: har page PC+mobile. Chat/card ki
+   geometry nahi badli — sirf rang, kinare, focus aur spacing polish.
+   Ye layer chat final system se PEHLE hai, chat rules aakhir mein
+   waisay hi rehte hain. */
+:root{--bg:#f7f7f8;--card:#fff;--line:#e6e6ea;--soft:#f4f2ff;
+  --ink:#171321;--muted:#5f5b6b;--violet:#6d28d9;--violet2:#7c3aed;
+  --shadow:0 10px 30px rgba(23,19,33,.07)}
+body{background:var(--bg);color:var(--ink);line-height:1.5;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:#ddd3f5;color:var(--ink)}
+:focus-visible{outline:3px solid rgba(109,40,217,.28);outline-offset:2px}
+header{background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);
+  box-shadow:0 1px 12px rgba(23,19,33,.04)}
+.hsearch,.loc-btn,.icon-btn,.btn,.inp,.tab,.photo-pick{transition:border-color .15s,background .15s,box-shadow .15s,transform .15s}
+.hsearch:focus-within{border-color:var(--violet2);box-shadow:0 0 0 4px rgba(109,40,217,.10)}
+.btn{border-radius:999px}
+.btn:hover{border-color:#cfc4ef}
+.btn.primary:hover{border-color:transparent;box-shadow:0 8px 20px rgba(109,40,217,.24)}
+.btn:disabled{opacity:.62;cursor:wait}
+.sheet-head h2,.sec-head h2,.cat-head h2{letter-spacing:-.025em}
+.screen-card{background:#fff;border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 8px 28px rgba(23,19,33,.05);padding:26px}
+label.f{color:var(--ink);letter-spacing:-.01em}
+.inp{background:#fff;border:1.5px solid #dcdce2;border-radius:12px;color:var(--ink)}
+.inp::placeholder{color:#8a8696}
+.inp:focus{border-color:var(--violet2);box-shadow:0 0 0 4px rgba(109,40,217,.10)}
+.auth-switch{background:#f1f0f5;border:1px solid var(--line)}
+.auth-switch button.active{color:var(--violet);box-shadow:0 2px 10px rgba(23,19,33,.08)}
+.tab{background:#fff;border-color:#dcdce2}
+.tab:hover{border-color:#c9b8f2}
+.tab.active{background:var(--soft);border-color:var(--violet);box-shadow:0 0 0 3px rgba(109,40,217,.08)}
+.auth-email-hint{display:block;margin:7px 2px 0;color:var(--muted);line-height:1.5}
+/* Signup profile picture: avatar apni fixed jagah par, text us ke
+   neeche kabhi nahi — grid columns saaf hain (P overlap fix). */
+.photo-pick{background:#fbfbfc;border:1.5px dashed #d8d2ea;border-radius:16px}
+.photo-pick-btn{display:grid;grid-template-columns:58px minmax(0,1fr) auto;
+  align-items:center;gap:14px}
+#lPhotoPreview{display:block;width:58px;height:58px;flex:none}
+.photo-pick .avatar{width:58px;height:58px;flex:none}
+.photo-pick-copy{min-width:0;overflow-wrap:anywhere}
+.photo-pick .pick-cta{margin-left:0}
+@media(max-width:560px){
+  .screen-card{padding:20px 16px;border-radius:18px}
+  .photo-pick-btn{grid-template-columns:58px minmax(0,1fr);gap:12px}
+  .photo-pick .pick-cta{grid-column:2;justify-self:start;margin-left:0}
+}
+/* Email verification: halki patti, koi sakhti/badge nahi */
+.email-verify{display:flex;align-items:center;gap:13px;background:#fbf9ff;
+  border:1px solid #e3dbfb;border-radius:16px;padding:14px 16px;margin-top:14px}
+#sellEmailNotice .email-verify{margin:0 0 14px}
+.email-verify-ic{width:42px;height:42px;flex:none;border-radius:50%;
+  background:var(--soft);color:var(--violet);display:grid;place-items:center}
+.email-verify-main{flex:1;min-width:0}
+.email-verify-main b{display:block;font-size:14.5px;line-height:1.35}
+.email-verify-main small{display:block;color:var(--muted);font-size:12.5px;
+  line-height:1.5;margin-top:2px;overflow-wrap:anywhere}
+.email-verify-acts{display:flex;align-items:center;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.email-verify-acts .btn{min-height:40px;padding:8px 14px;font-size:13px}
+.email-verify-x{width:36px;height:36px;border:0;border-radius:50%;background:transparent;
+  color:var(--muted);font-size:20px;line-height:1}
+.email-verify-x:hover{background:#f1f0f5;color:var(--ink)}
+.email-verify-edit{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.email-verify-edit .btn{min-height:40px;padding:8px 14px;font-size:13px}
+@media(max-width:680px){
+  .email-verify{align-items:flex-start;flex-wrap:wrap}
+  .email-verify-main{flex:1 1 calc(100% - 56px)}
+  .email-verify-acts{flex:1 1 100%;justify-content:flex-start;padding-left:55px}
+}
+@media(max-width:420px){
+  .email-verify-acts{padding-left:0}
+  .email-verify-acts .btn{flex:1}
+}
+/* Home/detail/profile/shop surfaces: safed, halki border, saaf hover */
+.hero{background:#fff}
+.cat,.ad,.shop,.how-card,.pf-menu,.pf-ad,.seller-box,.empty{border-color:var(--line)}
+.ad,.shop,.how-card{box-shadow:0 2px 10px rgba(23,19,33,.035)}
+@media(hover:hover){
+  .ad:hover,.shop:hover{border-color:#d8ccf5;box-shadow:0 12px 28px rgba(23,19,33,.09)}
+  .pf-row:hover{background:#fbfbfc}
+}
+.detail-img{border:1px solid var(--line)}
+.seller-box,.pf-edit{background:#fff;box-shadow:0 8px 28px rgba(23,19,33,.05)}
+.pf-hero{box-shadow:0 12px 30px rgba(109,40,217,.18)}
+footer{background:#f4f4f5;border-top:1px solid var(--line)}
+.upload{background:#fbf9ff;border-color:#c9b8f2}
+.upload:hover{border-color:var(--violet2);background:var(--soft)}
+.deal-opt,.notice,.form-error{border-radius:14px}
+@media(max-width:760px){
+  .sheet{padding-left:16px;padding-right:16px}
+  .sheet-head{margin-bottom:14px}
+}
+
 /* ===== Chat final system (moved from index.html inline, same rules) ===== */
 /* ===== CHAT REBUILD FROM SCRATCH (Ahmed 2026-12-19 02:10) =====
    Purani saari chat layers ke upar ek hi saaf system:
