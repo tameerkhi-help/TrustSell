@@ -3723,3 +3723,6 @@ footer{background:#f4f4f5;border-top:1px solid var(--line)}
   .dt-stage{width:100%;border-radius:0}
   .dt-stage>img#dtStageImg{max-width:100%;max-height:min(62dvh,560px)}
 }
+/* Camera/upload preview + chhoti thumbs bhi poori picture, crop nahi */
+.sell-photo img,.photo-frame img,.dt-thumb img,.shop .ph img,
+.pf-ad img,.my-ad img{object-fit:contain;background:#f7f6fb}
