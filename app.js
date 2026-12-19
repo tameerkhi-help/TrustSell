@@ -270,7 +270,7 @@ function cacheUserProfile(profile){
       mobile:profile.mobile||"",addr:profile.addr||"",timing:profile.timing||"",pin:pin,
       photoURL:photo,ratingSum:Number(profile.ratingSum)||0,ratingCount:Number(profile.ratingCount)||0,
       status:profile.status||"",statusReason:profile.statusReason||"",createdMs:Number(profile.createdMs)||0,
-      emailVerified:profile.emailVerified===true,authProvider:profile.authProvider||"",verifiedTick:profile.verifiedTick===true,adminGrantedTick:profile.adminGrantedTick===true,subscriptionActive:profile.subscriptionActive===true,subscription:profile.subscription||""}));
+      emailVerified:profile.emailVerified===true,emailOtpVerified:profile.emailOtpVerified===true,authProvider:profile.authProvider||"",verifiedTick:profile.verifiedTick===true,adminGrantedTick:profile.adminGrantedTick===true,subscriptionActive:profile.subscriptionActive===true,subscription:profile.subscription||""}));
   }catch(e){}}
 function readCachedUser(){
   try{var raw=localStorage.getItem(USER_CACHE_KEY);if(!raw)return null;
@@ -280,7 +280,7 @@ function readCachedUser(){
       pin:realPin(d.pin,d.city),photoURL:d.photoURL||"",photoError:"",
       ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
       profileSaved:true,profileMissing:false,profileError:"",
-      status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",createdMs:Number(d.createdMs)||0,emailVerified:d.emailVerified===true,authProvider:d.authProvider||"",cachedUser:true};
+      status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",createdMs:Number(d.createdMs)||0,emailVerified:d.emailVerified===true,emailOtpVerified:d.emailOtpVerified===true,authProvider:d.authProvider||"",cachedUser:true};
   }catch(e){return null}}
 function clearCachedUser(){try{localStorage.removeItem(USER_CACHE_KEY)}catch(e){}}
 /* Profile stats instant: aakhri My ads / Sold / Chats / Rating ka halka
@@ -4697,7 +4697,7 @@ async function loadOrCreateGoogleProfile(fbUser,context){
       addr:d.addr||"",timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),
       photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",
       ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
-      profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)};
+      profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",emailOtpVerified:d.emailOtpVerified===true,emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)};
   }
   /* Profile nahi hai — Google ke naam/email/picture se khud bana dein.
      Shop account choose kiya tha to type shop rahega, address/timing
@@ -4738,7 +4738,85 @@ function authEmailVerified(fbUser){
   return !!(fbUser&&(fbUser.emailVerified===true||isGoogleUser(fbUser)));
 }
 function isEmailVerified(u){
-  return !!(u&&(u.emailVerified===true||u.authProvider==="google.com"));
+  return !!(u&&(u.emailVerified===true||u.emailOtpVerified===true||u.authProvider==="google.com"));
+}
+/* ===== Email OTP (4 digit) =====
+   Ahmed 2026-12-19: link ki jagah 4 digit code, asani ke liye.
+   Firebase muft mein sirf verification LINK bhejta hai, code wali
+   email bhejne ke liye ek email service chahiye. EmailJS ka muft
+   plan (200 email/mahina) is ke liye hai: Ahmed account bana kar
+   Service ID, Template ID aur Public Key neeche bhar de to code
+   email par jane lagega. Jab tak ye khaali hain, purana Firebase
+   link fallback chalta rahega taake koi user band na ho jaye.
+   Template mein variables: {{to_email}} {{to_name}} {{otp_code}} */
+var EMAIL_OTP_CONFIG={serviceId:"",templateId:"",publicKey:""};
+function emailOtpConfigured(){
+  return !!(EMAIL_OTP_CONFIG.serviceId&&EMAIL_OTP_CONFIG.templateId&&EMAIL_OTP_CONFIG.publicKey);
+}
+async function otpHash(uid,code){
+  var text=uid+":"+code+":trustsell-email-otp";
+  if(window.crypto&&crypto.subtle){
+    var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+  }
+  var h=0;for(var i=0;i<text.length;i++){h=((h<<5)-h+text.charCodeAt(i))|0}
+  return "fallback-"+h;
+}
+async function sendEmailOtp(fbUser){
+  if(!emailOtpConfigured()||!fbUser||authEmailVerified(fbUser))return false;
+  await withTimeout(ensureFirebase(),"sdk");
+  var code=String(Math.floor(1000+Math.random()*9000));
+  var hash=await otpHash(fbUser.uid,code);
+  await withTimeout(fbDb.collection("profiles").doc(fbUser.uid).set({
+    emailOtpHash:hash,emailOtpExp:Date.now()+10*60*1000,emailOtpAttempts:0
+  },{merge:true}),"firestore");
+  var res=await fetch("https://api.emailjs.com/api/v1.0/email/send",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({service_id:EMAIL_OTP_CONFIG.serviceId,
+      template_id:EMAIL_OTP_CONFIG.templateId,user_id:EMAIL_OTP_CONFIG.publicKey,
+      template_params:{to_email:fbUser.email,to_name:fbUser.displayName||"Trust Sell user",otp_code:code}})
+  });
+  if(!res.ok)throw new Error("OTP email could not be sent");
+  try{localStorage.setItem("ts-email-otp-sent-"+fbUser.uid,String(Date.now()))}catch(e){}
+  return true;
+}
+async function verifyEmailOtp(btn){
+  var inp=document.querySelector(".email-otp-input");
+  var code=inp?inp.value.trim():"";
+  if(!/^\d{4}$/.test(code)){toast("Enter the 4 digit code from your email");if(inp)inp.focus();return}
+  if(btn){btn.disabled=true;btn.textContent="Checking…"}
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    var fbUser=fbAuth&&fbAuth.currentUser;
+    if(!fbUser)throw new Error("Please log in again.");
+    var ref=fbDb.collection("profiles").doc(fbUser.uid);
+    var doc=await withTimeout(ref.get(),"firestore");
+    var d=doc.exists?doc.data():{};
+    if(d.emailOtpVerified===true){/* pehle se verified */}
+    else{
+      if(!d.emailOtpHash||!d.emailOtpExp||Date.now()>Number(d.emailOtpExp)){
+        toast("Code expired — tap Resend code for a new one");return;
+      }
+      if(Number(d.emailOtpAttempts||0)>=5){
+        toast("Too many wrong tries — tap Resend code for a new one");return;
+      }
+      var hash=await otpHash(fbUser.uid,code);
+      if(hash!==d.emailOtpHash){
+        try{await ref.set({emailOtpAttempts:Number(d.emailOtpAttempts||0)+1},{merge:true})}catch(ignore){}
+        toast("Wrong code — check your email and try again");return;
+      }
+      await withTimeout(ref.set({emailOtpVerified:true,emailOtpHash:"",emailOtpExp:0,emailOtpAttempts:0},{merge:true}),"firestore");
+    }
+    if(state.user){state.user.emailOtpVerified=true;cacheUserProfile(state.user)}
+    toast("Email verified — now you can post ads");
+    renderSellEmailNotice();
+    if(currentRoute().name==="sell")showSellScreen();
+    if(currentRoute().name==="profile")renderProfile();
+  }catch(err){
+    toast("Code could not be checked right now. Please try again.");
+  }finally{
+    if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Verify code"}
+  }
 }
 function withAuthState(profile,fbUser){
   if(profile&&fbUser){
@@ -4765,10 +4843,17 @@ function emailVerifyBannerHTML(context){
   return '<div class="email-verify" role="note">'
     +'<span class="email-verify-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>'
     +'<span class="email-verify-main"><b>Verify your email to post ads</b>'
-    +'<small>We sent a link to '+esc(u.email||"your email")+'. Browsing and chat are open — but ad posting opens only after email verification.</small></span>'
+    +'<small>'+(emailOtpConfigured()
+      ?'We sent a 4 digit code to '+esc(u.email||"your email")+'. Enter it here — ad posting opens after verification. Browsing and chat are open.'
+      :'We sent a link to '+esc(u.email||"your email")+'. Browsing and chat are open — but ad posting opens only after email verification.')
+    +'</small></span>'
     +'<span class="email-verify-acts">'
-    +'<button type="button" class="btn ghost-violet" onclick="resendEmailVerification(this)">Resend link</button>'
-    +'<button type="button" class="btn" onclick="checkEmailVerification(this)">I have verified</button>'
+    +(emailOtpConfigured()
+      ?'<input class="inp email-otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="4 digit code" aria-label="4 digit email code">'
+       +'<button type="button" class="btn primary" onclick="verifyEmailOtp(this)">Verify code</button>'
+       +'<button type="button" class="btn ghost-violet" onclick="resendEmailVerification(this)">Resend code</button>'
+      :'<button type="button" class="btn ghost-violet" onclick="resendEmailVerification(this)">Resend link</button>'
+       +'<button type="button" class="btn" onclick="checkEmailVerification(this)">I have verified</button>')
     +(context==="sell"?"":'<button type="button" class="email-verify-x" aria-label="Hide for now" onclick="dismissEmailVerify()">×</button>')
     +'</span></div>';
 }
@@ -4800,15 +4885,20 @@ async function resendEmailVerification(btn){
     var last=0;
     try{last=Number(localStorage.getItem("ts-email-verify-sent-"+fbUser.uid))||0}catch(e){}
     if(Date.now()-last<60000){
-      toast("Link already sent — please check your inbox and spam folder");
+      toast(emailOtpConfigured()?"Code already sent — please check your inbox and spam folder":"Link already sent — please check your inbox and spam folder");
       return;
     }
-    await sendVerificationEmail(fbUser);
-    toast("Verification link sent — verify to post ads");
+    if(emailOtpConfigured()){
+      await sendEmailOtp(fbUser);
+      toast("4 digit code sent — enter it to verify and post ads");
+    }else{
+      await sendVerificationEmail(fbUser);
+      toast("Verification link sent — verify to post ads");
+    }
   }catch(err){
     toast("The link could not be sent right now. Try again from Profile.");
   }finally{
-    if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Resend link"}
+    if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent=emailOtpConfigured()?"Resend code":"Resend link"}
   }
 }
 async function checkEmailVerification(btn){
@@ -5193,6 +5283,7 @@ function listenMyProfile(uid){
       var v=d[k]==null?"":d[k];
       if(u[k]!==v){u[k]=v;changed=true}});
     var newPin=realPin(d.pin,d.city||u.city);if(JSON.stringify(u.pin||null)!==JSON.stringify(newPin)){u.pin=newPin;state.shopPin=newPin;changed=true}
+    if((d.emailOtpVerified===true)!==(u.emailOtpVerified===true)){u.emailOtpVerified=d.emailOtpVerified===true;changed=true}
     if((Number(d.ratingSum)||0)!==(u.ratingSum||0)){u.ratingSum=Number(d.ratingSum)||0;changed=true}
     if((Number(d.ratingCount)||0)!==(u.ratingCount||0)){u.ratingCount=Number(d.ratingCount)||0;changed=true}
     var statusChanged=false;
@@ -5291,14 +5382,14 @@ async function handleAuthState(fbUser){
     var cached=await fbDb.collection("profiles").doc(fbUser.uid).get({source:"cache"});
     if(cached.exists){var cd=cached.data();profile={uid:fbUser.uid,email:fbUser.email,type:cd.type||"personal",
       name:cd.name||fbUser.displayName||"Seller",city:cd.city||state.city,mobile:cd.mobile||"",addr:cd.addr||"",
-      timing:cd.timing||"",pin:realPin(cd.pin,cd.city||state.city),photoURL:cd.photoURL||fbUser.photoURL||"",photoError:"",ratingSum:Number(cd.ratingSum)||0,ratingCount:Number(cd.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:cd.status||"",statusReason:cd.statusReason||"",emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)}}
+      timing:cd.timing||"",pin:realPin(cd.pin,cd.city||state.city),photoURL:cd.photoURL||fbUser.photoURL||"",photoError:"",ratingSum:Number(cd.ratingSum)||0,ratingCount:Number(cd.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:cd.status||"",statusReason:cd.statusReason||"",emailOtpVerified:cd.emailOtpVerified===true,emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)}}
   }catch(ignoreCache){}
   if(!profile){
     try{
       var doc=await withTimeout(fbDb.collection("profiles").doc(fbUser.uid).get(),"firestore");
       if(doc.exists){var d=doc.data();profile={uid:fbUser.uid,email:fbUser.email,type:d.type||"personal",
         name:d.name||fbUser.displayName||"Seller",city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",
-        timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",createdMs:d.createdAt?tsMillis(d.createdAt):0,ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)}}
+        timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",createdMs:d.createdAt?tsMillis(d.createdAt):0,ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",emailOtpVerified:d.emailOtpVerified===true,emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)}}
     }catch(err){profileError=fbErrorMessage(err,"firestore");setFbStatus(profileError,"err")}
   }
   if(!profile&&isGoogleUser(fbUser)){
@@ -5351,9 +5442,14 @@ async function submitAuth(e){
       var cred=await withTimeout(fbAuth.createUserWithEmailAndPassword(email,password),"auth");
       var profile=withAuthState(collectProfile(cred.user.uid,email),cred.user);
       try{await withTimeout(cred.user.updateProfile({displayName:profile.name}),"auth")}catch(ignore){}
-      var verificationSent=false;
+      var verificationSent=false,otpSent=false;
       if(!isEmailVerified(profile)){
-        try{verificationSent=await sendVerificationEmail(cred.user)}catch(ignoreVerify){verificationSent=false}
+        if(emailOtpConfigured()){
+          try{otpSent=await sendEmailOtp(cred.user)}catch(ignoreOtp){otpSent=false}
+        }
+        if(!otpSent){
+          try{verificationSent=await sendVerificationEmail(cred.user)}catch(ignoreVerify){verificationSent=false}
+        }
       }
       btn.textContent="Step 2/3: Saving profile to Firestore\u2026";
       try{await saveProfileToFirebase(profile)}
@@ -5375,6 +5471,7 @@ async function submitAuth(e){
       toast(profile.profileError?"Account created, you are logged in \u2014 complete your profile later"
         :profile.photoError?"Account created, but the picture was not saved"
         :isEmailVerified(profile)?"Account created \u2014 welcome to Trust Sell"
+        :otpSent?"Account created \u2014 welcome to Trust Sell. Enter the 4 digit code we emailed you, then you can post ads"
         :verificationSent?"Account created \u2014 welcome to Trust Sell. Verify your email from the link we sent, then you can post ads"
         :"Account created \u2014 welcome to Trust Sell. The verification link could not be sent; you can resend it from Profile anytime");
       if(profile.profileError)renderCompleteProfile();
@@ -5398,7 +5495,7 @@ async function submitAuth(e){
         applyUser({uid:loginCred.user.uid,email:email,type:d.type||"personal",name:d.name||"Seller",
           city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),
           photoURL:d.photoURL||"",photoError:"",
-          ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",emailVerified:authEmailVerified(loginCred.user),authProvider:authProviderOf(loginCred.user)});
+          ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",emailOtpVerified:d.emailOtpVerified===true,emailVerified:authEmailVerified(loginCred.user),authProvider:authProviderOf(loginCred.user)});
         toast("Logged in \u2014 welcome back");
         runPendingAction();
       }
@@ -5724,7 +5821,9 @@ function renderProfile(){
    +(u.photoURL?'<button type="button" class="btn" onclick="captureProfileDraft();removeProfilePhoto()">Remove picture</button>':"")
    +'</div>'
    +'<small class="pf-note">Your email ('+esc(u.email)+') is your login ID and stays private — it is never shown on your ads. '+(isEmailVerified(u)?'Email verified for account protection.':'Email not verified yet — ad posting opens after verification. Browsing and chat stay open.')+' Email verification does not give a verified tick; ticks are given by Trust Sell after checking.</small>'
-   +(!isEmailVerified(u)?'<div class="email-verify-edit"><button type="button" class="btn ghost-violet" onclick="resendEmailVerification(this)">Resend verification link</button><button type="button" class="btn" onclick="checkEmailVerification(this)">I have verified</button></div>':"")
+   +(!isEmailVerified(u)?(emailOtpConfigured()
+     ?'<div class="email-verify-edit"><input class="inp email-otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="4 digit code" aria-label="4 digit email code"><button type="button" class="btn primary" onclick="verifyEmailOtp(this)">Verify code</button><button type="button" class="btn ghost-violet" onclick="resendEmailVerification(this)">Resend code</button></div>'
+     :'<div class="email-verify-edit"><button type="button" class="btn ghost-violet" onclick="resendEmailVerification(this)">Resend verification link</button><button type="button" class="btn" onclick="checkEmailVerification(this)">I have verified</button></div>'):"")
    +'<div class="form-error" id="pfEditError" role="alert"></div>'
    +'<div class="pf-edit-acts"><button type="button" class="btn" onclick="toggleProfileEdit(true)">Cancel</button>'
    +'<button type="button" class="btn primary" id="pfSaveBtn" onclick="saveProfileEdit()">Save changes</button></div>'
@@ -6379,7 +6478,7 @@ async function publishAd(e){
       if(_fb){await withTimeout(_fb.reload(),"auth");withAuthState(state.user,fbAuth.currentUser);cacheUserProfile(state.user)}}catch(ignore){}
     if(!canPostAds()){
       renderSellEmailNotice();
-      showFormError("sellError","Pehle email verify karein — verification link aap ki email par bheja gaya hai. Verify karne ke baad ad lag jayega.");
+      showFormError("sellError",emailOtpConfigured()?"Pehle email verify karein — 4 digit code aap ki email par bheja gaya hai, upar wala code daalein. Verify karne ke baad ad lag jayega.":"Pehle email verify karein — verification link aap ki email par bheja gaya hai. Verify karne ke baad ad lag jayega.");
       toast("Verify your email first to post an ad");
       return false;
     }

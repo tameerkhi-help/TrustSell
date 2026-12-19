@@ -3303,6 +3303,8 @@ label.f{color:var(--ink);letter-spacing:-.01em}
   color:var(--muted);font-size:20px;line-height:1}
 .email-verify-x:hover{background:#f1f0f5;color:var(--ink)}
 .email-verify-edit{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.email-otp-input{width:132px;min-height:40px;text-align:center;font-size:16px;
+  font-weight:700;letter-spacing:3px}
 .email-verify-edit .btn{min-height:40px;padding:8px 14px;font-size:13px}
 @media(max-width:680px){
   .email-verify{align-items:flex-start;flex-wrap:wrap}
