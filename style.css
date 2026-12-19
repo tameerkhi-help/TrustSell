@@ -3677,3 +3677,49 @@ footer{background:#f4f4f5;border-top:1px solid var(--line)}
   .admin-table{font-size:14px}
   .admin-toolbar{gap:12px}
 }
+
+/* ===== Pictures poori + har LCD responsive (Ahmed 2026-12-19 raat) =====
+   Main pictures zoom lag rahi theen: card square cover crop, banner
+   collage cover crop, category cover. Ab sab contain — picture poori,
+   kuch kata nahi, peeche halka saaf rang. Detail par portrait picture
+   beech mein tang aur dono taraf bare purple khaali hisse thay: ab
+   stage picture ke size ka, lambai hadd mein, khaali hisse khatam.
+   Grid/wrap har LCD size par khud adjust: bari screen par zyada
+   column, chhoti par kam — card kabhi bohat bara/zoom nahi. */
+.wrap{max-width:min(1440px,100%)}
+@media(min-width:1700px){.wrap{max-width:1560px}}
+@media(min-width:901px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(218px,1fr))}
+  .cats-all{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+}
+@media(min-width:721px) and (max-width:900px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* Ad card: 4/3 frame, poori picture, zoom/crop nahi */
+.ad>.ph,.grid>.ad>.ph{aspect-ratio:4/3;background:linear-gradient(160deg,#f4f1fb,#faf9fd)}
+.ad>.ph>img.ph-main,.grid>.ad>.ph>img.ph-main,
+.ad>.ph>img.ph-main.ph-contain,.grid>.ad>.ph>img.ph-main.ph-contain{
+  object-fit:contain;object-position:center}
+.ad>.ph>video.card-video,.grid>.ad>.ph>video.card-video{
+  object-fit:contain;background:#171321}
+/* Category picture poori */
+.cat .cic img{object-fit:contain;background:#fff}
+/* Banner collage + custom banner picture poori */
+.poster .pc{background:#fff}
+.poster .pc img{object-fit:contain}
+.poster .pc:hover img{transform:none}
+.poster-custom{object-fit:contain;object-position:center}
+.footer-slot .promo-img{object-fit:contain;background:#fff}
+/* Ad detail: stage picture ke size ka, purple khaali hisse khatam */
+.dt-gallery{background:#fff}
+.dt-stage{width:fit-content;max-width:100%;margin:0 auto;
+  background:#f7f6fb;border-radius:16px}
+.dt-stage>img#dtStageImg{display:block;width:auto;height:auto;
+  max-width:min(100%,760px);max-height:min(56dvh,520px);
+  object-fit:contain;margin:0 auto}
+.dt-stage.dt-video{width:100%;aspect-ratio:16/9;background:#171321}
+@media(max-width:900px){
+  .dt-gallery{background:#f7f6fb}
+  .dt-stage{width:100%;border-radius:0}
+  .dt-stage>img#dtStageImg{max-width:100%;max-height:min(62dvh,560px)}
+}

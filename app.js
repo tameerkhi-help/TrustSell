@@ -2761,7 +2761,7 @@ function detailHTML(ad,st,deal){
     +' · '+activeAds+(activeAds===1?" active ad":" active ads")+'</small>'
     +(st.count>0
       ?'<small class="dt-trust-line">★ Trust Score <b>'+st.score+'/100</b> · '+st.count+(st.count===1?" rating":" ratings")+'</small>'
-      :'<small class="dt-trust-line"><b class="new-seller">New seller</b></small>')
+      :'')
     +'</span></button></div>'
     +(!own&&ad.sellerUid?'<div class="dt-seller-acts"><button type="button" class="btn ghost-violet" onclick="toggleFollowSeller('+jsArg(ad.sellerUid)+','+jsArg(st.name)+',this)">'+(isFollowingSeller(ad.sellerUid)?'✓ Following':'Follow seller')+'</button><button type="button" class="btn" onclick="openSeller('+jsArg(ad.sellerUid)+')">All ads by seller</button></div>':"")
     +ratingBoxHTML(ad);
