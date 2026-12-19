@@ -489,8 +489,8 @@ function adIdQuery(q){
    apni Post an ad promo yahan kabhi nahi. Brand ad na ho to
    "Advertise here / Your brand here" placeholder, button Contact
    support par jata hai. */
-var DEFAULT_PROMO={enabled:true,title:"Advertise here",
-  text:"Your brand here — reach buyers and sellers across Pakistan on Trust Sell.",
+var DEFAULT_PROMO={enabled:true,title:"Advertise on Trust Sell",
+  text:"Your company banner here — reach buyers and sellers across Pakistan. Monthly advertisement slots available.",
   cta:"Contact support",link:"#/contact",image:""};
 var promoState=null,promoDraft=null;
 function sanitizePromo(d){
@@ -505,7 +505,7 @@ function sanitizePromo(d){
   if(link&&!/^(https:\/\/|#\/contact$)/i.test(link))link="";
   var image=String(d.image||"").trim();
   if(image&&!/^(https:\/\/|img\/)/i.test(image))image="";
-  var placeholder=!title||title===DEFAULT_PROMO.title;
+  var placeholder=!title||title===DEFAULT_PROMO.title||title==="Advertise here";
   return{enabled:d.enabled!==false,
     title:(title||DEFAULT_PROMO.title).slice(0,90),
     text:String(d.text||DEFAULT_PROMO.text).slice(0,220),
@@ -533,7 +533,9 @@ function promoSlotHTML(place){
   return '<aside class="promo-slot'+(place==="detail"?" dt-promo":place==="footer"?" footer-slot":"")+'" aria-label="Advertisement">'
     +'<span class="promo-label">Advertisement</span>'
     +(place==="admin"?"":'<button type="button" class="promo-x" aria-label="Hide this advertisement" onclick="dismissPromo()">✕</button>')
-    +'<div class="promo-body"><div class="promo-copy"><b>'+esc(p.title)+'</b>'
+    +'<div class="promo-body">'
+    +(place==="footer"?'<span class="promo-mark" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#fbbf24"/></svg></span>':"")
+    +'<div class="promo-copy"><b>'+esc(p.title)+'</b>'
     +'<p>'+esc(p.text)+'</p>'+cta+'</div>'
     +(p.image?'<img class="promo-img" src="'+esc(p.image)+'" alt="" loading="lazy" onerror="this.remove()">':"")
     +'</div></aside>';

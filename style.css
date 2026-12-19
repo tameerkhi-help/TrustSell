@@ -3619,3 +3619,42 @@ footer{background:#f4f4f5;border-top:1px solid var(--line)}
   .poster .pc{border-radius:12px}
   .poster.has-custom{min-height:230px}
 }
+
+/* ===== Footer company advertisement banner (Ahmed 2026-12-19) =====
+   Footer/about se thoda upar, poori chauraai, lambai chhoti lekin
+   bohat chhota nahi. Shuru mein apna advertisement, baad mein company
+   monthly banner admin Ad Slot se change hoga. Theme ek: violet+sunehra. */
+.footer-promo{margin-top:30px}
+.footer-slot{border:0;border-radius:20px;margin:0;overflow:hidden;color:#fff;
+  padding:36px 30px 24px;min-height:140px;display:flex;align-items:center;
+  background:linear-gradient(102deg,#3b0764 0%,#4c1d95 38%,#6d28d9 70%,#9333ea 100%);
+  box-shadow:0 16px 38px rgba(76,29,149,.28)}
+.footer-slot::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(380px 200px at 4% -30%,rgba(251,191,36,.34),transparent 60%),
+  radial-gradient(420px 220px at 98% 130%,rgba(255,255,255,.20),transparent 62%)}
+.footer-slot .promo-label{top:12px;left:30px;background:rgba(255,255,255,.16);
+  color:rgba(255,255,255,.92);border-color:rgba(255,255,255,.35)}
+.footer-slot .promo-x{background:rgba(255,255,255,.16);color:#fff}
+.footer-slot .promo-body{position:relative;z-index:1;width:100%;gap:20px}
+.promo-mark{width:58px;height:58px;border-radius:16px;flex:none;display:grid;
+  place-items:center;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.38)}
+.promo-mark svg{width:36px;height:36px}
+.footer-slot .promo-copy b{color:#fff;font-size:clamp(20px,2.6vw,27px);font-weight:900}
+.footer-slot .promo-copy p{color:rgba(255,255,255,.92);font-size:14.5px;
+  margin:6px 0 14px;max-width:62ch}
+.footer-slot .promo-cta{background:#fff;color:#4c1d95;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.footer-slot .promo-cta:hover{background:var(--gold);color:#3b0764}
+.footer-slot .promo-img{width:280px;height:104px;border-radius:14px;
+  border:2px solid rgba(255,255,255,.55)}
+@media(max-width:760px){
+  .footer-promo{margin-top:22px}
+  .footer-slot{padding:32px 18px 20px;min-height:126px;border-radius:18px}
+  .footer-slot .promo-label{left:18px;top:10px}
+  .footer-slot .promo-body{gap:14px}
+  .promo-mark{width:46px;height:46px;border-radius:13px}
+  .promo-mark svg{width:29px;height:29px}
+  .footer-slot .promo-copy b{font-size:19px}
+  .footer-slot .promo-copy p{font-size:13px;margin:5px 0 11px}
+  .footer-slot .promo-img{display:none}
+}
