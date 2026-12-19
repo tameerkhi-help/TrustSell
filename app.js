@@ -2533,7 +2533,7 @@ function applyRouteInner(){
   if(r.name!=="chat"&&typeof proofStream!=="undefined"&&(proofStream||proofRecorder))cancelProofRecorder();
   if(r.name!=="chat"&&typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
   syncRouteChrome(r.name);
-  if(r.name!=="admin")stopAdminListeners();
+  if(r.name!=="admin"&&!isAdmin())stopAdminListeners();
   if(r.name!=="contact"&&r.name!=="support")stopSupportListener();
   setTimeout(updateHelpPill,0);
   if(r.name==="home"){
@@ -3118,10 +3118,14 @@ var adminOpenReportId=null;
 var adminOpenChatId=null,adminChatMsgs={},adminChatErr={},adminChatLoading={};
 var adminUnsubs=[],adminSearchQ="",adminFilter="all",adminCountTimer=null;
 var adminListenersStarting=false,adminLastHtml="",adminCountsAt=0,adminMobileMode=null;
+var adminSeen={viol:{},support:{},reports:{}},adminFirstLoad={chats:true,support:true,reports:true};
+var adminLiveTimer=null;
 function stopAdminListeners(){
   adminUnsubs.forEach(function(u){try{u()}catch(e){}});
   adminUnsubs=[];
   if(adminCountTimer){clearTimeout(adminCountTimer);adminCountTimer=null}
+  if(adminLiveTimer){clearInterval(adminLiveTimer);adminLiveTimer=null}
+  adminSeen={viol:{},support:{},reports:{}};adminFirstLoad={chats:true,support:true,reports:true};
   /* Panel band / logout / doosra account: sab users/chats ki list
      memory mein bhi na rahe — sirf admin panel khulne par dobara aati hai. */
   adminAdsCache=[];adminOpenReportId=null;adminOpenChatId=null;adminChatMsgs={};adminChatErr={};adminChatLoading={};
@@ -3131,24 +3135,97 @@ function stopAdminListeners(){
   if(typeof adminSupportDrafts!=="undefined")adminSupportDrafts={};
   promoDraft=null;
 }
+function adminNotify(title,body,tag){
+  toast(title);
+  try{if(typeof notifSupported==="function"&&notifSupported()&&Notification.permission==="granted")
+    showTrustNotification(title,body,tag,"#/admin")}catch(e){}
+}
+function adminAlertCheck(kind){
+  /* Pehli load par purani cheezon ki notification nahi — sirf nayi par.
+     Violation / support / report / payment slip: sirf admin ko khabar. */
+  if(!isAdmin())return;
+  var first=adminFirstLoad[kind];
+  if(kind==="chats"){
+    adminData.chats.forEach(function(c){
+      var v=violationOfChat(c);if(!v)return;
+      var key=c.id+"|"+(v.count||1)+"|"+(v.text||"");
+      if(adminSeen.viol[key])return;adminSeen.viol[key]=1;
+      if(!first)adminNotify("Trust Sell Admin — chat violation",
+        v.category+" by "+(v.senderName||"a user")+" on "+(c.adTitle||"an ad"),"ts-admin-viol-"+c.id);
+    });
+  }else if(kind==="support"){
+    (adminData.support||[]).forEach(function(t){
+      if(!t.unreadAdmin)return;
+      var key=t.id+"|"+tsMillis(t.updatedAt);
+      if(adminSeen.support[key])return;adminSeen.support[key]=1;
+      if(first)return;
+      var txt=((t.topic||"")+" "+(t.lastMessage||"")).toLowerCase();
+      var slip=/payment|slip|easypaisa|jazzcash|raast|transaction|subscription|boost/.test(txt);
+      adminNotify(slip?"Trust Sell Admin — payment slip / payment message":"Trust Sell Admin — new support message",
+        (t.name||"User")+": "+String(t.lastMessage||t.topic||"New message").slice(0,90),"ts-admin-sup-"+t.id);
+    });
+  }else if(kind==="reports"){
+    adminData.reports.forEach(function(r){
+      if(r.status==="resolved")return;
+      var key=r.id+"|"+tsMillis(r.updatedAt||r.createdAt);
+      if(adminSeen.reports[key])return;adminSeen.reports[key]=1;
+      if(!first)adminNotify("Trust Sell Admin — new report",
+        (r.type==="chat"?"Chat report":"Ad report")+" — "+(r.adTitle||"Trust Sell ad"),"ts-admin-rep-"+r.id);
+    });
+  }
+  adminFirstLoad[kind]=false;
+  updateAdminFilterBadges();
+}
+function updateAdminFilterBadges(){
+  var box=$("adminFilters");if(!box)return;
+  var viol=adminData.chats.filter(function(c){return violationOfChat(c)}).length;
+  var sup=(adminData.support||[]).filter(function(t){return t.unreadAdmin}).length;
+  var rep=adminData.reports.filter(function(r){return r.status!=="resolved"}).length;
+  var counts={violations:viol,support:sup,reports:rep};
+  box.querySelectorAll("button[data-af]").forEach(function(b){
+    var k=b.getAttribute("data-af"),n=counts[k]||0;
+    var label={all:"All",violations:"Violations",support:"Support",users:"Users",ads:"Ads",chats:"Chats",reports:"Reports",promo:"Ad Slot",banner:"Home Banner"}[k]||k;
+    b.innerHTML=label+(n?' <span class="admin-badge">'+n+'</span>':"");
+  });
+}
+function startAdminLiveTimer(){
+  if(adminLiveTimer)return;
+  /* Har second halka check: panel khula ho to khud taaza, refresh nahi.
+     Asal data Firestore live listeners se aata hai; ye sirf safety hai
+     (tab wapas aane / listener atakne par counts + render taaza). */
+  adminLiveTimer=setInterval(function(){
+    if(!isAdmin()){stopAdminListeners();return}
+    if(currentRoute().name==="admin"){
+      if(!adminUnsubs.length&&!adminListenersStarting)startAdminListeners();
+      refreshAdminCounts();renderAdminContent();
+    }
+  },1000);
+}
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&isAdmin()&&currentRoute().name==="admin"){
+    if(!adminUnsubs.length&&!adminListenersStarting)startAdminListeners();
+    adminCountsAt=0;refreshAdminCounts();renderAdminContent();
+  }
+});
 function startAdminPanel(){
   /* Toolbar ek dafa banta hai — live updates sirf neeche wala hissa
      badalte hain, is liye search likhte hue focus/text nahi urta. */
   $("adminBody").innerHTML=
     '<div class="admin-toolbar"><span class="admin-live"><i></i>LIVE — updates automatically</span>'
+    +'<button class="btn" onclick="enableNotifications(this)">🔔 Admin alerts</button>'
     +'<input class="admin-search" id="adminSearch" type="search" placeholder="Search ads, sellers, users, email, city…" '
     +'value="'+esc(adminSearchQ)+'" oninput="adminSearchQ=this.value;renderAdminContent()" aria-label="Admin search"></div>'
     +'<div class="admin-toolbar"><div class="admin-filters" id="adminFilters">'
     +[["all","All"],["violations","Violations"],["support","Support"],["users","Users"],["ads","Ads"],["chats","Chats"],["reports","Reports"],["promo","Ad Slot"],["banner","Home Banner"]].map(function(f){
-        return '<button class="'+(adminFilter===f[0]?"active":"")+'" onclick="setAdminFilter(\''+f[0]+'\')">'+f[1]+'</button>'}).join("")
+        return '<button data-af="'+f[0]+'" class="'+(adminFilter===f[0]?"active":"")+'" onclick="setAdminFilter(\''+f[0]+'\')">'+f[1]+'</button>'}).join("")
     +'</div><button class="btn" style="margin-left:auto" onclick="logout()">Logout</button></div>'
     +'<div id="adminContent"><div class="empty"><b>Connecting live data…</b>New users, ads and chats appear here automatically, no refresh needed.</div></div>';
-  startAdminListeners();
+  startAdminListeners();startAdminLiveTimer();updateAdminFilterBadges();
 }
 function setAdminFilter(f){
   adminFilter=f;
   var btns=$("adminFilters").querySelectorAll("button");
-  var keys=["all","violations","support","users","ads","chats","reports","promo"];
+  var keys=["all","violations","support","users","ads","chats","reports","promo","banner"];
   for(var i=0;i<btns.length;i++)btns[i].classList.toggle("active",keys[i]===f);
   renderAdminContent();
 }
@@ -3164,7 +3241,7 @@ function adminCount(name){
   return col.limit(500).get().then(function(snap){return snap.size});
 }
 function refreshAdminCounts(){
-  if(adminCountTimer||Date.now()-adminCountsAt<30000)return;
+  if(adminCountTimer||Date.now()-adminCountsAt<10000)return;
   adminCountTimer=setTimeout(function(){
     adminCountTimer=null;adminCountsAt=Date.now();
     if(!isAdmin()||currentRoute().name!=="admin")return;
@@ -3191,7 +3268,7 @@ async function startAdminListeners(){
     return;
   }
   adminListenersStarting=false;
-  if(!isAdmin()||currentRoute().name!=="admin"||adminUnsubs.length)return;
+  if(!isAdmin()||adminUnsubs.length)return;
   function onErr(key){return function(err){
     adminData.errors[key]=fbErrorMessage(err,"firestore");adminData.loaded[key]=true;renderAdminContent()}}
   adminUnsubs.push(fbDb.collection("ads").orderBy("createdAt","desc").limit(100).onSnapshot(function(snap){
@@ -3221,7 +3298,7 @@ async function startAdminListeners(){
         violationAtClient:c.violationAtClient})});
     adminData.chats.sort(function(a,b){return tsMillis(b.updatedAt)-tsMillis(a.updatedAt)});
     adminData.loaded.chats=true;delete adminData.errors.chats;
-    refreshAdminCounts();renderAdminContent();
+    adminAlertCheck("chats");refreshAdminCounts();renderAdminContent();
   },onErr("chats")));
   /* Reports: ad reports + chat reports. Chat report ke saath reporter ki
      bheji hui messages copy aati hai — sirf wahi chat admin parh sakta
@@ -3231,15 +3308,15 @@ async function startAdminListeners(){
     adminData.reports.sort(function(a,b){
       return tsMillis(b.updatedAt||b.createdAt)-tsMillis(a.updatedAt||a.createdAt)});
     adminData.loaded.reports=true;delete adminData.errors.reports;
-    renderAdminContent();
+    adminAlertCheck("reports");renderAdminContent();
   },onErr("reports")));
   adminUnsubs.push(fbDb.collection("support").limit(100).onSnapshot(function(snap){
     adminData.support=[];snap.forEach(function(d){var t=d.data()||{};t.id=d.id;adminData.support.push(t)});
     adminData.support.sort(function(a,b){return tsMillis(b.updatedAt)-tsMillis(a.updatedAt)});
     adminData.loaded.support=true;delete adminData.errors.support;
-    renderAdminContent();
+    adminAlertCheck("support");renderAdminContent();
   },onErr("support")));
-  refreshAdminCounts();
+  refreshAdminCounts();startAdminLiveTimer();
 }
 function adminMatch(text){
   var q=normText(adminSearchQ);if(!q)return true;
@@ -3311,7 +3388,7 @@ function askAdminAction(uid,action){
   else if(action==="locked"){title="Lock this account?";yes="Yes, lock";
     body=who+' will be fully locked — ad posting, chat and profile picture will stop. Their ads will be hidden from the website. They will see the reason below. You can unlock at any time.'}
   else if(action==="deleted"){title="Delete this account?";yes="Yes, delete account";
-    body=who+' — all ads and the shop will be deleted, the profile picture and mobile number will be removed, and this login ID will not be able to post ads or chat again. Note: the Firebase login (email/password) can only be deleted from Firebase Console — on the website this account stays blocked.'}
+    body=who+' — permanent delete: all ads and the shop will be deleted, picture/mobile removed, login blocked, and this account will not appear in the admin panel again. Suspended/locked accounts stay visible; deleted ones do not.'}
   else{title="Activate this account?";yes="Yes, activate";
     body=who+' will become active again — ad posting and chat will work again.'}
   $("adminActionTitle").textContent=title;
@@ -3696,7 +3773,11 @@ function renderAdminContent(){
   if(!box||currentRoute().name!=="admin"||!isAdmin())return;
   var mobile=adminIsMobile();adminMobileMode=mobile;
   var counts=adminData.counts;
-  var users=adminData.users.filter(function(u){return adminMatch((u.name||"")+" "+(u.email||"")+" "+(u.city||"")+" "+(u.type||""))});
+  /* Delete kiya account permanent: panel mein dobara samne nahi aata.
+     Suspend/Lock wale dikhte hain taake wapas active kar sakain. */
+  var users=adminData.users.filter(function(u){return accountStatusOf(u)!=="deleted"
+    &&adminMatch((u.name||"")+" "+(u.email||"")+" "+(u.city||"")+" "+(u.type||""))});
+  var visibleUserCount=adminData.users.filter(function(u){return accountStatusOf(u)!=="deleted"}).length;
   var adminPos=adminAdPositions();
   var ads=adminSortedAds(adminAllAds()).filter(function(a){return adminMatch(a.title+" "+a.seller+" "+a.city+" "+a.area+" "+catById(a.cat).name+" "+adNumericId(a))});
   var chats=adminData.chats.filter(function(c){
@@ -3719,8 +3800,8 @@ function renderAdminContent(){
     if(x.v.senderUid)violBySender[x.v.senderUid]=(violBySender[x.v.senderUid]||0)+x.v.count});
   var show=function(k){return adminFilter==="all"||adminFilter===k};
   function errLine(key){
-    return adminData.errors[key]?'<p style="color:#be123c;font-weight:700">'+esc(adminData.errors[key])
-      +' <button class="btn" onclick="restartAdminListeners()">Try again</button></p>':"";
+    return adminData.errors[key]?'<p class="admin-err-small">Ye hissa abhi nahi khul raha (permission). '
+      +'<button class="admin-err-btn" onclick="restartAdminListeners()">Try again</button></p>':"";
   }
   function capNote(n,what){return n>=100?'<p class="admin-sub">Showing the latest 100 '+what+' — use search to narrow down.</p>':""}
   function emptyLine(loaded,text){
@@ -3728,7 +3809,7 @@ function renderAdminContent(){
   }
   function countText(n,fallback){return n!==null&&n!==undefined?n:fallback}
 
-  var html='<p class="admin-summary"><b>'+countText(counts.users,adminData.users.length)+'</b> users'
+  var html='<p class="admin-summary"><b>'+visibleUserCount+'</b> users'
     +' &nbsp;·&nbsp; <b>'+countText(counts.ads,adminAdsCache.length)+'</b> ads'
     +' &nbsp;·&nbsp; <b>'+countText(counts.chats,adminData.chats.length)+'</b> chats'
     +' &nbsp;·&nbsp; <b>'+openReports+'</b> open reports'
@@ -3736,7 +3817,7 @@ function renderAdminContent(){
     +' &nbsp;·&nbsp; <b style="color:#be123c">'+violChats.length+'</b> chat violations'
     +' &nbsp;·&nbsp; Passwords are never shown here — they stay secure in Firebase, even the admin cannot see them.</p>';
 
-  if(show("violations")){
+  if(show("violations")&&(violChats.length||adminFilter==="violations")){
     html+='<div class="admin-sec viol-sec"><h3>⚠ Chat Violations ('+violChats.length+')</h3>'
       +'<p class="admin-sub">Messages auto-flagged for abuse, sexual content, illegal items, advance-payment/OTP scams or outside-contact sharing. This is a flag for your review — nobody is auto-banned. Open the chat, then Suspend or Lock if it is truly wrong.</p>'
       +errLine("chats");
@@ -3768,7 +3849,10 @@ function renderAdminContent(){
   }
   if(adminFilter==="promo")html+=adminPromoHTML();
   if(adminFilter==="banner")html+=adminBannerHTML();
-  if(show("support"))html+=adminSupportHTML(supportList,adminData.errors.support,adminData.loaded.support);
+  if(show("support")&&(supportList.length||adminFilter==="support"))
+    html+=adminSupportHTML(supportList,adminData.errors.support,adminData.loaded.support);
+  else if(adminFilter==="all"&&adminData.errors.support)
+    html+='<p class="admin-err-small">Support inbox abhi nahi khul raha (permission) — naya message aane par yahin dikhega.</p>';
   if(show("users")){
     html+='<div class="admin-sec"><h3>Login IDs / Accounts ('+users.length+')</h3>'
       +'<p class="admin-sub">Every account name, email, city and type. Give the tick only to verified, major or subscribed sellers (<b>Give tick</b>). For a wrong account use <b>Suspend</b> (ads/chat stopped), <b>Lock</b> (everything stopped) or <b>Delete</b> (ads/shop removed, login blocked) — the user will see the reason.</p>'
@@ -3906,7 +3990,7 @@ function renderAdminContent(){
     }
     html+='</div>';
   }
-  if(show("reports")){
+  if(show("reports")&&(reports.length||adminFilter==="reports")){
     html+='<div class="admin-sec"><h3>Reports ('+reports.length+')</h3>'
       +'<p class="admin-sub">Ad and chat reports. Open a chat report, read the messages, then suspend or lock the wrong account from here. Use <b>Mark resolved</b> when done.</p>'
       +errLine("reports");
@@ -4159,8 +4243,7 @@ var adminSupportDrafts={};
 function adminSupportHTML(list,err,loaded){
   var html='<div class="admin-sec"><h3>Support messages ('+list.length+')</h3>'
     +'<p class="admin-sub">Messages from Contact / Support chat. Reply here and the user will see it on their support page.</p>';
-  if(err)html+='<p style="color:#be123c;font-weight:700">'+esc(err)
-    +' — the Firestore Rule for the support collection still needs to be added.</p>';
+  if(err)html+='<p class="admin-err-small">Support inbox abhi nahi khul raha (permission).</p>';
   if(!list.length&&!err)
     html+='<p style="color:var(--muted);margin:0">'+(loaded?"No support messages yet.":"Loading…")+'</p>';
   html+=list.map(function(t){
