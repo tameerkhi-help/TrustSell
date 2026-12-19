@@ -3495,3 +3495,63 @@ footer{background:#f4f4f5;border-top:1px solid var(--line)}
   .poster.has-custom .poster-collage{display:none}
   .poster.has-custom::before{background:linear-gradient(180deg,rgba(59,7,100,.86),rgba(76,29,149,.35) 75%,rgba(76,29,149,.12))}
 }
+
+/* ===== Banner v2 + naya TS logo (Ahmed 2026-12-19) =====
+   Banner chauraai/oonchaai kam, zyada premium: gehra indigo-teal,
+   saaf 3-tile collage, bara headline. Copy nahi, apna version.
+   Logo: TS ligature (T + golden S ribbon + teal tag dot),
+   purana shield-check hata diya - trademark masla na ho. */
+.logo-mark{background:linear-gradient(135deg,#4c1d95,#6d28d9 58%,#0f766e)!important;
+  box-shadow:0 8px 18px rgba(76,29,149,.30)!important}
+.logo-mark svg{display:block}
+.foot-logo{display:flex;align-items:center;gap:10px}
+.foot-mark{width:38px!important;height:38px!important;border-radius:11px!important}
+.foot-mark svg{width:24px;height:24px}
+.chat-empty-logo{background:linear-gradient(135deg,#4c1d95,#6d28d9 58%,#0f766e)!important}
+.chat-empty-logo svg{width:62%!important;height:62%!important}
+.hero{padding:12px 0 2px!important}
+.poster{max-width:1120px;margin:0 auto;min-height:262px;border-radius:24px;
+  grid-template-columns:minmax(0,54%) minmax(0,46%);
+  background:linear-gradient(112deg,#1e1b4b 0%,#4c1d95 42%,#6d28d9 68%,#0f766e 125%);
+  box-shadow:0 16px 38px rgba(30,27,75,.30)}
+.poster::before{background:
+  radial-gradient(460px 260px at 8% -10%,rgba(45,212,191,.30),transparent 60%),
+  radial-gradient(420px 280px at 96% 115%,rgba(251,191,36,.30),transparent 62%),
+  radial-gradient(300px 200px at 55% 0%,rgba(255,255,255,.14),transparent 60%)}
+.poster-copy{padding:30px 6px 28px 36px;gap:11px}
+.poster-brand{display:inline-flex;align-items:center;gap:9px;font-size:13px;letter-spacing:.30em}
+.poster-mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35)}
+.poster-mark svg{width:21px;height:21px}
+.poster h1{font-size:clamp(29px,3.6vw,44px)!important}
+.poster-hl{background:#fbbf24;color:#1e1b4b}
+.poster-copy p{font-size:14.5px;max-width:44ch}
+.poster-sell{color:#4c1d95}
+.poster-sell:hover{background:#fbbf24;color:#1e1b4b}
+.poster-collage{grid-template-columns:1.35fr 1fr;grid-template-rows:1fr 1fr;
+  gap:10px;padding:16px 16px 16px 34px;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%)}
+.poster .pc{border-radius:15px;border:2px solid rgba(255,255,255,.55)}
+.poster .pc span{color:#1e1b4b}
+.pc-a{grid-row:span 2}
+.pc-d,.pc-e,.pc-f{display:none}
+@media(max-width:900px){
+  .poster{min-height:238px}
+  .poster-copy{padding:26px 4px 24px 26px}
+  .poster-collage{padding:14px 14px 14px 28px}
+}
+@media(max-width:760px){
+  .hero{padding:10px 0 2px!important}
+  .poster{grid-template-columns:minmax(0,1fr);min-height:0;border-radius:20px}
+  .poster-copy{padding:20px 18px 12px;gap:9px}
+  .poster-brand{font-size:11px}
+  .poster-mark{width:26px;height:26px;border-radius:8px}
+  .poster-mark svg{width:18px;height:18px}
+  .poster h1{font-size:clamp(25px,7vw,32px)!important}
+  .poster-copy p{font-size:13px}
+  .poster-collage{clip-path:none;padding:4px 12px 14px;gap:8px;
+    grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:78px}
+  .pc-a{grid-row:auto}
+  .pc-d{display:none}
+  .poster .pc{border-radius:12px}
+  .poster.has-custom{min-height:262px}
+}
