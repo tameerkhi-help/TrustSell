@@ -3403,3 +3403,36 @@ footer{background:#f4f4f5;border-top:1px solid var(--line)}
   .guest-side .pf-menu{grid-template-columns:1fr}
   .guest-side .pf-ads{grid-template-columns:1fr}
 }
+
+/* ===== 2026-12-19: chat WhatsApp jaisa size + read rang + tick (Ahmed) =====
+   PC par chat tang column mein tha (1280px hadd, dono taraf safed khaali).
+   Ab har LCD/PC size par poori chauraai: left list clamp se khud set,
+   right conversation bachi hui saari jagah. Mobile wala system
+   (input neeche pin, nav hidden) bilkul nahi chheda. */
+@media(min-width:901px){
+  #ovChat.open{left:0!important;right:0!important;width:100%!important}
+  #ovChat .sheet.chat-sheet{width:100%!important;max-width:none!important;
+    margin:0!important;border-left:0!important;border-right:0!important}
+  #ovChat .chat-layout{flex-direction:row!important;width:100%!important}
+  #ovChat .chat-left{flex:0 0 clamp(320px,30vw,460px)!important;min-width:0!important;
+    border-right:1px solid var(--line)!important}
+  #ovChat .chat-right{flex:1 1 auto!important;min-width:0!important}
+  #ovChat .chat-box{padding-left:clamp(18px,5vw,72px)!important;
+    padding-right:clamp(18px,5vw,72px)!important}
+  #ovChat .msg{max-width:min(680px,68%)!important}
+  #ovChat .chat-tools,#ovChat .chat-send{margin-left:clamp(18px,5vw,72px)!important;
+    margin-right:clamp(18px,5vw,72px)!important}
+}
+/* Chuni hui / parhi hui chat ka rang refresh ke baad bhi rahe;
+   unread par gulabi rang + laal ginti wala nishan saaf dikhe. */
+#ovChat .chat-item.selected{background:#ede9fe!important;
+  box-shadow:inset 4px 0 0 var(--violet),0 6px 20px rgba(76,29,149,.10)!important}
+#ovChat .chat-item.selected:hover{background:#e6defc!important}
+#ovChat .chat-item.has-unread{background:#fff1f2!important;border-color:#fda4af!important}
+#ovChat .chat-item.has-unread .ci-time{color:#e11d48!important}
+#ovChat .chat-item.has-unread .ci-top b{font-weight:900}
+#ovChat .ci-unread{background:#e11d48!important;color:#fff!important}
+/* Message tick: do tick halke, parha gaya to neelay (WhatsApp jaisa) */
+#ovChat .m-tick{font-size:11px;font-weight:900;letter-spacing:-2px;
+  color:rgba(255,255,255,.75);vertical-align:-1px}
+#ovChat .m-tick.read{color:#7dd3fc}

@@ -6252,7 +6252,8 @@ function notifSupported(){return "Notification" in window}
    new Notification() aksar fail ho jata hai, service worker ka
    showNotification wahan sahi chalta hai. Pehle SW, phir aam tareeqa. */
 function showTrustNotification(title,body,tag,hash){
-  var opts={body:body,tag:tag,icon:"img/icon-192.svg",badge:"img/icon-192.svg",
+  var opts={body:body,tag:tag,renotify:true,vibrate:[120,60,120],
+    icon:"img/icon-192.svg",badge:"img/icon-192.svg",
     data:{url:"./"+(hash||"")}};
   function fallback(){
     try{
@@ -6355,8 +6356,16 @@ function testNotification(){
     "trustsell-test","#/chats");
 }
 function notifyNewMessages(){
+  /* Privacy pakki (Ahmed): notification SIRF usi ko jati hai jis ko
+     message aaya hai. Query sirf meri chats lati hai, phir bhi yahan
+     dobara check hai: main participant hoon aur bhejne wala main
+     nahi hoon — tab hi notification. Kisi aur ki chat ka message,
+     naam ya ad kabhi kisi aur ko nahi dikhta. */
+  if(!state.user)return;
   var first=state.chatsFirstLoad;
   myChats().forEach(function(chat){
+    if(!isMyChat(chat))return;
+    if(chat.lastSenderUid&&chat.lastSenderUid===state.user.uid)return;
     var key=chat.id,stamp=chatStampMs(chat)+"|"+(chat.lastSenderUid||"")+"|"+(chat.lastMessage||"")+"|"+chatUnread(chat);
     var changed=state.chatSeen[key]!==undefined&&state.chatSeen[key]!==stamp;
     state.chatSeen[key]=stamp;
@@ -6764,16 +6773,37 @@ function playVoiceMessage(btn){
    chat kholne par apna count 0 ho jata hai. Nayi collection nahi,
    is liye chats wale maujooda rules (sirf participants update) se
    hi chalta hai. Purani chats mein count nahi hoga — 0 se shuru. */
+function chatReadLocalKey(){return "ts-chat-read-"+(state.user?state.user.uid:"")}
+function chatReadLocal(){
+  try{return JSON.parse(localStorage.getItem(chatReadLocalKey())||"{}")}catch(e){return{}}
+}
 function chatUnread(chat){
   if(!chat||!state.user)return 0;
   var u=chat.unread||{};
-  return Math.max(0,Number(u[state.user.uid])||0);
+  var n=Math.max(0,Number(u[state.user.uid])||0);
+  if(!n)return 0;
+  /* Agar server par read save na ho saka ho (Rules), to is phone par
+     parhi hui chat refresh ke baad dobara unread na dikhe. Naya
+     message aaye (stamp bara) to unread wapas aa jata hai. */
+  var local=chatReadLocal()[chat.id]||0;
+  if(local&&local>=chatStampMs(chat))return 0;
+  return n;
+}
+function otherReadMs(chat){
+  if(!chat||!state.user)return 0;
+  var other=(chat.participants||[]).filter(function(x){return x!==state.user.uid})[0];
+  if(!other)return 0;
+  var c=Number((chat.readClientAt||{})[other])||0;
+  var t=(chat.readAt||{})[other]?tsMillis(chat.readAt[other]):0;
+  return Math.max(c,t);
 }
 function totalUnread(){
   return myChats().reduce(function(n,c){return n+chatUnread(c)},0);
 }
 function renderUnreadBadges(){
   var total=totalUnread();
+  /* WhatsApp ki tarah tab ke title mein unread ginti */
+  try{document.title=(total?"("+ (total>99?"99+":total) +") ":"")+"Trust Sell — Buy & Sell with Trust"}catch(e){}
   var label=total>99?"99+":String(total);
   document.querySelectorAll(".unread-badge").forEach(function(el){
     el.textContent=label;
@@ -6781,12 +6811,30 @@ function renderUnreadBadges(){
   });
 }
 function markChatRead(chat){
-  if(!chat||!state.user||!fbDb)return;
-  if(!chatUnread(chat))return;
+  if(!chat||!state.user)return;
+  var stamp=chatStampMs(chat)||Date.now();
+  /* Is phone par read halat save: refresh ke baad rang/badge waisa hi */
+  try{
+    var all=chatReadLocal();all[chat.id]=Math.max(all[chat.id]||0,stamp,Date.now()-1000);
+    localStorage.setItem(chatReadLocalKey(),JSON.stringify(all));
+    localStorage.setItem("ts-last-chat-"+state.user.uid,chat.id);
+  }catch(e){}
+  var myReadMs=Math.max(Number((chat.readClientAt||{})[state.user.uid])||0,
+    (chat.readAt||{})[state.user.uid]?tsMillis(chat.readAt[state.user.uid]):0);
+  if(!chatUnread(chat)&&myReadMs>=stamp)return;
   chat.unread=chat.unread||{};chat.unread[state.user.uid]=0;
+  chat.readClientAt=chat.readClientAt||{};chat.readClientAt[state.user.uid]=Date.now();
   renderUnreadBadges();
+  if(!fbDb)return;
   var upd={};upd["unread."+state.user.uid]=0;
-  fbDb.collection("chats").doc(chat.id).update(upd).catch(function(){});
+  upd["readClientAt."+state.user.uid]=Date.now();
+  try{upd["readAt."+state.user.uid]=firebase.firestore.FieldValue.serverTimestamp()}catch(e){}
+  fbDb.collection("chats").doc(chat.id).update(upd).catch(function(){
+    /* Rules naye readAt fields na manen to sirf unread wala purana
+       update bhej do — read halat is phone par phir bhi save hai. */
+    var u2={};u2["unread."+state.user.uid]=0;
+    fbDb.collection("chats").doc(chat.id).update(u2).catch(function(){});
+  });
 }
 /* ================= Scam Shield =================
    Aane wale message mein advance/OTP/bank wali baat ho to usi
@@ -6884,8 +6932,11 @@ function listenChats(){
      writeProfileStatsCache();refreshProfileIfOpen();
      renderChatList(); /* har snapshot par list taaza, screen jo bhi ho */
      if(state.chatId){var live=myChats().filter(function(c){return c.id===state.chatId})[0];
-       if(live){state.currentChat=live;markChatRead(live);
-         if(currentRoute().name==="chat")renderChatRating(live)}}
+       if(live){var prevRead=state._otherReadMs||0;state.currentChat=live;markChatRead(live);
+         state._otherReadMs=otherReadMs(live);
+         if(currentRoute().name==="chat"){renderChatRating(live);
+           if(state._otherReadMs!==prevRead&&state.currentMessages&&state.currentMessages.length){
+             state._chatRender=null;renderChatMessages();}}}}
      var r=currentRoute();
      if(r.name==="chat"&&state.chatId!==r.param){
        var routed=myChats().filter(function(c){return c.id===r.param})[0];
@@ -6992,7 +7043,9 @@ function renderChatList(){
     var unread=chatUnread(chat);
     var adForThumb=ADS.filter(function(a){return String(a.id)===String(chat.adId)})[0];
     var adThumb=chat.adThumb||(adForThumb?(adForThumb.thumb||adForThumb.img):"");
-    return '<button type="button" class="chat-item'+(unread?' has-unread':'')+'" data-chat-id="'+esc(chat.id)+'" onclick="openChatById('+jsArg(chat.id)+',this)">'
+    var lastOpened="";try{lastOpened=localStorage.getItem("ts-last-chat-"+state.user.uid)||""}catch(e){}
+    var isSel=state.chatId===chat.id||(!state.chatId&&lastOpened===chat.id);
+    return '<button type="button" class="chat-item'+(unread?' has-unread':'')+(isSel?' selected':'')+'" data-chat-id="'+esc(chat.id)+'"'+(isSel?' aria-current="true"':'')+' onclick="openChatById('+jsArg(chat.id)+',this)">'
      +avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:52px;height:52px;font-size:19px")
      +'<span class="ci-main"><span class="ci-top"><b>'+esc(other.name)+'</b>'
      +'<span class="ci-time">'+esc(fmtChatListTime(chatStampMs(chat)||chat.updatedAt))+'</span></span>'
@@ -7123,10 +7176,25 @@ function fmtChatListTime(v){
   var day=fmtChatDay(v);
   return day==="Today"?fmtChatTime(v):day;
 }
-function msgTimeHTML(m,pending){
+function msgTickHTML(m,chat){
+  /* WhatsApp jaisa tick, sirf apne message par:
+     ghari = bhej raha hai, ek tick = save ho gaya,
+     do tick = dusre tak pohonch gaya (server par hai),
+     neelay do tick = dusre ne parh liya (readAt us se aage hai).
+     Purani chats mein readAt nahi hoga to neela tick nahi aayega —
+     jhoota "parha gaya" kabhi nahi dikhayenge. */
+  if(!m||!state.user||m.senderUid!==state.user.uid)return "";
+  if(m._pending)return ' <span class="m-tick" title="Sending">\u{1F550}</span>';
+  var readMs=chat?otherReadMs(chat):0;
+  var stamp=msgStampMs(m);
+  if(readMs&&stamp&&stamp<=readMs+2000)
+    return ' <span class="m-tick read" title="Read">\u2713\u2713</span>';
+  return ' <span class="m-tick" title="Delivered">\u2713\u2713</span>';
+}
+function msgTimeHTML(m,pending,chat){
   if(pending)return '<span class="m-time">Sending…</span>';
   var t=fmtChatTime(m.createdAt);
-  return t?'<span class="m-time">'+esc(t)+'</span>':"";
+  return '<span class="m-time">'+esc(t)+msgTickHTML(m,chat)+'</span>';
 }
 function dismissChatSafety(){
   try{localStorage.setItem("trustsellSafetyDismissed","1")}catch(e){}
@@ -7182,24 +7250,24 @@ function chatMsgHTML(m,chat){
           ?'<span class="offer-acts"><button type="button" class="offer-accept" onclick="respondOffer('+jsArg(m.id)+',\'accepted\','+Number(resp.amount||0)+',this)">Accept counter</button>'
            +'<button type="button" class="offer-reject" onclick="respondOffer('+jsArg(m.id)+',\'rejected\','+Number(resp.amount||0)+',this)">Reject</button></span>'
           :"")
-        +msgTimeHTML(m)+'</div>';
+        +msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="offer-response"){
       var rtxt=m.status==="accepted"?"Offer accepted at "+rs(m.amount||0):m.status==="rejected"?"Offer rejected":"Counter offer: "+rs(m.amount||0);
       out+='<div class="msg offer-response'+(mine?' me':'')+'"><b>'+esc(rtxt)+'</b>'
         +(m.status==="accepted"?'<small>Meet safely, inspect the item, then pay. Never pay in advance.</small>':"")
-        +msgTimeHTML(m)+'</div>';
+        +msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="proof-request"){
       out+='<div class="msg'+(mine?' me':'')+'"><b>Video Proof Request</b><br>'
         +esc(m.text||"Please send a live video proof of this item (recorded live, up to 12 seconds).")
         +(!mine&&chatRole(chat)==="seller"?'<br><small>Tap “Send Live Video Proof” below to record it live.</small>':"")
-        +msgTimeHTML(m)+'</div>';
+        +msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="proof-video"&&/^data:video\//.test(m.videoURL||"")){
       out+='<div class="msg proof'+(mine?' me':'')+'"><span class="proof-tag">● LIVE VIDEO PROOF</span>'
         +(m.duration?' <small>'+esc(m.duration)+' sec</small>':"")
         +(mediaPlayable(m.videoURL)
           ?'<video src="'+esc(m.videoURL)+'" controls playsinline preload="metadata" onerror="mediaPlayError(this)"></video>'
           :mediaFallbackHTML("video"))
-        +msgTimeHTML(m)+'</div>';
+        +msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="voice"&&/^data:audio\//.test(m.voiceURL||"")){
       out+='<div class="msg voice'+(mine?' me':'')+'"><div class="voice-msg">'
         +'<button type="button" class="voice-play" aria-label="Play voice message" data-duration="'+esc(m.duration||0)+'" data-audio="'+esc(m.voiceURL)+'" onclick="playVoiceMessage(this)">▶</button>'
@@ -7207,9 +7275,9 @@ function chatMsgHTML(m,chat){
         +'<span class="voice-dur">'+fmtVoiceDur(m.duration)+'</span></div>'
         +(mediaPlayable(m.voiceURL)?"":mediaFallbackHTML("voice"))
         +'<small style="display:block;margin-top:5px;opacity:.75;font-weight:700">Voice message</small>'
-        +msgTimeHTML(m)+'</div>';
+        +msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="videocall"){
-      out+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m)+'</div>';
+      out+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="location"){
       var locLabelTxt=m.label||"Shared location";
       var locCoords=(isFinite(Number(m.lat))&&isFinite(Number(m.lng)))
@@ -7228,9 +7296,9 @@ function chatMsgHTML(m,chat){
           ?'<button type="button" class="loc-book-btn" onclick="openDeliveryChooser(\'chat\')">Book Delivery to this location</button>'
            +'<small class="loc-note">Delivery &amp; payment stay between buyer, seller and rider/courier — not Trust Sell.</small>'
           :"")
-        +msgTimeHTML(m)+'</div>';
+        +msgTimeHTML(m,false,chat)+'</div>';
     }else{
-      out+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m)+'</div>';
+      out+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m,false,chat)+'</div>';
       var mv=m.violation?{category:m.violationCategory||"Violation"}:violationCheck(m.text);
       if(mv)out+='<div class="scam-warn viol-warn" role="alert">⚠ Flagged: '+esc(mv.category)
         +' — admin may review this chat. Please keep the deal safe and inside Trust Sell.</div>';

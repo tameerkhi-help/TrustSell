@@ -10,12 +10,12 @@
      naya URL = nayi file. Cache-first sirf in versioned files par.
    - Naya service worker aate hi purane saare cache saaf ho jate
      hain (activate) aur skipWaiting se foran lag jata hai. */
-var CACHE_NAME = "trustsell-v1806600000";
+var CACHE_NAME = "trustsell-v1806700000";
 var CORE_FILES = [
   "./",
   "./index.html",
-  "./style.css?v=1806600000",
-  "./app.js?v=1806600000",
+  "./style.css?v=1806700000",
+  "./app.js?v=1806700000",
   "./img/favicon.svg",
   "./manifest.json",
   "./img/icon-192.svg",
@@ -143,4 +143,24 @@ self.addEventListener("notificationclick", function (event) {
       return clients.openWindow(targetUrl);
     })
   );
+});
+
+/* Push notification (app / push server lagne par yahi chalega):
+   server jo title/body/url bheje, wahi notification dikhegi aur
+   tap par wahi chat khulegi. Abhi push server nahi hai, is liye
+   band website par notification nahi aati — ye sirf tayyari hai. */
+self.addEventListener("push", function (event) {
+  var data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) {}
+  var title = data.title || "Trust Sell — new message";
+  var opts = {
+    body: data.body || "You have a new message on Trust Sell.",
+    tag: data.tag || "trustsell-push",
+    renotify: true,
+    vibrate: [120, 60, 120],
+    icon: "img/icon-192.svg",
+    badge: "img/icon-192.svg",
+    data: { url: data.url || "./#/chats" }
+  };
+  event.waitUntil(self.registration.showNotification(title, opts));
 });
