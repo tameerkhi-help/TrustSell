@@ -1110,11 +1110,6 @@ function dealLabels(ad,short){
   return DEAL_OPTS.filter(function(o){return opts.indexOf(o.id)>=0})
     .map(function(o){return short?o.short:o.label});
 }
-function dealBadgesHTML(ad){
-  return '<div class="deal-row" aria-label="Deal options: '+esc(dealLabels(ad).join(", "))+'">'+dealLabels(ad,true).map(function(t){
-    var label=t==="Face-to-face"?"Meet":t;
-    return '<span class="deal-pill'+(t==="Delivery"?" is-delivery":"")+'">'+esc(label)+'</span>'}).join('<span class="deal-dot" aria-hidden="true">·</span>')+'</div>';
-}
 function selectedDealOptions(){
   var boxes=document.querySelectorAll('input[name="dealOpt"]:checked'),out=[];
   for(var i=0;i<boxes.length;i++)out.push(boxes[i].value);
@@ -1263,9 +1258,7 @@ function adCardHTML(ad){
     +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button></div>'
     +'<div class="bd"><div class="price-row"><div class="price">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div>'+photoTagHTML(ad)+'</div>'
     +'<h3>'+esc(ad.title)+'</h3>'
-    +'<div class="card-meta"><div class="meta meta-loc" title="'+esc(locLabel(ad))+'">'+pinSvg()+'<span class="loc-txt">'+esc(locLabel(ad))+'</span>'+(cardDistText(ad)?'<span class="loc-dist">\u00b7 '+esc(cardDistText(ad))+'</span>':"")+'</div>'
-    +'<div class="meta meta-sub">'+esc(ad.cond)+' \u00b7 '+(ad.hrs<24?ad.hrs+"h ago":Math.round(ad.hrs/24)+"d ago")+'</div></div>'
-    +dealBadgesHTML(ad)
+    +'<div class="card-meta"><div class="meta meta-loc" title="'+esc(locLabel(ad))+'">'+pinSvg()+'<span class="loc-txt">'+esc(locLabel(ad))+'</span>'+(cardDistText(ad)?'<span class="loc-dist">\u00b7 '+esc(cardDistText(ad))+'</span>':"")+'</div></div>'
     +'</div></article>';
 }
 function renderAds(){
@@ -5185,14 +5178,6 @@ function pfRow(icon,title,sub,onclick,badge,danger){
     +(badge?'<span class="pf-badge">'+esc(badge)+'</span>':"")
     +'<span class="pf-chev" aria-hidden="true">›</span></button>';
 }
-function pfStars(u){
-  if(!(u.ratingCount>0))return '<span class="pf-new-seller">New seller</span>';
-  var avg=u.ratingSum/u.ratingCount,full=Math.round(avg),out="";
-  for(var i=1;i<=5;i++)out+='<span class="pf-star'+(i<=full?" on":"")+'">★</span>';
-  return '<span class="pf-stars" aria-label="Rated '+avg.toFixed(1)+' out of 5">'+out+'</span>'
-    +'<span class="pf-trust-txt">Trust Score '+trustFromRatings(u.ratingSum,u.ratingCount)+'/100 · '
-    +u.ratingCount+(u.ratingCount===1?" buyer rating":" buyer ratings")+'</span>';
-}
 function pfScrollTo(id){
   var el=$(id);if(!el)return;
   var y=el.getBoundingClientRect().top+(window.scrollY||0)-76;
@@ -5284,8 +5269,6 @@ function renderProfile(){
   var chats=snap.chats;
   var unreadTotal=chats.reduce(function(n,c){return n+chatUnread(c)},0);
   var favCount=ADS.filter(function(a){return state.favs[a.id]}).length;
-  /* Rating cache se foran, live profile aate hi reconcile */
-  var ratingUser={ratingSum:snap.ratingSum,ratingCount:snap.ratingCount};
   var block=myAccountBlock();
   var shop=u.type==="shop";
   var memberSince=u.createdMs?new Date(u.createdMs).toLocaleDateString("en-GB",{month:"short",year:"numeric"}):"";
@@ -5313,14 +5296,13 @@ function renderProfile(){
           :(u.mobile?'<span class="pf-pill warn">Number not verified yet</span>'
                     :'<span class="pf-pill ghost">Add mobile in Edit Profile</span>'))
    +'</div>'
-   +'<div class="pf-trust">'+pfStars(ratingUser)+'</div>'
    +(shop&&u.addr?'<div class="pf-shop-line">'+esc(u.addr)+(u.timing?' · '+esc(u.timing):"")+'</div>':"")
    +'</div></div>'
    +'<div class="pf-stats">'
    +'<div><b>'+snap.adsCount+'</b><small>My ads</small></div>'
    +'<div><b>'+soldCount+'</b><small>Sold</small></div>'
    +'<div><b>'+snap.chatsCount+'</b><small>Chats</small></div>'
-   +'<div><b>'+(snap.ratingCount>0?(snap.ratingSum/snap.ratingCount).toFixed(1)+" ★":"New")+'</b><small>Rating</small></div>'
+   +'<div><b>'+favCount+'</b><small>Favourites</small></div>'
    +'</div></div>'
    +'<div class="pf-actions">'
    +'<button type="button" class="btn primary" onclick="toggleProfileEdit()">'+pfIcon("edit")+' Edit Profile</button>'
