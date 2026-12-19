@@ -621,6 +621,128 @@ function capturePromoDraft(){
   if(prev){var keep=promoState;promoState=promoDraft;prev.innerHTML=promoSlotHTML("admin");promoState=keep}
 }
 
+/* ===== Home poster banner (Ahmed 2026-12-19) =====
+   Admin "Home Banner" se Ahmed koi bhi picture laga sakta hai
+   (settings/homeBanner doc): picture upload ya https link, bara
+   title, chhoti line. Picture na ho to default colourful collage
+   poster dikhta hai. Save Rules se ruke to plain message. */
+var DEFAULT_BANNER={enabled:true,title:"",text:"",image:""};
+var bannerState=null,bannerDraft=null,bannerUploadData="";
+function sanitizeBanner(d){
+  d=d||{};
+  var image=String(d.image||"").trim();
+  if(image&&!/^(https:\/\/|img\/|data:image\/(jpeg|png|webp);base64,)/i.test(image))image="";
+  if(image.length>420000)image="";
+  return{enabled:d.enabled!==false,
+    title:String(d.title||"").trim().slice(0,90),
+    text:String(d.text||"").trim().slice(0,180),image:image};
+}
+function currentBanner(){return bannerState||sanitizeBanner(DEFAULT_BANNER)}
+function renderHomeBanner(){
+  var b=currentBanner(),poster=$("homePoster");
+  if(!poster)return;
+  var img=$("posterCustom");
+  if(b.enabled&&b.image&&img){
+    img.src=b.image;img.classList.remove("hidden");poster.classList.add("has-custom");
+    img.onerror=function(){img.classList.add("hidden");poster.classList.remove("has-custom")};
+  }else if(img){img.classList.add("hidden");poster.classList.remove("has-custom")}
+  var t=$("posterTitle"),x=$("posterText");
+  if(t)t.innerHTML=b.title?esc(b.title):'Buy &amp; sell with <span class="poster-hl">trust</span>, right near you.';
+  if(x)x.textContent=b.text||"Pakistan marketplace — live photo & video ads, shop accounts and nearest deals first. No account needed to browse.";
+}
+function listenHomeBanner(){
+  renderHomeBanner();
+  if(!fbDb)return;
+  try{
+    fbDb.collection("settings").doc("homeBanner").onSnapshot(function(doc){
+      bannerState=doc.exists?sanitizeBanner(doc.data()||{}):sanitizeBanner(DEFAULT_BANNER);
+      renderHomeBanner();
+      if(currentRoute().name==="admin"&&adminFilter==="banner")renderAdminContent();
+    },function(){bannerState=sanitizeBanner(DEFAULT_BANNER);renderHomeBanner()});
+  }catch(e){bannerState=sanitizeBanner(DEFAULT_BANNER);renderHomeBanner()}
+}
+async function bannerPickPicture(input){
+  var file=input&&input.files&&input.files[0];
+  if(!file)return;
+  try{
+    toast("Picture tayyar ho rahi hai…");
+    bannerUploadData=await compressImageToDataURL(file,300*1024);
+    captureBannerDraft();renderAdminContent();
+    toast("Picture lag gayi hai preview mein — Save banner dabayein ✓");
+  }catch(err){toast("Picture nahi parhi gayi — doosri picture try karein")}
+  input.value="";
+}
+function captureBannerDraft(){
+  if(!$("bannerTitle"))return;
+  var link=$("bannerImage")?$("bannerImage").value.trim():"";
+  bannerDraft=sanitizeBanner({
+    enabled:$("bannerEnabled")?$("bannerEnabled").checked:true,
+    title:$("bannerTitle").value,
+    text:$("bannerText")?$("bannerText").value:"",
+    image:bannerUploadData||link});
+  var prev=$("bannerPreviewImg");
+  if(prev){
+    if(bannerDraft.image){prev.src=bannerDraft.image;prev.classList.remove("hidden")}
+    else prev.classList.add("hidden");
+  }
+}
+async function saveHomeBanner(){
+  if(!isAdmin())return;
+  captureBannerDraft();
+  var b=bannerDraft||currentBanner();
+  var btn=$("bannerSaveBtn");
+  if(btn){btn.disabled=true;btn.textContent="Saving…"}
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    await withTimeout(fbDb.collection("settings").doc("homeBanner").set({
+      enabled:b.enabled,title:b.title,text:b.text,image:b.image,
+      updatedBy:state.user.email||"",
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}),"firestore");
+    bannerState=b;bannerDraft=null;bannerUploadData="";
+    renderHomeBanner();renderAdminContent();
+    toast("Home banner updated ✓");
+  }catch(err){
+    toast("Banner save nahi hua — Firestore Rules settings/homeBanner ki ijazat nahi de rahe. "
+      +"Firebase Console → Firestore → Rules mein settings ke liye public read aur admin write allow karein, phir dobara Save karein. "
+      +"Tab tak default colourful poster dikhta rahega. (code: "+((err&&err.code)||"error")+")");
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent="Save banner"}
+  }
+}
+function resetHomeBanner(){
+  bannerDraft=sanitizeBanner(DEFAULT_BANNER);bannerUploadData="";
+  renderAdminContent();
+  toast("Default poster bhar diya hai — Save banner dabayein to lag jayega");
+}
+function adminBannerHTML(){
+  var b=bannerDraft||currentBanner();
+  var linkVal=(b.image&&b.image.indexOf("data:")!==0)?b.image:"";
+  return '<div class="admin-sec"><h3>Home Banner</h3>'
+    +'<p class="admin-sub">Ye home page ke sab se upar wala bara colourful poster hai. Apni koi bhi picture lagayein — '
+    +'phone/PC se picture chunein ya https picture link dein — saath bara title aur chhoti line bhi badal sakte hain. '
+    +'Picture khaali chhorein to default colourful collage poster (Mobiles/Cars/Bikes…) dikhega. '
+    +'Save ke liye Firestore Rules mein <b>settings/homeBanner</b> ki ijazat chahiye (public read, admin write); '
+    +'ijazat na ho to save par saaf message aayega aur default poster chalta rahega.</p>'
+    +'<div class="promo-form">'
+    +'<label class="promo-field"><span>Banner picture (upload)</span>'
+    +'<input type="file" accept="image/*" onchange="bannerPickPicture(this)"></label>'
+    +'<label class="promo-field"><span>Ya picture link (https)</span>'
+    +'<input id="bannerImage" type="url" value="'+esc(linkVal)+'" placeholder="https://…/banner.jpg" oninput="bannerUploadData=\'\';captureBannerDraft()"></label>'
+    +'<label class="promo-field"><span>Bara title (khaali = default)</span>'
+    +'<input id="bannerTitle" type="text" maxlength="90" value="'+esc(b.title)+'" placeholder="Buy & sell with trust, right near you." oninput="captureBannerDraft()"></label>'
+    +'<label class="promo-field"><span>Chhoti line (khaali = default)</span>'
+    +'<textarea id="bannerText" rows="2" maxlength="180" placeholder="Pakistan marketplace — live photo & video ads…" oninput="captureBannerDraft()">'+esc(b.text)+'</textarea></label>'
+    +'<label class="promo-check"><input id="bannerEnabled" type="checkbox"'+(b.enabled?" checked":"")+' onchange="captureBannerDraft()"> Custom picture dikhayein</label>'
+    +'<div class="promo-acts"><button class="btn primary" id="bannerSaveBtn" onclick="saveHomeBanner()">Save banner</button>'
+    +'<button class="btn" onclick="resetHomeBanner()">Default poster</button></div>'
+    +'</div><p class="admin-sub" style="margin-top:14px"><b>Preview</b></p>'
+    +'<img id="bannerPreviewImg" class="'+(b.image?"":"hidden")+'" src="'+esc(b.image)+'" alt="" '
+    +'style="width:100%;max-height:260px;object-fit:cover;border-radius:16px" onerror="this.classList.add(\'hidden\')">'
+    +(b.image?"":'<p class="admin-sub">Abhi default colourful collage poster lag raha hai.</p>')
+    +'</div>';
+}
+
+
 function mapRealAd(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES[city]||CITIES.Karachi;
   var approx=d.locApprox===true||d.pinSet===false||!hasCoords(d.lat,d.lng)||isCentreCoords(d.lat,d.lng,city);
   var ncat=normalizeCat(d.cat,d.title,d.desc,d.tags);
@@ -804,7 +926,7 @@ function startFbListeners(){
     if($("authError"))showFormError("authError",msg);
     if($("adminAuthError"))showFormError("adminAuthError",msg);
   });
-  listenRealAds();listenPromo();
+  listenRealAds();listenPromo();listenHomeBanner();
   /* Chat ko pehle raasta mile: shops/featured thodi dair baad, home ads foran */
   setTimeout(function(){listenRealShops();listenFeaturedAds()},1200);
 }
@@ -985,7 +1107,7 @@ function toggleCats(btn){
   btn.setAttribute("aria-expanded",open?"true":"false");
   btn.querySelector("span").textContent=open?"Show less":"See all";
 }
-function setCat(id){state.adsShown=ADS_PAGE_SIZE;state.cat=id;state.q="";$("heroSearch").value="";$("hSearch").value="";hideSuggest();
+function setCat(id){state.adsShown=ADS_PAGE_SIZE;state.cat=id;state.q="";($("heroSearch")||{}).value="";$("hSearch").value="";hideSuggest();
   if(currentRoute().name!=="home")navigate("#/");
   renderCats();renderAds();
   setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60)}
@@ -1798,7 +1920,7 @@ function pickLocation(city,area){
     state.city="Karachi";state.located=false;
     $("locLabel").textContent="Pakistan";
     updateLocMini();
-    state.q="";$("heroSearch").value="";$("hSearch").value="";
+    state.q="";($("heroSearch")||{}).value="";$("hSearch").value="";
     renderAds();renderShops();
     toast("Showing ads from all Pakistan");
     return;
@@ -1810,7 +1932,7 @@ function pickLocation(city,area){
     toast("Showing ads near "+area+", "+city);
   }else{
     $("locLabel").textContent=city;
-    state.q="";$("heroSearch").value="";$("hSearch").value="";renderAds();
+    state.q="";($("heroSearch")||{}).value="";$("hSearch").value="";renderAds();
     toast("Showing ads in "+city);
   }
 }
@@ -1881,16 +2003,16 @@ function shopAds(name){state.q=name;state.cat="all";
 function runSearch(q){
   clearTimeout(liveSearchTimer);
   state.adsShown=ADS_PAGE_SIZE;state.q=String(q||"").trim().replace(/^#+/,"");if(state.q)recordRecentSearch(state.q);
-  $("heroSearch").value=state.q;$("hSearch").value=state.q;hideSuggest();
+  ($("heroSearch")||{}).value=state.q;$("hSearch").value=state.q;hideSuggest();
   if(currentRoute().name!=="home")navigate("#/");
   renderAds();
   setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60);
 }
 function doSearch(e,form){e.preventDefault();
   var input=form?form.querySelector("input[type=search]"):null;
-  runSearch(input?input.value:($("heroSearch").value||$("hSearch").value));
+  runSearch(input?input.value:(($("heroSearch")||{}).value||$("hSearch").value));
   return false}
-function clearSearch(){clearTimeout(liveSearchTimer);state.adsShown=ADS_PAGE_SIZE;state.q="";state.cat="all";$("heroSearch").value="";$("hSearch").value="";hideSuggest();
+function clearSearch(){clearTimeout(liveSearchTimer);state.adsShown=ADS_PAGE_SIZE;state.q="";state.cat="all";($("heroSearch")||{}).value="";$("hSearch").value="";hideSuggest();
   renderCats();renderAds();
   setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60)}
 function hideSuggest(){var a=$("heroSuggest"),b=$("hSuggest");if(a)a.classList.add("hidden");if(b)b.classList.add("hidden")}
@@ -3014,7 +3136,7 @@ function startAdminPanel(){
     +'<input class="admin-search" id="adminSearch" type="search" placeholder="Search ads, sellers, users, email, city…" '
     +'value="'+esc(adminSearchQ)+'" oninput="adminSearchQ=this.value;renderAdminContent()" aria-label="Admin search"></div>'
     +'<div class="admin-toolbar"><div class="admin-filters" id="adminFilters">'
-    +[["all","All"],["violations","Violations"],["support","Support"],["users","Users"],["ads","Ads"],["chats","Chats"],["reports","Reports"],["promo","Ad Slot"]].map(function(f){
+    +[["all","All"],["violations","Violations"],["support","Support"],["users","Users"],["ads","Ads"],["chats","Chats"],["reports","Reports"],["promo","Ad Slot"],["banner","Home Banner"]].map(function(f){
         return '<button class="'+(adminFilter===f[0]?"active":"")+'" onclick="setAdminFilter(\''+f[0]+'\')">'+f[1]+'</button>'}).join("")
     +'</div><button class="btn" style="margin-left:auto" onclick="logout()">Logout</button></div>'
     +'<div id="adminContent"><div class="empty"><b>Connecting live data…</b>New users, ads and chats appear here automatically, no refresh needed.</div></div>';
@@ -3564,6 +3686,7 @@ function renderAdminContent(){
      warna reset/reply ke baad purana text draft mein wapas aa jata hai. */
   var _ae=document.activeElement;
   if(_ae&&_ae.id&&_ae.id.indexOf("promo")===0)capturePromoDraft();
+  if(_ae&&_ae.id&&_ae.id.indexOf("banner")===0)captureBannerDraft();
   if(_ae&&_ae.classList&&_ae.classList.contains("sup-admin-reply"))
     adminSupportDrafts[_ae.id.replace("supReply-","")]=_ae.value;
   var box=$("adminContent");
@@ -3641,6 +3764,7 @@ function renderAdminContent(){
     html+='</div>';
   }
   if(adminFilter==="promo")html+=adminPromoHTML();
+  if(adminFilter==="banner")html+=adminBannerHTML();
   if(show("support"))html+=adminSupportHTML(supportList,adminData.errors.support,adminData.loaded.support);
   if(show("users")){
     html+='<div class="admin-sec"><h3>Login IDs / Accounts ('+users.length+')</h3>'
@@ -6222,7 +6346,7 @@ async function publishAd(e){
         await fbDb.collection("ads").add(adDoc);
       }else throw pubErr;
     }
-    state.cat="all";state.q="";state.sort="new";syncSortUI();$("heroSearch").value="";$("hSearch").value="";
+    state.cat="all";state.q="";state.sort="new";syncSortUI();($("heroSearch")||{}).value="";$("hSearch").value="";
     var publishedSource=photoURL?(state.photoSource||"upload"):"";
     $("sellForm").reset();resetUploadBoxes();resetDealOptions();syncCatSearch();hideTitleSuggest();navigate("#/");
     setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},80);
@@ -8268,7 +8392,7 @@ try{var __ac=JSON.parse(localStorage.getItem("ts-ads-cache-v1")||"[]");if(__ac&&
   }catch(e){}
   if(q&&currentRoute().name==="home"){
     state.q=q.trim();state.cat="all";
-    $("heroSearch").value=state.q;$("hSearch").value=state.q;renderAds();
+    ($("heroSearch")||{}).value=state.q;$("hSearch").value=state.q;renderAds();
   }
 })();
 /* Home pehle render ho chuka hai; Firebase foran background mein load hota

@@ -46,7 +46,7 @@
 <!-- Firebase SDK page ke saath hi background mein download ho jaye, taake
      login/profile aur ads ke liye intezar na karna pade -->
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=1806700000">
+<link rel="stylesheet" href="style.css?v=1806800000">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -103,32 +103,27 @@
 <main id="view-home">
   <div id="notifPrompt" class="hidden" style="max-width:1180px;margin:14px auto 0;padding:0 16px"></div>
   <section class="hero" aria-label="Trust Sell introduction">
-    <div class="wrap hero-in">
-      <div class="hero-copy">
-        <h1>Buy &amp; sell with <em>trust</em>, right near you.</h1>
-        <p>Pakistan marketplace — seller accounts, live photo/video ads and nearest deals first. No account needed to browse.</p>
-        <form class="hero-search" onsubmit="return doSearch(event,this)">
-          <input id="heroSearch" type="search" autocomplete="off" placeholder="Search mobiles, cars, sofas… type or use voice" aria-label="Search Trust Sell" oninput="searchSuggest(this,'heroSuggest')" onfocus="searchSuggest(this,'heroSuggest')">
-          <button type="button" class="mic-btn" id="heroMic" onclick="voiceSearch('heroSearch',this)" aria-label="Voice search — speak in Urdu or English" title="Voice search (Urdu / English)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
-          <select id="citySelect" aria-label="City" onchange="setCity(this.value)">
-            <option selected>Karachi</option><option>Lahore</option><option>Islamabad</option><option>Rawalpindi</option>
-            <option>Faisalabad</option><option>Multan</option><option>Peshawar</option><option>Hyderabad</option>
-            <option>Quetta</option><option>Gujranwala</option><option>Sialkot</option>
-          </select>
-          <button type="submit">Search</button>
-          <div class="suggest hidden" id="heroSuggest"></div>
-        </form>
-        <div class="voice-status hidden" id="voiceStatus" role="status" aria-live="polite"><span class="vdot" aria-hidden="true"></span><span id="voiceStatusText"></span></div>
-        <div class="hero-points">
-          <span>✓ Live photo ads</span>
-          <span>✓ Shop accounts</span>
-          <span>✓ Verified sellers &amp; live photos</span>
+    <div class="wrap">
+      <div class="poster" id="homePoster">
+        <div class="poster-copy">
+          <span class="poster-brand">TRUSTSELL</span>
+          <h1 id="posterTitle">Buy &amp; sell with <span class="poster-hl">trust</span>, right near you.</h1>
+          <p id="posterText">Pakistan marketplace — live photo &amp; video ads, shop accounts and nearest deals first. No account needed to browse.</p>
+          <div class="poster-acts">
+            <button type="button" class="poster-sell" onclick="openSell()">+ Sell an item</button>
+            <button type="button" class="poster-browse" onclick="document.querySelector('.cat-block').scrollIntoView({behavior:'smooth'})">Browse ads</button>
+          </div>
+          <div class="poster-points"><span>✓ Live photo ads</span><span>✓ Shop accounts</span><span>✓ Verified sellers</span></div>
         </div>
-      </div>
-      <div class="hero-art" aria-label="Popular categories">
-        <button type="button" class="hero-card hc1" onclick="setCat('cars')" aria-label="See Cars"><img src="img/cars.svg" fetchpriority="high" decoding="async" alt="Cars for sale in Pakistan"><span class="tag">Cars</span></button>
-        <button type="button" class="hero-card hc2" onclick="setCat('mobiles')" aria-label="See Mobiles"><img src="img/mobiles.svg" alt="Mobile phones for sale in Pakistan"><span class="tag">Mobiles</span></button>
-        <button type="button" class="hero-card hc3" onclick="setCat('bikes')" aria-label="See Bikes"><img src="img/bikes.svg" alt="Bikes for sale in Pakistan"><span class="tag">Bikes</span></button>
+        <div class="poster-collage" id="posterCollage" aria-label="Popular categories">
+          <button type="button" class="pc pc-a" onclick="setCat('mobiles')"><img src="img/mobiles.svg" fetchpriority="high" decoding="async" alt="Mobile phones for sale in Pakistan"><span>Mobiles</span></button>
+          <button type="button" class="pc pc-b" onclick="setCat('cars')"><img src="img/cars.svg" decoding="async" alt="Cars for sale in Pakistan"><span>Cars</span></button>
+          <button type="button" class="pc pc-c" onclick="setCat('bikes')"><img src="img/bikes.svg" decoding="async" alt="Bikes for sale in Pakistan"><span>Bikes</span></button>
+          <button type="button" class="pc pc-d" onclick="setCat('fashion')"><img src="img/fashion.svg" loading="lazy" decoding="async" alt="Fashion for sale in Pakistan"><span>Fashion</span></button>
+          <button type="button" class="pc pc-e" onclick="setCat('electronics')"><img src="img/electronics.svg" loading="lazy" decoding="async" alt="Electronics for sale in Pakistan"><span>Electronics</span></button>
+          <button type="button" class="pc pc-f" onclick="setCat('gaming')"><img src="img/gaming.svg" loading="lazy" decoding="async" alt="Gaming for sale in Pakistan"><span>Gaming</span></button>
+        </div>
+        <img class="poster-custom hidden" id="posterCustom" alt="">
       </div>
     </div>
   </section>
@@ -590,5 +585,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1806700000"></script></body>
+<script src="app.js?v=1806800000"></script></body>
 </html>
