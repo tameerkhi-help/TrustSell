@@ -54,33 +54,32 @@ var PAGES={
   '<h3>3. Seller responsibilities</h3><ul><li>Create your account with a correct email address and give correct details.</li><li>Post only items you own, with your own live photos and honest descriptions.</li><li>Do not post stolen, illegal, counterfeit or prohibited items.</li><li>Honour the price and condition stated in your ad.</li></ul>'+
   '<h3>4. Buyer responsibilities</h3><ul><li>Inspect the item, documents and IMEI / chassis numbers before paying.</li><li>Meet in a public place, preferably in daylight.</li><li>Report suspicious ads or users to us immediately.</li></ul>'+
   '<h3>5. Chat safety and admin review</h3><p>To stop fraud, abuse and illegal activity, the Trust Sell admin may review chats between buyers and sellers and can suspend or lock accounts that break these rules. Do not share bank details, OTP codes or advance payment in chat.</p>'+
-  '<h3>6. Accounts</h3><p>Personal and shop accounts are free. We may suspend accounts that post fake ads, spam, or attempt fraud. Your Trust Score is built only from star ratings buyers give you after a deal; new sellers show as "New seller" until their first rating.</p>'+
+  '<h3>6. Accounts</h3><p>Personal and shop accounts are free. We may suspend accounts that post fake ads, spam, or attempt fraud. Verified sellers carry a blue tick given by Trust Sell after checking; not every seller is verified.</p>'+
   '<h3>7. Changes</h3><p>If delivery or payment arrangements change in future, updated terms will be published here before any such service goes live.</p>'},
  privacy:{t:"Privacy Policy",b:'<p class="sub">Your data belongs to you. This policy explains, in plain words, what we collect and why.</p>'+
   '<h3>What we collect</h3><ul><li>Your name, email, city and optional mobile number when you create a seller or shop account.</li><li>Your shop name, address, timings and the shop location pin you save.</li><li>Photos, videos and descriptions you post in ads.</li><li>Your device location — only if you allow it in your browser (Chrome asks Allow or Block), or tap \u201cNear me\u201d, to show nearest ads first, or when you tap the location button in a chat to share it with that buyer/seller for delivery.</li></ul>'+
   '<h3>What we never do</h3><ul><li>We never sell your email, mobile number or personal data.</li><li>Buyers can browse everything without any account.</li><li>Your exact location is shown to another user only when you yourself share it inside that chat.</li><li>For safety, the Trust Sell admin may review chats to stop fraud, abuse and illegal activity.</li></ul>'+
   '<h3>Your control</h3><p>You can edit or delete your ads and shop details anytime from your profile, and ask us to delete your account and data.</p>'},
  safety:{t:"Safety Tips",b:'<p class="sub">Follow these simple rules and almost every scam fails before it starts.</p>'+
-  '<h3>For buyers</h3><ul><li><b>Never pay in advance.</b> Trust Sell never takes or holds payment — anyone asking for advance, token or delivery charges first, or claiming to collect money for Trust Sell, is a red flag.</li><li>For delivery, share your location in chat and pay cash on delivery to the rider/courier only.</li><li>Meet in a public, busy place in daylight. Take someone with you for big deals.</li><li>Check IMEI on mobiles (dial *#06#), chassis/engine numbers and papers on vehicles.</li><li>Prefer sellers with a high Trust Score and a Live pic tag.</li></ul>'+
+  '<h3>For buyers</h3><ul><li><b>Never pay in advance.</b> Trust Sell never takes or holds payment — anyone asking for advance, token or delivery charges first, or claiming to collect money for Trust Sell, is a red flag.</li><li>For delivery, share your location in chat and pay cash on delivery to the rider/courier only.</li><li>Meet in a public, busy place in daylight. Take someone with you for big deals.</li><li>Check IMEI on mobiles (dial *#06#), chassis/engine numbers and papers on vehicles.</li><li>Prefer verified sellers with a blue tick and a Live pic tag.</li></ul>'+
   '<h3>For sellers</h3><ul><li>Meet buyers in a public place; do not share your home address in the ad.</li><li>Confirm cash / bank transfer in your own account before handing over the item.</li><li>Use chat to agree on a safe public meeting point, and ask for a live video proof before you go.</li></ul>'+
   '<h3>Report</h3><p>If an ad or user looks fake, stop the deal and report it. Your report protects the next person too.</p>'},
  delivery:{t:"Delivery & Payment",b:'<p class="sub">Trust Sell only connects buyers and sellers. Delivery and payment stay between the buyer, seller and Bykea/courier \u2014 Trust Sell never takes or holds your money.</p>'+
   '<h3>Same city \u2014 Bykea rider</h3><ul><li>The seller ticks \u201cDelivery available\u201d on the ad.</li><li>The buyer shares their location in chat (pin button).</li><li>Tap <b>Book Delivery</b> and choose Bykea \u2014 the Bykea app opens; paste the pickup and drop locations we show you.</li><li>The rider collects the item from the seller, delivers it, and cash on delivery is paid to the rider for the seller.</li></ul>'+
   '<h3>Another city \u2014 TCS / Leopards courier</h3><ul><li>Tap <b>Book Delivery</b> and choose TCS or Leopards \u2014 their website opens, no app download needed.</li><li>The seller books the pickup on the courier website using the buyer details shown.</li><li>The courier collects the parcel, the buyer pays cash on delivery, and the courier pays the seller.</li></ul>'+
   '<h3>Important</h3><p><b>Delivery and payment are between the buyer, seller and Bykea/courier only. Trust Sell does not take, hold or guarantee any payment and is not responsible for delivery.</b> Never send advance payment to anyone, and never pay anyone claiming to collect money for Trust Sell \u2014 that is a scam, report it.</p>'},
- trustscore:{t:"Trust Score",b:'<p class="sub">Trust Score is built only from buyer ratings. A new seller gets no automatic number — they show as <b>New seller</b> on the ad page (never on the ad card).</p>'+
-  '<h3>How the score is built</h3><ul><li>Trust Score is built from buyer ratings of 1 to 5 stars.</li><li>Score = average stars ÷ 5 × 100. Example: 5-star average = 100/100, 4 stars = 80/100.</li><li>The more ratings a seller has, the more reliable the score.</li></ul>'+
-  '<h3>What “New seller” means</h3><p>No buyer has rated this seller yet. It does not mean the seller is bad — just rate them after your first deal to help other buyers.</p>'+
-  '<p>Always rate the seller after a deal, and always inspect the item yourself before paying.</p>'},
+ trustscore:{t:"Seller Trust",b:'<p class="sub">Trust on Trust Sell comes from real checks, not star ratings.</p>'+
+  '<h3>How sellers earn trust</h3><ul><li><b>Verified tick</b> \u2014 a blue tick is given only to sellers Trust Sell has checked, big sellers, or subscribing shops. Not every seller gets it.</li><li><b>Live pic &amp; live video</b> \u2014 ads can show a live photo and short video of the real item, and buyers can ask for a live video proof in chat.</li><li><b>Reports &amp; admin review</b> \u2014 fake ads and abuse can be reported; the admin can suspend or lock accounts that break the rules.</li></ul>'+
+  '<p>Always inspect the item yourself before paying, meet in a public place, and never pay in advance.</p>'},
  founder:{t:"Founder",b:'<div class="founder-hero"><img class="founder-avatar" src="img/founder.svg" alt="Ahmed Raza" width="560" height="719"><div><span class="f-tag">FOUNDER</span><h2>Ahmed Raza</h2><p class="f-role">Founder, Trust Sell · Web Developer</p></div></div>'+
   '<p class="sub">Assalam-o-Alaikum! I am Ahmed Raza, the founder of Trust Sell. I built this website myself, and a lot of time, effort and dedication went into it.</p>'+
   '<h3>Why I built Trust Sell</h3><p>The biggest barrier to buying and selling online in Pakistan is trust — fake ads, old pictures and advance-payment fraud have destroyed people&#39;s confidence. My goal is a marketplace where every seller is verified, every ad shows a live photo and video of the real item, and the nearest deal always comes first.</p>'+
   '<h3>Improving it every day</h3><p>Trust Sell is not a one-day project. I work on making it better every day — new features, stronger safety and easier use — so an ordinary buyer and a small shopkeeper can both deal here without fear. Delivery through Bykea riders and TCS / Leopards couriers is now available where sellers offer it, with payment always staying between buyer, seller and rider/courier.</p>'+
   '<h3>My promise to you</h3><p>Anything that is not available yet will be stated clearly — no false claims. Thank you from the heart for your trust; that trust is this website&#39;s real strength.</p>'},
  about:{t:"About Trust Sell",b:'<p class="sub">Trust Sell is a Pakistani marketplace built on one idea: people will buy and sell happily when they can trust the person on the other side.</p>'+
-  '<p>Buyers browse freely with no account. Sellers create an account with email and password — personal account for individuals, and a shop account with a map location for shop owners. Ads can carry a live photo and a short video of the real item, every seller has a visible Trust Score, and the nearest deals always come first.</p>'+
+  '<p>Buyers browse freely with no account. Sellers create an account with email and password — personal account for individuals, and a shop account with a map location for shop owners. Ads can carry a live photo and a short video of the real item, verified sellers carry a blue tick, and the nearest deals always come first.</p>'+
   '<p>We are launching city by city, starting with Karachi. Deals are face-to-face, by pickup, or by Bykea/courier delivery where the seller offers it \u2014 payment always stays between buyer, seller and rider/courier, never with Trust Sell.</p>'+
-  '<h3>What makes Trust Sell different</h3><ul><li><b>Seller accounts</b> \u2014 personal and shop accounts, with Trust Score from real buyer ratings.</li><li><b>Live photo &amp; video ads</b> \u2014 see the real item, and ask for a live video proof in chat.</li><li><b>Nearest first</b> \u2014 closest ads and shops on top, with distance.</li><li><b>Shop accounts</b> \u2014 a shop page with map location for your business.</li><li><b>Voice search + voice chat</b> \u2014 search by voice in Urdu or English, send voice messages in chat.</li></ul>'}
+  '<h3>What makes Trust Sell different</h3><ul><li><b>Seller accounts</b> \u2014 personal and shop accounts, with a blue verified tick for checked sellers.</li><li><b>Live photo &amp; video ads</b> \u2014 see the real item, and ask for a live video proof in chat.</li><li><b>Nearest first</b> \u2014 closest ads and shops on top, with distance.</li><li><b>Shop accounts</b> \u2014 a shop page with map location for your business.</li><li><b>Voice search + voice chat</b> \u2014 search by voice in Urdu or English, send voice messages in chat.</li></ul>'}
 };
 
 
@@ -526,10 +525,6 @@ function promoSlotHTML(place){
     +(p.image?'<img class="promo-img" src="'+esc(p.image)+'" alt="" loading="lazy" onerror="this.remove()">':"")
     +'</div></aside>';
 }
-function promoGo(link){
-  if(link==="#/contact"){openSupport();return}
-  goHome();
-}
 function renderPromoSlots(){
   var foot=$("footerPromo");if(foot)foot.innerHTML=promoSlotHTML("footer");
 }
@@ -619,7 +614,7 @@ function mapRealAd(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES
   return{id:doc.id,adNo:validAdNo(d.adNo)||adNoFromId(doc.id),cat:ncat,title:d.title||"Untitled ad",price:Number(d.price)||0,prevPrice:Number(d.prevPrice)||0,market:Number(d.market)||0,
     area:d.area||city,city:city,lat:hasCoords(d.lat,d.lng)?Number(d.lat):c[0],lng:hasCoords(d.lat,d.lng)?Number(d.lng):c[1],
     locApprox:approx,pinSet:!approx,
-    img:(Array.isArray(d.photoURLs)&&d.photoURLs[0])||d.photoURL||CAT_IMG[ncat]||"img/property.svg",imgs:(Array.isArray(d.photoURLs)&&d.photoURLs.length?d.photoURLs.filter(function(u){return typeof u==="string"&&u}).slice(0,10):(d.photoURL?[d.photoURL]:[])),thumb:d.thumbURL||"",sold:d.sold===true,adminRank:(typeof d.adminRank==="number"&&isFinite(d.adminRank)&&d.adminRank>0)?d.adminRank:null,videoURL:d.videoURL||"",videoSource:d.videoSource||"",videoDuration:Number(d.videoDuration)||0,
+    img:(Array.isArray(d.photoURLs)&&d.photoURLs[0])||d.photoURL||CAT_PHOTO[ncat]||"img/property.svg",imgs:(Array.isArray(d.photoURLs)&&d.photoURLs.length?d.photoURLs.filter(function(u){return typeof u==="string"&&u}).slice(0,10):(d.photoURL?[d.photoURL]:[])),thumb:d.thumbURL||"",sold:d.sold===true,adminRank:(typeof d.adminRank==="number"&&isFinite(d.adminRank)&&d.adminRank>0)?d.adminRank:null,videoURL:d.videoURL||"",videoSource:d.videoSource||"",videoDuration:Number(d.videoDuration)||0,
     seller:d.sellerName||"Trust Sell seller",sellerUid:d.sellerUid||"",sellerMobile:d.sellerMobile||"",sellerPhotoURL:d.sellerPhotoURL||"",
     accountType:d.accountType||"personal",ratingSum:Number(d.sellerRatingSum)||0,ratingCount:Number(d.sellerRatingCount)||0,cond:d.cond||"Used — good",
     photoSource:(d.photoSource==="live"||d.livePhoto===true)?"live":(d.photoSource==="upload"?"upload":""),
@@ -1832,7 +1827,7 @@ function renderShops(){
     return '<article class="shop"><div class="ph"><img src="'+esc(s.img)+'" alt="'+esc(s.name)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
     +(hasVerifiedTick(s)?'<span class="badge">VERIFIED BY TRUST SELL</span>':'<span class="badge">SHOP</span>')+'</div>'
     +'<div class="bd"><h3>'+esc(s.name)+tickHTML(s,17)+' <span class="free-tag">SHOP</span></h3>'
-    +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+' live ads · '+(s.ratingCount>0?'Trust Score <b style="color:var(--good)">'+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b> ('+s.ratingCount+' ratings)':'<b class="new-seller">New shop</b> — no ratings yet')+'</div>'
+    +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+' live ads · '+(s.ratingCount>0?'Trust Score <b style="color:var(--good)">'+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b> ('+s.ratingCount+' ratings)':'<b class="new-seller">New shop</b>')+'</div>'
     +(locIsApprox(s)
       ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(approxAreaText(s))+'</span></span></div>'
       :'<a class="row" style="text-decoration:none" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(sLabel||"Tap Near me to see distance")+'</span> \u00b7 Tap to open in Google Maps</span></a>')
@@ -2704,14 +2699,6 @@ function showAd(id,force){
   maybeBackfillThumb(ad);prepareShareCard(ad);
   $("detailBody").innerHTML=(ad.sold?'<div class="sold-banner">SOLD — this item has been sold. Please do not message the seller for it.</div>':"")+detailHTML(ad,st,deal);
   loadMyRating(ad.sellerUid,ad.id);
-}
-function starsHTML(sellerUid,adId,current,disabled){
-  var out='<div class="stars" role="group" aria-label="Star rating">';
-  for(var n=1;n<=5;n++){
-    out+='<button type="button" class="'+(n<=current?"on":"")+'" '+(disabled?"disabled":"")
-      +' aria-label="'+n+' star" onclick="rateSeller('+jsArg(sellerUid)+','+jsArg(adId)+','+n+',this)">★</button>';
-  }
-  return out+'</div>';
 }
 function dealConfirmedChat(sellerUid,adId){
   if(!state.user)return null;
@@ -4350,11 +4337,6 @@ function isGoogleUser(fbUser){
   return !!(fbUser&&fbUser.providerData&&fbUser.providerData.some(function(p){
     return p&&p.providerId==="google.com"}));
 }
-function isMobileLikeBrowser(){
-  var ua=navigator.userAgent||"";
-  return /Android|iPhone|iPad|iPod|SamsungBrowser|Mobile/i.test(ua)
-    ||(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&Math.min(screen.width||999,screen.height||999)<820);
-}
 function isInAppBrowser(){
   return /FBAN|FBAV|Instagram|WhatsApp|Line\/|MicroMessenger|;\s*wv\)/i.test(navigator.userAgent||"");
 }
@@ -5363,7 +5345,7 @@ function renderProfile(){
                :(shop?"Add shop picture / logo":"Add profile picture"))+'</button>'
    +(u.photoURL?'<button type="button" class="btn" onclick="captureProfileDraft();removeProfilePhoto()">Remove picture</button>':"")
    +'</div>'
-   +'<small class="pf-note">Your email ('+esc(u.email)+') is your login ID and stays private — it is never shown on your ads. Trust Score grows only when a buyer rates you after a deal.</small>'
+   +'<small class="pf-note">Your email ('+esc(u.email)+') is your login ID and stays private — it is never shown on your ads. A blue verified tick is given by Trust Sell after checking.</small>'
    +'<div class="form-error" id="pfEditError" role="alert"></div>'
    +'<div class="pf-edit-acts"><button type="button" class="btn" onclick="toggleProfileEdit(true)">Cancel</button>'
    +'<button type="button" class="btn primary" id="pfSaveBtn" onclick="saveProfileEdit()">Save changes</button></div>'
@@ -5427,52 +5409,6 @@ function toggleNameEdit(close){
   if(open){showFormError("nameEditError","");
     var inp=$("nameEditInput");if(inp){inp.value=state.user?state.user.name:"";
       setTimeout(function(){inp.focus();inp.select()},60)}}
-}
-async function saveNameEdit(){
-  if(!state.user||state.nameBusy)return;
-  var block=myAccountBlock();
-  if(block&&block.status!=="suspended"){toast(accountBlockText(block,"change your profile"));return}
-  var inp=$("nameEditInput"),name=inp?inp.value.trim():"";
-  if(name.length<2){showFormError("nameEditError","Write your full name (at least 2 characters).");if(inp)inp.focus();return}
-  if(name===state.user.name){toggleNameEdit(true);toast("That is already your name");return}
-  var old=state.user.name,uid=state.user.uid;
-  state.nameBusy=true;
-  var btn=$("nameSaveBtn");if(btn){btn.disabled=true;btn.textContent="Saving…"}
-  /* Foran har jagah naya naam dikhao, save peeche confirm hoga */
-  state.user.name=name;
-  if(state.sellerProfiles[uid])state.sellerProfiles[uid].name=name;
-  $("sellerBtn").textContent=(name.split(" ")[0]+" \u2713");
-  renderHeaderAvatar();renderAds();renderShops();
-  try{
-    await withTimeout(ensureFirebase(),"sdk");
-    /* Wahi profile save wala rasta jo picture ke liye chalta hai:
-       profiles/{uid} merge write (shop ho to shops/{uid} bhi). */
-    await saveProfileToFirebase(state.user);
-    var doc=await withTimeout(fbDb.collection("profiles").doc(uid).get(),"firestore");
-    if(!doc.exists||(doc.data()||{}).name!==name){
-      var ve=new Error("Name save could not be confirmed");ve.code="trustsell/name-verify";throw ve}
-    state.nameBusy=false;
-    state.photoSyncKey="";syncMyPhotoToAds(); /* ads par sellerName bhi update */
-    try{var myC=myChats();if(myC.length){var batch=fbDb.batch();
-      myC.forEach(function(c){var names=c.participantNames||{};names[uid]=name;
-        batch.set(fbDb.collection("chats").doc(c.id),{participantNames:names},{merge:true})});
-      await batch.commit()}}catch(ignore){}
-    toast("Name saved \u2713 It now shows on your profile and ads");
-    renderProfile();
-  }catch(err){
-    state.nameBusy=false;state.user.name=old;
-    if(state.sellerProfiles[uid])state.sellerProfiles[uid].name=old;
-    $("sellerBtn").textContent=((old||"Account").split(" ")[0]+" \u2713");
-    renderHeaderAvatar();renderAds();renderShops();
-    var message=fbErrorMessage(err,"firestore");
-    if(err&&err.code==="trustsell/name-verify")
-      message="The name could not be confirmed as saved. Check your internet and try again.";
-    setFbStatus(message,"err");
-    renderProfile();
-    toggleNameEdit();showFormError("nameEditError","Name was not saved: "+message);
-    var inp2=$("nameEditInput");if(inp2)inp2.value=name;
-    toast("Name was not saved \u2014 the reason is shown in your profile");
-  }
 }
 async function saveProfilePhotoFile(f){
   if(!state.user||state.photoBusy)return;
@@ -6048,10 +5984,6 @@ function resetUploadBoxes(){
   $("sVideoLive").value="";$("sVideo").value="";
   setVideoNote("");
 }
-var CAT_IMG={mobiles:"img/mobiles.svg",cars:"img/cars.svg",bikes:"img/bikes.svg",property:"img/property.svg",
- electronics:"img/electronics.svg",appliances:"img/appliances.svg",fashion:"img/fashion.svg",furniture:"img/furniture.svg",
- jobs:"img/jobs.svg",services:"img/services.svg",animals:"img/animals.svg",kids:"img/kids.svg",
- books:"img/books.svg",business:"img/business.svg",watches:"img/watches.svg",other:"img/other.svg"};
 async function publishAd(e){
   e.preventDefault();
   if(state.publishBusy)return false;
@@ -6229,11 +6161,6 @@ function renderNotifPrompt(){
      +'<span class="acts"><button class="btn primary" style="min-height:42px" onclick="enableNotifications(this)">Turn on notifications</button>'
      +'<button class="btn ghost-violet" style="min-height:42px" onclick="dismissNotifPrompt()">Later</button></span></div>';
   }
-}
-function notifButtonHTML(){
-  if(notifSupported()&&Notification.permission==="granted")
-    return '<button class="btn ghost-violet" style="width:100%;padding:13px;margin-top:10px" onclick="testNotification()">Notifications on ✓ — send a test notification</button>';
-  return '<button class="btn ghost-violet" style="width:100%;padding:13px;margin-top:10px" onclick="enableNotifications(this)">Turn on notifications — new message alerts</button>';
 }
 async function enableNotifications(btn){
   if(!notifSupported()){toast(notifStatusText());return}

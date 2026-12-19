@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Trust Sell is a Pakistan marketplace to buy and sell mobiles, cars, bikes, property and more near you. Live-photo ads, shop accounts and a Trust Score from real buyer ratings.">
+<meta name="description" content="Trust Sell is a Pakistan marketplace to buy and sell mobiles, cars, bikes, property and more near you. Live-photo ads, shop accounts and verified sellers.">
 <!-- Launch tak noindex: temporary github.io URL Google mein rank/duplicate na ho. trustsell.pk live hote hi isay index,follow kar dein. Direct link phir bhi khulta hai. -->
 <meta name="robots" content="noindex, follow">
 <meta name="author" content="Trust Sell">
@@ -22,7 +22,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Trust Sell">
 <meta property="og:title" content="Trust Sell — Buy &amp; Sell with Trust">
-<meta property="og:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and Trust Score.">
+<meta property="og:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and verified sellers.">
 <meta property="og:locale" content="en_PK">
 <meta property="og:url" content="https://tameerkhi-help.github.io/TrustSell/">
 <meta property="og:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg">
@@ -31,7 +31,7 @@
 <meta property="og:image:alt" content="Trust Sell — Buy and Sell with Trust">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Trust Sell — Buy &amp; Sell with Trust">
-<meta name="twitter:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and Trust Score.">
+<meta name="twitter:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and verified sellers.">
 <meta name="twitter:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg">
 
 <title>Trust Sell — Buy &amp; Sell with Trust</title>
@@ -46,62 +46,7 @@
 <!-- Firebase SDK page ke saath hi background mein download ho jaye, taake
      login/profile aur ads ke liye intezar na karna pade -->
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=1805900000">
-<style id="ts-chat-fix">
-/* ===== CHAT REBUILD FROM SCRATCH (Ahmed 2026-12-19 02:10) =====
-   Purani saari chat layers ke upar ek hi saaf system:
-   - Single chat: gol menu chhupa, input screen ke BILKUL neeche PIN
-     (fixed bottom), tools us ke foran upar, messages beech mein scroll.
-   - Flex height / 100dvh par koi bharosa nahi: fixed pin ki jagah
-     sirf screen ke neeche se naapi jati hai, khaali jagah ban hi
-     nahi sakti. Keyboard khule to JS --chat-vb se pin keyboard ke
-     upar aa jata hai (visualViewport naap).
-   - List mode: sirf list + gol menu. Desktop: two-pane, static. */
-#ovChat .chat-box{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;max-height:none!important;outline:0!important}
-#ovChat .chat-right,#ovChat .chat-layout{border:0!important;box-shadow:none!important;outline:0!important}
-@media(max-width:900px){
-  body.chat-open.chat-single .bottom-nav{display:none!important}
-  body.chat-open.chat-single header{display:none!important}
-  #ovChat.open{position:fixed!important;top:0!important;left:0!important;
-    right:0!important;bottom:0!important;height:auto!important;z-index:80!important}
-  #ovChat .sheet.chat-sheet{position:absolute!important;inset:0!important;
-    width:100%!important;height:auto!important;max-height:none!important;
-    margin:0!important;padding:0!important;overflow:hidden!important;
-    display:block!important}
-  #ovChat .chat-layout{position:absolute!important;inset:0!important;
-    display:block!important;height:auto!important;padding:0!important;margin:0!important}
-  body.chat-listmode #ovChat .chat-right{display:none!important}
-  body.chat-single #ovChat .chat-left{display:none!important}
-  body.chat-single #ovChat .chat-right{position:absolute!important;inset:0!important;
-    display:flex!important;flex-direction:column!important;
-    height:auto!important;padding:0!important;margin:0!important}
-  body.chat-listmode #ovChat .chat-left{position:absolute!important;inset:0!important;
-    display:flex!important;flex-direction:column!important;height:auto!important}
-  #ovChat .hidden{display:none!important}
-  #ovChat .chat-empty-pane{display:none!important}
-  #ovChat .chat-box{flex:1 1 auto!important;min-height:0!important;
-    overflow-y:auto!important;overflow-x:hidden!important;
-    padding:14px 12px 132px!important;margin:0!important}
-  #ovChat .chat-list{flex:1 1 auto!important;min-height:0!important;
-    overflow-y:auto!important;padding-bottom:104px!important}
-  #ovChat .chat-tools{position:fixed!important;left:0!important;right:0!important;
-    z-index:86!important;flex:none!important;margin:0!important;
-    padding:4px 10px 2px!important;
-    bottom:calc(var(--chat-vb,0px) + 62px + env(safe-area-inset-bottom,0px))!important}
-  #ovChat .chat-send{position:fixed!important;left:10px!important;right:10px!important;
-    z-index:87!important;flex:none!important;margin:0!important;
-    bottom:calc(var(--chat-vb,0px) + 8px + env(safe-area-inset-bottom,0px))!important}
-  #proofPanel:not(:empty),#ovChat .voice-rec.on{position:fixed!important;
-    left:10px!important;right:10px!important;z-index:88!important;margin:0!important;
-    bottom:calc(var(--chat-vb,0px) + 112px + env(safe-area-inset-bottom,0px))!important}
-  #proofPanel:empty,#ovChat .voice-rec:not(.on){display:none!important}
-  #ovChat .chat-item{transition:none!important;transform:none!important}
-}
-@media(min-width:901px){
-  #ovChat .chat-send,#ovChat .chat-tools{position:static!important}
-  #ovChat .chat-box{padding-bottom:14px!important}
-}
-</style>
+<link rel="stylesheet" href="style.css?v=1806000000">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -176,7 +121,7 @@
         <div class="hero-points">
           <span>✓ Live photo ads</span>
           <span>✓ Shop accounts</span>
-          <span>✓ Trust Score from buyer ratings</span>
+          <span>✓ Verified sellers &amp; live photos</span>
         </div>
       </div>
       <div class="hero-art" aria-label="Popular categories">
@@ -257,7 +202,7 @@
         <div class="how-card">
           <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
           <h3>Verified seller accounts</h3>
-          <p>Sellers create a personal or shop account with email and password. Every ad shows the seller's Trust Score from real buyer ratings — new sellers show as New until their first deal is rated.</p>
+          <p>Sellers create a personal or shop account with email and password. Verified sellers carry a blue tick, and ads can show a live photo and video of the real item.</p>
         </div>
         <div class="how-card">
           <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></div>
@@ -299,7 +244,7 @@
     <div class="foot">
       <div>
         <div class="logo-name">Trust<span>Sell</span></div>
-        <p>Pakistan marketplace — live-photo ads, shop accounts and Trust Score.</p>
+        <p>Pakistan marketplace — live-photo ads, shop accounts and verified sellers.</p>
         <div class="follow-row" aria-label="Follow Trust Sell">
           <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="Facebook (coming soon)">f</button>
           <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="Instagram (coming soon)">◎</button>
@@ -335,7 +280,7 @@
         <button onclick="openSupport()">Contact / Support chat</button>
         <button onclick="showPage('safety')">Safety tips</button>
         <button onclick="showPage('delivery')">Delivery &amp; payment</button>
-        <button onclick="showPage('trustscore')">Trust Score</button>
+        <button onclick="showPage('trustscore')">Seller Trust</button>
         <button onclick="showPage('terms')">Terms of use</button>
         <button onclick="showPage('privacy')">Privacy policy</button>
       </div>
@@ -624,5 +569,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1805900000"></script></body>
+<script src="app.js?v=1806000000"></script></body>
 </html>
