@@ -1856,6 +1856,7 @@ function renderShops(){
     +(hasVerifiedTick(s)?'<span class="badge">VERIFIED BY TRUST SELL</span>':'<span class="badge">SHOP</span>')+'</div>'
     +'<div class="bd"><h3>'+esc(s.name)+tickHTML(s,17)+' <span class="free-tag">SHOP</span></h3>'
     +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+' live ads · '+(s.ratingCount>0?'Trust Score <b style="color:var(--good)">'+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b> ('+s.ratingCount+' ratings)':'<b class="new-seller">New shop</b>')+'</div>'
+    +'<div class="meta" data-follower-count="'+esc(s.uid)+'">Followers: counting\u2026</div>'
     +(locIsApprox(s)
       ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(approxAreaText(s))+'</span></span></div>'
       :'<a class="row" style="text-decoration:none" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(sLabel||"Tap Near me to see distance")+'</span> \u00b7 Tap to open in Google Maps</span></a>')
@@ -1867,6 +1868,7 @@ function renderShops(){
       :'<a class="btn ghost-violet" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">Directions</a>')+'</div>'
     +'</div></article>';
   }).join("");
+  loadFollowerCounts(visibleShops.map(function(s){return s.uid}));
 }
 function shopAds(name){state.q=name;state.cat="all";
   if(currentRoute().name!=="home")navigate("#/");
@@ -4355,8 +4357,8 @@ function profilePhotoField(u){
    naam/email/picture se khud ban jata hai. Admin email Google se login
    ho to panel khud khul jata hai. Popup ruk jaye to redirect ho jata hai
    (mobile par bhi kaam karta hai). */
-function googleBtnHTML(context){
-  return '<div class="auth-divider">or</div>'
+function googleBtnHTML(context,plain){
+  return (plain?"":'<div class="auth-divider">or</div>')
    +'<button type="button" class="btn google-btn" onclick="signInWithGoogle(\''+context+'\',this)">'
    +'<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>'
    +'Continue with Google</button>';
@@ -4990,6 +4992,9 @@ function runPendingAction(){
   if(action.type==="sell")openSell();
   else if(action.type==="chat")openChat(action.adId);
   else if(action.type==="offer"){openAd(action.adId);setTimeout(function(){askOffer(action.adId)},350)}
+  else if(action.type==="follow"){openSeller(action.uid);
+    setTimeout(function(){if(isFollowingSeller(action.uid))toast("You already follow "+(action.name||"this seller"));
+      else toggleFollowSeller(action.uid,action.name)},350)}
   else if(action.type==="chats")openChats();
   else if(action.type==="ad")openAd(action.adId);
   else if(action.type==="admin")navigate("#/admin");
@@ -5155,18 +5160,23 @@ function showProfileScreen(){
   if(state.user){if(state.user.profileMissing)renderCompleteProfile();else renderProfile();return}
   $("loginTitle").textContent="Your Profile";
   $("loginBody").innerHTML=
-   '<div style="text-align:center;padding:8px 0 4px"><span class="avatar guest-avatar" style="width:72px;height:72px;margin:0 auto" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg></span>'
+   '<div class="guest-profile"><section class="guest-card">'
+   +'<div style="text-align:center"><span class="avatar guest-avatar" style="width:72px;height:72px;margin:0 auto" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg></span>'
    +'<h3 style="margin:14px 0 6px">You are browsing as a guest</h3>'
-   +'<p style="color:var(--muted);line-height:1.65;margin:0 auto;max-width:420px">Buyers never need an account. Create a profile only when you want to sell or chat with a seller — personal account for yourself, or a shop account for your business.</p></div>'
-   +'<button class="btn primary" style="width:100%;padding:15px;margin-top:18px" onclick="openLogin(\'personal\',\'create\')">Create new profile</button>'
+   +'<p style="color:var(--muted);line-height:1.65;margin:0 auto;max-width:420px">Buyers never need an account. Log in only when you want to sell, chat with a seller, or follow a seller or shop — personal account for yourself, or a shop account for your business.</p></div>'
+   +'<div style="margin-top:18px">'+googleBtnHTML("user",true)+'</div>'
+   +'<div class="form-error" id="authError" role="alert"></div>'
+   +'<div class="auth-divider">or</div>'
+   +'<button class="btn primary" style="width:100%;padding:15px" onclick="openLogin(\'personal\',\'create\')">Create new profile</button>'
    +'<button class="btn ghost-violet" style="width:100%;padding:14px;margin-top:10px" onclick="openLogin(\'shop\',\'create\')">Create shop account</button>'
    +'<button class="btn" style="width:100%;padding:14px;margin-top:10px" onclick="openLogin(\'personal\',\'login\')">Seller Login</button>'
+   +'</section><div class="guest-side">'
    +favouritesHTML()
    +'<div class="pf-menu" style="margin-top:14px">'
    +pfRow("ads","Browse ads near you","Cars, mobiles, bikes and more — no account needed","goHome()","")
-   +pfRow("chat","Contact / Support","Message Trust Sell — reply yahin milega","openSupport()","")
+   +pfRow("chat","Contact / Support","Message Trust Sell — replies appear here","openSupport()","")
    +pfRow("shield","Safety Tips","Avoid advance-payment scams","showPage('safety')","")
-   +'</div>';
+   +'</div></div></div>';
   showScreen("ovLogin");setActiveNav("profile");
 }
 function favouritesHTML(){
@@ -5394,7 +5404,7 @@ function renderProfile(){
    +'<small class="pf-note pf-notif-note">'+esc(notifStatusText())+'</small>'
    /* ---- menu: help ---- */
    +'<h3 class="pf-group-title">Help &amp; Trust Sell</h3><div class="pf-menu">'
-   +pfRow("chat","Contact / Support chat","Message Trust Sell — reply yahin milega","openSupport()","")
+   +pfRow("chat","Contact / Support chat","Message Trust Sell — replies appear here","openSupport()","")
    +pfRow("shield","Safety Tips","Avoid advance-payment scams","showPage('safety')","")
    +pfRow("truck","Delivery & Payment","Bykea rider and TCS / Leopards courier","showPage('delivery')","")
    +pfRow("doc","Terms of Use","","showPage('terms')","")
@@ -7723,41 +7733,92 @@ function checkSavedSearches(){
 /* ---- Follow Seller ---- */
 function followedSellers(){var r=tsStore("ts-follows",{});
   return r&&typeof r==="object"&&!Array.isArray(r)?r:{}}
-function isFollowingSeller(uid){return !!(uid&&followedSellers()[uid])}
+function isFollowingSeller(uid){
+  /* Follow sirf login par: guest ka local follow official nahi gina jata,
+     aur doosre account ka follow is account ka nahi dikhta. */
+  if(!uid||!state.user)return false;
+  var f=followedSellers()[uid];
+  return !!(f&&f.uid===state.user.uid);
+}
+var followerCountCache={};
+function paintFollowerCount(uid,text){
+  var els=document.querySelectorAll('[data-follower-count="'+uid+'"]');
+  for(var i=0;i<els.length;i++)els[i].textContent=text;
+}
+async function loadFollowerCounts(uids){
+  /* Official count: sirf follows collection ke woh documents jin mein
+     login wale user ki uid hai. Rules rok dein to plain baat, jhoota
+     number kabhi nahi. */
+  var todo=(uids||[]).filter(function(uid,i,a){return uid&&a.indexOf(uid)===i});
+  if(!todo.length)return;
+  var now=Date.now();
+  todo=todo.filter(function(uid){
+    var c=followerCountCache[uid];
+    if(c&&now-c.ms<60000){paintFollowerCount(uid,c.text);return false}
+    return true});
+  if(!todo.length)return;
+  try{await withTimeout(ensureFirebase(),"sdk")}catch(e){
+    todo.forEach(function(uid){paintFollowerCount(uid,"Followers: not available yet")});return}
+  if(!fbDb){todo.forEach(function(uid){
+    paintFollowerCount(uid,"Followers: not available yet")});return}
+  todo.forEach(function(uid){
+    fbDb.collection("follows").where("sellerUid","==",uid).get()
+    .then(function(snap){
+      var n=0;snap.forEach(function(doc){var d=doc.data()||{};if(d.uid)n++});
+      var text=n+(n===1?" follower":" followers");
+      followerCountCache[uid]={ms:Date.now(),text:text};
+      paintFollowerCount(uid,text);
+    })
+    .catch(function(){
+      paintFollowerCount(uid,"Followers: not available yet");
+    });
+  });
+}
 async function toggleFollowSeller(uid,name,btn){
   if(!uid)return;
-  if(state.user&&state.user.uid===uid){toast("This is your own account");return}
+  if(!state.user){
+    state.pendingAction={type:"follow",uid:uid,name:name||"Seller"};
+    toast("Log in first to follow — only logged-in followers are counted");
+    openLogin("personal","login");return;
+  }
+  if(state.user.uid===uid){toast("This is your own account");return}
   var follows=followedSellers();
-  if(follows[uid]){
+  if(isFollowingSeller(uid)){
     delete follows[uid];tsSave("ts-follows",follows);
-    toast("Unfollowed "+(name||"seller"));
-    if(state.user&&fbDb){
-      try{await fbDb.collection("follows").doc(state.user.uid+"_"+uid).delete()}catch(e){}
+    delete followerCountCache[uid];
+    var removed=false;
+    if(fbDb){
+      try{await fbDb.collection("follows").doc(state.user.uid+"_"+uid).delete();removed=true}catch(e){}
     }
+    toast(removed?"Unfollowed "+(name||"seller")
+      :"Unfollowed on this phone — official follower count could not be updated, please try again later");
   }else{
     var seen={};
     ADS.forEach(function(ad){if(ad.sellerUid===uid)seen[String(ad.id)]=1});
-    follows[uid]={name:name||"Seller",seen:seen,savedMs:Date.now()};
+    follows[uid]={name:name||"Seller",seen:seen,savedMs:Date.now(),uid:state.user.uid};
     tsSave("ts-follows",follows);
+    delete followerCountCache[uid];
     var accountSaved=false;
-    if(state.user&&fbDb){
+    if(fbDb){
       try{
         await fbDb.collection("follows").doc(state.user.uid+"_"+uid)
           .set({uid:state.user.uid,sellerUid:uid,sellerName:name||"Seller",
             createdAt:firebase.firestore.FieldValue.serverTimestamp()});
         accountSaved=true;
-      }catch(e){/* phone wali copy phir bhi kaam karegi */}
+      }catch(e){/* Rules rok dein to plain baat, count ka jhoota dawa nahi */}
     }
     toast(accountSaved
       ?"Following "+(name||"seller")+" — new ads will be shown to you here"
-      :"Following "+(name||"seller")+" on this phone — new ads will be shown to you here");
+      :"Following "+(name||"seller")+" on this phone — official follower count could not be updated, please try again later");
   }
   if(currentRoute().name==="ad")showAd(currentRoute().param,true);
   else if(currentRoute().name==="seller")showSellerPage(uid);
   else renderShops();
 }
 function checkFollowedSellers(){
-  var follows=followedSellers(),uids=Object.keys(follows);
+  if(!state.user)return;
+  var follows=followedSellers(),uids=Object.keys(follows)
+    .filter(function(uid){return follows[uid]&&follows[uid].uid===state.user.uid});
   if(!uids.length||!ADS.length)return;
   var changed=false;
   uids.forEach(function(uid){
@@ -7849,7 +7910,8 @@ function showSellerPage(uid){
     +'<div class="seller-hero-main"><h1>'+esc(name)+(tick?" "+verifiedBadge(20):"")+'</h1>'
     +'<p>'+(tick?"Verified by Trust Sell":shop?"Shop on Trust Sell":"Seller on Trust Sell")
     +(member?" · Member since "+esc(member):"")
-    +' · '+active+(active===1?" active ad":" active ads")+'</p>'
+    +' · '+active+(active===1?" active ad":" active ads")
+    +' · <span data-follower-count="'+esc(uid)+'">Followers: counting\u2026</span></p>'
     +shopLine
     +'<div class="seller-hero-acts">'
     +(own?'<button type="button" class="btn primary" onclick="openProfile()">Your profile</button>'
@@ -7865,6 +7927,7 @@ function showSellerPage(uid){
       :'<div class="empty"><b>No live ads right now</b>Follow this seller and new ads will be shown to you here.</div>')
     +'</section>';
   observeCardVideos();
+  loadFollowerCounts([uid]);
 }
 
 /* ---- Make Offer ---- */

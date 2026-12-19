@@ -3293,3 +3293,19 @@ section.block.cat-sec{padding:26px 0 2px}
   #ovChat .chat-send,#ovChat .chat-tools{position:static!important}
   #ovChat .chat-box{padding-bottom:14px!important}
 }
+
+/* Guest profile: PC par chaura do-column professional layout, mobile
+   par ek column. Google button guest profile par bhi. */
+.guest-card{text-align:left}
+.guest-side .pf-group-title:first-child{margin-top:22px}
+@media(min-width:901px){
+  #ovLogin .sheet:has(.guest-profile){width:min(1080px,100%)}
+  #loginBody:has(.guest-profile){background:transparent;border:0;box-shadow:none;padding:0}
+  .guest-profile{display:grid;grid-template-columns:420px minmax(0,1fr);gap:22px;align-items:start}
+  .guest-card{background:#fff;border:1px solid var(--line);border-radius:20px;
+    box-shadow:0 4px 18px rgba(23,19,33,.05);padding:30px 28px}
+  .guest-side{background:#fff;border:1px solid var(--line);border-radius:20px;
+    box-shadow:0 4px 18px rgba(23,19,33,.05);padding:6px 22px 22px}
+  .guest-side .pf-menu{grid-template-columns:1fr}
+  .guest-side .pf-ads{grid-template-columns:1fr}
+}
