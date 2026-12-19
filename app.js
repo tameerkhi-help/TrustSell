@@ -270,7 +270,7 @@ function cacheUserProfile(profile){
       mobile:profile.mobile||"",addr:profile.addr||"",timing:profile.timing||"",pin:pin,
       photoURL:photo,ratingSum:Number(profile.ratingSum)||0,ratingCount:Number(profile.ratingCount)||0,
       status:profile.status||"",statusReason:profile.statusReason||"",createdMs:Number(profile.createdMs)||0,
-      emailVerified:profile.emailVerified===true,authProvider:profile.authProvider||""}));
+      emailVerified:profile.emailVerified===true,authProvider:profile.authProvider||"",verifiedTick:profile.verifiedTick===true,adminGrantedTick:profile.adminGrantedTick===true,subscriptionActive:profile.subscriptionActive===true,subscription:profile.subscription||""}));
   }catch(e){}}
 function readCachedUser(){
   try{var raw=localStorage.getItem(USER_CACHE_KEY);if(!raw)return null;
@@ -476,9 +476,14 @@ function makeAdNo(){
   return n;
 }
 function adIdQuery(q){
-  var s=String(q||"").trim().toLowerCase()
-    .replace(/^ad\s*id[:#]?\s*/,"").replace(/^#\s*/,"").replace(/[\s-]/g,"");
-  return /^[0-9]{4,10}$/.test(s)?s:"";
+  var raw=String(q||"").trim().toLowerCase();
+  var explicit=/^ad\s*id[:#]?\s*/.test(raw)||/^#\s*/.test(raw);
+  var s=raw.replace(/^ad\s*id[:#]?\s*/,"").replace(/^#\s*/,"").replace(/[\s-]/g,"");
+  /* Sirf number likha ho (5000, 2024) to wo qeemat/saal wali search hai,
+     Ad ID nahi. Ad ID 10 digit ki hoti hai — baghair "Ad ID" likhe
+     sirf 9-10 digit ko ID samjho. "Ad ID 123456" likha ho to pehle
+     6 digit se bhi ad mil jati hai. */
+  return explicit?(/^[0-9]{6,10}$/.test(s)?s:""):(/^[0-9]{9,10}$/.test(s)?s:"");
 }
 
 /* ===== Advertisement slot (Ahmed 2026-12-18 01:33) =====
@@ -796,7 +801,7 @@ function fetchSellerProfiles(){
 var unsubRealAds=null;
 function listenRealAds(){
   if(unsubRealAds){try{unsubRealAds()}catch(e){}unsubRealAds=null}
-  unsubRealAds=fbDb.collection("ads").orderBy("createdAt","desc").limit(40).onSnapshot(function(snap){
+  unsubRealAds=fbDb.collection("ads").orderBy("createdAt","desc").limit(60).onSnapshot(function(snap){
     var firstLoad=!state.adsLoaded;
     REAL_ADS=[];snap.forEach(function(doc){REAL_ADS.push(mapRealAd(doc))});
     state.adsLoaded=true;state.adsError="";state.adsRetryCount=0;syncAds();try{localStorage.setItem("ts-ads-cache-v1",JSON.stringify(REAL_ADS.slice(0,24).map(function(a){var c=Object.assign({},a);c.imgs=[];c.videoURL="";c.img=c.thumb||"";return c})))}catch(e){} renderCats();
