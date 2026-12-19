@@ -1070,8 +1070,9 @@ function normalizeCat(raw,title,desc,tags){
    picture se foran samajh). Har picture naam se milti hai: Jobs par
    briefcase, Kids par khilonay, Property par Pakistani ghar, Services
    par tools, Pets par billi/kutta, Books par kitab+cricket bat,
-   Business par dukaan, Other par ghar ki cheezein. Sirf All Ads icon. */
-var CAT_PHOTO={mobiles:"img/mobiles.svg",cars:"img/cars.svg",bikes:"img/bikes.svg",
+   Business par dukaan, Other par ghar ki cheezein.
+   All Ads par bhi attractive collage picture (Ahmed 2026-12-19). */
+var CAT_PHOTO={all:"img/allads.svg",mobiles:"img/mobiles.svg",cars:"img/cars.svg",bikes:"img/bikes.svg",
  vehicleparts:"img/vehicleparts.svg",property:"img/property.svg",electronics:"img/electronics.svg",
  computers:"img/computers.svg",gaming:"img/gaming.svg",appliances:"img/appliances.svg",
  fashion:"img/fashion.svg",beauty:"img/beauty.svg",furniture:"img/furniture.svg",
@@ -7155,7 +7156,7 @@ function renderChatList(){
     notifBanner+='<div class="vcall-incoming" style="background:var(--warn-bg);border-color:#f2d492"><span><b>Notifications are blocked</b><small>Allow Notifications for this website, otherwise you will miss new message alerts.</small>'+notifUnblockStepsHTML()+'</span></div>';
   if(!mine.length){
     setChatListHTML(notifBanner+(state.chatsLoaded
-      ?'<div class="empty">'+'<span class="chat-empty-logo" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><g transform="translate(0 0) scale(1)"><path d="M43.5 30.5c-2.2-3.4-6.2-5-10.8-4.6-5 .4-8.4 3-8.2 6.6.2 3.2 3 4.7 7.5 5.4" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/><path d="M15 17.5h34" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><path d="M32 17.5V47" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><path d="M32 37.9c4.6.7 8.3 2 8.1 5.2-.2 4-4.6 6.4-9.6 6.2-4-.2-7.4-1.7-9.6-4.3" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/><circle cx="46.5" cy="17.5" r="3.4" fill="#2dd4bf"/></g></svg></span>'+'<b>No chats yet</b>Tap \u201cChat with seller\u201d on any ad \u2014 your message goes straight to that seller.<br><br><button class="btn primary" onclick="goHome();setTimeout(function(){document.getElementById(\'adsSection\').scrollIntoView({behavior:\'smooth\'})},80)">Browse ads</button></div>'
+      ?'<div class="empty">'+'<span class="chat-empty-logo" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="M32 13.2 44.6 17.4V30c0 8.9-5.2 15.5-12.6 19.4C24.6 45.5 19.4 38.9 19.4 30V17.4L32 13.2Z" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#fbbf24"/></svg></span>'+'<b>No chats yet</b>Tap \u201cChat with seller\u201d on any ad \u2014 your message goes straight to that seller.<br><br><button class="btn primary" onclick="goHome();setTimeout(function(){document.getElementById(\'adsSection\').scrollIntoView({behavior:\'smooth\'})},80)">Browse ads</button></div>'
       :'<div class="empty"><b>Loading your chats\u2026</b>One moment.</div>'));
     return;
   }
@@ -7440,7 +7441,7 @@ function renderChatMessages(){
   msgs.forEach(function(m){if(m.clientId)seenClient[m.clientId]=1});
   var pending=(state.pendingMsgs||[]).filter(function(m){return !seenClient[m.clientId]});
   if(!msgs.length&&!pending.length){
-    box.innerHTML='<div class="chat-empty">'+'<span class="chat-empty-logo" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><g transform="translate(0 0) scale(1)"><path d="M43.5 30.5c-2.2-3.4-6.2-5-10.8-4.6-5 .4-8.4 3-8.2 6.6.2 3.2 3 4.7 7.5 5.4" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/><path d="M15 17.5h34" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><path d="M32 17.5V47" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><path d="M32 37.9c4.6.7 8.3 2 8.1 5.2-.2 4-4.6 6.4-9.6 6.2-4-.2-7.4-1.7-9.6-4.3" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/><circle cx="46.5" cy="17.5" r="3.4" fill="#2dd4bf"/></g></svg></span>'+'<b>Assalam-o-Alaikum!</b>'
+    box.innerHTML='<div class="chat-empty">'+'<span class="chat-empty-logo" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="M32 13.2 44.6 17.4V30c0 8.9-5.2 15.5-12.6 19.4C24.6 45.5 19.4 38.9 19.4 30V17.4L32 13.2Z" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#fbbf24"/></svg></span>'+'<b>Assalam-o-Alaikum!</b>'
       +'Write your first message to start the conversation. '
       +'Meet in a safe public place and check everything before paying.</div>';
     state._chatRender=null;return;

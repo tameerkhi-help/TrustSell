@@ -3555,3 +3555,67 @@ footer{background:#f4f4f5;border-top:1px solid var(--line)}
   .poster .pc{border-radius:12px}
   .poster.has-custom{min-height:262px}
 }
+
+/* ===== Banner v3 + shield logo wapas + ek theme (Ahmed 2026-12-19) =====
+   Banner: chauraai pehle wali (poori wrap), lambai kam. Mercari jaisa
+   attractive lekin copy nahi, apna version: gehra violet, sunehra
+   highlight, rang-biranga collage. TS logo hata kar pehle jaisa shield,
+   lekin alag original: double-line shield, sunehra check, tag nuqta.
+   Theme har jagah ek: violet #6d28d9, gehra #4c1d95, sunehra sirf
+   highlight, teal/indigo stray rang khatam. Chat/card nahi chheda. */
+:root{--violet:#6d28d9;--violet2:#7c3aed;--deep:#4c1d95;--gold:#fbbf24;
+  --ink:#171321;--muted:#667085;--line:#e5e7eb;--soft:#f4f1fb;
+  --grad:linear-gradient(120deg,#4c1d95,#6d28d9 58%,#9333ea)}
+::selection{background:#ddd6fe;color:#3b0764}
+.logo-mark,.foot-mark,.chat-empty-logo{
+  background:linear-gradient(135deg,#4c1d95,#6d28d9 58%,#9333ea)!important;
+  box-shadow:0 6px 16px rgba(76,29,149,.28)!important}
+.logo-mark svg,.foot-mark svg{display:block}
+.poster-mark{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4)}
+.hero{padding:12px 0 2px!important}
+.poster{max-width:none;margin:0;min-height:214px;border-radius:22px;
+  grid-template-columns:minmax(0,50%) minmax(0,50%);
+  background:linear-gradient(102deg,#3b0764 0%,#4c1d95 34%,#6d28d9 62%,#9333ea 100%);
+  box-shadow:0 16px 38px rgba(76,29,149,.30)}
+.poster::before{background:
+  radial-gradient(440px 220px at 6% -20%,rgba(251,191,36,.32),transparent 60%),
+  radial-gradient(400px 240px at 96% 120%,rgba(255,255,255,.20),transparent 62%),
+  radial-gradient(280px 180px at 52% 0%,rgba(255,255,255,.14),transparent 60%)}
+.poster-copy{padding:22px 8px 20px 34px;gap:9px}
+.poster-brand{font-size:12.5px;letter-spacing:.30em}
+.poster h1{font-size:clamp(28px,3.4vw,42px)!important;line-height:1.05!important}
+.poster-hl{background:var(--gold);color:#3b0764}
+.poster-copy p{font-size:14px;max-width:44ch}
+.poster-sell{color:#4c1d95;padding:11px 20px}
+.poster-sell:hover{background:var(--gold);color:#3b0764}
+.poster-browse{padding:10px 18px}
+.poster-points{font-size:12.5px}
+.poster-collage{grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:1fr 1fr;
+  gap:9px;padding:14px 14px 14px 30px;
+  clip-path:polygon(8% 0,100% 0,100% 100%,0 100%)}
+.pc-a{grid-row:span 2}
+.pc-d,.pc-e,.pc-f{display:block}
+.poster .pc{border-radius:14px;border:2px solid rgba(255,255,255,.55)}
+.poster .pc span{color:#4c1d95}
+.poster.has-custom{min-height:214px}
+@media(max-width:900px){
+  .poster{min-height:198px}
+  .poster-copy{padding:20px 4px 18px 26px}
+  .poster-collage{padding:12px 12px 12px 26px}
+}
+@media(max-width:760px){
+  .hero{padding:10px 0 2px!important}
+  .poster{grid-template-columns:minmax(0,1fr);min-height:0;border-radius:20px}
+  .poster-copy{padding:18px 18px 10px;gap:8px}
+  .poster-brand{font-size:11px}
+  .poster h1{font-size:clamp(24px,6.8vw,30px)!important}
+  .poster-copy p{font-size:12.5px}
+  .poster-points{display:none}
+  .poster-sell,.poster-browse{padding:9px 16px;font-size:13.5px}
+  .poster-collage{clip-path:none;padding:4px 12px 12px;gap:8px;
+    grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:82px}
+  .pc-a{grid-row:auto}
+  .pc-d,.pc-e,.pc-f{display:none}
+  .poster .pc{border-radius:12px}
+  .poster.has-custom{min-height:230px}
+}
