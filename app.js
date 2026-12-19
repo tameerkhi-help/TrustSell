@@ -4755,17 +4755,21 @@ function dismissEmailVerify(){
   renderSellEmailNotice();
   if(currentRoute().name==="profile")renderProfile();
 }
+function canPostAds(){
+  return !!(state.user&&(isEmailVerified(state.user)||isAdmin()));
+}
 function emailVerifyBannerHTML(context){
   var u=state.user;
-  if(!u||isEmailVerified(u)||emailVerifyDismissed())return "";
+  if(!u||canPostAds())return "";
+  if(context!=="sell"&&emailVerifyDismissed())return "";
   return '<div class="email-verify" role="note">'
     +'<span class="email-verify-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>'
-    +'<span class="email-verify-main"><b>Verify your email when you have a moment</b>'
-    +'<small>We sent a link to '+esc(u.email||"your email")+'. You can keep using Trust Sell now — verifying only helps protect your account.</small></span>'
+    +'<span class="email-verify-main"><b>Verify your email to post ads</b>'
+    +'<small>We sent a link to '+esc(u.email||"your email")+'. Browsing and chat are open — but ad posting opens only after email verification.</small></span>'
     +'<span class="email-verify-acts">'
     +'<button type="button" class="btn ghost-violet" onclick="resendEmailVerification(this)">Resend link</button>'
     +'<button type="button" class="btn" onclick="checkEmailVerification(this)">I have verified</button>'
-    +'<button type="button" class="email-verify-x" aria-label="Hide for now" onclick="dismissEmailVerify()">×</button>'
+    +(context==="sell"?"":'<button type="button" class="email-verify-x" aria-label="Hide for now" onclick="dismissEmailVerify()">×</button>')
     +'</span></div>';
 }
 function renderSellEmailNotice(){
@@ -4800,9 +4804,9 @@ async function resendEmailVerification(btn){
       return;
     }
     await sendVerificationEmail(fbUser);
-    toast("Verification link sent — you can keep using Trust Sell");
+    toast("Verification link sent — verify to post ads");
   }catch(err){
-    toast("The link could not be sent right now. You can keep using Trust Sell and try again from Profile.");
+    toast("The link could not be sent right now. Try again from Profile.");
   }finally{
     if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Resend link"}
   }
@@ -4817,14 +4821,15 @@ async function checkEmailVerification(btn){
     fbUser=fbAuth.currentUser;
     withAuthState(state.user,fbUser);cacheUserProfile(state.user);
     if(isEmailVerified(state.user)){
-      toast("Email verified — your account is protected");
+      toast("Email verified — now you can post ads");
       renderSellEmailNotice();
+      if(currentRoute().name==="sell")showSellScreen();
       if(currentRoute().name==="profile")renderProfile();
     }else{
       toast("Not verified yet — open the link in your email, then tap I have verified");
     }
   }catch(err){
-    toast("Verification could not be checked right now. You can keep using Trust Sell.");
+    toast("Verification could not be checked right now. Please try again.");
   }finally{
     if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="I have verified"}
   }
@@ -5370,7 +5375,7 @@ async function submitAuth(e){
       toast(profile.profileError?"Account created, you are logged in \u2014 complete your profile later"
         :profile.photoError?"Account created, but the picture was not saved"
         :isEmailVerified(profile)?"Account created \u2014 welcome to Trust Sell"
-        :verificationSent?"Account created \u2014 welcome to Trust Sell. We sent an email verification link; you can use Trust Sell now and verify anytime"
+        :verificationSent?"Account created \u2014 welcome to Trust Sell. Verify your email from the link we sent, then you can post ads"
         :"Account created \u2014 welcome to Trust Sell. The verification link could not be sent; you can resend it from Profile anytime");
       if(profile.profileError)renderCompleteProfile();
       else if(profile.photoError)renderProfile();
@@ -5718,7 +5723,7 @@ function renderProfile(){
                :(shop?"Add shop picture / logo":"Add profile picture"))+'</button>'
    +(u.photoURL?'<button type="button" class="btn" onclick="captureProfileDraft();removeProfilePhoto()">Remove picture</button>':"")
    +'</div>'
-   +'<small class="pf-note">Your email ('+esc(u.email)+') is your login ID and stays private — it is never shown on your ads. '+(isEmailVerified(u)?'Email verified for account protection.':'Email not verified yet — verifying is optional and only helps protect your account.')+' Email verification does not give a verified tick; ticks are given by Trust Sell after checking.</small>'
+   +'<small class="pf-note">Your email ('+esc(u.email)+') is your login ID and stays private — it is never shown on your ads. '+(isEmailVerified(u)?'Email verified for account protection.':'Email not verified yet — ad posting opens after verification. Browsing and chat stay open.')+' Email verification does not give a verified tick; ticks are given by Trust Sell after checking.</small>'
    +(!isEmailVerified(u)?'<div class="email-verify-edit"><button type="button" class="btn ghost-violet" onclick="resendEmailVerification(this)">Resend verification link</button><button type="button" class="btn" onclick="checkEmailVerification(this)">I have verified</button></div>':"")
    +'<div class="form-error" id="pfEditError" role="alert"></div>'
    +'<div class="pf-edit-acts"><button type="button" class="btn" onclick="toggleProfileEdit(true)">Cancel</button>'
@@ -5878,7 +5883,8 @@ function showSellScreen(){
   var block=myAccountBlock();
   showFormError("sellError",block?accountBlockText(block,"post ads"):"");
   var pub=$("publishBtn");
-  if(pub){pub.disabled=!!block;pub.textContent=block?"Ad posting is "+block.status:"Publish ad"}
+  if(pub){pub.disabled=!!block||!canPostAds();
+    pub.textContent=block?"Ad posting is "+block.status:(!canPostAds()?"Verify email to publish":"Publish ad")}
   renderSellPinBox();renderSellEmailNotice();
   showScreen("ovSell");setActiveNav("sell");
 }
@@ -6367,6 +6373,18 @@ async function publishAd(e){
   if(!priceVal||priceVal<1){showFormError("sellError","Enter a valid price, e.g. 45000.");$("sPrice").focus();return false}
   if($("sTitle").value.trim().length<4){showFormError("sellError","Write a clear ad title (at least 4 characters).");$("sTitle").focus();return false}
   if(guardAccount("post ads")){showFormError("sellError",accountBlockText(myAccountBlock(),"post ads"));return false}
+  if(!canPostAds()){
+    /* Email mein link khol chuka ho to taza halat check karo. */
+    try{await ensureFirebase();var _fb=fbAuth&&fbAuth.currentUser;
+      if(_fb){await withTimeout(_fb.reload(),"auth");withAuthState(state.user,fbAuth.currentUser);cacheUserProfile(state.user)}}catch(ignore){}
+    if(!canPostAds()){
+      renderSellEmailNotice();
+      showFormError("sellError","Pehle email verify karein — verification link aap ki email par bheja gaya hai. Verify karne ke baad ad lag jayega.");
+      toast("Verify your email first to post an ad");
+      return false;
+    }
+    renderSellEmailNotice();
+  }
   if(state.videoBusy){toast("Video is still processing — tap Publish when it finishes");return false}
   try{await ensureFirebase()}
   catch(loadErr){showFormError("sellError","Firebase SDK did not load — check your internet. Reason: "+((loadErr&&loadErr.message)||loadErr));return false}

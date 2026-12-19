@@ -3724,3 +3724,27 @@ img,video{max-width:100%}
 }
 .admin-table-wrap,.table-wrap{overflow-x:auto;max-width:100%}
 button{max-width:100%}
+
+/* ===== Category card ek size + mobile banner chhota (Ahmed 2026-12-19) =====
+   Category lines ke card mobile par 72vw thay — ek ad wala section
+   (Home Appliances) bohat bara dikhta tha, Electronics se size alag.
+   Ab har category line ka card main grid jaisa: mobile 2 card ek line
+   mein, PC par grid jaisi chauraai. Ek ad ho ya zyada, size ek.
+   Banner PC par perfect hai, waisa hi; mobile par compact — kam
+   padding, chhoti headline, points chhupe, collage chhota. */
+.cat-row{grid-auto-columns:232px}
+@media(max-width:680px){
+  .cat-row{grid-auto-columns:calc((100% - 11px)/2);gap:11px}
+}
+@media(max-width:760px){
+  .poster-copy{padding:14px 16px 8px;gap:6px}
+  .poster-brand{font-size:10px}
+  .poster-mark{width:22px;height:22px;border-radius:7px}
+  .poster-mark svg{width:15px;height:15px}
+  .poster h1{font-size:21px!important;line-height:1.18}
+  .poster-copy p{font-size:12px;line-height:1.4}
+  .poster-points{display:none!important}
+  .poster-sell,.poster-browse{padding:8px 14px;font-size:13px}
+  .poster-collage{padding:2px 12px 12px;gap:8px;grid-template-rows:64px}
+  .poster.has-custom{min-height:190px}
+}
