@@ -804,7 +804,7 @@ function listenRealAds(){
   unsubRealAds=fbDb.collection("ads").orderBy("createdAt","desc").limit(60).onSnapshot(function(snap){
     var firstLoad=!state.adsLoaded;
     REAL_ADS=[];snap.forEach(function(doc){REAL_ADS.push(mapRealAd(doc))});
-    state.adsLoaded=true;state.adsError="";state.adsRetryCount=0;syncAds();try{localStorage.setItem("ts-ads-cache-v1",JSON.stringify(REAL_ADS.slice(0,24).map(function(a){var c=Object.assign({},a);c.imgs=[];c.videoURL="";c.img=c.thumb||"";return c})))}catch(e){} renderCats();
+    state.adsLoaded=true;state.adsError="";state.adsRetryCount=0;syncAds();try{localStorage.setItem("ts-ads-cache-v1",JSON.stringify(REAL_ADS.slice(0,24).map(function(a){var c=Object.assign({},a);c.imgs=[];c.videoURL="";c.img=c.thumb||(a.img&&a.img.indexOf("data:")!==0?a.img:"");return c})))}catch(e){} renderCats();
     if(firstLoad)renderAds();else scheduleRenderAds();
     renderShops();fetchSellerProfiles();maybeShowRoutedAd();checkPriceDrops();checkSavedSearches();checkFollowedSellers();renderTrending();renderRecentSearches();
     writeProfileStatsCache();refreshProfileIfOpen();
@@ -1407,7 +1407,7 @@ function adCardHTML(ad){
     var dropped=ad.prevPrice&&ad.price<ad.prevPrice;
     return '<article class="ad'+(ad.sold?' is-sold':'')+'" onclick="openAd('+jsArg(ad.id)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openAd('+jsArg(ad.id)+')}" role="button" tabindex="0" aria-label="'+esc(ad.title)+'"'
     +(ad.videoURL?' onmouseenter="previewCardVideo(this,true)" onmouseleave="previewCardVideo(this,false)" onfocus="previewCardVideo(this,true)" onblur="previewCardVideo(this,false)"':"")+'>'
-    +'<div class="ph"><img class="ph-main" onload="fitCardImg(this)" src="'+esc(ad.thumb||ad.img)+'" alt="'+esc(ad.title)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+    +'<div class="ph">'+((ad.thumb||ad.img)?'<img class="ph-main" onload="fitCardImg(this)" src="'+esc(ad.thumb||ad.img)+'" alt="'+esc(ad.title)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\''+(CAT_PHOTO[ad.cat]||"img/other.svg")+'\'}">':"")
     +(ad.videoURL?'<video class="card-video" muted loop playsinline preload="none" poster="'+esc(ad.thumb||ad.img)+'" data-src="'+esc(ad.videoURL)+'" aria-hidden="true"></video>':"")
     +(ad.sold?'<span class="sold-tag">SOLD</span>':"")
     /* Featured / Was / Price dropped: ek hi column stack — pehle teeno
@@ -2697,11 +2697,11 @@ function detailHTML(ad,st,deal){
   var h="";
   h+='<div class="dt-layout"><div class="dt-main">';
   /* gallery: up to 10 pictures, swipe + arrows + count + thumbnails */
-  dtPhotos=(ad.imgs&&ad.imgs.length)?ad.imgs.slice(0,10):[ad.img];dtPhotoIdx=0;
+  dtPhotos=((ad.imgs&&ad.imgs.length)?ad.imgs.slice(0,10):[ad.thumb||ad.img]).filter(Boolean);if(!dtPhotos.length)dtPhotos=[CAT_PHOTO[ad.cat]||"img/other.svg"];dtPhotoIdx=0;
   h+='<section class="dt-gallery">'
     +'<div class="dt-stage" id="dtMainImg" role="button" tabindex="0" aria-label="View full picture" title="Tap to view full picture" onclick="openImgViewer('+jsArg(ad.id)+',dtPhotoIdx)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openImgViewer('+jsArg(ad.id)+',dtPhotoIdx)}" ontouchstart="dtTouchStart(event)" ontouchend="dtTouchEnd(event)">'
     +'<img class="dt-stage-bg" id="dtStageBg" src="'+esc(dtPhotos[0])+'" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">'
-    +'<img id="dtStageImg" src="'+esc(dtPhotos[0])+'" alt="'+esc(ad.title)+'" fetchpriority="high" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+    +'<img id="dtStageImg" src="'+esc(dtPhotos[0])+'" alt="'+esc(ad.title)+'" fetchpriority="high" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\''+(CAT_PHOTO[ad.cat]||"img/other.svg")+'\'}">'
     +(ad.sold?'<span class="dt-soldtag">SOLD</span>':"")
     +(dtPhotos.length>1
       ?'<button type="button" class="dt-arrow dt-prev" aria-label="Previous picture" onclick="dtNavPhoto(-1,event)">\u2039</button>'
@@ -5520,7 +5520,7 @@ function favouritesHTML(){
   return '<h3 class="pf-group-title" id="pfFavs">My Favourites ('+favAds.length+')</h3>'
    +'<small class="pf-note" style="display:block;margin:-4px 2px 10px">Price-drop alert is on for these ads — if the seller lowers the price, you will be notified here.</small>'
    +'<div class="pf-ads">'+favAds.map(function(a){
-      return '<div class="pf-ad"><img src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+      return '<div class="pf-ad">'+((a.thumb||a.img)?'<img src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\''+(CAT_PHOTO[a.cat]||"img/other.svg")+'\'}">':"")
        +'<div class="pf-ad-main"><b>'+esc(a.title)+(a.sold?' <span class="sold-mini">SOLD</span>':"")+'</b>'
        +'<div class="pf-ad-price">'+rs(a.price)+'</div>'
        +'<small>'+esc(locLabel(a))
@@ -5754,7 +5754,7 @@ function renderProfile(){
    +'<h3 class="pf-group-title" id="pfMyAds">My Ads ('+snap.adsCount+')</h3>'
    +(myAds.length?'<div class="pf-ads">'+myAds.map(function(a){
        maybeBackfillThumb(a);
-       return '<div class="pf-ad"><img src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
+       return '<div class="pf-ad">'+((a.thumb||a.img)?'<img src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\''+(CAT_PHOTO[a.cat]||"img/other.svg")+'\'}">':"")
         +'<div class="pf-ad-main"><b>'+esc(a.title)+'</b>'
         +'<div class="pf-ad-price">'+rs(a.price)+(a.sold?' <span class="sold-mini">SOLD</span>':' <span class="pf-live-dot">● Live</span>')+'</div>'
         +'<small>'+esc(locLabel(a))+' · '+esc(a.cond)+'</small></div>'
