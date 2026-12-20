@@ -3770,3 +3770,39 @@ button{max-width:100%}
   .ad h3{font-size:13.5px;min-height:2.7em}
   .ad .ph-chip .pic-chip{font-size:8.5px;padding:3.5px 7px}
 }
+
+/* ===== Neeche menu: Chats laal badge + active/Sell chamak (Ahmed 2026-12-20) =====
+   Badge sirf tab jab koi chat unread ho (JS ginti unread chats ki
+   hai); saari parh li hon to badge hidden rehta hai, laal nahi aata.
+   Jo page khula ho us ka gol icon thoda bara + halki chamak, Sell
+   button par halki numaya saans leti chamak. */
+.bottom-nav .nav-ic{overflow:visible}
+.bottom-nav .unread-badge{
+  top:-5px;right:-7px;z-index:5;
+  background:linear-gradient(145deg,#f43f5e,#e11d48);
+  min-width:20px;height:20px;font-size:11px;
+  box-shadow:0 4px 10px rgba(225,29,72,.45);
+  animation:tsBadgePop .25s ease}
+@keyframes tsBadgePop{from{transform:scale(.5)}to{transform:scale(1)}}
+.bottom-nav button.active .nav-ic{
+  transform:scale(1.09);
+  box-shadow:0 12px 26px rgba(109,40,217,.5),
+    0 0 0 3px rgba(167,139,250,.35),
+    inset 0 1px 0 rgba(255,255,255,.4),
+    inset 0 0 0 1px rgba(255,255,255,.25)}
+.bottom-nav button.active .nav-ic svg{width:23px;height:23px}
+.bottom-nav button:active .nav-ic{transform:scale(.94)}
+.bottom-nav button.active:active .nav-ic{transform:scale(1.02)}
+.bottom-nav .sell-fab{animation:tsSellGlow 2.6s ease-in-out infinite}
+@keyframes tsSellGlow{
+  0%,100%{box-shadow:0 16px 32px rgba(109,40,217,.48),
+    0 0 0 2px rgba(251,191,36,.85),
+    inset 0 1px 0 rgba(255,255,255,.4)}
+  50%{box-shadow:0 18px 38px rgba(109,40,217,.6),
+    0 0 0 4px rgba(251,191,36,.55),
+    0 0 22px rgba(251,191,36,.45),
+    inset 0 1px 0 rgba(255,255,255,.45)}}
+.bottom-nav button.sell.active .sell-fab{animation:none}
+@media(prefers-reduced-motion:reduce){
+  .bottom-nav .sell-fab,.bottom-nav .unread-badge{animation:none}
+}

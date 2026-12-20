@@ -7458,7 +7458,11 @@ function otherReadMs(chat){
   return Math.max(c,t);
 }
 function totalUnread(){
-  return myChats().reduce(function(n,c){return n+chatUnread(c)},0);
+  /* Ahmed 2026-12-20: badge par unread CHATS ki ginti, messages ki
+     nahi — WhatsApp ki tarah. Saari chats parh li hon to 0, badge
+     bilkul nahi aayega. Naya message aaye aur chat na dekhi ho to
+     woh chat 1 gini jayegi, chahe us mein kitne hi message hon. */
+  return myChats().reduce(function(n,c){return n+(chatUnread(c)>0?1:0)},0);
 }
 function renderUnreadBadges(){
   var total=totalUnread();
