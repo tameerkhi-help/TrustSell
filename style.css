@@ -3577,3 +3577,30 @@ button{max-width:100%}
   .ad .price-row{min-height:40px;align-content:center}
   .ad .meta-loc{min-height:2.8em}
 }
+
+/* ===== Card gap + location ek line + neeche jagah (Ahmed 2026-12-20) =====
+   Screenshot ke teen masle, sirf yehi hisse:
+   1) Pin nishan alag line par girta tha (flex-wrap) — ab pin aur
+      location hamesha ek hi line se shuru, lambi location pin ke
+      sath wali jagah mein wrap hogi, pin akela nahi rahega.
+   2) Title/location ke liye 2-2 line ki pakki jagah se card ke neeche
+      bara khaali gap banta tha — title ab ek line (lamba ho to ...),
+      location ek line ki jagah, price-row ki pakki unchai khatam.
+      Cards phir bhi ek size: grid row ki unchai barabar aur location
+      card ke neeche chipki hui (margin-top:auto barkarar).
+   3) Neeche wale menu ke liye page ke aakhir mein pakki jagah taake
+      aakhri card menu ke peeche na chhupe. */
+.ad .bd{gap:2px;padding-bottom:10px}
+.ad .price-row{min-height:0}
+.ad h3{min-height:1.35em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad .meta-loc{flex-wrap:nowrap;align-items:flex-start;min-height:1.35em}
+.ad .meta-loc .loc-txt{flex:1 1 auto;min-width:0}
+.ad .meta-loc .loc-dist{flex:none}
+@media(max-width:680px){
+  .ad .bd{padding-bottom:9px}
+  .ad .price-row{min-height:0}
+  .ad .price{font-size:16px}
+  .ad .pic-chip{font-size:9.5px;padding:2px 6px}
+  footer{padding-bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .page,.sheet{padding-bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}

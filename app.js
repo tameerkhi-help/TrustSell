@@ -1020,7 +1020,15 @@ function avatarHTML(name,photoURL,style){
   return '<span class="avatar"'+(style?' style="'+style+'"':'')+'>'+initial
     +(photoURL?'<img src="'+esc(photoURL)+'" alt="'+esc(name||"Profile picture")+'" onerror="this.remove()">':"")+'</span>';
 }
-function locLabel(ad){return ad.area&&ad.area!==ad.city?ad.area+", "+ad.city:ad.city}
+/* Area ke andar sheher pehle se likha ho (Kharadar Karachi) to sheher
+   do dafa na aaye: hamesha "Area, City" ek dafa. */
+function locLabel(ad){
+  var area=String((ad&&ad.area)||"").trim(),city=String((ad&&ad.city)||"").trim();
+  if(!area)return city;
+  if(!city||area.toLowerCase()===city.toLowerCase())return area;
+  var suffix=new RegExp("[,\\s]+"+city.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"$","i");
+  if(suffix.test(area))return area.replace(suffix,"")+", "+city;
+  return area+", "+city}
 function renderHeaderAvatar(){
   var btn=$("headerProfileBtn"),nav=$("bottomProfileAvatar"),u=state.user;
   var person='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>';
