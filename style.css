@@ -3734,3 +3734,39 @@ button{max-width:100%}
   .ad .price-row .pic-chip{font-size:8.5px;padding:1.5px 5px}
   .ad .price.price-long{font-size:13px}
 }
+
+/* ===== Card professional, OLX se behtar apna look (Ahmed 2026-12-20) =====
+   Copy nahi: violet/gold theme wahi hai. Chaar kaam:
+   1) Qeemat kabhi nahi kat-ti — chip picture par glass pill hai,
+      qeemat ko poori line milti hai, ellipsis khatam.
+   2) Card thoda bara — title 2 line tak, font bara, padding zyada,
+      category line ke card bhi chaure.
+   3) Gaari/bike detail line violet mein (saal · km · fuel · gear),
+      sirf jab ad mein asal maloomat ho.
+   4) Location ke neeche time line, sunahre nishan ke sath. */
+.ad .ph-chip{position:absolute;right:8px;bottom:8px;z-index:3;line-height:0}
+.ad .ph-chip .pic-chip{font-size:9px;font-weight:800;padding:4px 8px;line-height:1.2;
+  background:rgba(255,255,255,.94);color:var(--violet);border:1px solid rgba(105,65,198,.25);
+  box-shadow:0 4px 14px rgba(46,16,101,.22);backdrop-filter:blur(4px)}
+.ad .ph-chip .pic-chip.is-live{background:rgba(4,120,87,.94);color:#fff;border-color:rgba(255,255,255,.35)}
+.ad .price-row{flex-wrap:nowrap;min-height:0}
+.ad .price-row .price{flex:none;min-width:0;white-space:nowrap;overflow:visible;text-overflow:clip}
+.ad .bd{padding:11px 12px 12px;gap:3px}
+.ad h3{font-size:14px;line-height:1.35;min-height:2.7em;white-space:normal;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ad .card-detail{font-size:11.5px;font-weight:700;color:var(--violet);line-height:1.35;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad .card-meta{margin-top:auto;padding-top:2px}
+.ad .meta-time{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;
+  color:var(--muted);line-height:1.35}
+.ad .meta-time::before{content:"";width:5px;height:5px;border-radius:50%;
+  background:#d97706;flex:none}
+@media(max-width:680px){
+  .grid{gap:12px}
+  .cat-row{grid-auto-columns:minmax(168px,74vw)}
+  .ad .bd{padding:10px 11px 11px}
+  .ad .price{font-size:16.5px}
+  .ad .price.price-long{font-size:15px}
+  .ad h3{font-size:13.5px;min-height:2.7em}
+  .ad .ph-chip .pic-chip{font-size:8.5px;padding:3.5px 7px}
+}

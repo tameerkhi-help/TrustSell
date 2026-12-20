@@ -768,7 +768,8 @@ function mapRealAd(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES
     seller:d.sellerName||"Trust Sell seller",sellerUid:d.sellerUid||"",sellerMobile:d.sellerMobile||"",sellerPhotoURL:d.sellerPhotoURL||"",
     accountType:d.accountType||"personal",ratingSum:Number(d.sellerRatingSum)||0,ratingCount:Number(d.sellerRatingCount)||0,cond:d.cond||"Used — good",
     photoSource:(d.photoSource==="live"||d.livePhoto===true)?"live":(d.photoSource==="upload"?"upload":""),
-    live:(d.photoSource==="live"||d.livePhoto===true),dealOptions:normalizeDealOptions(d.dealOptions),hrs:hoursSince(d.createdAt),createdMs:d.createdAt?tsMillis(d.createdAt):0,tags:Array.isArray(d.tags)?d.tags.map(String):[],desc:d.desc||""}}
+    live:(d.photoSource==="live"||d.livePhoto===true),dealOptions:normalizeDealOptions(d.dealOptions),hrs:hoursSince(d.createdAt),createdMs:d.createdAt?tsMillis(d.createdAt):0,tags:Array.isArray(d.tags)?d.tags.map(String):[],desc:d.desc||"",
+    vehYear:d.year||d.modelYear||"",vehKm:d.km||d.mileage||"",vehFuel:d.fuel||"",vehGear:d.transmission||d.gear||""}}
 function mapRealShop(doc){var d=doc.data()||{};var city=d.city||d.area||"Karachi";if(!CITIES[city])city="Karachi";var c=CITIES[city];
   var approx=d.locApprox===true||d.pinSet===false||!hasCoords(d.lat,d.lng)||isCentreCoords(d.lat,d.lng,city);
   return{id:doc.id,uid:d.uid||doc.id,name:d.name||"Trust Sell shop",cat:d.cat||"Shop",area:d.area||city,city:city,
@@ -1295,6 +1296,37 @@ function photoTagHTML(ad){
   if(ad.photoSource==="live"||ad.live)return '<span class="pic-chip is-live" title="Live picture taken with the camera">● Live pic</span>';
   if(ad.photoSource==="upload")return '<span class="pic-chip" title="Picture uploaded from gallery/computer">Uploaded pic</span>';
   return ""}
+/* Card detail line (Ahmed 2026-12-20): sirf gaari/bike ads par, aur sirf
+   wahi maloomat jo ad mein asal mein hai — saal, kilometer, fuel, gear.
+   Pehle ad ke apne fields, na hon to seller ke likhe title/description
+   se. Kuch na mile to line aati hi nahi, jhooti detail kabhi nahi. */
+function cardDetailText(ad){
+  if(!ad||(ad.cat!=="cars"&&ad.cat!=="bikes"))return "";
+  var parts=[],text=" "+(ad.title||"")+" "+(ad.desc||"")+" "+((ad.tags||[]).join(" "))+" ";
+  var year=ad.vehYear||(text.match(/\b(19[8-9]\d|20[0-4]\d)\b/)||[])[1];
+  if(year)parts.push(String(year));
+  var km=ad.vehKm||(text.match(/([\d,]{3,})\s*km\b/i)||[])[1];
+  if(km){var kn=Number(String(km).replace(/,/g,""));if(kn>0)parts.push(kn.toLocaleString("en-US")+" km")}
+  var fuel=ad.vehFuel||(text.match(/\b(petrol|diesel|cng|hybrid|electric)\b/i)||[])[1];
+  if(fuel)parts.push(String(fuel).charAt(0).toUpperCase()+String(fuel).slice(1).toLowerCase());
+  if(ad.cat==="cars"){
+    var gear=ad.vehGear||(text.match(/\b(automatic|manual)\b/i)||[])[1];
+    if(gear)parts.push(String(gear).charAt(0).toUpperCase()+String(gear).slice(1).toLowerCase());
+  }
+  return parts.slice(0,4).join(" · ");
+}
+/* Card time line: ad kitna purana hai, asal createdAt se. */
+function cardTimeText(ad){
+  if(!ad||typeof ad.hrs!=="number"||!isFinite(ad.hrs))return "";
+  var h=Math.max(0,ad.hrs);
+  if(h<1)return "Just now";
+  if(h<24)return h+(h===1?" hour ago":" hours ago");
+  var d=Math.round(h/24);
+  if(d===1)return "Yesterday";
+  if(d<7)return d+" days ago";
+  if(d<30){var w=Math.round(d/7);return w+(w===1?" week ago":" weeks ago")}
+  var m=Math.round(d/30);return m+(m===1?" month ago":" months ago");
+}
 /* ===== deal options: Face-to-face / Delivery / Pickup =====
    Seller ad lagate waqt tick karta hai, ek ya zyada. Purani ads jin mein
    ye field nahi, un par Face-to-face dikhta hai. */
@@ -1457,16 +1489,20 @@ function adCardHTML(ad){
     +(ad.videoURL?(ad.videoSource==="live"
         ?'<span class="badge live-video-tag"><i></i>LIVE VIDEO'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'
         :'<span class="badge video-tag">▶ Video'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'):"")
-    +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button></div>'
-    /* Live/Uploaded chip qeemat ke barabar, right side par chipka hua
-       (Ahmed 2026-12-20) — har card mein ek hi jagah. Title lamba ho
-       to title apni line par ... ke sath kat-ta hai, chip nahi hilta.
-       Lambi qeemat (Lacs/Crore) par price-long se font thoda chhota,
-       taake qeemat aur chip ek line mein aa jayen. */
-    +'<div class="bd"><div class="price-row"><div class="price'+(rs(ad.price).length>11?' price-long':"")+'">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div>'+photoTagHTML(ad)+'</div>'
+    +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button>'
+    /* Live/Uploaded chip picture ke neeche-right glass pill par
+       (Ahmed 2026-12-20): qeemat wali line poori qeemat ki hai,
+       is liye qeemat kabhi kat-ti nahi — "Rs 5,0..." wala masla
+       khatam. Chip har card mein ek hi jagah, video badge
+       neeche-left par hai, dono takrate nahi. */
+    +(photoTagHTML(ad)?'<span class="ph-chip">'+photoTagHTML(ad)+'</span>':"")
+    +'</div>'
+    +'<div class="bd"><div class="price-row"><div class="price'+(rs(ad.price).length>11?' price-long':"")+'">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div></div>'
     +'<h3>'+esc(ad.title)+'</h3>'
-    +'<div class="card-meta"><div class="meta meta-loc" title="'+esc(locLabel(ad))+'">'+pinSvg()+'<span class="loc-txt">'+esc(locLabel(ad))+'</span>'+(cardDistText(ad)?'<span class="loc-dist">\u00b7 '+esc(cardDistText(ad))+'</span>':"")+'</div></div>'
-    +'</div></article>';
+    +(cardDetailText(ad)?'<div class="card-detail">'+esc(cardDetailText(ad))+'</div>':"")
+    +'<div class="card-meta"><div class="meta meta-loc" title="'+esc(locLabel(ad))+'">'+pinSvg()+'<span class="loc-txt">'+esc(locLabel(ad))+'</span>'+(cardDistText(ad)?'<span class="loc-dist">\u00b7 '+esc(cardDistText(ad))+'</span>':"")+'</div>'
+    +(cardTimeText(ad)?'<div class="meta-time">'+esc(cardTimeText(ad))+'</div>':"")
+    +'</div></div></article>';
 }
 function renderAds(){
   var list=filteredAds();
