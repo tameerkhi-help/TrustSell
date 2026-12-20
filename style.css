@@ -3708,3 +3708,13 @@ button{max-width:100%}
   .bottom-nav .sell-fab{width:50px;height:50px;margin-top:-21px}
 }
 @media(min-width:901px){.bottom-nav{display:none}}
+
+/* Mobile: upar wale back button nahi — neeche gol menu hi navigation hai.
+   PC (901px+) par back button waisa hi rahega.
+   Chat ka gol purple back (.wa-back) aur Admin ka back is se bahar hai:
+   chat se wapas aana zaroori hai, admin mein neeche menu hota hi nahi. */
+@media(max-width:900px){
+  .sheet-head .x{display:none!important}
+  #ovAdmin .sheet-head .x{display:grid!important}
+  .back-btn{display:none!important}
+}
