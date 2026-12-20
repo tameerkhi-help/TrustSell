@@ -3614,3 +3614,24 @@ button{max-width:100%}
 @media(max-width:680px){
   .ad .pic-chip-row{min-height:18px}
 }
+
+/* ===== Profile head row + Near me wapas + chat back gol purple
+   (Ahmed 2026-12-20) — sirf yehi teen hisse ===== */
+/* 3) Profile par back button wali row nahi (login/create par rahegi) */
+#ovLogin .sheet-head.hidden-head{display:none}
+/* 4) Location on karne wala "Near me" button mobile par wapas —
+   pehle duplicate samajh kar chhupa diya tha, Ahmed ko wahi chahiye.
+   Sort ke barabar ek line mein, compact. */
+@media(max-width:760px){
+  .ads-toolbar{justify-content:space-between;gap:8px}
+  .ads-toolbar .loc-mini{display:inline-flex!important}
+}
+/* 5) My Chats / chat ka back button gol purple, safed teer — saada
+   teer dikhta nahi tha. PC par pehle ki tarah chhupa rahega. */
+@media(max-width:900px){
+  #ovChat .wa-back{width:40px;height:40px;flex:none;border-radius:50%;
+    background:var(--grad);color:#fff;font-size:20px;font-weight:800;
+    display:grid;place-items:center;
+    box-shadow:0 6px 16px rgba(109,40,217,.35)}
+  #ovChat .wa-back:active{transform:scale(.94)}
+}

@@ -5058,7 +5058,7 @@ function renderOtpStep(){
   var pending=pendingSignup();
   var email=(pending&&!state.user?pending.email:"")||state.authStepEmail||(state.user&&state.user.email)||"";
   state.authStep="otp";state.authStepEmail=email;
-  $("loginTitle").textContent="Verify your email";
+  $("loginTitle").textContent="Verify your email";setLoginHeadVisible(true);
   $("loginBody").innerHTML=authLayoutHTML('<div class="auth-step-wrap">'
    +authStepsHTML(2)
    +'<p class="auth-intro">'+(state.authOtpSent
@@ -5083,7 +5083,7 @@ function renderSetPasswordStep(){
   var pending=pendingSignup();
   var email=(pending&&!state.user?pending.email:"")||state.authStepEmail||(state.user&&state.user.email)||"";
   state.authStep="password";state.authStepEmail=email;
-  $("loginTitle").textContent="Set your password";
+  $("loginTitle").textContent="Set your password";setLoginHeadVisible(true);
   $("loginBody").innerHTML=authLayoutHTML('<div class="auth-step-wrap">'
    +authStepsHTML(3)
    +'<p class="auth-intro">Email verified ✓ Set your password for <b>'+esc(email)+'</b>.'
@@ -5193,7 +5193,7 @@ function renderLogin(){
   if(gate==="otp"){renderOtpStep();return}
   if(gate==="password"){renderSetPasswordStep();return}
   var creating=state.authMode==="create";
-  $("loginTitle").textContent=creating?"Create your account":"Seller Login";
+  $("loginTitle").textContent=creating?"Create your account":"Seller Login";setLoginHeadVisible(true);
   $("loginBody").innerHTML=authLayoutHTML(
    '<div class="auth-switch" role="tablist">'
    +'<button type="button" class="'+(creating?"active":"")+'" onclick="setAuthMode(\'create\')">Create account</button>'
@@ -5810,7 +5810,7 @@ function renderCompleteProfile(){
   if(!state.user)return;
   if(accountIncomplete(state.user)){renderLogin();showScreen("ovLogin");setActiveNav("profile");return}
   state.loginType=state.user.type||"personal";
-  $("loginTitle").textContent="Complete your profile";
+  $("loginTitle").textContent="Complete your profile";setLoginHeadVisible(true);
   $("loginBody").innerHTML=authLayoutHTML(
    '<p class="auth-intro">Your account is created and you are <b>logged in</b> \u2014 do not create the account again. Choose your account type and save your details here:</p>'
    +(state.user.profileError?'<div class="form-error on" style="margin:0 0 16px">'+esc(state.user.profileError)+'</div>':"")
@@ -5877,8 +5877,14 @@ async function retrySaveProfile(btn){
   finally{if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Save profile again"}}
 }
 function openProfile(){navigate("#/profile")}
+/* Profile page ke upar back button + "Your Profile" wali row jagah
+   gherti thi, professional nahi lagti thi (Ahmed 2026-12-20): profile
+   par poori head row chhupa do, hero card seedha upar aaye. Login /
+   create / OTP / complete-profile par row wapas aa jati hai. Wapas
+   jaana bottom menu (Home) aur phone back se hota hai. */
+function setLoginHeadVisible(v){var h=$("loginSheetHead");if(h)h.classList.toggle("hidden-head",!v)}
 function showAuthLoading(title,nav){
-  $("loginTitle").textContent=title;
+  $("loginTitle").textContent=title;setLoginHeadVisible(true);
   $("loginBody").innerHTML='<div class="empty" style="border:0;box-shadow:none"><b>Checking your account…</b>One second, confirming your login.</div>';
   showScreen("ovLogin");setActiveNav(nav||"");
 }
@@ -6024,7 +6030,7 @@ function renderProfile(){
   var u=state.user;if(!u){showProfileScreen();return}
   if(accountIncomplete(u)){renderLogin();showScreen("ovLogin");setActiveNav("profile");return}
   if(u.profileMissing){renderCompleteProfile();return}
-  $("loginTitle").textContent="Your Profile";
+  $("loginTitle").textContent="Your Profile";setLoginHeadVisible(false);
   var snap=profileSnapshotData(u);
   var myAds=snap.myAds;
   var soldCount=snap.soldCount;
