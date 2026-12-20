@@ -408,21 +408,21 @@ function fbErrorMessage(err,service){
   if(code==="auth/operation-not-allowed")
     return "This sign-in method is not available right now. Please try email and password. (code: auth/operation-not-allowed)";
   if(code==="auth/popup-closed-by-user")
-    return "The Google window was closed before login finished, so you are not logged in. Tap Continue with Google again and select your Google account. On a phone, open Trust Sell in Chrome if this keeps happening. (code: auth/popup-closed-by-user)";
+    return "Google login did not finish. Tap Continue with Google again and choose your account.";
   if(code==="auth/cancelled-popup-request")
-    return "Google login was cancelled because another login window opened. Tap Continue with Google once and wait for Google to finish. (code: auth/cancelled-popup-request)";
+    return "Google login was cancelled. Tap Continue with Google once and wait.";
   if(code==="auth/popup-blocked")
-    return "Your browser blocked the Google login window. Allow popups for this website, or open Trust Sell in Chrome and tap Continue with Google again. (code: auth/popup-blocked)";
+    return "Your browser blocked the Google window. Tap Continue with Google again, or log in with email.";
   if(code==="auth/operation-not-supported-in-this-environment"||code==="auth/web-storage-unsupported")
-    return "This browser could not save the Google login \u2014 this happens in private/incognito mode, in-app browsers (WhatsApp/Facebook), or when cookies/site data are blocked. Open Trust Sell in Chrome, allow cookies for this site, and try again \u2014 or log in with email and password. ("+code+")";
+    return "Google login could not finish in this browser. Please open Trust Sell in Chrome, or log in with email.";
   if(code==="auth/internal-error")
-    return "Google login hit a temporary error. Check your internet, wait a moment, and tap Continue with Google again. If it keeps failing, log in with email and password. (code: auth/internal-error)";
+    return "Google login hit a temporary problem. Please try again in a moment.";
   if(code==="auth/account-exists-with-different-credential")
     return "An email/password account already exists for this email. Log in with email and password first — Google will link to the same account.";
   if(code==="auth/credential-already-in-use")
     return "This Google account is already linked to a Trust Sell account. Please log in with it.";
   if(code==="auth/unauthorized-domain")
-    return "Google login is not available on this website address right now. Email/password login still works. (code: auth/unauthorized-domain)";
+    return "Google login is not available here right now. Please log in with email.";
   if(code==="auth/email-already-in-use")return "An account already exists for this email. Please use the Login option.";
   if(code==="auth/invalid-email")return "Please enter a valid email address.";
   if(code==="auth/weak-password")return "Password must be at least 6 characters.";
@@ -937,7 +937,7 @@ function startFbListeners(){
   /* Google redirect se wapas aaye hon to result yahin milta hai;
      profile banana/panel kholna handleAuthState khud kar deta hai. */
   if(fbAuth.getRedirectResult)fbAuth.getRedirectResult().then(function(result){
-    if(result&&result.user){toast("Logged in with Google \u2713");return}
+    if(result&&result.user){clearGoogleIntent();clearGoogleRedirectFailed();toast("Logged in with Google \u2713");return}
     /* Google par bheja tha lekin wapas aakar login ka result nahi mila —
        Samsung Internet / private mode / in-app browser mein browser
        storage alag ho jata hai. Chup chaap fail na ho, wajah batao. */
@@ -945,15 +945,17 @@ function startFbListeners(){
     var tries=0;
     var iv=setInterval(function(){
       tries++;
-      if(state.user||(fbAuth&&fbAuth.currentUser)||!readGoogleIntent()){clearInterval(iv);return}
-      if(tries<4)return;
-      clearInterval(iv);clearGoogleIntent();
-      var msg="Google login did not complete in this browser \u2014 the login result could not be saved here. This can happen in Samsung Internet, private mode, or in-app browsers (WhatsApp/Facebook). Please open Trust Sell in Chrome and tap Continue with Google again, or log in with email and password.";
+      if(state.user||(fbAuth&&fbAuth.currentUser)){clearInterval(iv);clearGoogleIntent();clearGoogleRedirectFailed();return}
+      if(!readGoogleIntent()){clearInterval(iv);return}
+      if(tries<8)return;
+      clearInterval(iv);clearGoogleIntent();markGoogleRedirectFailed();
+      var msg="Google login did not finish. Tap Continue with Google again, or log in with email.";
       setFbStatus(msg,"err");toast(msg);
       if($("authError"))showFormError("authError",msg);
       if($("adminAuthError"))showFormError("adminAuthError",msg);
     },1000);
   }).catch(function(err){
+    clearGoogleIntent();
     var msg=fbErrorMessage(err,"auth");
     setFbStatus(msg,"err");toast(msg);
     if($("authError"))showFormError("authError",msg);
@@ -4592,16 +4594,40 @@ function googleBtnHTML(context,plain){
    +'<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>'
    +'Continue with Google</button>';
 }
-function saveGoogleIntent(context){
-  try{sessionStorage.setItem("ts-google-intent",JSON.stringify({
+function saveGoogleIntent(context,persistent){
+  var payload=JSON.stringify({
     context:context,loginType:state.loginType,authMode:state.authMode,
-    pendingAction:state.pendingAction||null}))}catch(e){}
+    pendingAction:state.pendingAction||null,ts:Date.now(),
+    redirect:!!persistent});
+  try{sessionStorage.setItem("ts-google-intent",payload)}catch(e){}
+  /* Asal redirect par localStorage mein bhi: Samsung Internet aur kuch
+     browsers wapas aane par sessionStorage kho dete hain, phir login
+     ka result mil bhi jaye to pehchan nahi hoti thi. */
+  if(persistent){try{localStorage.setItem("ts-google-intent",payload)}catch(e){}}
 }
 function readGoogleIntent(){
-  try{var raw=sessionStorage.getItem("ts-google-intent");
-    return raw?JSON.parse(raw):null}catch(e){return null}
+  var raw=null;
+  try{raw=sessionStorage.getItem("ts-google-intent")}catch(e){}
+  if(!raw){try{raw=localStorage.getItem("ts-google-intent")}catch(e){}}
+  if(!raw)return null;
+  try{var intent=JSON.parse(raw);
+    if(intent&&intent.ts&&Date.now()-intent.ts>15*60*1000){clearGoogleIntent();return null}
+    return intent}catch(e){return null}
 }
-function clearGoogleIntent(){try{sessionStorage.removeItem("ts-google-intent")}catch(e){}}
+function clearGoogleIntent(){
+  try{sessionStorage.removeItem("ts-google-intent")}catch(e){}
+  try{localStorage.removeItem("ts-google-intent")}catch(e){}
+}
+function markGoogleRedirectFailed(){
+  try{localStorage.setItem("ts-google-redirect-failed",String(Date.now()))}catch(e){}
+}
+function googleRedirectFailedRecently(){
+  try{var t=Number(localStorage.getItem("ts-google-redirect-failed")||0);
+    return t>0&&Date.now()-t<10*60*1000}catch(e){return false}
+}
+function clearGoogleRedirectFailed(){
+  try{localStorage.removeItem("ts-google-redirect-failed")}catch(e){}
+}
 function isGoogleUser(fbUser){
   return !!(fbUser&&fbUser.providerData&&fbUser.providerData.some(function(p){
     return p&&p.providerId==="google.com"}));
@@ -4617,7 +4643,7 @@ function isInAppBrowser(){
   return /FBAN|FBAV|Instagram|WhatsApp|Line\/|MicroMessenger|;\s*wv\)/i.test(navigator.userAgent||"");
 }
 async function googleRedirect(provider,context,btn,errId){
-  saveGoogleIntent(context);
+  saveGoogleIntent(context,true);
   toast("Opening Google \u2014 select your account, you will come back to Trust Sell");
   if(btn&&document.body.contains(btn)){btn.disabled=true;btn.textContent="Opening Google\u2026"}
   try{await fbAuth.signInWithRedirect(provider)}
@@ -4635,14 +4661,14 @@ async function signInWithGoogle(context,btn){
      taraf se band hai — wahan try karke "Firebase error" dikhane ke
      bajaye saaf wajah aur doosra rasta batao. */
   if(isInAppBrowser()){
-    var inAppMsg="Google login does not work inside WhatsApp/Facebook in-app browsers. Tap the \u22ee menu and open Trust Sell in Chrome, then tap Continue with Google \u2014 or log in here with email and password.";
+    var inAppMsg="Google login does not work in this app browser. Open Trust Sell in Chrome, or log in with email here.";
     showFormError(errId,inAppMsg);setFbStatus(inAppMsg,"err");toast(inAppMsg);return;
   }
   if(btn){btn.disabled=true;btn.dataset.label=btn.innerHTML;btn.textContent="Opening Google\u2026"}
   /* Firebase pehle se tayyar ho to koi await nahi — warna phone par
      tap ka "user gesture" khatam ho jata hai aur Chrome/Samsung
      Google popup block ya band kar deta hai (S23 wala masla). */
-  var readyFast=!!(state.fbReady&&fbAuth&&fbDb&&fbPersistenceDone);
+  var readyFast=!!(state.fbReady&&fbAuth&&fbDb);
   if(!readyFast){
     try{await withTimeout(ensureFirebase(),"sdk");await waitPersistence()}
     catch(loadErr){
@@ -4672,11 +4698,20 @@ async function signInWithGoogle(context,btn){
     await finishGoogleLogin(cred.user,context);
   }catch(err){
     var code=(err&&err.code)||"";
-    if(code==="auth/popup-blocked"||code==="auth/popup-closed-by-user"
-       ||code==="auth/cancelled-popup-request"
+    if(code.indexOf("auth/popup-")===0||code==="auth/cancelled-popup-request"
        ||code==="auth/operation-not-supported-in-this-environment"
        ||code==="auth/web-storage-unsupported"||code==="auth/internal-error"
-       ||code==="trustsell/popup-timeout"){
+       ||code==="auth/cors-unsupported"||code==="trustsell/popup-timeout"){
+      /* Popup fail = redirect khud chal jaye. Lekin redirect abhi abhi
+         fail hua ho to dobara redirect loop nahi — saaf short error,
+         banda popup dobara try kare ya email se login kare. */
+      if(googleRedirectFailedRecently()){
+        state.authBusy=false;clearGoogleIntent();
+        var retryMsg="Google login did not finish in this browser. Please open Trust Sell in Chrome, or log in with email.";
+        showFormError(errId,retryMsg);setFbStatus(retryMsg,"err");toast(retryMsg);
+        if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=btn.dataset.label||"Continue with Google"}
+        return;
+      }
       await googleRedirect(provider,context,btn,errId);return;
     }
     state.authBusy=false;clearGoogleIntent();
@@ -4688,7 +4723,7 @@ async function signInWithGoogle(context,btn){
 async function finishGoogleLogin(fbUser,context){
   try{
     var profile=await loadOrCreateGoogleProfile(fbUser,context);
-    clearGoogleIntent();clearPendingSignup();setNeedsPassword(fbUser.uid,false);
+    clearGoogleIntent();clearGoogleRedirectFailed();clearPendingSignup();setNeedsPassword(fbUser.uid,false);
     state.authStep="";state.authStepEmail="";state.authOtpSent=false;
     applyUser(profile);
     if(context==="admin"){
