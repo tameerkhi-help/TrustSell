@@ -102,7 +102,7 @@ var state={cat:"all",q:"",sort:"near",city:"Karachi",lat:CITIES.Karachi[0],lng:C
   adsShown:ADS_PAGE_SIZE,adsLoaded:false,adsError:"",adsRetryCount:0,user:null,loginType:"personal",authMode:"create",pendingAction:null,pendingProfile:null,favs:{},
   chatWith:null,chatAd:null,chatId:null,chatOtherUid:null,chats:[],chatsOwnerUid:"",chatsLoaded:false,unsubMessages:null,unsubChats:null,pendingMsgs:[],publishBusy:false,nameBusy:false,
   photoURL:"",videoURL:"",photoFile:null,photoFiles:[],videoFile:null,photoSource:"",videoSource:"",videoDuration:0,videoBusy:false,shopPin:null,fbReady:false,fbListeners:false,
-  pendingProfilePhotoFile:null,pendingProfilePhotoURL:"",pendingSignup:null,authStep:"",authStepEmail:"",authOtpSent:false,photoBusy:false,unsubProfile:null,authResolved:false,currentChat:null,sellerProfiles:{},myRatings:{},priceAlerts:{},unsubPriceAlerts:null,chatSeen:{},chatsFirstLoad:true,favPrices:{},priceDropMarks:{},thumbBackfill:{},myAds:[],myAdsLoaded:false,myAdsOwnerUid:"",unsubMyAds:null};
+  pendingProfilePhotoFile:null,pendingProfilePhotoURL:"",pendingSignup:null,authStep:"",authStepEmail:"",authOtpSent:false,photoBusy:false,unsubProfile:null,authResolved:false,currentChat:null,sellerProfiles:{},priceAlerts:{},unsubPriceAlerts:null,chatSeen:{},chatsFirstLoad:true,favPrices:{},priceDropMarks:{},thumbBackfill:{},myAds:[],myAdsLoaded:false,myAdsOwnerUid:"",unsubMyAds:null};
 var firebaseConfig={
   apiKey:"AIzaSyBIK4s9b31Yn_CC6ftUKco4G-LQZ9SsQBs",
   authDomain:"trustsell-78bce.firebaseapp.com",
@@ -785,8 +785,7 @@ function ensureProfile(uid,fallback){
       var shown=ADS.filter(function(a){return String(a.id)===String(currentRoute().param)})[0];
       if(shown&&shown.sellerUid===uid)showAd(currentRoute().param,true)}
     if(currentRoute().name==="chats")renderChatList();
-    if(currentRoute().name==="chat"&&state.currentChat){renderChatRating(state.currentChat);
-      renderChatHead(state.currentChat,state.chatAd,otherParticipant(state.currentChat))}
+    if(currentRoute().name==="chat"&&state.currentChat){renderChatHead(state.currentChat,state.chatAd,otherParticipant(state.currentChat))}
   }).catch(function(){delete state.sellerProfiles[uid]});
 }
 var renderAdsTimer=null;
@@ -2002,11 +2001,7 @@ function renderShops(){
   }).join("");
   loadFollowerCounts(visibleShops.map(function(s){return s.uid}));
 }
-function shopAds(name){state.q=name;state.cat="all";
-  if(currentRoute().name!=="home")navigate("#/");
-  renderCats();renderAds();
-  setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60);
-  toast("Showing ads from "+name)}
+
 
 /* ================= search & location ================= */
 function runSearch(q){
@@ -2765,7 +2760,7 @@ function detailHTML(ad,st,deal){
       :'')
     +'</span></button></div>'
     +(!own&&ad.sellerUid?'<div class="dt-seller-acts"><button type="button" class="btn ghost-violet" onclick="toggleFollowSeller('+jsArg(ad.sellerUid)+','+jsArg(st.name)+',this)">'+(isFollowingSeller(ad.sellerUid)?'✓ Following':'Follow seller')+'</button><button type="button" class="btn" onclick="openSeller('+jsArg(ad.sellerUid)+')">All ads by seller</button></div>':"")
-    +ratingBoxHTML(ad);
+;
   if(own){
     h+='<details class="dt-own"><summary>Manage your ad</summary><div class="dt-own-body">'
       +'<button class="btn '+(ad.sold?'primary':'ghost-violet')+'" onclick="toggleSold('+jsArg(ad.id)+',this)">'+(ad.sold?"Mark as Available":"Mark as Sold")+'</button>'
@@ -2866,87 +2861,12 @@ function showAd(id,force){
   var deal=ad.market&&ad.price<ad.market?Math.round((1-ad.price/ad.market)*100):0;
   maybeBackfillThumb(ad);prepareShareCard(ad);
   $("detailBody").innerHTML=(ad.sold?'<div class="sold-banner">SOLD — this item has been sold. Please do not message the seller for it.</div>':"")+detailHTML(ad,st,deal);
-  loadMyRating(ad.sellerUid,ad.id);
 }
-function dealConfirmedChat(sellerUid,adId){
-  if(!state.user)return null;
-  return myChats().filter(function(c){return String(c.adId)===String(adId)
-    &&c.sellerUid===sellerUid&&c.buyerUid===state.user.uid
-    &&c.dealBuyerConfirmed===true&&c.dealSellerConfirmed===true})[0]||null;
-}
-function ratingBoxHTML(ad){
-  /* Ahmed 2026-12-18 22:14: ad page aur chat dono par deal-confirm /
-     rating UI nahi. Rating baad mein kisi aur tareeqay se hogi —
-     abhi koi naya system nahi, chat aur seller card saaf rakho. */
-  return "";
-}
-function loadMyRating(sellerUid,adId){
-  if(!state.user||!sellerUid||!adId||sellerUid===state.user.uid)return;
-  var key=sellerUid+"_"+adId;
-  if(state.myRatings[key]!==undefined)return;
-  state.myRatings[key]="loading";
-  ensureFirebase().then(function(){
-    return fbDb.collection("ratings").doc(sellerUid+"_"+state.user.uid+"_"+adId).get();
-  }).then(function(doc){
-    state.myRatings[key]=doc.exists?(Number(doc.data().stars)||0):0;
-    refreshRatingUI(adId);
-  }).catch(function(){state.myRatings[key]=0;refreshRatingUI(adId)});
-}
-function refreshRatingUI(adId){
-  var r=currentRoute();
-  if(r.name==="ad"&&String(r.param)===String(adId))showAd(adId,true);
-  if(r.name==="chat"&&state.currentChat)renderChatRating(state.currentChat);
-}
-async function rateSeller(sellerUid,adId,stars,btn){
-  if(!state.user){toast("Log in to give a rating");openLogin("personal","login");return}
-  if(guardAccount("rate sellers"))return;
-  if(sellerUid===state.user.uid){toast("You cannot rate yourself");return}
-  var dealChat=dealConfirmedChat(sellerUid,adId);
-  if(!dealChat){toast("Rating is not available yet");refreshRatingUI(adId);return}
-  var key=sellerUid+"_"+adId;
-  if(state.myRatings[key]>0){toast("You have already rated this ad");return}
-  /* Foran response: star usi lamhe rang badle, save peeche hota rahe.
-     Pehle poora Firestore save (4 round-trip) khatam honay tak screen par
-     kuch nahi badalta tha, is liye click der se kaam karta lagta tha. */
-  state.myRatings[key]=stars;
-  if(btn){var wrap=btn.parentNode;if(wrap){var bs=wrap.querySelectorAll("button");
-    for(var i=0;i<bs.length;i++){bs[i].disabled=true;bs[i].classList.toggle("on",i<stars)}
-    var box=wrap.parentNode;if(box){var head=box.querySelector("b");
-      if(head)head.textContent="You rated "+stars+" stars ✓";
-      var sub=box.querySelector("small");if(sub)sub.textContent="Saving your rating…"}}}
-  if(currentRoute().name==="chat"&&state.currentChat)renderChatRating(state.currentChat);
-  try{
-    await ensureFirebase();
-    var ratingRef=fbDb.collection("ratings").doc(sellerUid+"_"+state.user.uid+"_"+adId);
-    var existing=await ratingRef.get();
-    if(existing.exists){state.myRatings[key]=Number(existing.data().stars)||0;
-      toast("You have already rated this ad");refreshRatingUI(adId);return}
-    await ratingRef.set({sellerUid:sellerUid,buyerUid:state.user.uid,buyerName:state.user.name,
-      adId:String(adId),stars:stars,confirmedDeal:true,chatId:dealChat.id,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    var profileRef=fbDb.collection("profiles").doc(sellerUid);
-    var totals=await fbDb.runTransaction(async function(tx){
-      var doc=await tx.get(profileRef);
-      var d=doc.exists?doc.data():{};
-      var sum=(Number(d.ratingSum)||0)+stars,count=(Number(d.ratingCount)||0)+1;
-      tx.set(profileRef,{ratingSum:sum,ratingCount:count,trust:trustFromRatings(sum,count),
-        updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-      return{sum:sum,count:count};
-    });
-    try{var shopRef=fbDb.collection("shops").doc(sellerUid);var shopDoc=await shopRef.get();
-      if(shopDoc.exists)await shopRef.set({ratingSum:totals.sum,ratingCount:totals.count,
-        trust:trustFromRatings(totals.sum,totals.count)},{merge:true});
-    }catch(ignore){}
-    var pr=state.sellerProfiles[sellerUid]||{};
-    pr.ratingSum=totals.sum;pr.ratingCount=totals.count;state.sellerProfiles[sellerUid]=pr;
-    state.myRatings[key]=stars;
-    toast("Rating received ✓ Seller Trust Score is now "+trustFromRatings(totals.sum,totals.count)+"/100");
-    renderAds();renderShops();refreshRatingUI(adId);
-  }catch(err){
-    state.myRatings[key]=0; /* save fail: star wapas khaali, dobara try ho sake */
-    var message=fbErrorMessage(err,"firestore");setFbStatus(message,"err");toast("Rating was not saved: "+message);
-    refreshRatingUI(adId);
-  }
-}
+
+
+
+
+
 
 /* ================= ADMIN PANEL (hidden #/admin) =================
    Website par is panel ka koi link ya menu nahi hai.
@@ -5095,18 +5015,7 @@ function setNeedsPassword(uid,on){
   try{if(on)localStorage.setItem("ts-needs-password-"+uid,"1");
       else localStorage.removeItem("ts-needs-password-"+uid)}catch(e){}
 }
-function tempPassword(){
-  var chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";
-  var out="";
-  try{
-    var buf=new Uint32Array(24);crypto.getRandomValues(buf);
-    for(var i=0;i<buf.length;i++)out+=chars[buf[i]%chars.length];
-  }catch(e){
-    for(var j=0;j<24;j++)out+=chars[Math.floor(Math.random()*chars.length)];
-    out+=Date.now();
-  }
-  return out;
-}
+
 function authStepLater(){
   if(pendingSignup()&&!state.user){cancelPendingSignup("create");return}
   /* Adhoora purana account: profile nahi khulega, banda guest ki tarah
@@ -6220,14 +6129,7 @@ function renderProfile(){
   if(["login","signup"].indexOf(currentRoute().name)>=0)replaceHash("#/profile");
   showScreen("ovLogin");setActiveNav("profile");
 }
-function toggleNameEdit(close){
-  var box=$("nameEditBox");if(!box)return;
-  var open=close?false:box.classList.contains("hidden");
-  box.classList.toggle("hidden",!open);
-  if(open){showFormError("nameEditError","");
-    var inp=$("nameEditInput");if(inp){inp.value=state.user?state.user.name:"";
-      setTimeout(function(){inp.focus();inp.select()},60)}}
-}
+
 async function saveProfilePhotoFile(f){
   if(!state.user||state.photoBusy)return;
   var block=myAccountBlock();
@@ -7610,8 +7512,7 @@ function listenChats(){
      if(state.chatId){var live=myChats().filter(function(c){return c.id===state.chatId})[0];
        if(live){var prevRead=state._otherReadMs||0;state.currentChat=live;markChatRead(live);
          state._otherReadMs=otherReadMs(live);
-         if(currentRoute().name==="chat"){renderChatRating(live);
-           if(state._otherReadMs!==prevRead&&state.currentMessages&&state.currentMessages.length){
+         if(currentRoute().name==="chat"){if(state._otherReadMs!==prevRead&&state.currentMessages&&state.currentMessages.length){
              state._chatRender=null;renderChatMessages();}}}}
      var r=currentRoute();
      if(r.name==="chat"&&state.chatId!==r.param){
@@ -7633,7 +7534,6 @@ function setChatMode(listMode){
   if($("chatEmptyPane"))$("chatEmptyPane").classList.toggle("hidden",!listMode);
   if($("chatHead"))$("chatHead").classList.toggle("hidden",listMode);
   if($("chatSafety"))$("chatSafety").classList.toggle("hidden",listMode);
-  if($("chatRating"))$("chatRating").classList.toggle("hidden",listMode);
   $("chatBox").classList.toggle("hidden",listMode);
   $("chatTools").classList.toggle("hidden",listMode);
   $("chatForm").classList.toggle("hidden",listMode);
@@ -7655,7 +7555,7 @@ function showChatsScreen(){
   }
   state.currentChat=null;state.pendingMsgs=[];
   $("chatTitle").textContent="My Chats";
-  $("chatRating").innerHTML="";if($("chatHead"))$("chatHead").innerHTML="";
+  if($("chatHead"))$("chatHead").innerHTML="";
   state.chatId="";setChatMode(true);renderChatList();showScreen("ovChat");setActiveNav("chats");
 }
 function showChatRoute(chatId){
@@ -7674,7 +7574,7 @@ function showChatRoute(chatId){
     ||(state.currentChat&&state.currentChat.id===chatId&&isMyChat(state.currentChat)?state.currentChat:null);
   if(chat){openChatDoc(chat);return}
   $("chatTitle").textContent="Chat";
-  $("chatRating").innerHTML="";if($("chatHead"))$("chatHead").innerHTML="";
+  if($("chatHead"))$("chatHead").innerHTML="";
   setChatMode(true);
   /* Chats load ho chuki hain aur ye un mein nahi: ye meri chat nahi hai.
      Messages seedha ID se kabhi nahi mangwaye jate. */
@@ -7832,12 +7732,7 @@ async function openChat(adId,offerAmount){
     throw err;
   }
 }
-function renderChatRating(chat){
-  /* Ahmed 2026-12-18 22:14: chat ke andar deal-confirm / rating
-     UI nahi rakho. Container hamesha khaali (CSS :empty se hidden),
-     chat saaf rehti hai. Rating baad mein dusre tareeqay se hogi. */
-  var box=$("chatRating");if(box)box.innerHTML="";
-}
+
 function fmtChatTime(v){
   if(!v)return "";
   var d=new Date(typeof v==="number"?v:tsMillis(v));
@@ -8079,8 +7974,6 @@ function openChatDoc(chat,ad){
   $("chatBox").innerHTML='<div class="chat-empty"><b>Loading messages…</b>One moment.</div>';
   renderChatList();
   showScreen("ovChat");setActiveNav("chats");
-  renderChatRating(chat);
-  loadMyRating(chat.sellerUid,chat.adId);
   if(state.unsubMessages)state.unsubMessages();
   var chatUid=state.user.uid;
   state.unsubMessages=fbDb.collection("chats").doc(chat.id).collection("messages")

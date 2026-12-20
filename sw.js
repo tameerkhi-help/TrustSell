@@ -10,40 +10,21 @@
      naya URL = nayi file. Cache-first sirf in versioned files par.
    - Naya service worker aate hi purane saare cache saaf ho jate
      hain (activate) aur skipWaiting se foran lag jata hai. */
-var CACHE_NAME = "trustsell-v1808700000";
+var CACHE_NAME = "trustsell-v1808800000";
 var CORE_FILES = [
   "./",
   "./index.html",
-  "./style.css?v=1808700000",
-  "./app.js?v=1808700000",
+  "./style.css?v=1808800000",
+  "./app.js?v=1808800000",
   "./img/favicon.svg",
   "./manifest.json",
   "./img/icon-192.svg",
   "./img/icon-512.svg",
-  "./img/icon-maskable-512.svg",
-  "./img/mobiles.svg",
-  "./img/cars.svg",
-  "./img/bikes.svg",
-  "./img/property.svg",
-  "./img/electronics.svg",
-  "./img/appliances.svg",
-  "./img/fashion.svg",
-  "./img/furniture.svg",
-  "./img/jobs.svg",
-  "./img/services.svg",
-  "./img/animals.svg",
-  "./img/kids.svg",
-  "./img/books.svg",
-  "./img/business.svg",
-  "./img/watches.svg",
-  "./img/other.svg",
-  "./img/vehicleparts.svg",
-  "./img/computers.svg",
-  "./img/gaming.svg",
-  "./img/beauty.svg",
-  "./img/homegarden.svg",
-  "./img/agriculture.svg"
+  "./img/icon-maskable-512.svg"
 ];
+/* Category pictures precache nahi hotin — pehli dafa istemal par
+   neeche wala stale-while-revalidate cache unhein save kar leta hai.
+   Is se pehli load par takreeban 250KB ki pictures ka bojh nahi padta. */
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
