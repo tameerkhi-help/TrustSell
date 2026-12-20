@@ -3635,3 +3635,76 @@ button{max-width:100%}
     box-shadow:0 6px 16px rgba(109,40,217,.35)}
   #ovChat .wa-back:active{transform:scale(.94)}
 }
+
+/* ===== Bottom gol button premium professional (Ahmed 2026-12-20) =====
+   Sirf neeche wali nav: saaf sheeshe jaisi safed patti, har icon gol
+   halke violet ghare mein bareek ring ke sath, jo page khula ho wo
+   gehra violet gradient + naram chamak. Darmiyan wala Sell button
+   usi style mein, bas bara aur sunahri ring ke sath taake sab se
+   numayan rahe. Label bhi violet (Sell ka laal khatam, ek theme). */
+.bottom-nav{
+  background:rgba(255,255,255,.92);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid rgba(109,40,217,.14);
+  border-radius:999px;
+  padding:8px 10px 9px;
+  box-shadow:0 22px 48px rgba(46,16,101,.24),0 6px 18px rgba(46,16,101,.12),
+    inset 0 1px 0 rgba(255,255,255,.9);
+}
+.bottom-nav button{color:#7a7390;font-weight:800;letter-spacing:.01em;
+  transition:color .18s ease}
+.bottom-nav .nav-ic{
+  width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(150deg,#f6f2ff 0%,#ece4fd 100%);
+  color:#6d28d9;
+  box-shadow:inset 0 0 0 1px rgba(109,40,217,.16),
+    inset 0 1px 0 rgba(255,255,255,.95),
+    0 4px 10px rgba(76,29,149,.10);
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease,transform .15s ease;
+}
+.bottom-nav .nav-ic{overflow:visible}
+.bottom-nav .nav-ic svg{width:21px;height:21px}
+.bottom-nav button:active .nav-ic{transform:scale(.92)}
+.bottom-nav button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.bottom-nav button.active{color:var(--violet)}
+.bottom-nav button.active .nav-ic{
+  background:linear-gradient(145deg,#7c3aed 0%,#6d28d9 55%,#4c1d95 100%);
+  color:#fff;
+  box-shadow:0 10px 22px rgba(109,40,217,.42),
+    inset 0 1px 0 rgba(255,255,255,.35),
+    inset 0 0 0 1px rgba(255,255,255,.22);
+}
+.bottom-nav .nav-ic.has-initial{
+  background:linear-gradient(145deg,#7c3aed,#4c1d95);color:#fff;font-weight:900}
+.bottom-nav button.active .nav-ic.has-initial{
+  box-shadow:0 10px 22px rgba(109,40,217,.42),inset 0 0 0 2px #fff}
+.bottom-nav .nav-avatar img{border-radius:50%}
+/* Sell: usi gol style mein, bara + sunahri ring */
+.bottom-nav .sell-fab{
+  width:58px;height:58px;border-radius:50%;
+  background:linear-gradient(145deg,#8b5cf6 0%,#6d28d9 52%,#4c1d95 100%);
+  border:3px solid #fff;
+  box-shadow:0 16px 32px rgba(109,40,217,.48),
+    0 0 0 2px rgba(251,191,36,.85),
+    inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .15s ease,box-shadow .18s ease;
+}
+.bottom-nav button.sell{color:var(--violet)}
+.bottom-nav button.sell .nav-label{color:var(--violet);font-weight:900}
+.bottom-nav button.sell:active .sell-fab{transform:scale(.93)}
+.bottom-nav button.sell.active .sell-fab{
+  box-shadow:0 18px 36px rgba(109,40,217,.55),
+    0 0 0 2px rgba(251,191,36,1),
+    inset 0 0 0 2px rgba(255,255,255,.55)}
+@media(max-width:430px){
+  .bottom-nav{padding:7px 8px 8px}
+  .bottom-nav .nav-ic{width:42px;height:42px}
+  .bottom-nav .sell-fab{width:56px;height:56px;margin-top:-26px}
+}
+@media(max-width:360px){
+  .bottom-nav .nav-ic{width:38px;height:38px}
+  .bottom-nav .nav-ic svg{width:19px;height:19px}
+  .bottom-nav .sell-fab{width:50px;height:50px;margin-top:-21px}
+}
+@media(min-width:901px){.bottom-nav{display:none}}
