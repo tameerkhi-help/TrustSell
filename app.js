@@ -102,7 +102,7 @@ var state={cat:"all",q:"",sort:"near",city:"Karachi",lat:CITIES.Karachi[0],lng:C
   adsShown:ADS_PAGE_SIZE,adsLoaded:false,adsError:"",adsRetryCount:0,user:null,loginType:"personal",authMode:"create",pendingAction:null,pendingProfile:null,favs:{},
   chatWith:null,chatAd:null,chatId:null,chatOtherUid:null,chats:[],chatsOwnerUid:"",chatsLoaded:false,unsubMessages:null,unsubChats:null,pendingMsgs:[],publishBusy:false,nameBusy:false,
   photoURL:"",videoURL:"",photoFile:null,photoFiles:[],videoFile:null,photoSource:"",videoSource:"",videoDuration:0,videoBusy:false,shopPin:null,fbReady:false,fbListeners:false,
-  pendingProfilePhotoFile:null,pendingProfilePhotoURL:"",photoBusy:false,unsubProfile:null,authResolved:false,currentChat:null,sellerProfiles:{},myRatings:{},priceAlerts:{},unsubPriceAlerts:null,chatSeen:{},chatsFirstLoad:true,favPrices:{},priceDropMarks:{},thumbBackfill:{},myAds:[],myAdsLoaded:false,myAdsOwnerUid:"",unsubMyAds:null};
+  pendingProfilePhotoFile:null,pendingProfilePhotoURL:"",pendingSignup:null,authStep:"",authStepEmail:"",authOtpSent:false,photoBusy:false,unsubProfile:null,authResolved:false,currentChat:null,sellerProfiles:{},myRatings:{},priceAlerts:{},unsubPriceAlerts:null,chatSeen:{},chatsFirstLoad:true,favPrices:{},priceDropMarks:{},thumbBackfill:{},myAds:[],myAdsLoaded:false,myAdsOwnerUid:"",unsubMyAds:null};
 var firebaseConfig={
   apiKey:"AIzaSyBIK4s9b31Yn_CC6ftUKco4G-LQZ9SsQBs",
   authDomain:"trustsell-78bce.firebaseapp.com",
@@ -261,7 +261,7 @@ function approxAreaText(o){
 var USER_CACHE_KEY="ts-user-cache-v1";
 function cacheUserProfile(profile){
   try{
-    if(!profile||!profile.uid){localStorage.removeItem(USER_CACHE_KEY);return}
+    if(!profile||!profile.uid||accountIncomplete(profile)){localStorage.removeItem(USER_CACHE_KEY);return}
     var pin=realPin(profile.pin,profile.city);
     var photo=profile.photoURL||"";
     if(photo.length>120000)photo="";
@@ -275,6 +275,7 @@ function cacheUserProfile(profile){
 function readCachedUser(){
   try{var raw=localStorage.getItem(USER_CACHE_KEY);if(!raw)return null;
     var d=JSON.parse(raw);if(!d||!d.uid||!d.email)return null;
+    if(accountIncomplete(d)){localStorage.removeItem(USER_CACHE_KEY);return null}
     return{uid:d.uid,email:d.email,type:d.type||"personal",name:d.name||"Seller",
       city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",timing:d.timing||"",
       pin:realPin(d.pin,d.city),photoURL:d.photoURL||"",photoError:"",
@@ -323,7 +324,7 @@ function clearProfileStatsCache(){try{localStorage.removeItem(PROFILE_STATS_KEY)
 /* Profile khula ho to live data aate hi foran refresh — Edit Profile mein
    likha hua draft pehle capture, taake typing na ude. */
 function refreshProfileIfOpen(){
-  if(currentRoute().name!=="profile"||!state.user||state.user.profileMissing)return;
+  if(currentRoute().name!=="profile"||!state.user||state.user.profileMissing||accountIncomplete(state.user))return;
   if(state.profileEditOpen&&typeof captureProfileDraft==="function")captureProfileDraft();
   renderProfile();
 }
@@ -4515,16 +4516,20 @@ function cityOptions(selected){return Object.keys(CITIES).map(function(c){
 function openLogin(type,mode){
   if(type)state.loginType=type;
   state.authMode=mode||"create";
+  if(pendingSignup()||accountIncomplete(state.user)){navigate("#/profile");return}
   if(state.user&&state.authMode==="login"){navigate("#/profile");return}
   navigate(state.authMode==="login"?"#/login":"#/signup/"+state.loginType);
 }
 function showLoginScreen(mode,type){
   if(type==="shop"||type==="personal")state.loginType=type;
   state.authMode=mode;
+  if(pendingSignup()||accountIncomplete(state.user)){renderLogin();showScreen("ovLogin");setActiveNav("profile");return}
   if(state.user&&mode==="login"){navigate("#/profile");return}
   renderLogin();showScreen("ovLogin");setActiveNav("profile");
 }
-function setAuthMode(mode){state.authMode=mode;state.authStep="";
+function setAuthMode(mode){
+  if(pendingSignup()||accountIncomplete(state.user)){renderLogin();return}
+  state.authMode=mode;state.authStep="";
   replaceHash(mode==="login"?"#/login":"#/signup/"+state.loginType);renderLogin()}
 function setLoginType(type){
   var typed={};
@@ -4552,9 +4557,9 @@ function profileFields(u){
       +'<div class="field field-wide">'+shopPinButtonHTML(u,"signup")+'</div>'
      :'<div class="field"><label class="f">Your name</label><input class="inp" id="lName" placeholder="Full name" value="'+esc(u.name||"")+'" required autocomplete="name"></div>'
       +'<div class="field"><label class="f">City</label><select class="inp" id="lCity">'+cityOptions(u.city||state.city)+'</select></div>')
-   +'<div class="field"><label class="f">Mobile number <span style="color:var(--muted);font-weight:600">(optional — shown on your ad)</span></label>'
+   +'<div class="field"><label class="f">Mobile number <span style="color:var(--muted);font-weight:600">(optional)</span></label>'
    +'<input class="inp" id="lMobile" inputmode="tel" placeholder="03XX-XXXXXXX" value="'+esc(u.profileSaved?(u.mobile||""):"")+'" pattern="[0-9+\\- ]{0,15}" autocomplete="off"></div>'
-   +'<div class="field field-wide">'+profilePhotoField(u)+'</div>';
+   +'<div class="field">'+profilePhotoField(u)+'</div>';
 }
 function profilePhotoField(u){
   u=u||{};var shop=state.loginType==="shop";
@@ -4668,7 +4673,8 @@ async function signInWithGoogle(context,btn){
 async function finishGoogleLogin(fbUser,context){
   try{
     var profile=await loadOrCreateGoogleProfile(fbUser,context);
-    clearGoogleIntent();
+    clearGoogleIntent();clearPendingSignup();setNeedsPassword(fbUser.uid,false);
+    state.authStep="";state.authStepEmail="";state.authOtpSent=false;
     applyUser(profile);
     if(context==="admin"){
       if(isAdmin())toast("Admin logged in — panel is open");
@@ -4762,6 +4768,86 @@ async function otpHash(uid,code){
   var h=0;for(var i=0;i<text.length;i++){h=((h<<5)-h+text.charCodeAt(i))|0}
   return "fallback-"+h;
 }
+
+/* ===== Pending signup: account/profile OTP ke BAAD =====
+   Ahmed 2026-12-20: reload par profile khud ban jati thi aur sirf
+   Verify email reh jata tha. Ab naye signup mein pehle sirf pending
+   details is phone par rehti hain; Firebase account aur Firestore
+   profile tab bante hain jab 4-digit code verify ho jaye AUR user
+   apna password set kar le. Purane adhoore temp-password account bhi
+   profile nahi dikhayenge — seedha OTP/password step khulega. */
+var PENDING_SIGNUP_KEY="ts-pending-signup-v1";
+function savePendingSignup(p){
+  state.pendingSignup=p||null;
+  try{
+    if(p)localStorage.setItem(PENDING_SIGNUP_KEY,JSON.stringify(p));
+    else localStorage.removeItem(PENDING_SIGNUP_KEY);
+  }catch(e){}
+  return p;
+}
+function pendingSignup(){
+  if(state.pendingSignup)return state.pendingSignup;
+  try{
+    var raw=localStorage.getItem(PENDING_SIGNUP_KEY);
+    if(!raw)return null;
+    var p=JSON.parse(raw);
+    if(!p||!p.email||!p.name){localStorage.removeItem(PENDING_SIGNUP_KEY);return null}
+    state.pendingSignup=p;return p;
+  }catch(e){return null}
+}
+function clearPendingSignup(){savePendingSignup(null)}
+function accountIncomplete(u){
+  return !!(u&&u.uid&&needsPasswordSet(u.uid)&&u.authProvider!=="google.com");
+}
+function authGateStep(){
+  var p=pendingSignup();
+  if(p&&!state.user){if(p.type)state.loginType=p.type;return p.verified?"password":"otp"}
+  if(accountIncomplete(state.user))return isEmailVerified(state.user)?"password":"otp";
+  return "";
+}
+function collectPendingSignup(email,photoURL){
+  var city=$("lCity")?$("lCity").value:state.city;
+  return{email:email,type:state.loginType,
+    name:$("lName")?$("lName").value.trim():"",city:city,
+    mobile:$("lMobile")?$("lMobile").value.trim():"",
+    addr:state.loginType==="shop"&&$("lAddr")?$("lAddr").value.trim():"",
+    timing:state.loginType==="shop"&&$("lTiming")?$("lTiming").value.trim():"",
+    pin:realPin(state.shopPin,city)||null,photoURL:photoURL||"",
+    verified:false,otpHash:"",otpExp:0,otpAttempts:0,lastSent:0,createdAt:Date.now()};
+}
+async function sendOtpEmail(email,name,code){
+  var res=await fetch("https://api.emailjs.com/api/v1.0/email/send",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({service_id:EMAIL_OTP_CONFIG.serviceId,
+      template_id:EMAIL_OTP_CONFIG.templateId,user_id:EMAIL_OTP_CONFIG.publicKey,
+      template_params:{to_email:email,email:email,
+        to_name:name||"Trust Sell user",name:name||"Trust Sell user",
+        otp_code:code,passcode:code,otp:code,code:code,
+        time:"10 minutes"}})
+  });
+  if(!res.ok){
+    var detail="";try{detail=(await res.text()).slice(0,120)}catch(ignore){}
+    throw new Error("OTP email could not be sent"+(detail?" — "+detail:""));
+  }
+  return true;
+}
+async function sendPendingEmailOtp(p){
+  if(!emailOtpConfigured())throw new Error("Email code service is not connected yet.");
+  var code=String(Math.floor(1000+Math.random()*9000));
+  p.otpHash=await otpHash("pending:"+p.email,code);
+  p.otpExp=Date.now()+10*60*1000;p.otpAttempts=0;p.verified=false;
+  savePendingSignup(p);
+  await sendOtpEmail(p.email,p.name,code);
+  p.lastSent=Date.now();savePendingSignup(p);
+  return true;
+}
+function cancelPendingSignup(mode){
+  clearPendingSignup();clearPendingProfilePhoto();
+  state.authStep="";state.authStepEmail="";state.authOtpSent=false;
+  state.authMode=mode==="login"?"login":"create";
+  replaceHash(state.authMode==="login"?"#/login":"#/signup/"+state.loginType);
+  renderLogin();showScreen("ovLogin");setActiveNav("profile");
+}
 async function sendEmailOtp(fbUser){
   if(!emailOtpConfigured()||!fbUser||authEmailVerified(fbUser))return false;
   await withTimeout(ensureFirebase(),"sdk");
@@ -4777,20 +4863,7 @@ async function sendEmailOtp(fbUser){
      Code saare aam naamon mein bhejte hain taake template jo bhi
      ho, email mein code khaali na jaye (2026-12-20 OTP na aane
      ki shikayat par). */
-  var otpName=fbUser.displayName||"Trust Sell user";
-  var res=await fetch("https://api.emailjs.com/api/v1.0/email/send",{
-    method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({service_id:EMAIL_OTP_CONFIG.serviceId,
-      template_id:EMAIL_OTP_CONFIG.templateId,user_id:EMAIL_OTP_CONFIG.publicKey,
-      template_params:{to_email:fbUser.email,email:fbUser.email,
-        to_name:otpName,name:otpName,
-        otp_code:code,passcode:code,otp:code,code:code,
-        time:"10 minutes"}})
-  });
-  if(!res.ok){
-    var detail="";try{detail=(await res.text()).slice(0,120)}catch(ignore){}
-    throw new Error("OTP email could not be sent"+(detail?" — "+detail:""));
-  }
+  await sendOtpEmail(fbUser.email,fbUser.displayName||"Trust Sell user",code);
   try{localStorage.setItem("ts-email-otp-sent-"+fbUser.uid,String(Date.now()));localStorage.setItem("ts-email-verify-sent-"+fbUser.uid,String(Date.now()))}catch(e){}
   return true;
 }
@@ -4800,6 +4873,25 @@ async function verifyEmailOtp(btn){
   if(!/^\d{4}$/.test(code)){toast("Enter the 4 digit code from your email");if(inp)inp.focus();return}
   if(btn){btn.disabled=true;btn.textContent="Checking…"}
   try{
+    var pending=pendingSignup();
+    if(pending&&!state.user){
+      if(!pending.otpHash||!pending.otpExp||Date.now()>Number(pending.otpExp)){
+        toast("Code expired — tap Resend code for a new one");return;
+      }
+      if(Number(pending.otpAttempts||0)>=5){
+        toast("Too many wrong tries — tap Resend code for a new one");return;
+      }
+      var pendingHash=await otpHash("pending:"+pending.email,code);
+      if(pendingHash!==pending.otpHash){
+        pending.otpAttempts=Number(pending.otpAttempts||0)+1;savePendingSignup(pending);
+        toast("Wrong code — check your email and try again");return;
+      }
+      pending.verified=true;pending.otpHash="";pending.otpExp=0;pending.otpAttempts=0;
+      savePendingSignup(pending);
+      state.authStep="password";state.authStepEmail=pending.email;
+      toast("Email verified — now set your password");
+      renderLogin();showScreen("ovLogin");setActiveNav("profile");return;
+    }
     await withTimeout(ensureFirebase(),"sdk");
     var fbUser=fbAuth&&fbAuth.currentUser;
     if(!fbUser)throw new Error("Please log in again.");
@@ -4892,6 +4984,16 @@ async function sendVerificationEmail(fbUser){
 async function resendEmailVerification(btn){
   if(btn){btn.disabled=true;btn.textContent="Sending…"}
   try{
+    var pending=pendingSignup();
+    if(pending&&!state.user){
+      if(Date.now()-Number(pending.lastSent||0)<60000){
+        toast("Code already sent — please check your inbox and spam folder");return;
+      }
+      await sendPendingEmailOtp(pending);
+      state.authOtpSent=true;
+      toast("4 digit code sent — enter it to verify your email");
+      return;
+    }
     await withTimeout(ensureFirebase(),"sdk");
     var fbUser=fbAuth&&fbAuth.currentUser;
     if(!fbUser)throw new Error("Please log in again, then resend the link.");
@@ -4971,7 +5073,7 @@ function authSideHTML(){
    +'<li>Chat safely inside Trust Sell</li>'
    +'<li>Nearest deals first, all over Pakistan</li>'
    +'</ul>'
-   +'<p class="auth-side-note">No account is needed for buying. Sellers verify their email with a 4-digit code, then set their own password.</p>'
+   +'<p class="auth-side-note">No account is needed for buying. Account and profile are created only after email code verification and password.</p>'
    +'</aside>';
 }
 function authLayoutHTML(mainHTML){
@@ -4985,8 +5087,9 @@ function authStepsHTML(active){
   }
   return html+'</ol>';
 }
-function needsPasswordSet(){
-  try{return !!(state.user&&state.user.uid&&localStorage.getItem("ts-needs-password-"+state.user.uid))}catch(e){return false}
+function needsPasswordSet(uid){
+  uid=uid||(state.user&&state.user.uid);
+  try{return !!(uid&&localStorage.getItem("ts-needs-password-"+uid))}catch(e){return false}
 }
 function setNeedsPassword(uid,on){
   try{if(on)localStorage.setItem("ts-needs-password-"+uid,"1");
@@ -5005,18 +5108,22 @@ function tempPassword(){
   return out;
 }
 function authStepLater(){
-  state.authStep="";
-  navigate("#/profile");
+  if(pendingSignup()&&!state.user){cancelPendingSignup("create");return}
+  /* Adhoora purana account: profile nahi khulega, banda guest ki tarah
+     browse kar sakta hai aur Profile dabate hi yehi step wapas aayega. */
+  state.authStep="";goHome();
 }
 function renderOtpStep(){
-  var email=state.authStepEmail||(state.user&&state.user.email)||"";
+  var pending=pendingSignup();
+  var email=(pending&&!state.user?pending.email:"")||state.authStepEmail||(state.user&&state.user.email)||"";
+  state.authStep="otp";state.authStepEmail=email;
   $("loginTitle").textContent="Verify your email";
   $("loginBody").innerHTML=authLayoutHTML('<div class="auth-step-wrap">'
    +authStepsHTML(2)
    +'<p class="auth-intro">'+(state.authOtpSent
-      ?'We emailed a <b>4-digit code</b> to your email below. Enter it here to verify your account.'
-      :'Your account is created. Tap <b>Resend code</b> and we will email a <b>4-digit code</b> to your email below.')
-   +'</p>'
+      ?'We emailed a <b>4-digit code</b> to the email below. Enter it here.'
+      :'Tap <b>Resend code</b> and we will email a <b>4-digit code</b> to the email below.')
+   +' <b>Your account and profile are not created yet</b> — they are created only after this code and your password.</p>'
    +'<div class="field"><label class="f" for="authStepEmail">Email</label>'
    +'<input class="inp" id="authStepEmail" type="email" value="'+esc(email)+'" readonly></div>'
    +'<div class="field"><label class="f" for="authOtpCode">4-digit code</label>'
@@ -5025,17 +5132,22 @@ function renderOtpStep(){
    +'<button type="button" class="btn primary auth-main-btn" onclick="verifyEmailOtp(this)">Verify code</button>'
    +'<div class="auth-step-acts">'
    +'<button type="button" class="btn ghost-violet" onclick="resendEmailVerification(this)">Resend code</button>'
-   +'<button type="button" class="btn" onclick="authStepLater()">Do this later</button></div>'
-   +'<small class="field-hint">The code works for 10 minutes — check your inbox and spam folder. Ad posting opens after verification; browsing and chat are open.</small>'
+   +'<button type="button" class="btn" onclick="authStepLater()">'+(pending&&!state.user?"Cancel signup":"Browse for now")+'</button></div>'
+   +googleBtnHTML("user")
+   +'<small class="field-hint">Code works for 10 minutes — check inbox and spam. Or continue with Google above.</small>'
    +'</div>');
   var inp=$("authOtpCode");if(inp)setTimeout(function(){inp.focus()},60);
 }
 function renderSetPasswordStep(){
-  var email=state.authStepEmail||(state.user&&state.user.email)||"";
+  var pending=pendingSignup();
+  var email=(pending&&!state.user?pending.email:"")||state.authStepEmail||(state.user&&state.user.email)||"";
+  state.authStep="password";state.authStepEmail=email;
   $("loginTitle").textContent="Set your password";
   $("loginBody").innerHTML=authLayoutHTML('<div class="auth-step-wrap">'
    +authStepsHTML(3)
-   +'<p class="auth-intro">Email verified ✓ Now set your own password for <b>'+esc(email)+'</b>. You will use this password to log in.</p>'
+   +'<p class="auth-intro">Email verified ✓ Set your password for <b>'+esc(email)+'</b>.'
+   +(pending&&!state.user?' Your account and profile will be created when you save this password.':'')
+   +'</p>'
    +'<form onsubmit="return submitSetPassword(event)">'
    +'<div class="field"><label class="f" for="lNewPassword">New password</label>'
    +'<div class="pw-wrap"><input class="inp" id="lNewPassword" type="password" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password">'
@@ -5044,11 +5156,12 @@ function renderSetPasswordStep(){
    +'<div class="pw-wrap"><input class="inp" id="lConfirmPassword" type="password" placeholder="Type the same password again" required minlength="6" autocomplete="new-password">'
    +'<button type="button" class="btn pw-toggle" onclick="togglePasswordVisibility(this)" aria-label="Show password">Show</button></div></div>'
    +'<div class="form-error" id="authError" role="alert"></div>'
-   +'<button class="btn primary auth-main-btn" id="setPwBtn" type="submit">Save password and finish</button>'
+   +'<button class="btn primary auth-main-btn" id="setPwBtn" type="submit">'+(pending&&!state.user?"Create account":"Save password and finish")+'</button>'
    +'<div class="auth-step-acts">'
    +'<button type="button" class="btn ghost-violet hidden" id="setPwResetBtn" onclick="sendPasswordResetFromStep(this)">Send password reset email</button>'
-   +'<button type="button" class="btn" onclick="authStepLater()">Do this later</button></div>'
-   +'</form></div>');
+   +'<button type="button" class="btn hidden" id="pendingLoginBtn" onclick="cancelPendingSignup(\'login\')">Already have an account? Login</button>'
+   +'<button type="button" class="btn" onclick="authStepLater()">'+(pending&&!state.user?"Cancel signup":"Browse for now")+'</button></div>'
+   +'</form>'+googleBtnHTML("user")+'</div>');
   var inp=$("lNewPassword");if(inp)setTimeout(function(){inp.focus()},60);
 }
 async function sendPasswordResetFromStep(btn){
@@ -5071,51 +5184,95 @@ async function submitSetPassword(e){
   showFormError("authError","");
   if(pw.length<6){showFormError("authError","Password must be at least 6 characters.");return false}
   if(pw!==confirmPw){showFormError("authError","Both passwords are not the same. Type the same password in both boxes.");$("lConfirmPassword").focus();return false}
-  btn.disabled=true;btn.textContent="Saving your password…";
+  var pending=pendingSignup();
+  btn.disabled=true;
+  btn.textContent=pending&&!state.user?"Creating your account…":"Saving your password…";
+  state.authBusy=true;
   try{
-    await withTimeout(ensureFirebase(),"sdk");
+    await withTimeout(ensureFirebase(),"sdk");await waitPersistence();
+    if(pending&&!state.user){
+      if(!pending.verified)throw new Error("Verify your 4-digit email code first.");
+      /* Account aur profile SIRF ab bante hain — OTP + password ke baad. */
+      var cred=await withTimeout(fbAuth.createUserWithEmailAndPassword(pending.email,pw),"auth");
+      var profile={uid:cred.user.uid,email:pending.email,type:pending.type||"personal",
+        name:pending.name,city:pending.city||state.city,mobile:pending.mobile||"",
+        addr:pending.addr||"",timing:pending.timing||"",pin:realPin(pending.pin,pending.city),
+        photoURL:pending.photoURL||"",photoError:"",ratingSum:0,ratingCount:0,
+        profileSaved:false,profileMissing:false,profileError:"",
+        emailVerified:false,emailOtpVerified:true,authProvider:"password"};
+      try{await withTimeout(cred.user.updateProfile({displayName:profile.name}),"auth")}catch(ignore){}
+      try{
+        await saveProfileToFirebase(profile);
+        await withTimeout(fbDb.collection("profiles").doc(cred.user.uid).set(
+          {emailOtpVerified:true},{merge:true}),"firestore");
+      }catch(saveErr){
+        profile.profileSaved=false;profile.profileMissing=true;
+        profile.profileError=fbErrorMessage(saveErr,"firestore");setFbStatus(profile.profileError,"err");
+      }
+      clearPendingSignup();clearPendingProfilePhoto();setNeedsPassword(cred.user.uid,false);
+      state.authStep="";state.authStepEmail="";state.authOtpSent=false;
+      state.authBusy=false;
+      applyUser(profile);
+      if(profile.profileError){
+        toast("Account created — complete your profile");
+        renderCompleteProfile();
+      }else{
+        toast("Account created — welcome to Trust Sell");
+        runPendingAction();
+      }
+      return false;
+    }
     var fbUser=fbAuth&&fbAuth.currentUser;
     if(!fbUser)throw new Error("Please log in again.");
     await withTimeout(fbUser.updatePassword(pw),"auth");
     if(state.user)setNeedsPassword(state.user.uid,false);
-    state.authStep="";state.authStepEmail="";
+    state.authStep="";state.authStepEmail="";state.authOtpSent=false;
+    state.authBusy=false;
+    if(state.user)cacheUserProfile(state.user);
     toast("Password saved — welcome to Trust Sell");
     runPendingAction();
   }catch(err){
-    if(err&&err.code==="auth/requires-recent-login"){
+    state.authBusy=false;
+    if(err&&err.code==="auth/email-already-in-use"){
+      showFormError("authError","An account already exists with this email. Please log in instead.");
+      var lb=$("pendingLoginBtn");if(lb)lb.classList.remove("hidden");
+    }else if(err&&err.code==="auth/requires-recent-login"){
       showFormError("authError","For safety, please set your password from the reset email link we can send you.");
       var rb=$("setPwResetBtn");if(rb)rb.classList.remove("hidden");
     }else{
       showFormError("authError",fbErrorMessage(err,"auth"));
     }
-    if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Save password and finish"}
+    if(btn&&document.body.contains(btn)){btn.disabled=false;
+      btn.textContent=pending&&!state.user?"Create account":"Save password and finish"}
   }
   return false;
 }
 function renderLogin(){
-  if(state.authStep==="otp"&&state.user){renderOtpStep();return}
-  if(state.authStep==="password"&&state.user){renderSetPasswordStep();return}
+  var gate=authGateStep();
+  if(gate==="otp"){renderOtpStep();return}
+  if(gate==="password"){renderSetPasswordStep();return}
   var creating=state.authMode==="create";
   $("loginTitle").textContent=creating?"Create your account":"Seller Login";
   $("loginBody").innerHTML=authLayoutHTML(
    '<div class="auth-switch" role="tablist">'
    +'<button type="button" class="'+(creating?"active":"")+'" onclick="setAuthMode(\'create\')">Create account</button>'
    +'<button type="button" class="'+(!creating?"active":"")+'" onclick="setAuthMode(\'login\')">Login</button></div>'
+   +googleBtnHTML("user",true)
+   +'<div class="auth-divider">or with email</div>'
    +(creating?authStepsHTML(1):"")
-   +'<p class="auth-intro">No account is needed for buying. '
-   +(creating?"To sell and chat with sellers, first choose your account type. We will email a 4-digit code to verify your email, then you set your own password."
-              :"Log in with your email and password. Your account type loads from your profile.")
+   +'<p class="auth-intro">'
+   +(creating?"Verify your email with a 4-digit code, then set your password. <b>Account is created only after verification.</b>"
+              :"Log in to sell and chat. Buying needs no account.")
    +'</p>'
    +(creating?accountTypeTabs():"")
    +'<form onsubmit="return submitAuth(event)">'
    +'<div class="auth-fields">'
    +(creating?profileFields(null):"")
-   +'<div class="field'+(creating?" field-wide":"")+'"><label class="f" for="lEmail">Email</label>'
+   +'<div class="field field-wide"><label class="f" for="lEmail">Email</label>'
    +'<input class="inp" id="lEmail" type="email" placeholder="you@example.com" required autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email">'
-   +(creating?'<small class="field-hint auth-email-hint">Next step: a 4-digit code box will appear under this email. Enter the code, then set your new password.</small>':"")
    +'</div>'
    +(!creating
-     ?'<div class="field"><label class="f" for="lPassword">Password</label><div class="pw-wrap"><input class="inp" id="lPassword" type="password" placeholder="Your password" required minlength="6" autocomplete="current-password">'
+     ?'<div class="field field-wide"><label class="f" for="lPassword">Password</label><div class="pw-wrap"><input class="inp" id="lPassword" type="password" placeholder="Your password" required minlength="6" autocomplete="current-password">'
       +'<button type="button" class="btn pw-toggle" onclick="togglePasswordVisibility(this)" aria-label="Show password">Show</button></div></div>'
      :"")
    +'</div>'
@@ -5123,8 +5280,7 @@ function renderLogin(){
    +'<button class="btn primary auth-main-btn" id="authBtn" type="submit">'
    +(creating?"Send 4-digit code":"Login")+'</button>'
    +(!creating?'<button class="btn auth-sub-btn" type="button" onclick="forgotPassword(this)">Forgot password?</button>':"")
-   +googleBtnHTML("user")
-   +'<p class="auth-terms">Logging in with Google creates your profile automatically. By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a>.</p>'
+   +'<p class="auth-terms">By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a>.</p>'
    +'</form>');
 }
 var shopPinBusy=false;
@@ -5402,7 +5558,7 @@ function collectProfile(uid,email){
     mobile:$("lMobile")?$("lMobile").value.trim():"",
     addr:state.loginType==="shop"&&$("lAddr")?$("lAddr").value.trim():"",
     timing:state.loginType==="shop"&&$("lTiming")?$("lTiming").value.trim():"",
-    pin:pin,ratingSum:(state.user&&state.user.uid===uid&&state.user.ratingSum)||0,ratingCount:(state.user&&state.user.uid===uid&&state.user.ratingCount)||0,photoURL:(state.user&&state.user.uid===uid&&state.user.photoURL)||"",photoError:"",profileMissing:false,profileError:"",profileSaved:!!(state.user&&state.user.uid===uid&&state.user.profileSaved),status:(state.user&&state.user.uid===uid&&state.user.status)||"",statusReason:(state.user&&state.user.uid===uid&&state.user.statusReason)||"",emailVerified:!!(state.user&&state.user.uid===uid&&state.user.emailVerified),authProvider:(state.user&&state.user.uid===uid&&state.user.authProvider)||""};
+    pin:pin,ratingSum:(state.user&&state.user.uid===uid&&state.user.ratingSum)||0,ratingCount:(state.user&&state.user.uid===uid&&state.user.ratingCount)||0,photoURL:(state.user&&state.user.uid===uid&&state.user.photoURL)||"",photoError:"",profileMissing:false,profileError:"",profileSaved:!!(state.user&&state.user.uid===uid&&state.user.profileSaved),status:(state.user&&state.user.uid===uid&&state.user.status)||"",statusReason:(state.user&&state.user.uid===uid&&state.user.statusReason)||"",emailVerified:!!(state.user&&state.user.uid===uid&&state.user.emailVerified),emailOtpVerified:!!(state.user&&state.user.uid===uid&&state.user.emailOtpVerified),authProvider:(state.user&&state.user.uid===uid&&state.user.authProvider)||""};
 }
 async function saveProfileToFirebase(profile){
   var now=firebase.firestore.FieldValue.serverTimestamp();
@@ -5470,7 +5626,7 @@ function listenMyProfile(uid){
     if(statusChanged&&myAccountBlock())toast(accountBlockText(myAccountBlock()));
     if(statusChanged&&currentRoute().name==="chat"&&state.currentChat)renderChatTools(state.currentChat);
     if(statusChanged&&currentRoute().name==="sell")showSellScreen();
-    if(currentRoute().name==="profile"&&!u.profileMissing)renderProfile();
+    if(currentRoute().name==="profile"&&!u.profileMissing)showProfileScreen();
   },function(){/* listener error par purana profile hi dikhta rahega */});
 }
 /* Chats privacy: ek chat sirf usi ko dikhe jo us mein buyer ya seller hai.
@@ -5500,7 +5656,11 @@ function applyUser(profile){
   if(!profile||!profile.uid||state.myAdsOwnerUid!==profile.uid)clearMyAds();
   if(!profile||!profile.uid)clearProfileStatsCache();
   state.user=profile;
-  if(!profile||!profile.uid){state.authStep="";state.authStepEmail=""}
+  if(profile&&profile.uid&&!accountIncomplete(profile))clearPendingSignup();
+  if(!profile||!profile.uid){
+    if(!pendingSignup()){state.authStep="";state.authStepEmail=""}
+    else{state.authStep=pendingSignup().verified?"password":"otp";state.authStepEmail=pendingSignup().email}
+  }
   if(profile&&profile.uid){
     state.sellerProfiles[profile.uid]={ratingSum:profile.ratingSum||0,ratingCount:profile.ratingCount||0,
       photoURL:profile.photoURL||"",name:profile.name||"",status:profile.status||"",pin:realPin(profile.pin,profile.city)};
@@ -5510,7 +5670,7 @@ function applyUser(profile){
   if(profile)profile.pin=realPin(profile.pin,profile.city);
   state.shopPin=profile?profile.pin:null;
   if(profile&&profile.uid)cacheUserProfile(profile);else clearCachedUser();
-  $("sellerBtn").textContent=profile?((profile.name||"Account").split(" ")[0]+" ✓"):"Seller Login";
+  $("sellerBtn").textContent=profile?(accountIncomplete(profile)?"Finish signup":((profile.name||"Account").split(" ")[0]+" ✓")):"Seller Login";
   renderHeaderAvatar();renderNotifPrompt();if(profile)hideGooglePrompt();
   if(profile){listenChats();listenMyAds()} /* chat + apni ads pehle, render baad mein */
   renderAds();
@@ -5523,7 +5683,7 @@ function applyUser(profile){
   else if(routeName==="chats")showChatsScreen();
   else if(routeName==="chat")showChatRoute(currentRoute().param);
   else if(routeName==="sell"&&state.authResolved)showSellScreen();
-  else if(routeName==="login"&&profile)navigate("#/profile");
+  else if((routeName==="login"||routeName==="signup")&&profile)navigate("#/profile");
   else if(routeName==="ad")showAd(currentRoute().param,true);
   else if(routeName==="admin")showAdminScreen();
 }
@@ -5544,7 +5704,7 @@ async function handleAuthState(fbUser){
     if(wasCached){listenMyProfile(fbUser.uid);listenChats();listenMyAds();listenPriceAlerts();syncMyPhotoToAds();
       var rn=currentRoute().name;
       if(rn==="chats")showChatsScreen();else if(rn==="chat")showChatRoute(currentRoute().param);
-      else if(rn==="profile")renderProfile();}
+      else if(rn==="profile"||rn==="login"||rn==="signup")showProfileScreen();}
     return;}
   var intent=readGoogleIntent();
   var profile=null,profileError="";
@@ -5564,6 +5724,7 @@ async function handleAuthState(fbUser){
         timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",createdMs:d.createdAt?tsMillis(d.createdAt):0,ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",emailOtpVerified:d.emailOtpVerified===true,emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)}}
     }catch(err){profileError=fbErrorMessage(err,"firestore");setFbStatus(profileError,"err")}
   }
+  if(isGoogleUser(fbUser)){clearPendingSignup();setNeedsPassword(fbUser.uid,false)}
   if(!profile&&isGoogleUser(fbUser)){
     /* Google se aaya hai aur profile nahi — khud bana dein (redirect
        wapas aane par bhi yahi hota hai, admin panel bhi khud khulta hai). */
@@ -5610,53 +5771,41 @@ async function submitAuth(e){
   state.authBusy=true;
   try{
     if(state.authMode==="create"){
-      btn.textContent="Creating your account\u2026";
-      var cred=await withTimeout(fbAuth.createUserWithEmailAndPassword(email,tempPassword()),"auth");
-      setNeedsPassword(cred.user.uid,true);
-      var profile=withAuthState(collectProfile(cred.user.uid,email),cred.user);
-      try{await withTimeout(cred.user.updateProfile({displayName:profile.name}),"auth")}catch(ignore){}
-      var verificationSent=false,otpSent=false;
-      if(!isEmailVerified(profile)){
-        if(emailOtpConfigured()){
-          try{otpSent=await sendEmailOtp(cred.user)}catch(ignoreOtp){otpSent=false}
+      /* Ahmed 2026-12-20: account/profile pehle NAHI bane ga.
+         Pehle pending details + 4-digit code, phir password,
+         us ke baad hi Firebase account aur profile banein ge. */
+      btn.textContent="Sending 4-digit code…";
+      var photoURL="";
+      if(state.pendingProfilePhotoFile){
+        try{photoURL=await makeProfilePhotoDataURL(state.pendingProfilePhotoFile)}
+        catch(photoErr){toast("Picture could not be read — you can add it later from your profile")}
+      }
+      var pending=collectPendingSignup(email,photoURL);
+      /* Email pehle se registered ho to code bhejne se pehle bata do
+         (enumeration protection on ho to ye khaali aata hai, phir
+         asal jawab account banate waqt milta hai). */
+      try{
+        if(fbAuth.fetchSignInMethodsForEmail){
+          var methods=await withTimeout(fbAuth.fetchSignInMethodsForEmail(email),"auth");
+          if(methods&&methods.length){
+            showFormError("authError","An account already exists with this email. Please log in"
+              +(methods.indexOf("google.com")>=0?" with Continue with Google above.":" instead."));
+            state.authBusy=false;
+            if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Send 4-digit code"}
+            return false;
+          }
         }
-        if(!otpSent){
-          try{verificationSent=await sendVerificationEmail(cred.user)}catch(ignoreVerify){verificationSent=false}
-        }
-      }
-      btn.textContent="Saving your profile\u2026";
-      try{await saveProfileToFirebase(profile)}
-      catch(saveErr){
-        profile.profileSaved=false;profile.profileMissing=true;
-        profile.profileError=fbErrorMessage(saveErr,"firestore");setFbStatus(profile.profileError,"err");
-      }
-      if(!profile.profileError&&state.pendingProfilePhotoFile){
-        btn.textContent="Step 3/3: Saving profile picture\u2026";
-        try{
-          profile.photoURL=await makeProfilePhotoDataURL(state.pendingProfilePhotoFile);
-          btn.textContent="Step 3/3: Saving picture to profile\u2026";
-          try{await saveProfileToFirebase(profile)}
-          catch(photoSaveErr){profile.photoError=fbErrorMessage(photoSaveErr,"firestore");setFbStatus(profile.photoError,"err")}
-        }catch(photoErr){profile.photoError=fbErrorMessage(photoErr,"photo");setFbStatus(profile.photoError,"err")}
-        if(!profile.photoError)clearPendingProfilePhoto();
-      }
-      applyUser(profile);
-      state.authStepEmail=email;state.authOtpSent=otpSent;
-      if(profile.profileError){
-        state.authStep="otp";
-        toast("Account created, you are logged in \u2014 complete your profile");
-        renderCompleteProfile();
-      }else if(isEmailVerified(profile)){
-        state.authStep="password";
-        toast("Account created \u2014 now set your password");
-        renderLogin();showScreen("ovLogin");setActiveNav("profile");
-      }else{
-        state.authStep="otp";
-        toast(otpSent?"4-digit code sent \u2014 enter it below your email"
-          :verificationSent?"Account created \u2014 tap Resend code for your 4-digit code"
-          :"Account created \u2014 tap Resend code and we will email your code");
-        renderLogin();showScreen("ovLogin");setActiveNav("profile");
-      }
+      }catch(ignoreMethods){}
+      savePendingSignup(pending);
+      state.authStep="otp";state.authStepEmail=email;state.authOtpSent=false;
+      var otpError="";
+      try{await sendPendingEmailOtp(pending);state.authOtpSent=true}
+      catch(otpErr){otpError=String((otpErr&&otpErr.message)||"Code could not be sent. Tap Resend code.");}
+      state.authBusy=false;
+      renderLogin();showScreen("ovLogin");setActiveNav("profile");
+      if(otpError)showFormError("authError",otpError+" Your account is not created yet.");
+      toast(state.authOtpSent?"4-digit code sent — enter it below your email"
+        :"Code could not be sent — tap Resend code");
     }else{
       btn.textContent="Step 1/3: Logging in\u2026";
       var loginCred=await withTimeout(fbAuth.signInWithEmailAndPassword(email,password),"auth");
@@ -5718,6 +5867,7 @@ async function forgotPassword(btn){
 }
 function renderCompleteProfile(){
   if(!state.user)return;
+  if(accountIncomplete(state.user)){renderLogin();showScreen("ovLogin");setActiveNav("profile");return}
   state.loginType=state.user.type||"personal";
   $("loginTitle").textContent="Complete your profile";
   $("loginBody").innerHTML=authLayoutHTML(
@@ -5792,28 +5942,17 @@ function showAuthLoading(title,nav){
   showScreen("ovLogin");setActiveNav(nav||"");
 }
 function showProfileScreen(){
-  if(!state.user&&!state.authResolved){showAuthLoading("Your Profile","profile");return}
+  /* Ahmed 2026-12-20: sign out / guest halat mein darmiyani
+     "Your Profile / Continue with Google / Create new account"
+     wala page NAHI aayega. Profile button seedha account banane /
+     login wala page kholega, Google button upar hi hoga. */
+  if(pendingSignup()||accountIncomplete(state.user)){
+    renderLogin();showScreen("ovLogin");setActiveNav("profile");return;
+  }
+  if(!state.user&&!state.authResolved){showAuthLoading("Create your account","profile");return}
   if(state.user){if(state.user.profileMissing)renderCompleteProfile();else renderProfile();return}
-  $("loginTitle").textContent="Your Profile";
-  $("loginBody").innerHTML=
-   '<div class="guest-profile"><section class="guest-card">'
-   +'<div style="text-align:center"><span class="avatar guest-avatar" style="width:72px;height:72px;margin:0 auto" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg></span>'
-   +'<h3 style="margin:14px 0 6px">You are browsing as a guest</h3>'
-   +'<p style="color:var(--muted);line-height:1.65;margin:0 auto;max-width:420px">Buyers never need an account. Log in only when you want to sell, chat with a seller, or follow a seller or shop — personal account for yourself, or a shop account for your business.</p></div>'
-   +'<div style="margin-top:18px">'+googleBtnHTML("user",true)+'</div>'
-   +'<div class="form-error" id="authError" role="alert"></div>'
-   +'<div class="auth-divider">or</div>'
-   +'<button class="btn primary" style="width:100%;padding:15px" onclick="openLogin(\'personal\',\'create\')">Create new profile</button>'
-   +'<button class="btn ghost-violet" style="width:100%;padding:14px;margin-top:10px" onclick="openLogin(\'shop\',\'create\')">Create shop account</button>'
-   +'<button class="btn" style="width:100%;padding:14px;margin-top:10px" onclick="openLogin(\'personal\',\'login\')">Seller Login</button>'
-   +'</section><div class="guest-side">'
-   +favouritesHTML()
-   +'<div class="pf-menu" style="margin-top:14px">'
-   +pfRow("ads","Browse ads near you","Cars, mobiles, bikes and more — no account needed","goHome()","")
-   +pfRow("chat","Contact / Support","Message Trust Sell — replies appear here","openSupport()","")
-   +pfRow("shield","Safety Tips","Avoid advance-payment scams","showPage('safety')","")
-   +'</div></div></div>';
-  showScreen("ovLogin");setActiveNav("profile");
+  state.authMode="create";
+  renderLogin();showScreen("ovLogin");setActiveNav("profile");
 }
 function favouritesHTML(){
   var favAds=ADS.filter(function(a){return state.favs[a.id]});
@@ -5942,6 +6081,7 @@ async function saveProfileEdit(){
 }
 function renderProfile(){
   var u=state.user;if(!u){showProfileScreen();return}
+  if(accountIncomplete(u)){renderLogin();showScreen("ovLogin");setActiveNav("profile");return}
   if(u.profileMissing){renderCompleteProfile();return}
   $("loginTitle").textContent="Your Profile";
   var snap=profileSnapshotData(u);
@@ -6170,6 +6310,10 @@ async function logout(){
 /* ================= sell / picture compress karke Firestore mein ================= */
 function openSell(){navigate("#/sell")}
 function showSellScreen(){
+  if(pendingSignup()||accountIncomplete(state.user)){
+    state.pendingAction={type:"sell"};
+    renderLogin();showScreen("ovLogin");setActiveNav("sell");return;
+  }
   if(!state.user&&!state.authResolved){showAuthLoading("Post your ad","sell");return}
   if(!state.user){
     if($("sellEmailNotice"))$("sellEmailNotice").innerHTML="";
@@ -7498,6 +7642,10 @@ function setChatMode(listMode){
 }
 function openChats(){navigate("#/chats")}
 function showChatsScreen(){
+  if(pendingSignup()||accountIncomplete(state.user)){
+    state.pendingAction={type:"chats"};
+    renderLogin();showScreen("ovLogin");setActiveNav("chats");return;
+  }
   if(!state.user&&!state.authResolved){showAuthLoading("My Chats","chats");return}
   if(!state.user){
     state.pendingAction={type:"chats"};
@@ -7511,6 +7659,10 @@ function showChatsScreen(){
   state.chatId="";setChatMode(true);renderChatList();showScreen("ovChat");setActiveNav("chats");
 }
 function showChatRoute(chatId){
+  if(pendingSignup()||accountIncomplete(state.user)){
+    state.pendingAction={type:"chats"};
+    renderLogin();showScreen("ovLogin");setActiveNav("chats");return;
+  }
   if(!state.user&&!state.authResolved){showAuthLoading("Chat","chats");return}
   if(!state.user){
     state.pendingAction={type:"chats"};

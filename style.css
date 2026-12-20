@@ -3830,3 +3830,86 @@ button{max-width:100%}
   .auth-step-acts .btn{flex:1 1 100%}
 }
 .auth-step-wrap{max-width:540px}
+
+
+/* ===== Account/profile one-screen compact (Ahmed 2026-12-20) =====
+   Guest profile darmiyani page khatam; direct Create/Login page,
+   Continue with Google upar, pura form ek screen mein. Size
+   mobile/laptop/LCD ke mutabiq khud compact hota hai. */
+#ovLogin .sheet{padding-top:12px;padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#ovLogin .sheet-head{margin-bottom:10px;gap:10px}
+#ovLogin .sheet-head h2{font-size:clamp(19px,3vw,24px)}
+#ovLogin .sheet-head .x{width:38px;height:38px;font-size:17px}
+#loginBody:has(.auth-layout){padding:14px}
+.auth-switch{margin-bottom:10px;padding:4px}
+.auth-switch button{padding:8px 10px}
+.auth-layout .google-btn{min-height:46px;padding:10px 14px}
+.auth-divider{margin:10px 0 8px}
+.auth-steps{margin-bottom:10px}
+.auth-steps li{padding:6px 10px}
+.auth-intro{margin:0 0 10px;font-size:13.5px;line-height:1.45}
+.auth-layout .tabs{gap:8px;margin-bottom:2px}
+.auth-layout .tab{padding:9px 11px;border-radius:13px}
+.auth-layout .tab b{font-size:14px}
+.auth-layout .tab small{font-size:11.5px;line-height:1.3;margin-top:1px}
+.auth-fields{grid-template-columns:1fr 1fr;column-gap:12px}
+.auth-fields .field-wide{grid-column:1/-1}
+.auth-layout label.f{margin:9px 0 4px;font-size:12.5px}
+.auth-layout .inp{min-height:44px;padding:10px 12px}
+.auth-main-btn{margin-top:13px;padding:13px}
+.auth-sub-btn{margin-top:8px;padding:11px}
+.auth-terms{margin-top:9px;font-size:12.5px}
+.auth-layout .photo-pick{margin-top:9px;padding:8px 10px;border-radius:13px;height:calc(100% - 9px)}
+.auth-layout .photo-pick-btn{grid-template-columns:38px minmax(0,1fr) auto;gap:9px;height:100%}
+.auth-layout .photo-pick .avatar{width:38px!important;height:38px!important;font-size:16px!important}
+.auth-layout .photo-pick b{font-size:13px;line-height:1.25}
+.auth-layout .photo-pick small{display:none}
+.auth-layout .photo-pick .pick-cta{padding:6px 9px;font-size:12px}
+.auth-layout .auth-fields .btn.primary{margin-top:9px!important;padding:11px!important;font-size:14px!important;min-height:44px}
+.auth-layout #pinNote{display:none!important}
+.auth-step-wrap{max-width:560px;margin:0 auto;width:100%}
+.auth-otp-box{min-height:52px}
+.auth-step-acts{margin-top:10px}
+.auth-step-acts .btn{min-height:44px;padding:11px}
+@media(min-width:901px){
+  #loginBody:has(.auth-layout){padding:0}
+  .auth-main{padding:22px 30px 24px}
+  .auth-side{padding:26px 30px;gap:12px}
+  .auth-side h3{font-size:31px}
+  .auth-side-points{gap:9px;font-size:13.5px}
+  .auth-side-note{font-size:12.5px;line-height:1.5}
+}
+@media(max-width:430px){
+  #ovLogin .sheet{padding-left:12px;padding-right:12px}
+  #loginBody:has(.auth-layout){padding:12px}
+  .auth-fields{column-gap:9px}
+  .auth-layout .tab small{display:none}
+  .auth-steps li{font-size:10.5px;padding:5px 6px;gap:5px}
+  .auth-steps li span{width:19px;height:19px;font-size:10.5px}
+  .auth-step-acts .btn{flex:1}
+}
+@media(max-height:820px){
+  .auth-side-points,.auth-side-note{display:none}
+  .auth-side h3{font-size:27px}
+  .auth-intro{font-size:13px}
+}
+@media(max-height:700px){
+  #ovLogin .sheet{padding-top:8px}
+  #ovLogin .sheet-head{margin-bottom:7px}
+  #ovLogin .sheet-head .x{width:34px;height:34px}
+  .auth-intro,.auth-terms{display:none}
+  .auth-layout .tab small{display:none}
+  .auth-layout label.f{margin-top:7px}
+  .auth-layout .inp{min-height:42px;padding:9px 11px}
+  .auth-main-btn{margin-top:10px;padding:11px}
+  .auth-layout .google-btn{min-height:43px}
+}
+/* Logged-in profile ka upar wala hissa bhi compact/professional */
+.pf-hero{padding:15px 16px 13px}
+.pf-stats{margin-top:11px}
+.pf-stats>div{padding:8px 5px}
+.pf-actions{margin-top:10px}
+.pf-actions .btn{padding:11px 9px;min-height:44px}
+.pf-group-title{margin:17px 2px 8px}
+.pf-row{min-height:54px;padding:10px 13px}
+.pf-menu-logout{margin-top:17px}
