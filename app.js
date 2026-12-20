@@ -1,7 +1,6 @@
+"use strict";
 /* #/admin seedha khule to pehle paint se hi home chhupa rahe — website flash na ho */
 try{if(/^#\/?admin/i.test(location.hash))document.documentElement.classList.add("route-admin")}catch(e){}
-
-"use strict";
 /* ================= data ================= */
 var CITIES={Karachi:[24.8607,67.0011],Lahore:[31.5497,74.3436],Islamabad:[33.7294,73.0931],Rawalpindi:[33.5651,73.0169],
 Faisalabad:[31.4504,73.1350],Multan:[30.1575,71.5249],Peshawar:[34.0151,71.5249],Hyderabad:[25.3960,68.3578],
@@ -7013,6 +7012,7 @@ async function publishAd(e){
   var priceVal=Math.round(Number($("sPrice").value));
   if(!priceVal||priceVal<1){showFormError("sellError","Enter a valid price, e.g. 45000.");$("sPrice").focus();return false}
   if($("sTitle").value.trim().length<4){showFormError("sellError","Write a clear ad title (at least 4 characters).");$("sTitle").focus();return false}
+  if(!$("sCat").value){showFormError("sellError","Please choose a category.");$("sCatSearch").focus();return false}
   if(guardAccount("post ads")){showFormError("sellError",accountBlockText(myAccountBlock(),"post ads"));return false}
   if(!canPostAds()){
     /* Email mein link khol chuka ho to taza halat check karo. */
@@ -8015,6 +8015,7 @@ async function openChat(adId,offerAmount){
   chat.participantPhotos[state.user.uid]=state.user.photoURL||"";
   chat.participantPhotos[ad.sellerUid]=sellerTrust(ad).photoURL||"";
   try{
+    await ensureFirebase();
     await fbDb.collection("chats").doc(chatId).set({
       adId:ad.id,adTitle:ad.title,adPrice:ad.price,adThumb:ad.thumb||"",dealOptions:normalizeDealOptions(ad.dealOptions),buyerUid:chat.buyerUid,sellerUid:ad.sellerUid,
       participants:chat.participants,participantNames:chat.participantNames,participantPhotos:chat.participantPhotos,

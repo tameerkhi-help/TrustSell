@@ -50,7 +50,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="style.css?v=1810100000">
+<link rel="stylesheet" href="style.css?v=1810200000">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -226,12 +226,12 @@
   </div>
 </main>
 
-<main id="view-page" class="hidden">
+<div id="view-page" class="hidden">
   <div class="wrap page">
     <button class="btn ghost-violet back-btn" onclick="goHome()">← Back to home</button>
     <div id="pageBody"></div>
   </div>
-</main>
+</div>
 
 <div class="wrap footer-promo" id="footerPromo"></div>
 
@@ -327,7 +327,7 @@
         <div><label class="f" for="sCatSearch">Category</label>
           <div class="combo"><input class="inp" id="sCatSearch" type="text" autocomplete="off" placeholder="Type to search — e.g. mob" aria-label="Category — type a keyword" oninput="catSuggest(this)" onfocus="catSuggest(this,true)" onblur="setTimeout(hideCatSuggest,180)">
           <div class="suggest hidden" id="sCatSuggest"></div></div>
-          <select class="inp hidden" id="sCat" required tabindex="-1" aria-hidden="true"></select></div>
+          <select class="inp hidden" id="sCat" tabindex="-1" aria-hidden="true"></select></div>
       <div class="sell-cats-wrap"><div class="sell-cats" id="sellCats" aria-label="Choose a category"></div><span class="sell-cats-arrow" aria-hidden="true">›</span></div>
         <div><label class="f" for="sPrice">Price (Rs)</label><input class="inp" id="sPrice" type="number" min="1" placeholder="e.g. 45000" required></div>
       </div>
@@ -586,5 +586,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1810100000"></script></body>
+<script src="app.js?v=1810200000"></script></body>
 </html>
