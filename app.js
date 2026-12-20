@@ -331,7 +331,11 @@ function clearProfileStatsCache(){try{localStorage.removeItem(PROFILE_STATS_KEY)
 /* Profile khula ho to live data aate hi foran refresh — Edit Profile mein
    likha hua draft pehle capture, taake typing na ude. */
 function refreshProfileIfOpen(){
-  if(currentRoute().name!=="profile"||!state.user||state.user.profileMissing||accountIncomplete(state.user))return;
+  var rn=currentRoute().name;
+  if(!state.user||state.user.profileMissing||accountIncomplete(state.user))return;
+  if(rn==="my-ads"){showMyAdsScreen();return}
+  if(rn==="favourites"){showFavouritesScreen();return}
+  if(rn!=="profile")return;
   if(state.profileEditOpen&&typeof captureProfileDraft==="function")captureProfileDraft();
   renderProfile();
 }
@@ -1718,6 +1722,7 @@ async function savePriceEdit(){
     closePriceEdit();
     toast(dropped?"Price reduced: now "+rs(val)+" — alert buyers will be notified":"Price updated: now "+rs(val));
     if(currentRoute().name==="profile")renderProfile();
+    if(currentRoute().name==="my-ads")showMyAdsScreen();
   }catch(err){
     showFormError("priceEditError",fbErrorMessage(err,"firestore"));
   }finally{btn.disabled=false;btn.textContent="Save price"}
@@ -1754,6 +1759,7 @@ async function saveDealEdit(){
     ad.dealOptions=opts;
     closeDealEdit();renderAds();
     if(currentRoute().name==="profile")renderProfile();
+    if(currentRoute().name==="my-ads")showMyAdsScreen();
     if(currentRoute().name==="ad")showAd(ad.id,true);
     toast("Deal options saved: "+dealLabels(ad,true).join(" · "));
   }catch(err){
@@ -1893,6 +1899,7 @@ async function toggleSold(adId,btn){
     renderAds();
     if(currentRoute().name==="ad")showAd(ad.id,true);
     if(currentRoute().name==="profile")renderProfile();
+    if(currentRoute().name==="my-ads")showMyAdsScreen();
   }catch(err){
     var message=fbErrorMessage(err,"firestore");setFbStatus(message,"err");toast("Could not save: "+message);
     if(btn){btn.disabled=false;btn.textContent=ad.sold?"Mark as Available":"Mark as Sold"}
@@ -2624,6 +2631,8 @@ function applyRouteInner(){
   if(r.name==="chats"){showChatsScreen();return}
   if(r.name==="chat"){showChatRoute(r.param);return}
   if(r.name==="profile"){showProfileScreen();return}
+  if(r.name==="my-ads"){showMyAdsScreen();return}
+  if(r.name==="favourites"){showFavouritesScreen();return}
   if(r.name==="login"){showLoginScreen("login",r.param);return}
   if(r.name==="signup"){showLoginScreen("create",r.param);return}
   if(r.name==="seller"){showSellerPage(r.param);return}
@@ -4489,6 +4498,8 @@ async function confirmDeleteAd(){
     var r=currentRoute();
     if(r.name==="ad"&&String(r.param)===id){state.shownAdId="";navigate("#/")}
     else if(r.name==="profile")renderProfile();
+    else if(r.name==="my-ads")showMyAdsScreen();
+    else if(r.name==="favourites")showFavouritesScreen();
     else if(r.name==="admin")renderAdminContent();
   }catch(err){
     deletingAd=false;
@@ -5945,11 +5956,11 @@ function showProfileScreen(){
   state.authMode="create";
   renderLogin();showScreen("ovLogin");setActiveNav("profile");
 }
-function favouritesHTML(){
+function favouritesHTML(noTitle){
   var favAds=ADS.filter(function(a){return state.favs[a.id]});
-  if(!favAds.length)return '<h3 class="pf-group-title" id="pfFavs">My Favourites (0)</h3>'
+  if(!favAds.length)return (noTitle?"":'<h3 class="pf-group-title" id="pfFavs">My Favourites (0)</h3>')
     +'<div class="pf-empty"><b>No favourites yet</b><span>Tap the heart on any ad to save it here — price-drop alert turns on automatically.</span></div>';
-  return '<h3 class="pf-group-title" id="pfFavs">My Favourites ('+favAds.length+')</h3>'
+  return (noTitle?"":'<h3 class="pf-group-title" id="pfFavs">My Favourites ('+favAds.length+')</h3>')
    +'<small class="pf-note" style="display:block;margin:-4px 2px 10px">Price-drop alert is on for these ads — if the seller lowers the price, you will be notified here.</small>'
    +'<div class="pf-ads">'+favAds.map(function(a){
       return '<div class="pf-ad">'+((a.thumb||a.img)?'<img src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\''+(CAT_PHOTO[a.cat]||"img/other.svg")+'\'}">':"")
@@ -6070,6 +6081,46 @@ async function saveProfileEdit(){
     toast("Profile was not saved — the reason is shown in Edit Profile");
   }
 }
+
+/* My Ads / Favourites alag page par (Ahmed 2026-12-20): profile page
+   lamba ho gaya tha, Log out ke liye bohat neeche jana padta tha.
+   Profile par sirf menu rows hain, click par ye pages khulte hain. */
+function myAdsListHTML(snap){
+  var myAds=snap.myAds;
+  if(!myAds.length)return snap.loading
+    ?'<div class="pf-empty"><b>Loading your ads…</b><span>One second — your ads are on the way.</span></div>'
+    :'<div class="pf-empty"><b>No ads yet</b><span>Your first ad posts with a live photo.</span>'
+     +'<button class="btn primary" onclick="openSell()">Post an ad</button></div>';
+  return '<div class="pf-ads">'+myAds.map(function(a){
+       maybeBackfillThumb(a);
+       return '<div class="pf-ad">'+((a.thumb||a.img)?'<img src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\''+(CAT_PHOTO[a.cat]||"img/other.svg")+'\'}">':"")
+        +'<div class="pf-ad-main"><b>'+esc(a.title)+'</b>'
+        +'<div class="pf-ad-price">'+rs(a.price)+(a.sold?' <span class="sold-mini">SOLD</span>':' <span class="pf-live-dot">● Live</span>')+'</div>'
+        +'<small>'+esc(locLabel(a))+' · '+esc(a.cond)+'</small></div>'
+        +'<div class="pf-ad-acts">'
+        +'<button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View</button>'
+        +'<button class="btn ghost-violet" onclick="askPriceEdit('+jsArg(a.id)+')">Change price</button>'
+        +'<button class="btn ghost-violet" onclick="askDealEdit('+jsArg(a.id)+')">Deal options</button>'
+        +'<button class="btn ghost-violet" onclick="toggleSold('+jsArg(a.id)+',this)">'+(a.sold?"Mark Available":"Mark Sold")+'</button>'
+        +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">Delete</button>'
+        +'</div></div>'}).join("")+'</div>';
+}
+function showMyAdsScreen(){
+  var u=state.user;
+  if(!u||accountIncomplete(u)||u.profileMissing){showProfileScreen();return}
+  var snap=profileSnapshotData(u);
+  $("loginTitle").textContent="My Ads ("+snap.adsCount+")";setLoginHeadVisible(true);
+  $("loginBody").innerHTML=statusBannerHTML()+myAdsListHTML(snap);
+  showScreen("ovLogin");setActiveNav("profile");
+}
+function showFavouritesScreen(){
+  var u=state.user;
+  if(!u||accountIncomplete(u)||u.profileMissing){showProfileScreen();return}
+  var favCount=ADS.filter(function(a){return state.favs[a.id]}).length;
+  $("loginTitle").textContent="My Favourites ("+favCount+")";setLoginHeadVisible(true);
+  $("loginBody").innerHTML=statusBannerHTML()+favouritesHTML(true);
+  showScreen("ovLogin");setActiveNav("profile");
+}
 function renderProfile(){
   var u=state.user;if(!u){showProfileScreen();return}
   if(accountIncomplete(u)){renderLogin();showScreen("ovLogin");setActiveNav("profile");return}
@@ -6130,7 +6181,7 @@ function renderProfile(){
    +'<h3>Edit Profile</h3>'
    +'<label class="f" for="pfName">'+(shop?"Shop name":"Your name")+'</label>'
    +'<input class="inp" id="pfName" maxlength="60" autocomplete="name" value="'+esc(dv("name",u.name))+'">'
-   +'<label class="f" for="pfMobile">Mobile number <span style="color:var(--muted);font-weight:600">(optional — shown on your ad; number not verified yet, OTP verification at launch)</span></label>'
+   +'<label class="f" for="pfMobile">Mobile number <span style="color:var(--muted);font-weight:600">(optional — shown on your ad)</span></label>'
    +'<input class="inp" id="pfMobile" inputmode="tel" placeholder="03XX-XXXXXXX" autocomplete="off" value="'+esc(dv("mobile",u.mobile))+'">'
    +'<label class="f" for="pfCity">City</label>'
    +'<select class="inp" id="pfCity">'+cityOptions(dv("city",u.city))+'</select>'
@@ -6151,7 +6202,7 @@ function renderProfile(){
                :(shop?"Add shop picture / logo":"Add profile picture"))+'</button>'
    +(u.photoURL?'<button type="button" class="btn" onclick="captureProfileDraft();removeProfilePhoto()">Remove picture</button>':"")
    +'</div>'
-   +'<small class="pf-note">Your email ('+esc(u.email)+') is your login ID and stays private — it is never shown on your ads. '+(isEmailVerified(u)?'Email verified for account protection.':'Email not verified yet — ad posting opens after verification. Browsing and chat stay open.')+' Email verification does not give a verified tick; ticks are given by Trust Sell after checking.</small>'
+   +'<small class="pf-note">Your email is your private login ID.'+(isEmailVerified(u)?"":' Verify it below to post ads.')+'</small>'
    +(!isEmailVerified(u)?(emailOtpConfigured()
      ?'<div class="email-verify-edit"><input class="inp email-otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="4 digit code" aria-label="4 digit email code"><button type="button" class="btn primary" onclick="verifyEmailOtp(this)">Verify code</button><button type="button" class="btn ghost-violet" onclick="resendEmailVerification(this)">Resend code</button></div>'
      :'<div class="email-verify-edit"><button type="button" class="btn ghost-violet" onclick="resendEmailVerification(this)">Resend verification link</button><button type="button" class="btn" onclick="checkEmailVerification(this)">I have verified</button></div>'):"")
@@ -6161,9 +6212,9 @@ function renderProfile(){
    +'</div>'
    /* ---- menu: selling ---- */
    +'<h3 class="pf-group-title">Selling</h3><div class="pf-menu">'
-   +pfRow("ads","My Ads",snap.adsCount?(snap.adsCount+(snap.adsCount===1?" ad":" ads")+(soldCount?" · "+soldCount+" sold":"")):(snap.loading?"Loading your ads…":"No ads yet — post your first ad"),"pfScrollTo('pfMyAds')",snap.adsCount?String(snap.adsCount):"")
+   +pfRow("ads","My Ads",snap.adsCount?(snap.adsCount+(snap.adsCount===1?" ad":" ads")+(soldCount?" · "+soldCount+" sold":"")):(snap.loading?"Loading your ads…":"No ads yet — post your first ad"),"navigate('#/my-ads')",snap.adsCount?String(snap.adsCount):"")
    +pfRow("chat","My Chats",snap.chatsCount?(snap.chatsCount+(snap.chatsCount===1?" chat":" chats")):"Buyer and seller messages","openChats()",unreadTotal?String(unreadTotal):"")
-   +pfRow("heart","My Favourites",favCount?(favCount+" saved · price-drop alert on"):"Saved ads with price-drop alerts","pfScrollTo('pfFavs')",favCount?String(favCount):"")
+   +pfRow("heart","My Favourites",favCount?(favCount+" saved · price-drop alert on"):"Saved ads with price-drop alerts","navigate('#/favourites')",favCount?String(favCount):"")
    +pfRow("plus","Post an ad","Live photo, live video, nearest buyers first","openSell()","")
    +'</div>'
    /* ---- menu: account ---- */
@@ -6185,26 +6236,6 @@ function renderProfile(){
    /* Admin Panel sirf admin account ko — aam user ko na button, na link. */
    +(isAdmin()?'<h3 class="pf-group-title">Admin</h3><div class="pf-menu pf-menu-admin">'
      +pfRow("admin","Admin Panel","Accounts, ads, chats and reports","navigate('#/admin')","")+'</div>':"")
-   /* ---- my ads ---- */
-   +'<h3 class="pf-group-title" id="pfMyAds">My Ads ('+snap.adsCount+')</h3>'
-   +(myAds.length?'<div class="pf-ads">'+myAds.map(function(a){
-       maybeBackfillThumb(a);
-       return '<div class="pf-ad">'+((a.thumb||a.img)?'<img src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\''+(CAT_PHOTO[a.cat]||"img/other.svg")+'\'}">':"")
-        +'<div class="pf-ad-main"><b>'+esc(a.title)+'</b>'
-        +'<div class="pf-ad-price">'+rs(a.price)+(a.sold?' <span class="sold-mini">SOLD</span>':' <span class="pf-live-dot">● Live</span>')+'</div>'
-        +'<small>'+esc(locLabel(a))+' · '+esc(a.cond)+'</small></div>'
-        +'<div class="pf-ad-acts">'
-        +'<button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View</button>'
-        +'<button class="btn ghost-violet" onclick="askPriceEdit('+jsArg(a.id)+')">Change price</button>'
-        +'<button class="btn ghost-violet" onclick="askDealEdit('+jsArg(a.id)+')">Deal options</button>'
-        +'<button class="btn ghost-violet" onclick="toggleSold('+jsArg(a.id)+',this)">'+(a.sold?"Mark Available":"Mark Sold")+'</button>'
-        +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">Delete</button>'
-        +'</div></div>'}).join("")+'</div>'
-     :(snap.loading
-        ?'<div class="pf-empty"><b>Loading your ads…</b><span>One second — your ads are on the way.</span></div>'
-        :'<div class="pf-empty"><b>No ads yet</b><span>Your first ad posts with a live photo.</span>'
-         +'<button class="btn primary" onclick="openSell()">Post an ad</button></div>'))
-   +favouritesHTML()
    +'<div class="pf-menu pf-menu-logout">'
    +pfRow("logout","Log out","You can still browse as a guest","logout()","",true)
    +'</div>';
