@@ -4524,7 +4524,7 @@ function showLoginScreen(mode,type){
   if(state.user&&mode==="login"){navigate("#/profile");return}
   renderLogin();showScreen("ovLogin");setActiveNav("profile");
 }
-function setAuthMode(mode){state.authMode=mode;
+function setAuthMode(mode){state.authMode=mode;state.authStep="";
   replaceHash(mode==="login"?"#/login":"#/signup/"+state.loginType);renderLogin()}
 function setLoginType(type){
   var typed={};
@@ -4545,16 +4545,16 @@ function accountTypeTabs(){
 function profileFields(u){
   u=u||{};var t=state.loginType;
   return (t==="shop"
-     ?'<label class="f">Shop name</label><input class="inp" id="lName" placeholder="e.g. City Mobile Hub" value="'+esc(u.name||"")+'" required>'
-      +'<label class="f">Shop address</label><input class="inp" id="lAddr" placeholder="Shop no, market, area" value="'+esc(u.addr||"")+'" required>'
-      +'<div class="frow"><div><label class="f">City</label><select class="inp" id="lCity">'+cityOptions(u.city||state.city)+'</select></div>'
-      +'<div><label class="f">Shop timing</label><input class="inp" id="lTiming" placeholder="11 AM – 10 PM" value="'+esc(u.timing||"")+'" required></div></div>'
-      +shopPinButtonHTML(u,"signup")
-     :'<label class="f">Your name</label><input class="inp" id="lName" placeholder="Full name" value="'+esc(u.name||"")+'" required autocomplete="name">'
-      +'<label class="f">City</label><select class="inp" id="lCity">'+cityOptions(u.city||state.city)+'</select>')
-   +'<label class="f">Mobile number <span style="color:var(--muted);font-weight:600">(optional — shown on your ad)</span></label>'
-   +'<input class="inp" id="lMobile" inputmode="tel" placeholder="03XX-XXXXXXX" value="'+esc(u.profileSaved?(u.mobile||""):"")+'" pattern="[0-9+\\- ]{0,15}" autocomplete="off">'
-   +profilePhotoField(u);
+     ?'<div class="field"><label class="f">Shop name</label><input class="inp" id="lName" placeholder="e.g. City Mobile Hub" value="'+esc(u.name||"")+'" required></div>'
+      +'<div class="field"><label class="f">Shop address</label><input class="inp" id="lAddr" placeholder="Shop no, market, area" value="'+esc(u.addr||"")+'" required></div>'
+      +'<div class="field"><label class="f">City</label><select class="inp" id="lCity">'+cityOptions(u.city||state.city)+'</select></div>'
+      +'<div class="field"><label class="f">Shop timing</label><input class="inp" id="lTiming" placeholder="11 AM – 10 PM" value="'+esc(u.timing||"")+'" required></div>'
+      +'<div class="field field-wide">'+shopPinButtonHTML(u,"signup")+'</div>'
+     :'<div class="field"><label class="f">Your name</label><input class="inp" id="lName" placeholder="Full name" value="'+esc(u.name||"")+'" required autocomplete="name"></div>'
+      +'<div class="field"><label class="f">City</label><select class="inp" id="lCity">'+cityOptions(u.city||state.city)+'</select></div>')
+   +'<div class="field"><label class="f">Mobile number <span style="color:var(--muted);font-weight:600">(optional — shown on your ad)</span></label>'
+   +'<input class="inp" id="lMobile" inputmode="tel" placeholder="03XX-XXXXXXX" value="'+esc(u.profileSaved?(u.mobile||""):"")+'" pattern="[0-9+\\- ]{0,15}" autocomplete="off"></div>'
+   +'<div class="field field-wide">'+profilePhotoField(u)+'</div>';
 }
 function profilePhotoField(u){
   u=u||{};var shop=state.loginType==="shop";
@@ -4777,7 +4777,7 @@ async function sendEmailOtp(fbUser){
       template_params:{to_email:fbUser.email,to_name:fbUser.displayName||"Trust Sell user",otp_code:code}})
   });
   if(!res.ok)throw new Error("OTP email could not be sent");
-  try{localStorage.setItem("ts-email-otp-sent-"+fbUser.uid,String(Date.now()))}catch(e){}
+  try{localStorage.setItem("ts-email-otp-sent-"+fbUser.uid,String(Date.now()));localStorage.setItem("ts-email-verify-sent-"+fbUser.uid,String(Date.now()))}catch(e){}
   return true;
 }
 async function verifyEmailOtp(btn){
@@ -4808,6 +4808,11 @@ async function verifyEmailOtp(btn){
       await withTimeout(ref.set({emailOtpVerified:true,emailOtpHash:"",emailOtpExp:0,emailOtpAttempts:0},{merge:true}),"firestore");
     }
     if(state.user){state.user.emailOtpVerified=true;cacheUserProfile(state.user)}
+    if(state.authStep==="otp"||needsPasswordSet()){
+      state.authStep="password";state.authStepEmail=(state.user&&state.user.email)||state.authStepEmail||"";
+      toast("Email verified — now set your password");
+      renderLogin();showScreen("ovLogin");setActiveNav("profile");return;
+    }
     toast("Email verified — now you can post ads");
     renderSellEmailNotice();
     if(currentRoute().name==="sell")showSellScreen();
@@ -4925,36 +4930,186 @@ async function checkEmailVerification(btn){
   }
 }
 function togglePasswordVisibility(btn){
-  var inp=$("lPassword");if(!inp)return;
+  var wrap=btn&&btn.closest?btn.closest(".pw-wrap"):null;
+  var inp=(wrap&&wrap.querySelector("input"))||$("lPassword");if(!inp)return;
   var show=inp.type==="password";
   inp.type=show?"text":"password";
   if(btn){btn.textContent=show?"Hide":"Show";btn.setAttribute("aria-label",show?"Hide password":"Show password")}
   inp.focus();
 }
+
+/* ===== Account page layout + signup steps (Ahmed 2026-12-20) =====
+   PC par chaura do-hissa layout (left Trust Sell panel, right form
+   do column), mobile par ek column compact. Signup ka flow:
+   Step 1 email -> Step 2 email ke neeche 4-digit OTP box + resend
+   -> Step 3 new password + confirm password. Account pehle ek
+   mazboot aarzi password se banta hai (user ko maloom nahi), OTP
+   sabit hone ke baad user apna password khud rakhta hai. */
+function authSideHTML(){
+  return '<aside class="auth-side" aria-hidden="true">'
+   +'<div class="auth-side-brand"><span class="auth-side-mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4" stroke="#fbbf24"/></svg></span><b>Trust Sell</b></div>'
+   +'<h3>Buy and sell<br>with <span>trust</span></h3>'
+   +'<ul class="auth-side-points">'
+   +'<li>Live photo and live video proof on ads</li>'
+   +'<li>Email-verified sellers can post ads</li>'
+   +'<li>Chat safely inside Trust Sell</li>'
+   +'<li>Nearest deals first, all over Pakistan</li>'
+   +'</ul>'
+   +'<p class="auth-side-note">No account is needed for buying. Sellers verify their email with a 4-digit code, then set their own password.</p>'
+   +'</aside>';
+}
+function authLayoutHTML(mainHTML){
+  return '<div class="auth-layout">'+authSideHTML()
+   +'<div class="auth-main">'+mainHTML+'</div></div>';
+}
+function authStepsHTML(active){
+  var steps=["Email","4-digit code","Set password"],html='<ol class="auth-steps" aria-label="Signup steps">';
+  for(var i=0;i<steps.length;i++){
+    html+='<li class="'+(i+1===active?"active":i+1<active?"done":"")+'"><span>'+(i+1<active?"✓":String(i+1))+'</span>'+steps[i]+'</li>';
+  }
+  return html+'</ol>';
+}
+function needsPasswordSet(){
+  try{return !!(state.user&&state.user.uid&&localStorage.getItem("ts-needs-password-"+state.user.uid))}catch(e){return false}
+}
+function setNeedsPassword(uid,on){
+  try{if(on)localStorage.setItem("ts-needs-password-"+uid,"1");
+      else localStorage.removeItem("ts-needs-password-"+uid)}catch(e){}
+}
+function tempPassword(){
+  var chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";
+  var out="";
+  try{
+    var buf=new Uint32Array(24);crypto.getRandomValues(buf);
+    for(var i=0;i<buf.length;i++)out+=chars[buf[i]%chars.length];
+  }catch(e){
+    for(var j=0;j<24;j++)out+=chars[Math.floor(Math.random()*chars.length)];
+    out+=Date.now();
+  }
+  return out;
+}
+function authStepLater(){
+  state.authStep="";
+  navigate("#/profile");
+}
+function renderOtpStep(){
+  var email=state.authStepEmail||(state.user&&state.user.email)||"";
+  $("loginTitle").textContent="Verify your email";
+  $("loginBody").innerHTML=authLayoutHTML('<div class="auth-step-wrap">'
+   +authStepsHTML(2)
+   +'<p class="auth-intro">'+(state.authOtpSent
+      ?'We emailed a <b>4-digit code</b> to your email below. Enter it here to verify your account.'
+      :'Your account is created. Tap <b>Resend code</b> and we will email a <b>4-digit code</b> to your email below.')
+   +'</p>'
+   +'<div class="field"><label class="f" for="authStepEmail">Email</label>'
+   +'<input class="inp" id="authStepEmail" type="email" value="'+esc(email)+'" readonly></div>'
+   +'<div class="field"><label class="f" for="authOtpCode">4-digit code</label>'
+   +'<input class="inp email-otp-input auth-otp-box" id="authOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="• • • •" aria-label="4 digit email code"></div>'
+   +'<div class="form-error" id="authError" role="alert"></div>'
+   +'<button type="button" class="btn primary auth-main-btn" onclick="verifyEmailOtp(this)">Verify code</button>'
+   +'<div class="auth-step-acts">'
+   +'<button type="button" class="btn ghost-violet" onclick="resendEmailVerification(this)">Resend code</button>'
+   +'<button type="button" class="btn" onclick="authStepLater()">Do this later</button></div>'
+   +'<small class="field-hint">The code works for 10 minutes — check your inbox and spam folder. Ad posting opens after verification; browsing and chat are open.</small>'
+   +'</div>');
+  var inp=$("authOtpCode");if(inp)setTimeout(function(){inp.focus()},60);
+}
+function renderSetPasswordStep(){
+  var email=state.authStepEmail||(state.user&&state.user.email)||"";
+  $("loginTitle").textContent="Set your password";
+  $("loginBody").innerHTML=authLayoutHTML('<div class="auth-step-wrap">'
+   +authStepsHTML(3)
+   +'<p class="auth-intro">Email verified ✓ Now set your own password for <b>'+esc(email)+'</b>. You will use this password to log in.</p>'
+   +'<form onsubmit="return submitSetPassword(event)">'
+   +'<div class="field"><label class="f" for="lNewPassword">New password</label>'
+   +'<div class="pw-wrap"><input class="inp" id="lNewPassword" type="password" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password">'
+   +'<button type="button" class="btn pw-toggle" onclick="togglePasswordVisibility(this)" aria-label="Show password">Show</button></div></div>'
+   +'<div class="field"><label class="f" for="lConfirmPassword">Confirm password</label>'
+   +'<div class="pw-wrap"><input class="inp" id="lConfirmPassword" type="password" placeholder="Type the same password again" required minlength="6" autocomplete="new-password">'
+   +'<button type="button" class="btn pw-toggle" onclick="togglePasswordVisibility(this)" aria-label="Show password">Show</button></div></div>'
+   +'<div class="form-error" id="authError" role="alert"></div>'
+   +'<button class="btn primary auth-main-btn" id="setPwBtn" type="submit">Save password and finish</button>'
+   +'<div class="auth-step-acts">'
+   +'<button type="button" class="btn ghost-violet hidden" id="setPwResetBtn" onclick="sendPasswordResetFromStep(this)">Send password reset email</button>'
+   +'<button type="button" class="btn" onclick="authStepLater()">Do this later</button></div>'
+   +'</form></div>');
+  var inp=$("lNewPassword");if(inp)setTimeout(function(){inp.focus()},60);
+}
+async function sendPasswordResetFromStep(btn){
+  var email=state.authStepEmail||(state.user&&state.user.email)||"";
+  if(!email)return;
+  if(btn){btn.disabled=true;btn.textContent="Sending reset email…"}
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    await withTimeout(fbAuth.sendPasswordResetEmail(email),"auth");
+    toast("Password reset email sent — set your password from that link");
+  }catch(err){
+    showFormError("authError",fbErrorMessage(err,"auth"));
+  }finally{
+    if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Send password reset email"}
+  }
+}
+async function submitSetPassword(e){
+  e.preventDefault();
+  var pw=$("lNewPassword").value,confirmPw=$("lConfirmPassword").value,btn=$("setPwBtn");
+  showFormError("authError","");
+  if(pw.length<6){showFormError("authError","Password must be at least 6 characters.");return false}
+  if(pw!==confirmPw){showFormError("authError","Both passwords are not the same. Type the same password in both boxes.");$("lConfirmPassword").focus();return false}
+  btn.disabled=true;btn.textContent="Saving your password…";
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    var fbUser=fbAuth&&fbAuth.currentUser;
+    if(!fbUser)throw new Error("Please log in again.");
+    await withTimeout(fbUser.updatePassword(pw),"auth");
+    if(state.user)setNeedsPassword(state.user.uid,false);
+    state.authStep="";state.authStepEmail="";
+    toast("Password saved — welcome to Trust Sell");
+    runPendingAction();
+  }catch(err){
+    if(err&&err.code==="auth/requires-recent-login"){
+      showFormError("authError","For safety, please set your password from the reset email link we can send you.");
+      var rb=$("setPwResetBtn");if(rb)rb.classList.remove("hidden");
+    }else{
+      showFormError("authError",fbErrorMessage(err,"auth"));
+    }
+    if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Save password and finish"}
+  }
+  return false;
+}
 function renderLogin(){
+  if(state.authStep==="otp"&&state.user){renderOtpStep();return}
+  if(state.authStep==="password"&&state.user){renderSetPasswordStep();return}
   var creating=state.authMode==="create";
   $("loginTitle").textContent=creating?"Create your account":"Seller Login";
-  $("loginBody").innerHTML=
+  $("loginBody").innerHTML=authLayoutHTML(
    '<div class="auth-switch" role="tablist">'
    +'<button type="button" class="'+(creating?"active":"")+'" onclick="setAuthMode(\'create\')">Create account</button>'
    +'<button type="button" class="'+(!creating?"active":"")+'" onclick="setAuthMode(\'login\')">Login</button></div>'
-   +'<p style="color:var(--muted);line-height:1.6;margin:0 0 16px">No account is needed for buying. '
-   +(creating?"To sell and chat with sellers, first choose your account type:":"Log in with your email and password. Your account type loads from your profile.")
+   +(creating?authStepsHTML(1):"")
+   +'<p class="auth-intro">No account is needed for buying. '
+   +(creating?"To sell and chat with sellers, first choose your account type. We will email a 4-digit code to verify your email, then you set your own password."
+              :"Log in with your email and password. Your account type loads from your profile.")
    +'</p>'
    +(creating?accountTypeTabs():"")
    +'<form onsubmit="return submitAuth(event)">'
+   +'<div class="auth-fields">'
    +(creating?profileFields(null):"")
-   +'<label class="f">Email</label><input class="inp" id="lEmail" type="email" placeholder="you@example.com" required autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email">'
-   +(creating?'<small class="field-hint auth-email-hint">We will email you a verification link. You can start using Trust Sell right away — there is no need to wait.</small>':"")
-   +'<label class="f">Password</label><div class="pw-wrap"><input class="inp" id="lPassword" type="password" placeholder="At least 6 characters" required minlength="6" autocomplete="'+(creating?"new-password":"current-password")+'">'
-   +'<button type="button" class="btn pw-toggle" onclick="togglePasswordVisibility(this)" aria-label="Show password">Show</button></div>'
+   +'<div class="field'+(creating?" field-wide":"")+'"><label class="f" for="lEmail">Email</label>'
+   +'<input class="inp" id="lEmail" type="email" placeholder="you@example.com" required autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email">'
+   +(creating?'<small class="field-hint auth-email-hint">Next step: a 4-digit code box will appear under this email. Enter the code, then set your new password.</small>':"")
+   +'</div>'
+   +(!creating
+     ?'<div class="field"><label class="f" for="lPassword">Password</label><div class="pw-wrap"><input class="inp" id="lPassword" type="password" placeholder="Your password" required minlength="6" autocomplete="current-password">'
+      +'<button type="button" class="btn pw-toggle" onclick="togglePasswordVisibility(this)" aria-label="Show password">Show</button></div></div>'
+     :"")
+   +'</div>'
    +'<div class="form-error" id="authError" role="alert"></div>'
-   +'<button class="btn primary" id="authBtn" style="width:100%;margin-top:19px;padding:15px" type="submit">'
-   +(creating?(state.loginType==="shop"?"Create shop account":"Create personal account"):"Login")+'</button>'
-   +(!creating?'<button class="btn" style="width:100%;margin-top:10px" type="button" onclick="forgotPassword(this)">Forgot password?</button>':"")
+   +'<button class="btn primary auth-main-btn" id="authBtn" type="submit">'
+   +(creating?"Send 4-digit code":"Login")+'</button>'
+   +(!creating?'<button class="btn auth-sub-btn" type="button" onclick="forgotPassword(this)">Forgot password?</button>':"")
    +googleBtnHTML("user")
-   +'<p style="text-align:center;color:var(--muted);font-size:13px;margin:13px 0 0">Logging in with Google creates your profile automatically. By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a>.</p>'
-   +'</form>';
+   +'<p class="auth-terms">Logging in with Google creates your profile automatically. By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a>.</p>'
+   +'</form>');
 }
 var shopPinBusy=false;
 async function updateOwnAdsPin(pin){
@@ -5329,6 +5484,7 @@ function applyUser(profile){
   if(!profile||!profile.uid||state.myAdsOwnerUid!==profile.uid)clearMyAds();
   if(!profile||!profile.uid)clearProfileStatsCache();
   state.user=profile;
+  if(!profile||!profile.uid){state.authStep="";state.authStepEmail=""}
   if(profile&&profile.uid){
     state.sellerProfiles[profile.uid]={ratingSum:profile.ratingSum||0,ratingCount:profile.ratingCount||0,
       photoURL:profile.photoURL||"",name:profile.name||"",status:profile.status||"",pin:realPin(profile.pin,profile.city)};
@@ -5426,7 +5582,7 @@ function runPendingAction(){
 }
 async function submitAuth(e){
   e.preventDefault();
-  var email=$("lEmail").value.trim().toLowerCase(),password=$("lPassword").value,btn=$("authBtn");
+  var email=$("lEmail").value.trim().toLowerCase(),password=$("lPassword")?$("lPassword").value:"",btn=$("authBtn");
   showFormError("authError","");btn.disabled=true;
   btn.textContent="Step 1/3: Connecting to Firebase\u2026";
   try{await withTimeout(ensureFirebase(),"sdk");await waitPersistence()}
@@ -5438,8 +5594,9 @@ async function submitAuth(e){
   state.authBusy=true;
   try{
     if(state.authMode==="create"){
-      btn.textContent="Step 1/3: Creating Auth account\u2026";
-      var cred=await withTimeout(fbAuth.createUserWithEmailAndPassword(email,password),"auth");
+      btn.textContent="Creating your account\u2026";
+      var cred=await withTimeout(fbAuth.createUserWithEmailAndPassword(email,tempPassword()),"auth");
+      setNeedsPassword(cred.user.uid,true);
       var profile=withAuthState(collectProfile(cred.user.uid,email),cred.user);
       try{await withTimeout(cred.user.updateProfile({displayName:profile.name}),"auth")}catch(ignore){}
       var verificationSent=false,otpSent=false;
@@ -5451,7 +5608,7 @@ async function submitAuth(e){
           try{verificationSent=await sendVerificationEmail(cred.user)}catch(ignoreVerify){verificationSent=false}
         }
       }
-      btn.textContent="Step 2/3: Saving profile to Firestore\u2026";
+      btn.textContent="Saving your profile\u2026";
       try{await saveProfileToFirebase(profile)}
       catch(saveErr){
         profile.profileSaved=false;profile.profileMissing=true;
@@ -5468,15 +5625,22 @@ async function submitAuth(e){
         if(!profile.photoError)clearPendingProfilePhoto();
       }
       applyUser(profile);
-      toast(profile.profileError?"Account created, you are logged in \u2014 complete your profile later"
-        :profile.photoError?"Account created, but the picture was not saved"
-        :isEmailVerified(profile)?"Account created \u2014 welcome to Trust Sell"
-        :otpSent?"Account created \u2014 welcome to Trust Sell. Enter the 4 digit code we emailed you, then you can post ads"
-        :verificationSent?"Account created \u2014 welcome to Trust Sell. Verify your email from the link we sent, then you can post ads"
-        :"Account created \u2014 welcome to Trust Sell. The verification link could not be sent; you can resend it from Profile anytime");
-      if(profile.profileError)renderCompleteProfile();
-      else if(profile.photoError)renderProfile();
-      else runPendingAction();
+      state.authStepEmail=email;state.authOtpSent=otpSent;
+      if(profile.profileError){
+        state.authStep="otp";
+        toast("Account created, you are logged in \u2014 complete your profile");
+        renderCompleteProfile();
+      }else if(isEmailVerified(profile)){
+        state.authStep="password";
+        toast("Account created \u2014 now set your password");
+        renderLogin();showScreen("ovLogin");setActiveNav("profile");
+      }else{
+        state.authStep="otp";
+        toast(otpSent?"4-digit code sent \u2014 enter it below your email"
+          :verificationSent?"Account created \u2014 tap Resend code for your 4-digit code"
+          :"Account created \u2014 tap Resend code and we will email your code");
+        renderLogin();showScreen("ovLogin");setActiveNav("profile");
+      }
     }else{
       btn.textContent="Step 1/3: Logging in\u2026";
       var loginCred=await withTimeout(fbAuth.signInWithEmailAndPassword(email,password),"auth");
@@ -5496,8 +5660,18 @@ async function submitAuth(e){
           city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),
           photoURL:d.photoURL||"",photoError:"",
           ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",emailOtpVerified:d.emailOtpVerified===true,emailVerified:authEmailVerified(loginCred.user),authProvider:authProviderOf(loginCred.user)});
-        toast("Logged in \u2014 welcome back");
-        runPendingAction();
+        if(needsPasswordSet()&&!isEmailVerified(state.user)){
+          state.authStep="otp";state.authStepEmail=email;state.authOtpSent=false;
+          toast("Logged in \u2014 enter your 4-digit code to finish");
+          renderLogin();showScreen("ovLogin");setActiveNav("profile");
+        }else if(needsPasswordSet()){
+          state.authStep="password";state.authStepEmail=email;
+          toast("Logged in \u2014 set your password to finish");
+          renderLogin();showScreen("ovLogin");setActiveNav("profile");
+        }else{
+          toast("Logged in \u2014 welcome back");
+          runPendingAction();
+        }
       }
     }
   }catch(err){
@@ -5514,7 +5688,7 @@ function renderLoginKeepError(){
   var err=$("authError"),message=err?err.textContent:"";
   if(message&&$("loginBody")&&$("lEmail"))showFormError("authError",message);
   var btn=$("authBtn");
-  if(btn)btn.textContent=state.authMode==="create"?(state.loginType==="shop"?"Create shop account":"Create personal account"):"Login";
+  if(btn)btn.textContent=state.authMode==="create"?"Send 4-digit code":"Login";
 }
 async function forgotPassword(btn){
   var email=$("lEmail")?$("lEmail").value.trim().toLowerCase():"";
@@ -5530,13 +5704,13 @@ function renderCompleteProfile(){
   if(!state.user)return;
   state.loginType=state.user.type||"personal";
   $("loginTitle").textContent="Complete your profile";
-  $("loginBody").innerHTML=
-   '<p style="color:var(--muted);line-height:1.6;margin:0 0 16px">Your Auth account is created and you are <b>logged in</b> \u2014 do not create the account again. Your profile was not saved to Firestore, so choose your account type and save your details here:</p>'
+  $("loginBody").innerHTML=authLayoutHTML(
+   '<p class="auth-intro">Your account is created and you are <b>logged in</b> \u2014 do not create the account again. Choose your account type and save your details here:</p>'
    +(state.user.profileError?'<div class="form-error on" style="margin:0 0 16px">'+esc(state.user.profileError)+'</div>':"")
    +accountTypeTabs()
-   +'<form onsubmit="return submitCompleteProfile(event)">'+profileFields(state.user)
+   +'<form onsubmit="return submitCompleteProfile(event)"><div class="auth-fields">'+profileFields(state.user)+'</div>'
    +'<div class="form-error" id="authError" role="alert"></div>'
-   +'<button class="btn primary" id="authBtn" style="width:100%;margin-top:19px;padding:15px" type="submit">Save profile</button></form>';
+   +'<button class="btn primary auth-main-btn" id="authBtn" type="submit">Save profile</button></form>');
   if(["login","signup"].indexOf(currentRoute().name)>=0)replaceHash("#/profile");
   showScreen("ovLogin");setActiveNav("profile");
 }
@@ -5563,8 +5737,18 @@ async function submitCompleteProfile(e){
       if(!profile.photoError)clearPendingProfilePhoto();
     }
     applyUser(profile);
-    toast(profile.photoError?"Profile saved, but not the picture":"Profile saved");
-    if(profile.photoError)renderProfile();else runPendingAction();
+    if(needsPasswordSet()&&!isEmailVerified(profile)){
+      state.authStep="otp";state.authStepEmail=profile.email;state.authOtpSent=false;
+      toast("Profile saved \u2014 enter your 4-digit code");
+      renderLogin();showScreen("ovLogin");setActiveNav("profile");
+    }else if(needsPasswordSet()){
+      state.authStep="password";state.authStepEmail=profile.email;
+      toast("Profile saved \u2014 set your password");
+      renderLogin();showScreen("ovLogin");setActiveNav("profile");
+    }else{
+      toast(profile.photoError?"Profile saved, but not the picture":"Profile saved");
+      if(profile.photoError)renderProfile();else runPendingAction();
+    }
   }catch(err){
     var message=fbErrorMessage(err,(err&&err.step)||"firestore");
     if(state.user){state.user.profileMissing=true;state.user.profileError=message}
