@@ -252,8 +252,7 @@ function adDist(ad){
   return distKm(state.lat,state.lng,ex?ex.lat:ad.lat,ex?ex.lng:ad.lng)}
 function approxAreaText(o){
   var city=(o&&o.city)||state.city||"Karachi";
-  var area=o&&o.area&&o.area!==city?o.area+", "+city:city;
-  return "Area: "+area+" (exact location not pinned yet)"}
+  return "Area: "+locLabel({area:o&&o.area,city:city})+" (exact location not pinned yet)"}
 /* Login instant dikhe: aakhri signed-in profile ka halka cache (password/
    token kabhi nahi). App khulte hi header/profile cache se render hota
    hai; Firebase auth peeche confirm karta hai, logout/no-user par cache
@@ -1020,15 +1019,21 @@ function avatarHTML(name,photoURL,style){
   return '<span class="avatar"'+(style?' style="'+style+'"':'')+'>'+initial
     +(photoURL?'<img src="'+esc(photoURL)+'" alt="'+esc(name||"Profile picture")+'" onerror="this.remove()">':"")+'</span>';
 }
-/* Area ke andar sheher pehle se likha ho (Kharadar Karachi) to sheher
-   do dafa na aaye: hamesha "Area, City" ek dafa. */
+/* Area ke andar sheher kahin bhi likha ho (Kharadar Karachi,
+   Karachi lyari, Agra Taj Colony Karachi) to sheher do dafa na aaye:
+   area se sheher ka lafz hata kar hamesha "Area, City" ek dafa.
+   Ahmed 2026-12-20: "Karachi lyari, Karachi" ghalat tha, "Lyari, Karachi" sahi. */
 function locLabel(ad){
   var area=String((ad&&ad.area)||"").trim(),city=String((ad&&ad.city)||"").trim();
   if(!area)return city;
-  if(!city||area.toLowerCase()===city.toLowerCase())return area;
-  var suffix=new RegExp("[,\\s]+"+city.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"$","i");
-  if(suffix.test(area))return area.replace(suffix,"")+", "+city;
-  return area+", "+city}
+  if(!city)return area;
+  var escCity=city.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  var cleaned=area.replace(new RegExp("\\b"+escCity+"\\b","gi")," ")
+    .replace(/\s*,\s*/g,", ").replace(/,\s*,/g,",")
+    .replace(/^[,\s]+|[,\s]+$/g,"").replace(/\s+/g," ").trim();
+  if(!cleaned)return city;
+  cleaned=cleaned.charAt(0).toUpperCase()+cleaned.slice(1);
+  return cleaned+", "+city}
 function renderHeaderAvatar(){
   var btn=$("headerProfileBtn"),nav=$("bottomProfileAvatar"),u=state.user;
   var person='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>';
@@ -1445,7 +1450,12 @@ function adCardHTML(ad){
         ?'<span class="badge live-video-tag"><i></i>LIVE VIDEO'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'
         :'<span class="badge video-tag">▶ Video'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'):"")
     +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button></div>'
-    +'<div class="bd"><div class="price-row"><div class="price">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div>'+photoTagHTML(ad)+'</div>'
+    +'<div class="bd"><div class="price-row"><div class="price">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div></div>'
+    /* Live/Uploaded chip hamesha qeemat ke neeche wali pakki line par
+       (Ahmed 2026-12-20) — pehle kuch card mein qeemat ke sath upar,
+       kuch mein neeche aata tha. Chip na ho to bhi line ki jagah pakki,
+       taake sab card ek jaise lagen. */
+    +'<div class="pic-chip-row">'+photoTagHTML(ad)+'</div>'
     +'<h3>'+esc(ad.title)+'</h3>'
     +'<div class="card-meta"><div class="meta meta-loc" title="'+esc(locLabel(ad))+'">'+pinSvg()+'<span class="loc-txt">'+esc(locLabel(ad))+'</span>'+(cardDistText(ad)?'<span class="loc-dist">\u00b7 '+esc(cardDistText(ad))+'</span>':"")+'</div></div>'
     +'</div></article>';

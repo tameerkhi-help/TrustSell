@@ -3604,3 +3604,13 @@ button{max-width:100%}
   footer{padding-bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .page,.sheet{padding-bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
+
+/* ===== Chip hamesha ek jagah (Ahmed 2026-12-20) =====
+   Live pic / Uploaded pic chip ab qeemat ke sath kabhi nahi chipakta:
+   har card mein qeemat ke neeche wali pakki line par aata hai, is liye
+   sab card ek jaise lagte hain. Chip na ho to bhi line ki unchai pakki. */
+.ad .pic-chip-row{display:flex;align-items:center;min-height:20px}
+.ad .pic-chip-row .pic-chip{flex:none;white-space:nowrap}
+@media(max-width:680px){
+  .ad .pic-chip-row{min-height:18px}
+}
