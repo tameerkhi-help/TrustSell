@@ -91,7 +91,7 @@ var PAGES={
  about:{t:"About Trust Sell",b:'<p class="sub">Trust Sell is a Pakistani marketplace built on one idea: people will buy and sell happily when they can trust the person on the other side.</p>'+
   '<p>Buyers browse freely with no account. Sellers create an account with email and password — personal account for individuals, and a shop account with a map location for shop owners. Ads can carry a live photo and a short video of the real item, verified sellers carry a blue tick, and the nearest deals always come first.</p>'+
   '<p>We are launching city by city, starting with Karachi. Deals are face-to-face, by pickup, or by Bykea/courier delivery where the seller offers it \u2014 payment always stays between buyer, seller and rider/courier, never with Trust Sell.</p>'+
-  '<h3>What makes Trust Sell different</h3><ul><li><b>Seller accounts</b> \u2014 personal and shop accounts, with a blue verified tick for checked sellers.</li><li><b>Live photo &amp; video ads</b> \u2014 see the real item, and ask for a live video proof in chat.</li><li><b>Nearest first</b> \u2014 closest ads and shops on top, with distance.</li><li><b>Shop accounts</b> \u2014 a shop page with map location for your business.</li><li><b>Voice search + voice chat</b> \u2014 search by voice in Urdu or English, send voice messages in chat.</li></ul>'}
+  '<h3>What makes Trust Sell different</h3><ul><li><b>Seller accounts</b> \u2014 personal and shop accounts, with a blue verified tick for checked sellers.</li><li><b>Live photo &amp; video ads</b> \u2014 see the real item, and ask for a live video proof in chat.</li><li><b>Nearest first</b> \u2014 closest ads and shops on top, with distance.</li><li><b>Shop accounts</b> \u2014 a shop page with map location for your business.</li><li><b>Voice search + voice chat</b> \u2014 search by voice, send voice messages in chat.</li></ul>'}
 };
 
 
@@ -672,11 +672,11 @@ async function bannerPickPicture(input){
   var file=input&&input.files&&input.files[0];
   if(!file)return;
   try{
-    toast("Picture tayyar ho rahi hai…");
+    toast("Preparing the picture…");
     bannerUploadData=await compressImageToDataURL(file,300*1024);
     captureBannerDraft();renderAdminContent();
-    toast("Picture lag gayi hai preview mein — Save banner dabayein ✓");
-  }catch(err){toast("Picture nahi parhi gayi — doosri picture try karein")}
+    toast("Picture added to the preview — tap Save banner ✓");
+  }catch(err){toast("That picture could not be read — please try another picture")}
   input.value="";
 }
 function captureBannerDraft(){
@@ -709,9 +709,9 @@ async function saveHomeBanner(){
     renderHomeBanner();renderAdminContent();
     toast("Home banner updated ✓");
   }catch(err){
-    toast("Banner save nahi hua — Firestore Rules settings/homeBanner ki ijazat nahi de rahe. "
-      +"Firebase Console → Firestore → Rules mein settings ke liye public read aur admin write allow karein, phir dobara Save karein. "
-      +"Tab tak default colourful poster dikhta rahega. (code: "+((err&&err.code)||"error")+")");
+    toast("The banner could not be saved — the Firestore Rules do not allow settings/homeBanner yet. "
+      +"In Firebase Console → Firestore → Rules, allow public read and admin write for settings, then tap Save again. "
+      +"Until then the default poster keeps showing. (code: "+((err&&err.code)||"error")+")");
   }finally{
     if(btn){btn.disabled=false;btn.textContent="Save banner"}
   }
@@ -719,17 +719,17 @@ async function saveHomeBanner(){
 function resetHomeBanner(){
   bannerDraft=sanitizeBanner(DEFAULT_BANNER);bannerUploadData="";
   renderAdminContent();
-  toast("Default poster bhar diya hai — Save banner dabayein to lag jayega");
+  toast("Default poster filled in — tap Save banner to apply it");
 }
 function adminBannerHTML(){
   var b=bannerDraft||currentBanner();
   var linkVal=(b.image&&b.image.indexOf("data:")!==0)?b.image:"";
   return '<div class="admin-sec"><h3>Home Banner</h3>'
-    +'<p class="admin-sub">Ye home page ke sab se upar wala bara colourful poster hai. Apni koi bhi picture lagayein — '
-    +'phone/PC se picture chunein ya https picture link dein — saath bara title aur chhoti line bhi badal sakte hain. '
-    +'Picture khaali chhorein to default colourful collage poster (Mobiles/Cars/Bikes…) dikhega. '
-    +'Save ke liye Firestore Rules mein <b>settings/homeBanner</b> ki ijazat chahiye (public read, admin write); '
-    +'ijazat na ho to save par saaf message aayega aur default poster chalta rahega.</p>'
+    +'<p class="admin-sub">This is the large colourful poster at the top of the home page. Add your own picture — '
+    +'choose one from your phone/PC or paste an https picture link — and edit the headline and short line. '
+    +'Leave the picture empty to keep the default colourful collage poster (Mobiles/Cars/Bikes…). '
+    +'Saving needs Firestore Rules permission for <b>settings/homeBanner</b> (public read, admin write); '
+    +'without it, saving shows a clear message and the default poster keeps showing.</p>'
     +'<div class="promo-form">'
     +'<label class="promo-field"><span>Banner picture (upload)</span>'
     +'<input type="file" accept="image/*" onchange="bannerPickPicture(this)"></label>'
@@ -1030,7 +1030,7 @@ var TRUST_ITEMS=[
  ["Live photo & video ads","LIVE VIDEO badge ads, video preview on the card",'<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>'],
  ["Nearest first","Distance on every card, closest on top",'<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>'],
  ["Shop accounts","Shop page + map location for your business",'<path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/>'],
- ["Voice search + voice chat","Voice search in Urdu/English, voice messages in chat",'<rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>']
+ ["Voice search + voice chat","Voice search and voice messages in chat",'<rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>']
 ];
 function renderTrust(){
   if(!$("trustStrip"))return;
@@ -2116,7 +2116,7 @@ function setVoiceStatus(msg,listening){
 }
 function stopVoiceUI(){
   clearTimeout(voiceWatchdog);voiceWatchdog=null;
-  if(voiceBtn){voiceBtn.classList.remove("listening");voiceBtn.setAttribute("aria-label","Voice search — speak in Urdu or English")}
+  if(voiceBtn){voiceBtn.classList.remove("listening");voiceBtn.setAttribute("aria-label","Voice search")}
   voiceBtn=null;voiceRec=null;
 }
 function voiceSearch(inputId,btn){
@@ -2140,7 +2140,7 @@ function startVoiceAttempt(SR,lang){
   rec.lang=lang;rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false;
   if(voiceBtn){voiceBtn.classList.add("listening");voiceBtn.setAttribute("aria-label","Listening — tap again to stop")}
   setVoiceStatus(lang==="ur-PK"
-    ?"Listening… speak in Urdu or English, e.g. \u201ciPhone\u201d or \u201ccar\u201d."
+    ?"Listening… speak now, e.g. \u201ciPhone\u201d or \u201ccar\u201d."
     :"Could not understand that — please speak in English, e.g. \u201ciPhone\u201d or \u201cmobile\u201d.",true);
   rec.onresult=function(ev){
     var interim="",finalText="";
@@ -2148,7 +2148,7 @@ function startVoiceAttempt(SR,lang){
       var r=ev.results[i];
       if(r.isFinal)finalText+=r[0].transcript;else interim+=r[0].transcript;
     }
-    if(interim&&input)input.value=cleanVoiceText(interim)||interim;
+    if(interim&&input){var _clean=cleanVoiceText(interim);if(_clean)input.value=_clean}
     if(finalText){
       voiceGotResult=true;
       var q=cleanVoiceText(finalText);
@@ -2202,7 +2202,7 @@ function startVoiceAttempt(SR,lang){
       return;
     }
     if(voiceRec===rec&&voiceAttempt>=1&&!voiceGotResult&&!voiceStopping){
-      var m6="Nothing heard. Tap the mic and speak in Urdu or English — e.g. \u201cmobile\u201d or \u201ccar\u201d.";
+      var m6="Nothing heard. Tap the mic and speak — e.g. \u201cmobile\u201d or \u201ccar\u201d.";
       setVoiceStatus(m6,false);toast(m6);
     }
     if(voiceRec===rec)stopVoiceUI();
@@ -2219,7 +2219,7 @@ function startVoiceAttempt(SR,lang){
     if(voiceRec!==rec||voiceGotResult||voiceStopping)return;
     try{rec.stop()}catch(e){}
     if(voiceAttempt===0){voiceAttempt=1;startVoiceAttempt(SR,"en-US");return}
-    var m5="Nothing was heard. Tap the mic and speak clearly in Urdu or English — e.g. \u201cmobile\u201d or \u201ccar\u201d — or type your search.";
+    var m5="Nothing was heard. Tap the mic and speak clearly — e.g. \u201cmobile\u201d or \u201ccar\u201d — or type your search.";
     setVoiceStatus(m5,false);toast(m5);stopVoiceUI();
   },12000);
 }
@@ -6478,7 +6478,7 @@ async function publishAd(e){
       if(_fb){await withTimeout(_fb.reload(),"auth");withAuthState(state.user,fbAuth.currentUser);cacheUserProfile(state.user)}}catch(ignore){}
     if(!canPostAds()){
       renderSellEmailNotice();
-      showFormError("sellError",emailOtpConfigured()?"Pehle email verify karein — 4 digit code aap ki email par bheja gaya hai, upar wala code daalein. Verify karne ke baad ad lag jayega.":"Pehle email verify karein — verification link aap ki email par bheja gaya hai. Verify karne ke baad ad lag jayega.");
+      showFormError("sellError",emailOtpConfigured()?"Please verify your email first — a 4 digit code was sent to your email. Enter the code above, then your ad will be posted.":"Please verify your email first — a verification link was sent to your email. After verifying, your ad will be posted.");
       toast("Verify your email first to post an ad");
       return false;
     }
