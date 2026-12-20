@@ -4749,7 +4749,7 @@ function isEmailVerified(u){
    email par jane lagega. Jab tak ye khaali hain, purana Firebase
    link fallback chalta rahega taake koi user band na ho jaye.
    Template mein variables: {{to_email}} {{to_name}} {{otp_code}} */
-var EMAIL_OTP_CONFIG={serviceId:"service_nzn1y7a",templateId:"template_5ew5678",publicKey:"SqTaj2gWROFWtnqRZ"};
+var EMAIL_OTP_CONFIG={serviceId:"service_nzn1y7a",templateId:"template_5ew5678",publicKey:"_KnkqS0dm2Dp98acs"};
 function emailOtpConfigured(){
   return !!(EMAIL_OTP_CONFIG.serviceId&&EMAIL_OTP_CONFIG.templateId&&EMAIL_OTP_CONFIG.publicKey);
 }
