@@ -4770,13 +4770,27 @@ async function sendEmailOtp(fbUser){
   await withTimeout(fbDb.collection("profiles").doc(fbUser.uid).set({
     emailOtpHash:hash,emailOtpExp:Date.now()+10*60*1000,emailOtpAttempts:0
   },{merge:true}),"firestore");
+  /* Ahmed ne EmailJS ka ready-made "One Time Password" template
+     chuna tha — us mein code ka variable {{passcode}} hai, expiry
+     {{time}} aur email {{email}} (EmailJS docs). Hamara apna
+     template {{otp_code}}/{{to_name}}/{{to_email}} use karta hai.
+     Code saare aam naamon mein bhejte hain taake template jo bhi
+     ho, email mein code khaali na jaye (2026-12-20 OTP na aane
+     ki shikayat par). */
+  var otpName=fbUser.displayName||"Trust Sell user";
   var res=await fetch("https://api.emailjs.com/api/v1.0/email/send",{
     method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({service_id:EMAIL_OTP_CONFIG.serviceId,
       template_id:EMAIL_OTP_CONFIG.templateId,user_id:EMAIL_OTP_CONFIG.publicKey,
-      template_params:{to_email:fbUser.email,to_name:fbUser.displayName||"Trust Sell user",otp_code:code}})
+      template_params:{to_email:fbUser.email,email:fbUser.email,
+        to_name:otpName,name:otpName,
+        otp_code:code,passcode:code,otp:code,code:code,
+        time:"10 minutes"}})
   });
-  if(!res.ok)throw new Error("OTP email could not be sent");
+  if(!res.ok){
+    var detail="";try{detail=(await res.text()).slice(0,120)}catch(ignore){}
+    throw new Error("OTP email could not be sent"+(detail?" — "+detail:""));
+  }
   try{localStorage.setItem("ts-email-otp-sent-"+fbUser.uid,String(Date.now()));localStorage.setItem("ts-email-verify-sent-"+fbUser.uid,String(Date.now()))}catch(e){}
   return true;
 }
@@ -4888,7 +4902,7 @@ async function resendEmailVerification(btn){
       return;
     }
     var last=0;
-    try{last=Number(localStorage.getItem("ts-email-verify-sent-"+fbUser.uid))||0}catch(e){}
+    try{last=Number(localStorage.getItem((emailOtpConfigured()?"ts-email-otp-sent-":"ts-email-verify-sent-")+fbUser.uid))||0}catch(e){}
     if(Date.now()-last<60000){
       toast(emailOtpConfigured()?"Code already sent — please check your inbox and spam folder":"Link already sent — please check your inbox and spam folder");
       return;
@@ -4901,7 +4915,9 @@ async function resendEmailVerification(btn){
       toast("Verification link sent — verify to post ads");
     }
   }catch(err){
-    toast("The link could not be sent right now. Try again from Profile.");
+    toast(emailOtpConfigured()
+      ?"Code could not be sent. "+String((err&&err.message)||"Please try again.")
+      :"The link could not be sent right now. Try again from Profile.");
   }finally{
     if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent=emailOtpConfigured()?"Resend code":"Resend link"}
   }
