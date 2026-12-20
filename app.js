@@ -115,7 +115,15 @@ var fbAuth=null,fbDb=null;
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function jsArg(v){return esc(JSON.stringify(String(v==null?"":v)))}
-function rs(n){return "Rs "+Number(n).toLocaleString("en-IN")}
+/* Qeemat OLX Pakistan jaisi (Ahmed 2026-12-20): 1 lakh se kam
+   "Rs 90,000", lakh mein "Rs 2.70 Lac", 10 lakh se upar
+   "Rs 42.90 Lacs", crore mein "Rs 1.55 Crore". Card, ad detail,
+   chat — sab jagah yehi ek function chalta hai. */
+function rs(n){n=Number(n)||0;
+  if(n>=100000){var lac=(n/100000).toFixed(2);
+    if(lac>=100)return "Rs "+(n/10000000).toFixed(2)+" Crore";
+    return "Rs "+lac+(lac>=10?" Lacs":" Lac")}
+  return "Rs "+n.toLocaleString("en-IN")}
 /* Trust Score sirf buyer ratings se banta hai. Rating na ho to seller "New" hai,
    khud se koi number nahi milta. Score = average stars / 5 * 100. */
 function trustFromRatings(sum,count){count=Number(count)||0;sum=Number(sum)||0;
@@ -1450,12 +1458,12 @@ function adCardHTML(ad){
         ?'<span class="badge live-video-tag"><i></i>LIVE VIDEO'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'
         :'<span class="badge video-tag">▶ Video'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'):"")
     +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button></div>'
-    +'<div class="bd"><div class="price-row"><div class="price">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div></div>'
-    /* Live/Uploaded chip hamesha qeemat ke neeche wali pakki line par
-       (Ahmed 2026-12-20) — pehle kuch card mein qeemat ke sath upar,
-       kuch mein neeche aata tha. Chip na ho to bhi line ki jagah pakki,
-       taake sab card ek jaise lagen. */
-    +'<div class="pic-chip-row">'+photoTagHTML(ad)+'</div>'
+    /* Live/Uploaded chip qeemat ke barabar, right side par chipka hua
+       (Ahmed 2026-12-20) — har card mein ek hi jagah. Title lamba ho
+       to title apni line par ... ke sath kat-ta hai, chip nahi hilta.
+       Lambi qeemat (Lacs/Crore) par price-long se font thoda chhota,
+       taake qeemat aur chip ek line mein aa jayen. */
+    +'<div class="bd"><div class="price-row"><div class="price'+(rs(ad.price).length>11?' price-long':"")+'">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div>'+photoTagHTML(ad)+'</div>'
     +'<h3>'+esc(ad.title)+'</h3>'
     +'<div class="card-meta"><div class="meta meta-loc" title="'+esc(locLabel(ad))+'">'+pinSvg()+'<span class="loc-txt">'+esc(locLabel(ad))+'</span>'+(cardDistText(ad)?'<span class="loc-dist">\u00b7 '+esc(cardDistText(ad))+'</span>':"")+'</div></div>'
     +'</div></article>';

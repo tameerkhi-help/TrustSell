@@ -3718,3 +3718,19 @@ button{max-width:100%}
   #ovAdmin .sheet-head .x{display:grid!important}
   .back-btn{display:none!important}
 }
+
+/* ===== Chip qeemat ke barabar right side + thoda chhota (Ahmed 2026-12-20) =====
+   Live pic / Uploaded pic chip ab qeemat wali line mein right side par
+   chipka hua hai, har card mein ek hi jagah — neeche wali alag line
+   khatam. Chip sirf thoda sa chhota kiya hai (10px se 9px, mobile par
+   9.5px se 8.5px). Title apni line par ... ke sath kat-ta hai, chip
+   ki jagah kabhi nahi badalti. Lambi qeemat (Rs 42.90 Lacs) par font
+   thoda chhota taake qeemat + chip ek line mein aa jayen. */
+.ad .price-row{flex-wrap:nowrap;align-items:center;gap:6px}
+.ad .price-row .price{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad .price-row .pic-chip{margin-left:auto;flex:none;white-space:nowrap;font-size:9px;padding:2px 6px}
+.ad .price.price-long{font-size:15px;letter-spacing:-.02em}
+@media(max-width:680px){
+  .ad .price-row .pic-chip{font-size:8.5px;padding:1.5px 5px}
+  .ad .price.price-long{font-size:13px}
+}
