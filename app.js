@@ -794,14 +794,25 @@ function scheduleRenderAds(){
   renderAdsTimer=setTimeout(function(){renderAdsTimer=null;renderAds()},120);
 }
 function fetchSellerProfiles(){
-  REAL_ADS.forEach(function(ad){
+  /* Speed: sirf pehle 24 (screen par dikhne wale) ads ke seller profile.
+     Baaki ads ke profile ad khulne par aa jate hain — pehli load par
+     60 alag database reads ka bojh khatam. */
+  REAL_ADS.slice(0,24).forEach(function(ad){
     ensureProfile(ad.sellerUid,{ratingSum:ad.ratingSum,ratingCount:ad.ratingCount,photoURL:ad.sellerPhotoURL,name:ad.seller});
   });
 }
-var unsubRealAds=null;
+var unsubRealAds=null,adsListenLimit=24,adsExpandTimer=null;
+function expandAdsListener(){
+  if(adsListenLimit>=60||!fbDb)return;
+  adsListenLimit=60;listenRealAds();
+}
 function listenRealAds(){
   if(unsubRealAds){try{unsubRealAds()}catch(e){}unsubRealAds=null}
-  unsubRealAds=fbDb.collection("ads").orderBy("createdAt","desc").limit(60).onSnapshot(function(snap){
+  /* Speed: pehle sirf 24 ads (har ad ke saath poori pictures/video bhi
+     download hota hai, is liye 60 ek saath pehli load aur login dono
+     ko slow karta tha). Screen bhar jaye to baaki 60 tak background
+     mein khud aa jate hain — search/category pehle jaisi hi rehti hai. */
+  unsubRealAds=fbDb.collection("ads").orderBy("createdAt","desc").limit(adsListenLimit).onSnapshot(function(snap){
     var firstLoad=!state.adsLoaded;
     REAL_ADS=[];snap.forEach(function(doc){REAL_ADS.push(mapRealAd(doc))});
     state.adsLoaded=true;state.adsError="";state.adsRetryCount=0;syncAds();try{localStorage.setItem("ts-ads-cache-v1",JSON.stringify(REAL_ADS.slice(0,24).map(function(a){var c=Object.assign({},a);c.imgs=[];c.videoURL="";c.img=c.thumb||(a.img&&a.img.indexOf("data:")!==0?a.img:"");return c})))}catch(e){} renderCats();
@@ -809,6 +820,9 @@ function listenRealAds(){
     renderShops();fetchSellerProfiles();maybeShowRoutedAd();checkPriceDrops();checkSavedSearches();checkFollowedSellers();renderTrending();renderRecentSearches();
     writeProfileStatsCache();refreshProfileIfOpen();
     setFbStatus("");
+    if(adsListenLimit<60&&snap.size>=adsListenLimit&&!adsExpandTimer){
+      adsExpandTimer=setTimeout(function(){adsExpandTimer=null;expandAdsListener()},2500);
+    }
   },function(err){
     /* Cache wali ads dikhti rahein, error grace ke baad hi aaye.
        Khud dobara koshish bhi ho, banda refresh par majboor na ho. */
@@ -853,7 +867,7 @@ function listenFeaturedAds(){
   /* Admin ne jin ads ko upar kiya hai (adminRank) wo alag se bhi aati
      hain, taake purani ad newest-60 se bahar ho tab bhi main page ke
      upar dikhe. Hadd 20 hai — pehla page bharne ke liye kaafi hai. */
-  fbDb.collection("ads").where("adminRank",">",0).orderBy("adminRank","asc").limit(20)
+  fbDb.collection("ads").where("adminRank",">",0).orderBy("adminRank","asc").limit(12)
   .onSnapshot(function(snap){
     FEATURED_ADS=[];snap.forEach(function(doc){FEATURED_ADS.push(mapRealAd(doc))});
     syncAds();scheduleRenderAds();fetchSellerProfiles();maybeShowRoutedAd();
@@ -1461,7 +1475,7 @@ function renderAds(){
   renderCatSections();
   observeCardVideos();
 }
-function showMoreAds(){state.adsShown+=ADS_PAGE_SIZE;renderAds()}
+function showMoreAds(){state.adsShown+=ADS_PAGE_SIZE;expandAdsListener();renderAds()}
 /* Ad card par seller ka naam/avatar/Trust Score/New seller NAHI
    (Ahmed 2026-12-18 01:29): card saaf — picture, price, title,
    location/time, Live pic. Seller ki detail sirf ad khulne par. */
@@ -5360,13 +5374,13 @@ async function compressImageToDataURL(file,maxChars){
    bhi banti hai. Home/search/chat list par thumbnail load hoti hai,
    detail par bari picture — list halki aur tez rehti hai. Purani ads
    jin ki thumbnail nahi, seller ke kholne par khud ban jati hai. */
-var MAX_THUMB_DATAURL=22*1024;
+var MAX_THUMB_DATAURL=14*1024;
 async function makeThumbDataURL(file){
   try{
     var bmp=await loadImageBitmap(file);
     var iw=bmp.width||bmp.naturalWidth,ih=bmp.height||bmp.naturalHeight;
     if(!iw||!ih)return "";
-    var attempts=[[480,0.62],[400,0.56],[320,0.5]],best="";
+    var attempts=[[360,0.55],[320,0.5],[260,0.45]],best="";
     for(var i=0;i<attempts.length;i++){
       var tscale=Math.min(1,attempts[i][0]/Math.max(iw,ih));
       var canvas=document.createElement("canvas");
@@ -5379,7 +5393,7 @@ async function makeThumbDataURL(file){
       if(best.length<=MAX_THUMB_DATAURL)break;
     }
     if(bmp.close)bmp.close();
-    return best&&best.length<=40*1024?best:"";
+    return best&&best.length<=24*1024?best:"";
   }catch(e){return ""}
 }
 function thumbFromDataURL(dataURL){

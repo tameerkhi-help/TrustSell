@@ -3554,3 +3554,26 @@ button{max-width:100%}
 .pf-group-title{margin:17px 2px 8px}
 .pf-row{min-height:54px;padding:10px 13px}
 .pf-menu-logout{margin-top:17px}
+
+/* ===== Card ek size + Uploaded/Live pic hamesha dikhe (Ahmed 2026-12-20) =====
+   Sirf card ke neeche wale hisse ki geometry theek ki hai, design/rang/
+   picture wala approved look bilkul waisa hi hai:
+   - Picture frame har card mein ek size (square, bhari hui, side strip nahi)
+   - Title ke liye 2 line ki jagah pakki, location ke liye 2 line ki jagah
+     pakki aur location hamesha card ke neeche chipki hui — is liye neeche
+     wala hissa har card mein ek jitna, koi chhota koi bara nahi
+   - Qeemat lambi ho to Uploaded/Live pic chip neeche wali line par aa
+     jata hai, chhupta kabhi nahi; us line ki jagah har card mein pakki
+     hai taake size phir bhi ek rahe */
+.ad>.ph,.grid>.ad>.ph,.cat-row>.ad>.ph{aspect-ratio:1/1;height:auto;flex:0 0 auto}
+.ad .bd{display:flex;flex-direction:column;flex:1}
+.ad .price-row{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;min-height:24px;align-content:center}
+.ad .price-row .price{flex:0 1 auto;min-width:0;white-space:nowrap}
+.ad .price-row .pic-chip{flex:none;white-space:nowrap}
+.ad h3{min-height:2.7em}
+.ad .card-meta{margin-top:auto}
+.ad .meta-loc{min-height:2.8em;align-content:flex-start}
+@media(max-width:680px){
+  .ad .price-row{min-height:40px;align-content:center}
+  .ad .meta-loc{min-height:2.8em}
+}
