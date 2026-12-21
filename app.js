@@ -374,11 +374,11 @@ function toast(msg){var t=$("toast");msg=String(msg||"").replace(/Firebase|Fires
 function setFbStatus(msg,kind){var el=$("firebaseStatus");if(!el)return;msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>110)msg=msg.slice(0,107).trim()+"\u2026";el.textContent=msg;el.className="fb-status"+(msg?" on "+(kind||"ok"):"")}
 function showFormError(id,msg){var el=$(id);if(!el)return;
   el.textContent=msg||"";el.className="form-error"+(msg?" on":"")}
-function withTimeout(promise,step){
+function withTimeout(promise,step,ms){
   return new Promise(function(resolve,reject){
-    var done=false;
+    var done=false,limit=ms||15000;
     var timer=setTimeout(function(){if(done)return;done=true;
-      var e=new Error("15 second timeout: "+step);e.code="trustsell/timeout";e.step=step;reject(e)},15000);
+      var e=new Error(limit/1000+" second timeout: "+step);e.code="trustsell/timeout";e.step=step;reject(e)},limit);
     Promise.resolve(promise).then(function(v){if(done)return;done=true;clearTimeout(timer);resolve(v)},
       function(err){if(done)return;done=true;clearTimeout(timer);reject(err)});
   });
@@ -808,11 +808,11 @@ function fetchSellerProfiles(){
   /* Speed: sirf pehle 24 (screen par dikhne wale) ads ke seller profile.
      Baaki ads ke profile ad khulne par aa jate hain — pehli load par
      60 alag database reads ka bojh khatam. */
-  REAL_ADS.slice(0,24).forEach(function(ad){
+  REAL_ADS.slice(0,12).forEach(function(ad){
     ensureProfile(ad.sellerUid,{ratingSum:ad.ratingSum,ratingCount:ad.ratingCount,photoURL:ad.sellerPhotoURL,name:ad.seller});
   });
 }
-var unsubRealAds=null,adsListenLimit=24,adsExpandTimer=null;
+var unsubRealAds=null,adsListenLimit=12,adsExpandTimer=null;
 function expandAdsListener(){
   if(adsListenLimit>=60||!fbDb)return;
   adsListenLimit=60;listenRealAds();
@@ -831,8 +831,15 @@ function listenRealAds(){
     renderShops();fetchSellerProfiles();maybeShowRoutedAd();checkPriceDrops();checkSavedSearches();checkFollowedSellers();renderTrending();renderRecentSearches();
     writeProfileStatsCache();refreshProfileIfOpen();
     setFbStatus("");
+    /* Speed (2026-12-22): baaki ads foran khud-ba-khud nahi aate — har
+       ad ke saath poori pictures/video download hota hai. Scroll,
+       search, category ya Show more par expandAdsListener() chalega.
+       Tez internet ho to 10 second baad background mein khud aa jate
+       hain; slow internet / data-saver par nahi, taake pehli load aur
+       login slow na hon. */
     if(adsListenLimit<60&&snap.size>=adsListenLimit&&!adsExpandTimer){
-      adsExpandTimer=setTimeout(function(){adsExpandTimer=null;expandAdsListener()},2500);
+      var conn=navigator.connection||{},slowNet=conn.saveData||/2g|3g/.test(conn.effectiveType||"");
+      if(!slowNet)adsExpandTimer=setTimeout(function(){adsExpandTimer=null;expandAdsListener()},10000);
     }
   },function(err){
     /* Cache wali ads dikhti rahein, error grace ke baad hi aaye.
@@ -1031,7 +1038,7 @@ function tickHTML(x,size){return hasVerifiedTick(x)?" "+verifiedBadge(size||14):
 function avatarHTML(name,photoURL,style){
   var initial=esc(String(name||"S").trim().charAt(0).toUpperCase()||"S");
   return '<span class="avatar"'+(style?' style="'+style+'"':'')+'>'+initial
-    +(photoURL?'<img src="'+esc(photoURL)+'" alt="'+esc(name||"Profile picture")+'" onerror="this.remove()">':"")+'</span>';
+    +(photoURL?'<img loading="lazy" decoding="async" src="'+esc(photoURL)+'" alt="'+esc(name||"Profile picture")+'" onerror="this.remove()">':"")+'</span>';
 }
 /* Area ke andar sheher kahin bhi likha ho (Kharadar Karachi,
    Karachi lyari, Agra Taj Colony Karachi) to sheher do dafa na aaye:
@@ -1156,7 +1163,7 @@ function toggleCats(btn){
   btn.setAttribute("aria-expanded",open?"true":"false");
   btn.querySelector("span").textContent=open?"Show less":"See all";
 }
-function setCat(id){state.adsShown=ADS_PAGE_SIZE;state.cat=id;state.q="";($("heroSearch")||{}).value="";$("hSearch").value="";hideSuggest();
+function setCat(id){expandAdsListener();state.adsShown=ADS_PAGE_SIZE;state.cat=id;state.q="";($("heroSearch")||{}).value="";$("hSearch").value="";hideSuggest();
   if(currentRoute().name!=="home")navigate("#/");
   renderCats();renderAds();
   setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60)}
@@ -1480,7 +1487,7 @@ function adCardHTML(ad){
     return '<article class="ad'+(ad.sold?' is-sold':'')+'" onclick="openAd('+jsArg(ad.id)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openAd('+jsArg(ad.id)+')}" role="button" tabindex="0" aria-label="'+esc(ad.title)+'"'
     +(ad.videoURL?' onmouseenter="previewCardVideo(this,true)" onmouseleave="previewCardVideo(this,false)" onfocus="previewCardVideo(this,true)" onblur="previewCardVideo(this,false)"':"")+'>'
     +'<div class="ph">'+((ad.thumb||ad.img)?'<img class="ph-main" onload="fitCardImg(this)" src="'+esc(ad.thumb||ad.img)+'" alt="'+esc(ad.title)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\''+(CAT_PHOTO[ad.cat]||"img/other.svg")+'\'}">':"")
-    +(ad.videoURL?'<video class="card-video" muted loop playsinline preload="none" poster="'+esc(ad.thumb||ad.img)+'" data-src="'+esc(ad.videoURL)+'" aria-hidden="true"></video>':"")
+    +(ad.videoURL?'<video class="card-video" muted loop playsinline preload="none"'+(ad.thumb?' poster="'+esc(ad.thumb)+'"':"")+' data-ad-id="'+esc(ad.id)+'" aria-hidden="true"></video>':"")
     +(ad.sold?'<span class="sold-tag">SOLD</span>':"")
     /* Featured / Was / Price dropped: ek hi column stack — pehle teeno
        top-left par ikatthe chadh jate thay aur ek dusre ko dhak dete thay. */
@@ -1602,7 +1609,14 @@ function observeCardVideos(){
 function previewCardVideo(card,on){
   var v=card?card.querySelector("video.card-video"):null;if(!v)return;
   if(on){
-    if(!v.getAttribute("src")&&v.getAttribute("data-src"))v.setAttribute("src",v.getAttribute("data-src"));
+    /* Video ka poora data card HTML mein nahi hota (speed) — chalane
+       ke waqt ADS list se le kar lagta hai. */
+    if(!v.getAttribute("src")){
+      var vid=v.getAttribute("data-ad-id"),vad=null;
+      for(var vi=0;vi<ADS.length;vi++)if(String(ADS[vi].id)===String(vid)){vad=ADS[vi];break}
+      if(vad&&vad.videoURL)v.setAttribute("src",vad.videoURL);
+      else if(v.getAttribute("data-src"))v.setAttribute("src",v.getAttribute("data-src"));
+    }
     v.classList.add("playing");
     var pr=v.play();if(pr&&pr.catch)pr.catch(function(){v.classList.remove("playing")});
   }else{
@@ -2090,6 +2104,7 @@ function renderShops(){
 /* ================= search & location ================= */
 function runSearch(q){
   clearTimeout(liveSearchTimer);
+  expandAdsListener();
   state.adsShown=ADS_PAGE_SIZE;state.q=String(q||"").trim().replace(/^#+/,"");if(state.q)recordRecentSearch(state.q);
   ($("heroSearch")||{}).value=state.q;$("hSearch").value=state.q;hideSuggest();
   if(currentRoute().name!=="home")navigate("#/");
@@ -2113,6 +2128,7 @@ function liveSearch(q){
     if(currentRoute().name!=="home")return; /* dusre page se likha to Enter par search hoga */
     var cur=(($("hSearch")&&$("hSearch").value)||"").trim().replace(/^#+/,"");
     if(cur!==q)return; /* is darmiyan likha badal/clear ho gaya — purani search stale hai */
+    expandAdsListener();
     state.adsShown=ADS_PAGE_SIZE;state.q=q;
     renderAds();
   },220);
@@ -2428,6 +2444,12 @@ function saveScrollFor(hash){
 }
 window.addEventListener("scroll",function(){
   if(lastAppliedHash&&navHash()===lastAppliedHash)saveScrollFor(lastAppliedHash);
+  /* Speed: page ke neeche ke qareeb pahuncho to baaki ads background
+     mein aa jayen — pehli load halki rehti hai. */
+  if(adsListenLimit<60&&currentRoute().name==="home"){
+    var de=document.documentElement;
+    if((window.scrollY||de.scrollTop||0)+window.innerHeight>de.scrollHeight-1400)expandAdsListener();
+  }
 },{passive:true});
 ["touchmove","wheel"].forEach(function(ev){
   window.addEventListener(ev,function(){lastScrollGestureAt=Date.now()},{passive:true});
@@ -2801,7 +2823,7 @@ function detailHTML(ad,st,deal){
   }
   if(dtPhotos.length>1||ad.videoURL)h+='<div class="dt-thumbs">'
     +dtPhotos.map(function(u,i){
-      return '<button type="button" class="dt-thumb'+(i===0?" on":"")+'" data-pi="'+i+'" onclick="dtShowPhoto('+i+')" aria-label="Picture '+(i+1)+'"><img src="'+esc(i===0?(ad.thumb||u):u)+'" alt=""></button>';
+      return '<button type="button" class="dt-thumb'+(i===0?" on":"")+'" data-pi="'+i+'" onclick="dtShowPhoto('+i+')" aria-label="Picture '+(i+1)+'"><img loading="lazy" decoding="async" src="'+esc(i===0?(ad.thumb||u):u)+'" alt=""></button>';
     }).join("")
     +(ad.videoURL?'<button type="button" class="dt-thumb dt-thumb-vid" onclick="dtShowMedia(\'video\',this)" aria-label="Video"><img src="'+esc(ad.thumb||ad.img)+'" alt=""><span>\u25b6'+(ad.videoSource==="live"?" LIVE":" Video")+'</span></button>':"")
     +'</div></section>';
@@ -3432,33 +3454,59 @@ async function confirmAdminAction(){
   $("adminActionCancelBtn").disabled=true;
   showFormError("adminActionError","");
   try{
-    await withTimeout(ensureFirebase(),"sdk");
+    await withTimeout(ensureFirebase(),"sdk",30000);
     var now=firebase.firestore.FieldValue.serverTimestamp();
     var profileRef=fbDb.collection("profiles").doc(act.uid);
     if(act.action==="deleted"){
       /* Ads + shop delete, profile tombstone: login ID band rahe,
-         admin ko record bhi mile ke kis ko delete kiya tha. */
-      var adsSnap=await withTimeout(fbDb.collection("ads").where("sellerUid","==",act.uid).get(),"firestore");
-      var batch=fbDb.batch(),n=0;
-      adsSnap.forEach(function(d){batch.delete(d.ref);n++});
-      batch.delete(fbDb.collection("shops").doc(act.uid));
-      batch.update(profileRef,{status:"deleted",statusReason:reason||"Deleted by admin",
-        statusAt:now,statusBy:state.user.email,photoURL:"",mobile:"",addr:"",timing:"",pin:null,updatedAt:now});
-      await withTimeout(batch.commit(),"firestore");
+         admin ko record bhi mile ke kis ko delete kiya tha.
+         Har step alag chalta hai (2026-12-22): ek step slow internet
+         par ruk jaye to baaki phir bhi ho jate hain, aur Try again
+         dabane se sirf bacha hua kaam dobara hota hai — pehle ek hi
+         batch tha, ek fail matlab poora delete fail. Profile par
+         set(merge) hai update ki jagah, taake doc na ho tab bhi
+         tombstone ban jaye. Timeout 15s ki jagah 45s hai kyunke ads
+         query ke saath pictures/video bhi download hota hai. */
+      var failures=[],n=0;
+      try{
+        var adsSnap=await withTimeout(fbDb.collection("ads").where("sellerUid","==",act.uid).get(),"firestore",45000);
+        var refs=[];adsSnap.forEach(function(d){refs.push(d.ref)});
+        for(var bi=0;bi<refs.length;bi+=400){
+          var batch=fbDb.batch();
+          refs.slice(bi,bi+400).forEach(function(r){batch.delete(r)});
+          await withTimeout(batch.commit(),"firestore",45000);
+        }
+        n=refs.length;
+      }catch(e1){failures.push({step:"ads",err:e1})}
+      try{
+        await withTimeout(fbDb.collection("shops").doc(act.uid).delete(),"firestore",45000);
+      }catch(e2){failures.push({step:"shop",err:e2})}
+      try{
+        await withTimeout(profileRef.set({uid:act.uid,name:act.name||"",email:act.email||"",
+          status:"deleted",statusReason:reason||"Deleted by admin",
+          statusAt:now,statusBy:state.user.email,photoURL:"",mobile:"",addr:"",timing:"",pin:null,updatedAt:now},{merge:true}),"firestore",45000);
+      }catch(e3){failures.push({step:"account",err:e3})}
+      if(failures.length){
+        var f0=failures[0],ferr=new Error("Admin delete step failed: "+f0.step);
+        ferr.code=(f0.err&&f0.err.code)||"";ferr.step=f0.step;
+        throw ferr;
+      }
       toast(act.name+" deleted ✓ "+n+(n===1?" ad":" ads")+" and shop removed, login blocked");
     }else if(act.action==="active"){
-      await withTimeout(profileRef.update({status:"active",statusReason:"",
-        statusAt:now,statusBy:state.user.email,updatedAt:now}),"firestore");
+      await withTimeout(profileRef.set({status:"active",statusReason:"",
+        statusAt:now,statusBy:state.user.email,updatedAt:now},{merge:true}),"firestore",45000);
       toast(act.name+" is active again \u2713 Ad posting and chat are restored");
     }else{
-      await withTimeout(profileRef.update({status:act.action,statusReason:reason,
-        statusAt:now,statusBy:state.user.email,updatedAt:now}),"firestore");
+      await withTimeout(profileRef.set({status:act.action,statusReason:reason,
+        statusAt:now,statusBy:state.user.email,updatedAt:now},{merge:true}),"firestore",45000);
       toast(act.name+" "+act.action+" \u2713 The user will see the reason; ads/chat are stopped");
     }
     adminActionBusy=false;closeAdminAction();
   }catch(err){
     adminActionBusy=false;
     var message=fbErrorMessage(err,(err&&err.step)||"firestore");
+    if(act.action==="deleted"&&err&&err.step&&err.step!=="firestore"&&err.step!=="sdk")
+      message="Delete did not finish ("+err.step+" step"+(err.code?", "+err.code:"")+"). Check your internet and tap Try again \u2014 finished steps will not repeat.";
     if(err&&(err.code==="permission-denied"||err.code==="firestore/permission-denied"))
       message="Firestore Rules blocked the admin from changing another user account. In Firebase Console \u2192 Firestore Database \u2192 Rules, allow the admin to write profile status and delete ads/shops, then try again. (code: permission-denied)";
     showFormError("adminActionError",message);setFbStatus(message,"err");
@@ -5607,13 +5655,13 @@ async function compressImageToDataURL(file,maxChars){
    bhi banti hai. Home/search/chat list par thumbnail load hoti hai,
    detail par bari picture — list halki aur tez rehti hai. Purani ads
    jin ki thumbnail nahi, seller ke kholne par khud ban jati hai. */
-var MAX_THUMB_DATAURL=14*1024;
+var MAX_THUMB_DATAURL=10*1024;
 async function makeThumbDataURL(file){
   try{
     var bmp=await loadImageBitmap(file);
     var iw=bmp.width||bmp.naturalWidth,ih=bmp.height||bmp.naturalHeight;
     if(!iw||!ih)return "";
-    var attempts=[[360,0.55],[320,0.5],[260,0.45]],best="";
+    var attempts=[[320,0.5],[280,0.45],[240,0.42]],best="";
     for(var i=0;i<attempts.length;i++){
       var tscale=Math.min(1,attempts[i][0]/Math.max(iw,ih));
       var canvas=document.createElement("canvas");
@@ -5626,7 +5674,7 @@ async function makeThumbDataURL(file){
       if(best.length<=MAX_THUMB_DATAURL)break;
     }
     if(bmp.close)bmp.close();
-    return best&&best.length<=24*1024?best:"";
+    return best&&best.length<=16*1024?best:"";
   }catch(e){return ""}
 }
 function thumbFromDataURL(dataURL){
@@ -5653,7 +5701,7 @@ function thumbFromDataURL(dataURL){
    save ho jati hai — ek ad par ek hi koshish, chup chaap peeche. */
 function maybeBackfillThumb(ad){
   if(!ad||ad.thumb||!state.user||!fbDb)return;
-  if(ad.sellerUid!==state.user.uid)return;
+  if(ad.sellerUid!==state.user.uid&&!isAdmin())return;
   if(!ad.img||ad.img.indexOf("data:image")!==0)return;
   if(state.thumbBackfill[ad.id])return;
   state.thumbBackfill[ad.id]=true;
@@ -6145,7 +6193,7 @@ function favouritesHTML(noTitle){
   return (noTitle?"":'<h3 class="pf-group-title" id="pfFavs">My Favourites ('+favAds.length+')</h3>')
    +'<small class="pf-note" style="display:block;margin:-4px 2px 10px">Price-drop alert is on for these ads — if the seller lowers the price, you will be notified here.</small>'
    +'<div class="pf-ads">'+favAds.map(function(a){
-      return '<div class="pf-ad">'+((a.thumb||a.img)?'<img src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\''+(CAT_PHOTO[a.cat]||"img/other.svg")+'\'}">':"")
+      return '<div class="pf-ad">'+((a.thumb||a.img)?'<img loading="lazy" decoding="async" src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\''+(CAT_PHOTO[a.cat]||"img/other.svg")+'\'}">':"")
        +'<div class="pf-ad-main"><b>'+esc(a.title)+(a.sold?' <span class="sold-mini">SOLD</span>':"")+'</b>'
        +'<div class="pf-ad-price">'+rs(a.price)+'</div>'
        +'<small>'+esc(locLabel(a))
@@ -6275,7 +6323,7 @@ function myAdsListHTML(snap){
      +'<button class="btn primary" onclick="openSell()">Post an ad</button></div>';
   return '<div class="pf-ads">'+myAds.map(function(a){
        maybeBackfillThumb(a);
-       return '<div class="pf-ad">'+((a.thumb||a.img)?'<img src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\''+(CAT_PHOTO[a.cat]||"img/other.svg")+'\'}">':"")
+       return '<div class="pf-ad">'+((a.thumb||a.img)?'<img loading="lazy" decoding="async" src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\''+(CAT_PHOTO[a.cat]||"img/other.svg")+'\'}">':"")
         +'<div class="pf-ad-main"><b>'+esc(a.title)+'</b>'
         +'<div class="pf-ad-price">'+rs(a.price)+(a.sold?' <span class="sold-mini">SOLD</span>':' <span class="pf-live-dot">● Live</span>')+'</div>'
         +'<small>'+esc(locLabel(a))+' · '+esc(a.cond)+'</small></div>'
