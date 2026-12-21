@@ -15,7 +15,7 @@ var CORE_FILES = [
   "./",
   "./index.html",
   "./style.css?v=1810300000",
-  "./app.js?v=1810300000",
+  "./app.js?v=1810400000",
   "./img/favicon.svg",
   "./manifest.json",
   "./img/icon-192.svg",

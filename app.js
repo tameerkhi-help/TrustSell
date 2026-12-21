@@ -95,7 +95,7 @@ var PAGES={
 
 
 /* ================= state ================= */
-var REAL_ADS=[],REAL_SHOPS=[],FEATURED_ADS=[];
+var REAL_ADS=[],REAL_SHOPS=[],FEATURED_ADS=[],EXTRA_ADS=[]; /* EXTRA: search/category par page-by-page aayi purani ads */
 var ADS_PAGE_SIZE=20; /* main page par ek dafa mein itni ads; Show More par agle 20 */
 var state={cat:"all",q:"",sort:"near",city:"Karachi",lat:CITIES.Karachi[0],lng:CITIES.Karachi[1],located:false,
   adsShown:ADS_PAGE_SIZE,adsLoaded:false,adsError:"",adsRetryCount:0,user:null,loginType:"personal",authMode:"create",authView:"welcome",loginIdType:"email",pendingAction:null,pendingProfile:null,favs:{},
@@ -447,6 +447,7 @@ function syncAds(){
      Ek hi ad dono mein ho to featured wali copy rakho (us ka adminRank
      sab se taza hota hai). */
   var byId={};
+  EXTRA_ADS.forEach(function(a){byId[String(a.id)]=a});
   REAL_ADS.forEach(function(a){byId[String(a.id)]=a});
   FEATURED_ADS.forEach(function(a){byId[String(a.id)]=a});
   /* Apni ads newest-60 se bahar hon tab bhi My Ads / detail / actions
@@ -817,6 +818,94 @@ function expandAdsListener(){
   if(adsListenLimit>=60||!fbDb)return;
   adsListenLimit=60;listenRealAds();
 }
+/* ===== Purani ads page-by-page (Ahmed 2026-12-22) =====
+   Home listener sirf naye 60 ads rakhta hai taake pehli load halki
+   rahe. Search/category/Show-more par purani ads 120-120 ke page
+   mein cursor se aati hain — ek sath saara data kabhi nahi aata,
+   is liye lakhon ads hon tab bhi website slow nahi hoti. Aayi hui
+   ads EXTRA_ADS mein merge ho jati hain, search un par bhi chalta
+   hai. Asal full-text search server par launch ka kaam hai. */
+var olderAdsCursorMs=0,olderAdsDone=false,olderAdsLoading=false,olderAdsScanned=0,catAdsFetched={};
+function mergeExtraAds(list){
+  var seen={};EXTRA_ADS.forEach(function(a){seen[String(a.id)]=1});
+  (list||[]).forEach(function(a){if(a&&a.id&&!seen[String(a.id)]){EXTRA_ADS.push(a);seen[String(a.id)]=1}});
+  if(EXTRA_ADS.length>900)EXTRA_ADS=EXTRA_ADS.slice(EXTRA_ADS.length-900);
+  syncAds();
+}
+function fetchOlderAdsBatch(){
+  if(!fbDb||olderAdsDone||olderAdsLoading)return Promise.resolve(0);
+  olderAdsLoading=true;
+  if(!olderAdsCursorMs){
+    var all=REAL_ADS.concat(EXTRA_ADS),min=0;
+    all.forEach(function(a){if(a.createdMs&&(!min||a.createdMs<min))min=a.createdMs});
+    olderAdsCursorMs=min||Date.now();
+  }
+  var q=fbDb.collection("ads").orderBy("createdAt","desc")
+    .startAfter(new Date(olderAdsCursorMs)).limit(120);
+  return q.get().then(function(snap){
+    var batch=[];
+    snap.forEach(function(doc){batch.push(mapRealAd(doc))});
+    olderAdsScanned+=batch.length;
+    if(batch.length<120)olderAdsDone=true;
+    batch.forEach(function(a){if(a.createdMs&&a.createdMs<olderAdsCursorMs)olderAdsCursorMs=a.createdMs});
+    mergeExtraAds(batch);
+    olderAdsLoading=false;
+    return batch.length;
+  }).catch(function(err){
+    olderAdsLoading=false;
+    try{console.error("[TrustSell] older ads",err&&err.code)}catch(e){}
+    return 0;
+  });
+}
+function searchMatchCount(){
+  return ADS.filter(function(ad){
+    if(sellerBlocked(ad.sellerUid)&&!isAdmin())return false;
+    if(state.cat!=="all"&&ad.cat!==state.cat&&!adIdQuery(state.q))return false;
+    return state.q?searchScore(ad,state.q)>0:true;
+  }).length;
+}
+/* Search/category par purane page khud laata hai jab tak kaafi
+   natije na mil jayen ya ads khatam na ho jayen (ek dafa mein
+   zyada se zyada 3 page = 360 ads, bojh mehdood). */
+function searchOlderAds(maxBatches){
+  if(!fbDb||olderAdsDone||olderAdsLoading)return;
+  var left=maxBatches||3;
+  function step(){
+    if(left--<=0||olderAdsDone){renderAds();return}
+    fetchOlderAdsBatch().then(function(n){
+      if(!n||olderAdsDone||searchMatchCount()>=20){renderAds();return}
+      step();
+    });
+  }
+  step();
+}
+function fetchCategoryAds(cat){
+  if(!fbDb||!cat||cat==="all"||catAdsFetched[cat])return;
+  catAdsFetched[cat]=1;
+  /* Category ki purani ads seedha database se (ek page, 120) —
+     newest-60 se bahar wali category ads bhi mil jati hain. */
+  fbDb.collection("ads").where("cat","==",cat).limit(120).get()
+  .then(function(snap){
+    var batch=[];snap.forEach(function(doc){batch.push(mapRealAd(doc))});
+    mergeExtraAds(batch);renderAds();
+  }).catch(function(){});
+}
+function fetchAdByNumber(no){
+  if(!fbDb||!no)return;
+  fbDb.collection("ads").where("adNo","==",String(no)).limit(5).get()
+  .then(function(snap){
+    var batch=[];snap.forEach(function(doc){batch.push(mapRealAd(doc))});
+    if(batch.length){mergeExtraAds(batch);renderAds()}
+    else searchOlderAds(3);
+  }).catch(function(){searchOlderAds(3)});
+}
+function olderAdsButtonHTML(){
+  if(!(state.q||state.cat!=="all")||olderAdsDone)return "";
+  return '<div class="ads-more"><p>'+(olderAdsLoading?"Searching older ads…"
+    :"Older ads are searched page by page so the site stays fast.")+'</p>'
+    +'<button class="btn ghost-violet" '+(olderAdsLoading?"disabled ":"")
+    +'onclick="searchOlderAds(5)">Search older ads</button></div>';
+}
 function listenRealAds(){
   if(unsubRealAds){try{unsubRealAds()}catch(e){}unsubRealAds=null}
   /* Speed: pehle sirf 24 ads (har ad ke saath poori pictures/video bhi
@@ -1163,7 +1252,7 @@ function toggleCats(btn){
   btn.setAttribute("aria-expanded",open?"true":"false");
   btn.querySelector("span").textContent=open?"Show less":"See all";
 }
-function setCat(id){expandAdsListener();state.adsShown=ADS_PAGE_SIZE;state.cat=id;state.q="";($("heroSearch")||{}).value="";$("hSearch").value="";hideSuggest();
+function setCat(id){expandAdsListener();fetchCategoryAds(id);state.adsShown=ADS_PAGE_SIZE;state.cat=id;state.q="";($("heroSearch")||{}).value="";$("hSearch").value="";hideSuggest();
   if(currentRoute().name!=="home")navigate("#/");
   renderCats();renderAds();
   setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60)}
@@ -1537,7 +1626,7 @@ function renderAds(){
     $("adsGrid").innerHTML='<div class="empty"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span>'
     +'<b>'+(state.q?('No ads yet for "'+esc(state.q)+'"'):state.cat!=="all"?('No ads yet in '+esc(catById(state.cat).name)):"No ads yet — post the first one")+'</b>'
     +(searching?"Check the spelling, or post this item yourself — buyers will find you here.":"Post an ad with a live photo of your item — nearby buyers will chat with you here.")
-    +'<br><br>'+(searching?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>';return}
+    +'<br><br>'+(searching?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>'+olderAdsButtonHTML();return}
   $("adsGrid").innerHTML=list.slice(0,state.adsShown).map(adCardHTML).join("")
   +(list.length>ADS_PAGE_SIZE
     ?'<div class="ads-more"><p>Showing '+Math.min(state.adsShown,list.length)+' of '+list.length+(list.length===1?' ad':' ads')+'</p>'
@@ -1545,11 +1634,14 @@ function renderAds(){
         ?'<button class="btn ghost-violet" onclick="showMoreAds()">Show more ads</button>'
         :'<p class="ads-more-end">You have seen all '+list.length+(list.length===1?' ad':' ads')+'</p>')
       +'</div>'
-    :"");
+    :"")
+  +(list.length<=state.adsShown?olderAdsButtonHTML():"");
   renderCatSections();
   observeCardVideos();
 }
-function showMoreAds(){state.adsShown+=ADS_PAGE_SIZE;expandAdsListener();renderAds()}
+function showMoreAds(){state.adsShown+=ADS_PAGE_SIZE;expandAdsListener();
+  if(state.adsShown>=filteredAds().length&&!olderAdsDone)searchOlderAds(2);
+  renderAds()}
 /* Ad card par seller ka naam/avatar/Trust Score/New seller NAHI
    (Ahmed 2026-12-18 01:29): card saaf — picture, price, title,
    location/time, Live pic. Seller ki detail sirf ad khulne par. */
@@ -2109,6 +2201,8 @@ function runSearch(q){
   ($("heroSearch")||{}).value=state.q;$("hSearch").value=state.q;hideSuggest();
   if(currentRoute().name!=="home")navigate("#/");
   renderAds();
+  if(state.q){var _idq=adIdQuery(state.q);
+    if(_idq&&_idq.length===10)fetchAdByNumber(_idq);else searchOlderAds(3);}
   setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60);
 }
 function doSearch(e,form){e.preventDefault();
@@ -3151,6 +3245,14 @@ var adminData={users:[],chats:[],reports:[],support:[],counts:{users:null,ads:nu
 var adminOpenReportId=null;
 var adminOpenChatId=null,adminChatMsgs={},adminChatErr={},adminChatLoading={};
 var adminUnsubs=[],adminSearchQ="",adminFilter="all",adminCountTimer=null;
+/* Unlimited admin (Ahmed 2026-12-22): pehle har list sirf 100 par
+   ruk jati thi. Ab Show more dabane par agla page aata hai (limit
+   dugni), aur search database se bhi dhoondti hai — lakhon hon
+   tab bhi sab milta hai, ek sath saara data kabhi nahi aata. */
+var ADMIN_PAGE=100;
+var adminLimits={ads:100,users:100,chats:100,reports:100,support:100};
+var adminShown={ads:100,users:100,chats:100,reports:100,support:100,violations:100};
+var adminUnsubMap={},adminSearchExtra={users:[],ads:[],chats:[]},adminSearchTimer=null;
 var adminListenersStarting=false,adminLastHtml="",adminCountsAt=0,adminMobileMode=null;
 var adminSeen={viol:{},support:{},reports:{}},adminFirstLoad={chats:true,support:true,reports:true};
 var adminLiveTimer=null;
@@ -3166,6 +3268,9 @@ function stopAdminListeners(){
   adminData={users:[],chats:[],reports:[],support:[],counts:{users:null,ads:null,chats:null},
     loaded:{ads:false,users:false,chats:false,reports:false,support:false},errors:{}};
   adminLastHtml="";adminCountsAt=0;adminSearchQ="";
+  adminUnsubMap={};adminSearchExtra={users:[],ads:[],chats:[]};
+  adminLimits={ads:100,users:100,chats:100,reports:100,support:100};
+  adminShown={ads:100,users:100,chats:100,reports:100,support:100,violations:100};
   if(typeof adminSupportDrafts!=="undefined")adminSupportDrafts={};
   promoDraft=null;
 }
@@ -3248,7 +3353,7 @@ function startAdminPanel(){
     '<div class="admin-toolbar"><span class="admin-live"><i></i>LIVE — updates automatically</span>'
     +'<button class="btn" onclick="enableNotifications(this)">🔔 Admin alerts</button>'
     +'<input class="admin-search" id="adminSearch" type="search" placeholder="Search ads, sellers, users, email, city…" '
-    +'value="'+esc(adminSearchQ)+'" oninput="adminSearchQ=this.value;renderAdminContent()" aria-label="Admin search"></div>'
+    +'value="'+esc(adminSearchQ)+'" oninput="adminSearchQ=this.value;renderAdminContent();adminServerSearch()" aria-label="Admin search"></div>'
     +'<div class="admin-toolbar"><div class="admin-filters" id="adminFilters">'
     +[["all","All"],["violations","Violations"],["support","Support"],["users","Users"],["ads","Ads"],["chats","Chats"],["reports","Reports"],["promo","Ad Slot"],["banner","Home Banner"]].map(function(f){
         return '<button data-af="'+f[0]+'" class="'+(adminFilter===f[0]?"active":"")+'" onclick="setAdminFilter(\''+f[0]+'\')">'+f[1]+'</button>'}).join("")
@@ -3303,54 +3408,105 @@ async function startAdminListeners(){
   }
   adminListenersStarting=false;
   if(!isAdmin()||adminUnsubs.length)return;
-  function onErr(key){return function(err){
-    adminData.errors[key]=fbErrorMessage(err,"firestore");adminData.loaded[key]=true;renderAdminContent()}}
-  adminUnsubs.push(fbDb.collection("ads").orderBy("createdAt","desc").limit(100).onSnapshot(function(snap){
-    adminAdsCache=[];snap.forEach(function(d){adminAdsCache.push(mapRealAd(d))});
-    adminData.loaded.ads=true;delete adminData.errors.ads;
-    refreshAdminCounts();renderAdminContent();
-  },onErr("ads")));
-  adminUnsubs.push(fbDb.collection("profiles").limit(100).onSnapshot(function(snap){
-    adminData.users=[];snap.forEach(function(d){var u=d.data()||{};u.uid=d.id;adminData.users.push(u)});
-    adminData.users.sort(function(a,b){return tsMillis(b.createdAt)-tsMillis(a.createdAt)});
-    adminData.loaded.users=true;delete adminData.errors.users;
-    refreshAdminCounts();renderAdminContent();
-  },onErr("users")));
-  /* Chats ki sirf list wali maloomat: kis kis ke darmiyan, kis ad par.
-     Messages ka private content panel mein nahi dikhaya jata. */
-  adminUnsubs.push(fbDb.collection("chats").limit(100).onSnapshot(function(snap){
-    /* Admin ko sirf ye: kis kis ke darmiyan chat hai, kis ad par.
-       lastMessage jaisi private baat yahin phenk di jati hai, rakhi nahi jati. */
-    adminData.chats=[];snap.forEach(function(d){var c=d.data()||{};
-      adminData.chats.push({id:d.id,adId:c.adId,adTitle:c.adTitle,adPrice:c.adPrice,
-        buyerUid:c.buyerUid,sellerUid:c.sellerUid,participants:c.participants,
-        participantNames:c.participantNames,updatedAt:c.updatedAt,createdAt:c.createdAt,
-        lastMessage:c.lastMessage,lastSenderUid:c.lastSenderUid,lastSenderName:c.lastSenderName,
-        violationFlag:c.violationFlag,violationCategory:c.violationCategory,
-        violationText:c.violationText,violationSenderUid:c.violationSenderUid,
-        violationSenderName:c.violationSenderName,violationCount:c.violationCount,
-        violationAtClient:c.violationAtClient})});
-    adminData.chats.sort(function(a,b){return tsMillis(b.updatedAt)-tsMillis(a.updatedAt)});
-    adminData.loaded.chats=true;delete adminData.errors.chats;
-    adminAlertCheck("chats");refreshAdminCounts();renderAdminContent();
-  },onErr("chats")));
-  /* Reports: ad reports + chat reports. Chat report ke saath reporter ki
-     bheji hui messages copy aati hai — sirf wahi chat admin parh sakta
-     hai, baqi saari chats ki baatein panel mein kabhi nahi aati. */
-  adminUnsubs.push(fbDb.collection("reports").limit(100).onSnapshot(function(snap){
-    adminData.reports=[];snap.forEach(function(d){var r=d.data()||{};r.id=d.id;adminData.reports.push(r)});
-    adminData.reports.sort(function(a,b){
-      return tsMillis(b.updatedAt||b.createdAt)-tsMillis(a.updatedAt||a.createdAt)});
-    adminData.loaded.reports=true;delete adminData.errors.reports;
-    adminAlertCheck("reports");renderAdminContent();
-  },onErr("reports")));
-  adminUnsubs.push(fbDb.collection("support").limit(100).onSnapshot(function(snap){
-    adminData.support=[];snap.forEach(function(d){var t=d.data()||{};t.id=d.id;adminData.support.push(t)});
-    adminData.support.sort(function(a,b){return tsMillis(b.updatedAt)-tsMillis(a.updatedAt)});
-    adminData.loaded.support=true;delete adminData.errors.support;
-    adminAlertCheck("support");renderAdminContent();
-  },onErr("support")));
+  ["ads","users","chats","reports","support"].forEach(startAdminListener);
   refreshAdminCounts();startAdminLiveTimer();
+}
+function adminChatRow(d){var c=d.data()||{};
+  return{id:d.id,adId:c.adId,adTitle:c.adTitle,adPrice:c.adPrice,
+    buyerUid:c.buyerUid,sellerUid:c.sellerUid,participants:c.participants,
+    participantNames:c.participantNames,updatedAt:c.updatedAt,createdAt:c.createdAt,
+    lastMessage:c.lastMessage,lastSenderUid:c.lastSenderUid,lastSenderName:c.lastSenderName,
+    violationFlag:c.violationFlag,violationCategory:c.violationCategory,
+    violationText:c.violationText,violationSenderUid:c.violationSenderUid,
+    violationSenderName:c.violationSenderName,violationCount:c.violationCount,
+    violationAtClient:c.violationAtClient}}
+function adminQueryFor(key){
+  var lim=adminLimits[key]||100;
+  if(key==="ads")return fbDb.collection("ads").orderBy("createdAt","desc").limit(lim);
+  if(key==="users")return fbDb.collection("profiles").limit(lim);
+  if(key==="chats")return fbDb.collection("chats").limit(lim);
+  if(key==="reports")return fbDb.collection("reports").limit(lim);
+  return fbDb.collection("support").limit(lim);
+}
+function startAdminListener(key){
+  if(adminUnsubMap[key]){try{adminUnsubMap[key]()}catch(e){}delete adminUnsubMap[key]}
+  function onErr(err){
+    adminData.errors[key]=fbErrorMessage(err,"firestore");adminData.loaded[key]=true;renderAdminContent()}
+  var unsub=adminQueryFor(key).onSnapshot(function(snap){
+    if(key==="ads"){
+      adminAdsCache=[];snap.forEach(function(d){adminAdsCache.push(mapRealAd(d))});
+    }else if(key==="users"){
+      adminData.users=[];snap.forEach(function(d){var u=d.data()||{};u.uid=d.id;adminData.users.push(u)});
+      adminData.users.sort(function(a,b){return tsMillis(b.createdAt)-tsMillis(a.createdAt)});
+    }else if(key==="chats"){
+      adminData.chats=[];snap.forEach(function(d){adminData.chats.push(adminChatRow(d))});
+      adminData.chats.sort(function(a,b){return tsMillis(b.updatedAt)-tsMillis(a.updatedAt)});
+    }else if(key==="reports"){
+      adminData.reports=[];snap.forEach(function(d){var r=d.data()||{};r.id=d.id;adminData.reports.push(r)});
+      adminData.reports.sort(function(a,b){
+        return tsMillis(b.updatedAt||b.createdAt)-tsMillis(a.updatedAt||a.createdAt)});
+    }else{
+      adminData.support=[];snap.forEach(function(d){var t=d.data()||{};t.id=d.id;adminData.support.push(t)});
+      adminData.support.sort(function(a,b){return tsMillis(b.updatedAt)-tsMillis(a.updatedAt)});
+    }
+    adminData.loaded[key]=true;delete adminData.errors[key];
+    if(key==="chats"||key==="reports"||key==="support")adminAlertCheck(key);
+    refreshAdminCounts();renderAdminContent();
+  },onErr);
+  adminUnsubMap[key]=unsub;
+  adminUnsubs=Object.keys(adminUnsubMap).map(function(k){return adminUnsubMap[k]});
+}
+/* Show more: agla page. Screen par 100 aur, database se limit
+   dugni — lakhon hon tab bhi page-by-page sab milta hai. */
+function adminShowMore(key){
+  adminShown[key]=(adminShown[key]||100)+ADMIN_PAGE;
+  var loaded={ads:adminAdsCache.length,users:adminData.users.length,
+    chats:adminData.chats.length,reports:adminData.reports.length,
+    support:(adminData.support||[]).length}[key]||0;
+  if(adminLimits[key]&&loaded>=adminLimits[key]){
+    adminLimits[key]=adminLimits[key]*2;
+    startAdminListener(key);
+  }
+  renderAdminContent();
+}
+/* Search sirf loaded 100 mein nahi — database se bhi dhoondti hai:
+   email/name/ad title ke shuru ke harf, aur Ad ID number exact.
+   Jo mile wo list mein merge ho jata hai. */
+function adminServerSearch(){
+  clearTimeout(adminSearchTimer);
+  var q=String(adminSearchQ||"").trim();
+  if(q.length<3||!fbDb||!isAdmin())return;
+  adminSearchTimer=setTimeout(function(){
+    if(String(adminSearchQ||"").trim()!==q)return;
+    var cap=q.charAt(0).toUpperCase()+q.slice(1),low=q.toLowerCase();
+    function prefix(col,field,val){
+      return fbDb.collection(col).where(field,">=",val).where(field,"<",val+"\uf8ff")
+        .limit(50).get().catch(function(){return null});
+    }
+    var jobs=[
+      prefix("profiles","email",low),prefix("profiles","name",cap),
+      prefix("ads","title",cap),prefix("chats","adTitle",cap)
+    ];
+    if(/^[0-9]{6,10}$/.test(q))
+      jobs.push(fbDb.collection("ads").where("adNo","==",q).limit(5).get().catch(function(){return null}));
+    Promise.all(jobs).then(function(snaps){
+      if(String(adminSearchQ||"").trim()!==q)return;
+      function mergeInto(list,items,idOf){
+        var seen={};list.forEach(function(x){seen[String(idOf(x))]=1});
+        items.forEach(function(x){if(!seen[String(idOf(x))])list.push(x)});
+      }
+      [0,1].forEach(function(i){if(snaps[i]){var us=[];
+        snaps[i].forEach(function(d){var u=d.data()||{};u.uid=d.id;us.push(u)});
+        mergeInto(adminSearchExtra.users,us,function(u){return u.uid})}});
+      [2,4].forEach(function(i){if(snaps[i]){var as=[];
+        snaps[i].forEach(function(d){as.push(mapRealAd(d))});
+        mergeInto(adminSearchExtra.ads,as,function(a){return a.id})}});
+      if(snaps[3]){var cs=[];
+        snaps[3].forEach(function(d){cs.push(adminChatRow(d))});
+        mergeInto(adminSearchExtra.chats,cs,function(c){return c.id})}
+      renderAdminContent();
+    }).catch(function(){});
+  },500);
 }
 function adminMatch(text){
   var q=normText(adminSearchQ);if(!q)return true;
@@ -3360,6 +3516,8 @@ function adminMatch(text){
 function adminUserByUid(uid){
   for(var i=0;i<adminData.users.length;i++)
     if(adminData.users[i].uid===uid)return adminData.users[i];
+  var ex=adminSearchExtra.users||[];
+  for(var j=0;j<ex.length;j++)if(ex[j].uid===uid)return ex[j];
   return null;
 }
 function adminPerson(uid,names){
@@ -3648,6 +3806,7 @@ var adminOrderBusy=false;
 function adminAllAds(){
   var byId={};
   adminAdsCache.forEach(function(a){byId[String(a.id)]=a});
+  (adminSearchExtra.ads||[]).forEach(function(a){if(!byId[String(a.id)])byId[String(a.id)]=a});
   FEATURED_ADS.forEach(function(a){if(!byId[String(a.id)])byId[String(a.id)]=a});
   return Object.keys(byId).map(function(k){return byId[k]});
 }
@@ -3835,12 +3994,18 @@ function renderAdminContent(){
   var counts=adminData.counts;
   /* Delete kiya account permanent: panel mein dobara samne nahi aata.
      Suspend/Lock wale dikhte hain taake wapas active kar sakain. */
-  var users=adminData.users.filter(function(u){return accountStatusOf(u)!=="deleted"
+  var usersAll=adminData.users.slice();
+  (adminSearchExtra.users||[]).forEach(function(u){
+    if(!usersAll.some(function(x){return x.uid===u.uid}))usersAll.push(u)});
+  var users=usersAll.filter(function(u){return accountStatusOf(u)!=="deleted"
     &&adminMatch((u.name||"")+" "+(u.email||"")+" "+(u.city||"")+" "+(u.type||""))});
   var visibleUserCount=adminData.users.filter(function(u){return accountStatusOf(u)!=="deleted"}).length;
   var adminPos=adminAdPositions();
   var ads=adminSortedAds(adminAllAds()).filter(function(a){return adminMatch(a.title+" "+a.seller+" "+a.city+" "+a.area+" "+catById(a.cat).name+" "+adNumericId(a))});
-  var chats=adminData.chats.filter(function(c){
+  var chatsAll=adminData.chats.slice();
+  (adminSearchExtra.chats||[]).forEach(function(c){
+    if(!chatsAll.some(function(x){return x.id===c.id}))chatsAll.push(c)});
+  var chats=chatsAll.filter(function(c){
     var names=c.participantNames||{};
     var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);
     return adminMatch(buyer.name+" "+buyer.email+" "+seller.name+" "+seller.email+" "+(c.adTitle||""));
@@ -3863,7 +4028,15 @@ function renderAdminContent(){
     return adminData.errors[key]?'<p class="admin-err-small">Ye hissa abhi nahi khul raha (permission). '
       +'<button class="admin-err-btn" onclick="restartAdminListeners()">Try again</button></p>':"";
   }
-  function capNote(n,what){return n>=100?'<p class="admin-sub">Showing the latest 100 '+what+' — use search to narrow down.</p>':""}
+  function capNote(n,what,key,shownCount){
+    var more=(adminLimits[key]&&n>=adminLimits[key])||shownCount>(adminShown[key]||100);
+    if(!more)return "";
+    return '<p class="admin-sub">Showing '+Math.min(adminShown[key]||100,shownCount)
+      +' of '+shownCount+' loaded '+what
+      +(adminLimits[key]&&n>=adminLimits[key]?' — more are in the database.':'')
+      +' <button class="btn ghost-violet" onclick="adminShowMore(\''+key+'\')">Show more '
+      +what+'</button></p>';
+  }
   function emptyLine(loaded,text){
     return '<p style="color:var(--muted);margin:0">'+(loaded?text:"Loading…")+'</p>';
   }
@@ -3910,18 +4083,19 @@ function renderAdminContent(){
   if(adminFilter==="promo")html+=adminPromoHTML();
   if(adminFilter==="banner")html+=adminBannerHTML();
   if(show("support")&&(supportList.length||adminFilter==="support"))
-    html+=adminSupportHTML(supportList,adminData.errors.support,adminData.loaded.support);
+    html+=adminSupportHTML(supportList.slice(0,adminShown.support),adminData.errors.support,adminData.loaded.support)
+      +capNote((adminData.support||[]).length,"support messages","support",supportList.length);
   else if(adminFilter==="all"&&adminData.errors.support)
     html+='<p class="admin-err-small">Support inbox abhi nahi khul raha (permission) — naya message aane par yahin dikhega.</p>';
   if(show("users")){
     html+='<div class="admin-sec"><h3>Login IDs / Accounts ('+users.length+')</h3>'
       +'<p class="admin-sub">Every account name, email, city and type. Give the tick only to verified, major or subscribed sellers (<b>Give tick</b>). For a wrong account use <b>Suspend</b> (ads/chat stopped), <b>Lock</b> (everything stopped) or <b>Delete</b> (ads/shop removed, login blocked) — the user will see the reason.</p>'
-      +errLine("users")+capNote(adminData.users.length,"accounts");
+      +errLine("users")+capNote(adminData.users.length,"accounts","users",users.length);
     if(!users.length&&!adminData.errors.users)
       html+=emptyLine(adminData.loaded.users,adminSearchQ?"No user matches this search.":"No users yet.");
     else if(users.length){
       if(!mobile)html+='<table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>City / Type</th><th>Ads</th><th>Action</th></tr></thead><tbody>'
-      +users.map(function(u){
+      +users.slice(0,adminShown.users).map(function(u){
         var myCount=adminAdsCache.filter(function(a){return a.sellerUid===u.uid}).length;
         var st=accountStatusOf(u);
         return '<tr><td><span class="t-main">'+esc(u.name||"User")+'</span>'
@@ -3933,7 +4107,7 @@ function renderAdminContent(){
           +'<td>'+adminUserActionsHTML(u)+'</td></tr>';
       }).join("")+'</tbody></table>';
       /* Mobile card list: naam upar, email wrap, type/city/ads pills */
-      if(mobile)html+='<div class="admin-cards">'+users.map(function(u){
+      if(mobile)html+='<div class="admin-cards">'+users.slice(0,adminShown.users).map(function(u){
         var myCount=adminAdsCache.filter(function(a){return a.sellerUid===u.uid}).length;
         var st=accountStatusOf(u);
         return '<div class="admin-card"><div class="c-main">'+esc(u.name||"User")+'</div>'
@@ -3952,12 +4126,12 @@ function renderAdminContent(){
   if(show("ads")){
     html+='<div class="admin-sec"><h3>Ads ('+ads.length+')</h3>'
       +'<p class="admin-sub">Who posted each ad, with price and city. Use <b>Move to top</b>, <b>↑ Up</b>, <b>↓ Down</b> or write a number and tap <b>Set position</b> — Featured ads show first on the main page in this order (position 1 is the very top), normal ads follow after them. Wrong ads can be deleted from here.</p>'
-      +errLine("ads")+capNote(adminAdsCache.length,"ads");
+      +errLine("ads")+capNote(adminAdsCache.length,"ads","ads",ads.length);
     if(!ads.length&&!adminData.errors.ads)
       html+=emptyLine(adminData.loaded.ads,adminSearchQ?"No ad matches this search.":"No ads yet.");
     else if(ads.length){
       if(!mobile)html+='<table class="admin-table"><thead><tr><th>Ad</th><th>Price</th><th>City</th><th>Action</th></tr></thead><tbody>'
-      +ads.map(function(a){
+      +ads.slice(0,adminShown.ads).map(function(a){
         var seller=adminPerson(a.sellerUid,null);
         return '<tr><td><span class="t-main">'+esc(a.title)
           +(adminPos[String(a.id)]?' <span class="featured-pill">★ Featured #'+adminPos[String(a.id)]+'</span>':'')
@@ -3972,7 +4146,7 @@ function renderAdminContent(){
           +adminOrderHTML(a,adminPos[String(a.id)])+'</td></tr>';
       }).join("")+'</tbody></table>';
       /* Mobile card list */
-      if(mobile)html+='<div class="admin-cards">'+ads.map(function(a){
+      if(mobile)html+='<div class="admin-cards">'+ads.slice(0,adminShown.ads).map(function(a){
         var seller=adminPerson(a.sellerUid,null);
         return '<div class="admin-card"><div class="c-main">'+esc(a.title)
           +(adminPos[String(a.id)]?' <span class="featured-pill">★ Featured #'+adminPos[String(a.id)]+'</span>':'')
@@ -3995,12 +4169,12 @@ function renderAdminContent(){
   if(show("chats")){
     html+='<div class="admin-sec"><h3>Chats ('+chats.length+')</h3>'
       +'<p class="admin-sub">Who is chatting with whom, and on which ad. Tap <b>View chat</b> to open the full chat — messages, location, voice and video proof. Suspend or lock from there if anything is wrong.</p>'
-      +errLine("chats")+capNote(adminData.chats.length,"chats");
+      +errLine("chats")+capNote(adminData.chats.length,"chats","chats",chats.length);
     if(!chats.length&&!adminData.errors.chats)
       html+=emptyLine(adminData.loaded.chats,adminSearchQ?"No chat matches this search.":"No chats yet.");
     else if(chats.length){
       if(!mobile)html+='<table class="admin-table"><thead><tr><th>Chat between</th><th>Ad</th><th>Last activity</th><th>Report</th></tr></thead><tbody>'
-      +chats.map(function(c){
+      +chats.slice(0,adminShown.chats).map(function(c){
         var names=c.participantNames||{};
         var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);
         var when=c.updatedAt?new Date(tsMillis(c.updatedAt)).toLocaleString("en-GB",
@@ -4025,7 +4199,7 @@ function renderAdminContent(){
         return row;
       }).join("")+'</tbody></table>';
       /* Mobile card list: dono naam, dono email alag line par wrap */
-      if(mobile)html+='<div class="admin-cards">'+chats.map(function(c){
+      if(mobile)html+='<div class="admin-cards">'+chats.slice(0,adminShown.chats).map(function(c){
         var names=c.participantNames||{};
         var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);
         var when=c.updatedAt?new Date(tsMillis(c.updatedAt)).toLocaleString("en-GB",
@@ -4053,11 +4227,11 @@ function renderAdminContent(){
   if(show("reports")&&(reports.length||adminFilter==="reports")){
     html+='<div class="admin-sec"><h3>Reports ('+reports.length+')</h3>'
       +'<p class="admin-sub">Ad and chat reports. Open a chat report, read the messages, then suspend or lock the wrong account from here. Use <b>Mark resolved</b> when done.</p>'
-      +errLine("reports");
+      +errLine("reports")+capNote(adminData.reports.length,"reports","reports",reports.length);
     if(!reports.length&&!adminData.errors.reports)
       html+=emptyLine(adminData.loaded.reports,adminSearchQ?"No report matches this search.":"No reports yet. Reports will appear here when someone reports an ad or chat.");
     else if(reports.length){
-      html+='<div class="rep-cards">'+reports.map(function(r){
+      html+='<div class="rep-cards">'+reports.slice(0,adminShown.reports).map(function(r){
         var isChat=r.type==="chat";
         var when=(r.updatedAt||r.createdAt)?new Date(tsMillis(r.updatedAt||r.createdAt)).toLocaleString("en-GB",
           {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"—";
