@@ -3921,3 +3921,93 @@ body.filter-open{overflow:hidden}
   .dt-dot{width:14px}
   .dt-dot.on::before{width:15px}
 }
+
+/* ===== Search/category ka poora alag page (Ahmed 2026-12-23) =====
+   Home se alag saaf page: upar search bar (likha hua saaf), neeche
+   title + kitne results, brand chips, Filters/Sort, computer par
+   side board, mobile par Filters drawer. Apna violet/gold look. */
+body.results-page header .hsearch{display:none!important}
+body.results-page .hbar .loc-btn{margin-right:auto}
+body.screen-open #view-results,html.route-results body.screen-open #view-results{display:none!important}
+#view-results{background:linear-gradient(180deg,#f3efff 0,#f8f7fc 240px,#f8f7fc 100%);
+  min-height:70dvh;padding:16px 0 36px}
+.results-wrap{min-width:0}
+.results-crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:2px 0 12px;color:var(--muted);font-size:13.5px;font-weight:700}
+.results-crumb button{background:none;border:0;padding:4px 2px;color:var(--violet);
+  font-weight:900;cursor:pointer;font-family:inherit}
+.results-crumb button:hover{text-decoration:underline}
+.results-crumb #resultsCrumb{color:var(--ink);overflow-wrap:anywhere}
+.results-search{position:relative;display:flex;align-items:center;gap:8px;
+  background:#fff;border:2px solid #ddd0fb;border-radius:16px;padding:6px 6px 6px 16px;
+  box-shadow:0 14px 34px rgba(76,29,149,.12);min-width:0}
+.results-search:focus-within{border-color:var(--violet2);
+  box-shadow:0 0 0 4px rgba(109,40,217,.12),0 14px 34px rgba(76,29,149,.12)}
+.results-search-ic{flex:none;color:var(--violet)}
+.results-search input{flex:1;min-width:0;border:0;outline:none;background:none;
+  font-size:16px;font-weight:650;color:var(--ink);padding:10px 2px}
+.results-search input::placeholder{color:#8b84a3;font-weight:600}
+.results-search .mic-btn{width:42px;height:42px}
+.results-search-btn{flex:none;border:0;border-radius:12px;background:var(--violet);
+  color:#fff;font-weight:900;font-size:14.5px;padding:12px 22px;min-height:46px;cursor:pointer;
+  box-shadow:0 8px 20px rgba(109,40,217,.28)}
+.results-search-btn:hover{background:#5b21b6}
+.results-head{display:flex;align-items:flex-end;justify-content:space-between;
+  gap:14px;flex-wrap:wrap;margin:20px 0 4px;min-width:0}
+.results-head-main{min-width:0;flex:1 1 280px}
+.results-eyebrow{margin:0 0 4px;color:var(--violet);font-size:11.5px;font-weight:900;
+  letter-spacing:.14em;text-transform:uppercase}
+.results-head h1{margin:0;font-size:clamp(24px,3.4vw,36px);line-height:1.12;
+  letter-spacing:-.025em;font-weight:900;overflow-wrap:anywhere}
+.results-head #resultsMeta{margin:6px 0 0;color:var(--muted);font-size:14.5px;
+  font-weight:650;line-height:1.45;overflow-wrap:anywhere}
+.results-count{flex:none;display:inline-flex;align-items:center;min-height:38px;
+  padding:8px 15px;border-radius:999px;background:var(--violet);color:#fff;
+  font-size:13.5px;font-weight:900;box-shadow:inset 0 0 0 2px rgba(251,191,36,.65),
+  0 8px 20px rgba(109,40,217,.25);white-space:nowrap}
+#view-results #adsSection{padding-top:10px}
+#view-results #adsSection .sec-head{display:none}
+#view-results .active-search{margin-top:2px}
+.results-brand-row{display:flex;align-items:center;gap:10px;margin:12px 0 4px;min-width:0}
+.results-brand-row.hidden{display:none}
+.results-brand-label{flex:none;color:var(--muted);font-size:12px;font-weight:900;
+  letter-spacing:.07em;text-transform:uppercase}
+.results-brand-scroll{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;
+  padding:3px 2px 7px;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.results-brand-scroll::-webkit-scrollbar{display:none}
+.results-brand{flex:none;min-height:40px;padding:8px 16px;font-size:13.5px;
+  box-shadow:0 3px 10px rgba(76,29,149,.06)}
+#view-results .ads-toolbar{position:sticky;top:var(--results-toolbar-top,74px);z-index:45;
+  background:rgba(248,247,252,.94);backdrop-filter:blur(10px);
+  padding:9px 0;margin-bottom:8px}
+#view-results .filter-chips{margin-top:2px}
+@media(min-width:901px){
+  #view-results .wrap{max-width:min(1760px,100%);
+    padding-left:clamp(20px,2vw,36px);padding-right:clamp(20px,2vw,36px)}
+  #view-results .grid{grid-template-columns:repeat(auto-fill,minmax(202px,1fr));gap:14px}
+  #view-results #adsSection.filters-on .filter-panel{top:calc(var(--results-toolbar-top,74px) + 64px);
+    max-height:calc(100dvh - var(--results-toolbar-top,74px) - 82px)}
+}
+@media(min-width:1700px){
+  #view-results .wrap{max-width:min(1840px,100%)}
+}
+@media(max-width:680px){
+  #view-results{padding:12px 0 calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .results-crumb{margin-bottom:9px;font-size:12.5px}
+  .results-search{border-radius:14px;padding:5px 5px 5px 12px;gap:6px}
+  .results-search input{font-size:16px;padding:9px 0}
+  .results-search .mic-btn{width:38px;height:38px}
+  .results-search-btn{padding:11px 15px;min-height:44px;border-radius:11px;font-size:13.5px}
+  .results-head{margin-top:16px;align-items:flex-start}
+  .results-head h1{font-size:25px}
+  .results-head #resultsMeta{font-size:13.5px}
+  .results-count{min-height:34px;padding:7px 12px;font-size:12.5px}
+  .results-brand-row{gap:8px;margin-top:10px}
+  .results-brand{min-height:38px;padding:7px 14px;font-size:13px}
+  #view-results .ads-toolbar{padding:8px 0}
+}
+@media(max-width:380px){
+  .results-search-btn{padding:11px 11px}
+  .results-search .mic-btn{width:36px;height:36px}
+  .results-head h1{font-size:23px}
+}

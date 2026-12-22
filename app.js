@@ -103,7 +103,7 @@ var state={cat:"all",q:"",sort:"near",city:"Karachi",lat:CITIES.Karachi[0],lng:C
   photoURL:"",videoURL:"",photoFile:null,photoFiles:[],videoFile:null,photoSource:"",videoSource:"",videoDuration:0,videoBusy:false,shopPin:null,fbReady:false,fbListeners:false,
   pendingProfilePhotoFile:null,pendingProfilePhotoURL:"",pendingSignup:null,authStep:"",authStepEmail:"",authOtpSent:false,photoBusy:false,unsubProfile:null,authResolved:false,currentChat:null,sellerProfiles:{},priceAlerts:{},unsubPriceAlerts:null,chatSeen:{},chatsFirstLoad:true,favPrices:{},priceDropMarks:{},thumbBackfill:{},myAds:[],myAdsLoaded:false,myAdsOwnerUid:"",unsubMyAds:null};
 state.filters={brand:"",minPrice:"",maxPrice:"",city:"",area:"",cond:"",deal:"",verified:false,livePic:false,video:false};
-state.sellSpecs={};state.showFilters=false;state.filtersCollapsed=false;
+state.sellSpecs={};state.showFilters=false;state.filtersCollapsed=false;state.pendingOpenFilters=false;
 var firebaseConfig={
   apiKey:"AIzaSyBIK4s9b31Yn_CC6ftUKco4G-LQZ9SsQBs",
   authDomain:"trustsell-78bce.firebaseapp.com",
@@ -1261,10 +1261,31 @@ function toggleCats(btn){
   btn.setAttribute("aria-expanded",open?"true":"false");
   btn.querySelector("span").textContent=open?"Show less":"See all";
 }
-function setCat(id){expandAdsListener();fetchCategoryAds(id);state.adsShown=ADS_PAGE_SIZE;state.filtersCollapsed=false;if(state.filters)state.filters.brand="";state.cat=id;state.q="";($("heroSearch")||{}).value="";$("hSearch").value="";hideSuggest();
-  if(currentRoute().name!=="home")navigate("#/");
-  renderCats();renderAds();
-  setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60)}
+function validCatId(id){return CATS.some(function(c){return c.id===id})}
+function isResultsRoute(){var n=currentRoute().name;return n==="search"||n==="category"}
+function resultsRoute(cat,q){
+  cat=validCatId(cat)?cat:"all";q=String(q||"").trim();
+  return q?"#/search/"+cat+"/"+encodeURIComponent(q):"#/category/"+cat;
+}
+function syncSearchInputs(value){
+  ["hSearch","resultsSearch","heroSearch"].forEach(function(id){
+    var el=$(id);if(el&&document.activeElement!==el)el.value=value||"";
+  });
+}
+function resetBrowseState(){
+  clearTimeout(typeof liveSearchTimer!=="undefined"?liveSearchTimer:null);
+  state.q="";state.cat="all";state.filters=emptyFilters();state.showFilters=false;
+  state.filtersCollapsed=false;state.pendingOpenFilters=false;state.adsShown=ADS_PAGE_SIZE;
+  lastResultsKey="";syncSearchInputs("");hideSuggest();closeFilterPanel();
+}
+function setCat(id){
+  id=validCatId(id)?id:"other";
+  state.adsShown=ADS_PAGE_SIZE;state.filtersCollapsed=false;state.showFilters=true;
+  if(state.filters)state.filters.brand="";
+  state.cat=id;state.q="";syncSearchInputs("");hideSuggest();closeFilterPanel();
+  renderCats();lastResultsKey="";
+  navigate(resultsRoute(id,""));
+}
 var SORT_LABELS={near:"Nearest",new:"Newest",low:"Price: Low to High",high:"Price: High to Low",trust:"Trust Score"};
 function syncSortUI(){
   var lbl=$("sortLabel");if(lbl)lbl.textContent=SORT_LABELS[state.sort]||"Nearest";
@@ -1648,6 +1669,7 @@ function setFilter(key,value){
 }
 function toggleFilterBrand(name){
   var f=state.filters||emptyFilters();
+  if(state.q&&state.cat==="all"&&normText(name)!==normText(state.q)){runSearch(name);return}
   setFilter("brand",f.brand===name?"":name);
 }
 function applyPriceFilter(){
@@ -1683,11 +1705,47 @@ function clearAllFilters(){
 }
 function filterPanelVisible(){
   return !state.filtersCollapsed
-    &&(state.cat!=="all"||!!state.q||filtersActive()||state.showFilters);
+    &&(isResultsRoute()||state.cat!=="all"||!!state.q||filtersActive()||state.showFilters);
+}
+function resultsChipData(){
+  var cat=state.cat;
+  if(cat==="all"&&state.q){
+    var counts={},best="",bestN=0;
+    ADS.forEach(function(ad){
+      if(searchScore(ad,state.q)>0){counts[ad.cat]=(counts[ad.cat]||0)+1;
+        if(counts[ad.cat]>bestN){bestN=counts[ad.cat];best=ad.cat}}
+    });
+    if(best&&FILTER_BRANDS[best])cat=best;
+    else{
+      var q=normText(state.q);
+      Object.keys(FILTER_BRANDS).some(function(k){
+        var hit=FILTER_BRANDS[k].some(function(b){
+          var nb=normText(b);return q===nb||q.indexOf(nb+" ")===0||q.indexOf(" "+nb+" ")>=0;
+        });
+        if(hit)cat=k;return hit;
+      });
+    }
+  }
+  return{cat:cat,title:FILTER_BRANDS[cat]?"Brand":"Popular",
+    items:(FILTER_BRANDS[cat]||(SUBCATS[cat]||SUBCATS.all||[])).slice(0,10)};
+}
+function renderResultsBrandChips(){
+  var box=$("resultsBrandChips");if(!box)return;
+  if(!isResultsRoute()){box.className="results-brand-row hidden";box.innerHTML="";return}
+  var data=resultsChipData(),f=state.filters||emptyFilters();
+  box.className="results-brand-row";
+  box.innerHTML='<span class="results-brand-label">'+esc(data.title)+'</span>'
+    +'<div class="results-brand-scroll">'
+    +data.items.map(function(b){
+      var on=f.brand===b||(state.cat==="all"&&state.q&&normText(state.q)===normText(b));
+      return '<button type="button" class="filter-brand results-brand'+(on?" on":"")+'" '
+        +'onclick="toggleFilterBrand('+jsArg(b)+')" aria-pressed="'+on+'">'+esc(b)+'</button>';
+    }).join("")+'</div>';
 }
 var filterPanelSig="";
 function renderFilterUI(){
   var section=$("adsSection");if(!section)return;
+  renderResultsBrandChips();
   var f=state.filters||emptyFilters();
   var visible=filterPanelVisible();
   section.classList.toggle("filters-on",visible);
@@ -1724,11 +1782,12 @@ function renderFilterUI(){
   /* Board dobara tab bane jab asal cheez badle — qeemat likhte waqt
      board dobara ban jaye to likha hua ur jata hai. */
   var panel=$("filterPanel");if(!panel)return;
-  var sig=[state.cat,f.brand,f.city,f.area,f.cond,f.deal,f.verified,f.livePic,f.video,state.sort].join("|");
+  var chipData=resultsChipData();
+  var sig=[state.cat,state.q,chipData.cat,f.brand,f.city,f.area,f.cond,f.deal,f.verified,f.livePic,f.video,state.sort].join("|");
   if(sig===filterPanelSig&&panel.innerHTML)return;
   filterPanelSig=sig;
-  var brands=FILTER_BRANDS[state.cat]||(SUBCATS[state.cat]||SUBCATS.all||[]).slice(0,10);
-  var brandTitle=FILTER_BRANDS[state.cat]?"Brand":"Popular";
+  var brands=chipData.items;
+  var brandTitle=chipData.title;
   var areas=f.city?(CITY_AREAS[f.city]||[]):[];
   panel.innerHTML=
     '<div class="filter-head"><b>Filters</b>'
@@ -1797,6 +1856,11 @@ function renderFilterUI(){
 function toggleFilterPanel(e){
   if(e)e.stopPropagation();
   var panel=$("filterPanel");if(!panel)return;
+  if(!isResultsRoute()){
+    state.pendingOpenFilters=true;
+    setCat(state.cat||"all");
+    return;
+  }
   if(window.matchMedia&&window.matchMedia("(max-width:1023px)").matches){
     var open=panel.classList.toggle("open");
     var bd=$("filterBackdrop");if(bd)bd.classList.toggle("hidden",!open);
@@ -2012,9 +2076,10 @@ function renderAds(){
   $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?(state.located?"nearest first, with distance":"nearest first"):state.sort==="low"?"lowest price first":state.sort==="high"?"highest price first":state.sort==="trust"?"highest Trust Score first":"newest first"):"The nearest seller is always on top.";
   if(list.some(function(a){return typeof a.adminRank==="number"&&!a.sold}))
     $("adsSub").textContent="Featured first · "+$("adsSub").textContent;
+  renderResultsHead(list);
   var bar=$("activeSearch");
   if(state.q||state.cat!=="all"||filtersActive()){bar.className="active-search on";
-    bar.innerHTML='<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+((state.q||filtersActive())&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+(filtersActive()?(state.q||state.cat!=="all"?" · ":"")+'<b>'+filterCount()+(filterCount()===1?' filter':' filters')+'</b> on':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span>'+(state.q?'<button class="save-search-btn" onclick="toggleSavedSearch()">'+(isSearchSaved(state.q)?'✓ Search saved':'Save search alert')+'</button>':"")+'<button onclick="clearSearch()">✕ Show all ads</button>';
+    bar.innerHTML=(isResultsRoute()?"":'<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+((state.q||filtersActive())&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+(filtersActive()?(state.q||state.cat!=="all"?" · ":"")+'<b>'+filterCount()+(filterCount()===1?' filter':' filters')+'</b> on':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span>')+(state.q?'<button class="save-search-btn" onclick="toggleSavedSearch()">'+(isSearchSaved(state.q)?'✓ Search saved':'Save search alert')+'</button>':"")+'<button onclick="clearSearch()">✕ Show all ads</button>';
   }else{bar.className="active-search";bar.innerHTML=""}
   if(!list.length&&!state.adsLoaded){
     $("adsSub").textContent="Loading ads\u2026";
@@ -2540,7 +2605,7 @@ async function toggleSold(adId,btn){
    search/category filter na ho — warna clutter hoga. */
 function renderCatSections(){
   var box=$("catSections");if(!box)return;
-  if(state.q||state.cat!=="all"||filtersActive()||!ADS.length){box.innerHTML="";return}
+  if(isResultsRoute()||state.q||state.cat!=="all"||filtersActive()||!ADS.length){box.innerHTML="";return}
   /* Popular categories ki alag lines (Ahmed 2026-12-19): Mobiles, Cars,
      Bikes waghaira har category ki apni line, sirf Trending nahi.
      Jis category mein ad hai us ki line aayegi, ek ad ho tab bhi. */
@@ -2640,8 +2705,9 @@ function pickLocation(city,area){
     state.city="Karachi";state.located=false;
     $("locLabel").textContent="Pakistan";
     updateLocMini();
-    state.q="";($("heroSearch")||{}).value="";$("hSearch").value="";
-    renderAds();renderShops();
+    state.q="";syncSearchInputs("");
+    if(isResultsRoute())navigate(resultsRoute(state.cat,""));else renderAds();
+    renderShops();
     toast("Showing ads from all Pakistan");
     return;
   }
@@ -2652,7 +2718,8 @@ function pickLocation(city,area){
     toast("Showing ads near "+area+", "+city);
   }else{
     $("locLabel").textContent=city;
-    state.q="";($("heroSearch")||{}).value="";$("hSearch").value="";renderAds();
+    state.q="";syncSearchInputs("");
+    if(isResultsRoute())navigate(resultsRoute(state.cat,""));else renderAds();
     toast("Showing ads in "+city);
   }
 }
@@ -2716,36 +2783,64 @@ function renderShops(){
 
 
 /* ================= search & location ================= */
+function exactCategoryForQuery(q){
+  var nq=normText(q);if(!nq)return "";
+  for(var i=0;i<CATS.length;i++){
+    var c=CATS[i];
+    if(nq===normText(c.name)||nq===normText(c.s))return c.id;
+    var phrases=String(c.alias||"").split(" ");
+    if(phrases.indexOf(nq)>=0)return c.id;
+    if(normText(c.alias).indexOf(nq)>=0&&nq.indexOf(" ")>0)return c.id;
+  }
+  return "";
+}
 function runSearch(q){
   clearTimeout(liveSearchTimer);
-  expandAdsListener();
-  state.adsShown=ADS_PAGE_SIZE;state.q=String(q||"").trim().replace(/^#+/,"");if(state.q)recordRecentSearch(state.q);
-  ($("heroSearch")||{}).value=state.q;$("hSearch").value=state.q;hideSuggest();
-  if(currentRoute().name!=="home")navigate("#/");
-  renderAds();
-  if(state.q){var _idq=adIdQuery(state.q);
-    if(_idq&&_idq.length===10)fetchAdByNumber(_idq);else searchOlderAds(3);}
-  setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60);
+  q=String(q||"").trim().replace(/^#+/,"");
+  hideSuggest();closeFilterPanel();
+  if(!q){
+    state.q="";syncSearchInputs("");
+    if(state.cat!=="all")navigate(resultsRoute(state.cat,""));
+    else if(isResultsRoute())navigate("#/");
+    else renderAds();
+    return;
+  }
+  if(state.cat==="all"){
+    var exactCat=exactCategoryForQuery(q);
+    if(exactCat){recordRecentSearch(q);setCat(exactCat);return}
+  }
+  state.adsShown=ADS_PAGE_SIZE;state.q=q;state.showFilters=true;state.filtersCollapsed=false;
+  recordRecentSearch(q);syncSearchInputs(q);lastResultsKey="";
+  navigate(resultsRoute(state.cat,q));
 }
 function doSearch(e,form){e.preventDefault();
   var input=form?form.querySelector("input[type=search]"):null;
-  runSearch(input?input.value:(($("heroSearch")||{}).value||$("hSearch").value));
+  runSearch(input?input.value:(($("resultsSearch")||{}).value||($("heroSearch")||{}).value||$("hSearch").value));
   return false}
-function clearSearch(){clearTimeout(liveSearchTimer);state.adsShown=ADS_PAGE_SIZE;state.q="";state.cat="all";state.filters=emptyFilters();state.showFilters=false;($("heroSearch")||{}).value="";$("hSearch").value="";hideSuggest();
-  renderCats();renderAds();
-  setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60)}
-function hideSuggest(){var a=$("heroSuggest"),b=$("hSuggest");if(a)a.classList.add("hidden");if(b)b.classList.add("hidden")}
+function clearSearch(){
+  clearTimeout(liveSearchTimer);
+  state.q="";state.cat="all";state.filters=emptyFilters();state.showFilters=true;
+  state.filtersCollapsed=false;state.adsShown=ADS_PAGE_SIZE;
+  syncSearchInputs("");hideSuggest();closeFilterPanel();renderCats();lastResultsKey="";
+  navigate(resultsRoute("all",""));
+}
+function hideSuggest(){["heroSuggest","hSuggest","resultsSuggest"].forEach(function(id){var el=$(id);if(el)el.classList.add("hidden")})}
 var liveSearchTimer=null;
 function liveSearch(q){
   /* Likhte hi foran natija — Search button dabane ka wait nahi.
      Scroll nahi karte taake likhne wala pareshan na ho. */
   clearTimeout(liveSearchTimer);
   liveSearchTimer=setTimeout(function(){
-    if(currentRoute().name!=="home")return; /* dusre page se likha to Enter par search hoga */
-    var cur=(($("hSearch")&&$("hSearch").value)||"").trim().replace(/^#+/,"");
+    if(!isResultsRoute())return; /* home par likhne se page nahi badlega, Enter/Search par alag page khulega */
+    var cur=((($("resultsSearch")&&$("resultsSearch").value)||($("hSearch")&&$("hSearch").value))||"").trim().replace(/^#+/,"");
     if(cur!==q)return; /* is darmiyan likha badal/clear ho gaya — purani search stale hai */
     expandAdsListener();
     state.adsShown=ADS_PAGE_SIZE;state.q=q;
+    /* Likhte hue URL bhi wahi rakho, baghair nayi history entry banaye */
+    var liveRoute=resultsRoute(state.cat,q);
+    replaceHash(liveRoute);
+    scrollMem[liveRoute]=window.scrollY||0;lastAppliedHash=liveRoute;
+    lastResultsKey="search|"+state.cat+"|"+q;
     renderAds();
   },220);
 }
@@ -2754,11 +2849,11 @@ function searchSuggest(input,boxId){
   var q=input.value.trim();
   /* Dono search box ek hi baat kahen: ek mein likha to dusra bhi wahi,
      ek khaali kiya to dusra bhi khaali — purana lafz chipka nahi rahega. */
-  var other=$(input.id==="hSearch"?"heroSearch":"hSearch");
-  if(other&&other.value!==input.value)other.value=input.value;
+  ["hSearch","resultsSearch","heroSearch"].forEach(function(id){
+    var other=$(id);if(other&&other!==input&&other.value!==input.value)other.value=input.value;
+  });
   if(q.length<1){box.classList.add("hidden");box.innerHTML="";
-    clearTimeout(liveSearchTimer);
-    if(state.q){state.q="";state.adsShown=ADS_PAGE_SIZE;renderAds()}return}
+    clearTimeout(liveSearchTimer);return}
   liveSearch(q.replace(/^#+/,""));
   var nq=normText(q),items=[],seen={};
   function add(label,kind,value){var k=label.toLowerCase();if(seen[k]||items.length>=8)return;seen[k]=1;items.push({label:label,kind:kind,value:value||label})}
@@ -2766,19 +2861,22 @@ function searchSuggest(input,boxId){
     var ws=normText(text).split(" ");
     return normTokens(q).every(function(t){return wordMatchScore(ws,t)>0});
   }
-  CATS.forEach(function(c){if(c.id!=="all"&&fuzzyHit(c.name+" "+c.alias))add(c.name,"Category",c.name)});
+  CATS.forEach(function(c){if(c.id!=="all"&&fuzzyHit(c.name+" "+c.alias))add(c.name,"Category",c.id)});
   Object.keys(SUBCATS).forEach(function(k){SUBCATS[k].forEach(function(t){if(fuzzyHit(t))add(t,"Search",t)})});
   ADS.forEach(function(ad){if(searchScore(ad,q)>0)add(ad.title,adIdQuery(q)?"Ad ID "+adNumericId(ad):"Ad",adIdQuery(q)?adNumericId(ad):ad.title)});
   if(!items.length){box.innerHTML='<button type="button" onclick="runSearch('+jsArg(q)+')">"'+esc(q)+'"<span class="kind">Search</span></button>';box.classList.remove("hidden");return}
   box.innerHTML=items.map(function(it){
-    return '<button type="button" onclick="runSearch('+jsArg(it.value)+')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>'+esc(it.label)+'</span><span class="kind">'+it.kind+'</span></button>';
+    return '<button type="button" onclick="'+(it.kind==="Category"?'setCat('+jsArg(it.value)+')':'runSearch('+jsArg(it.value)+')')+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>'+esc(it.label)+'</span><span class="kind">'+it.kind+'</span></button>';
   }).join("");
   box.classList.remove("hidden");
 }
 document.addEventListener("click",function(e){
-  if(!e.target.closest||!e.target.closest(".hero-search,.hsearch"))hideSuggest();
+  if(!e.target.closest||!e.target.closest(".hero-search,.hsearch,.results-search"))hideSuggest();
 });
-function focusSearch(){goHome();setTimeout(function(){var i=$("hSearch");window.scrollTo(0,0);i.focus()},60)}
+function focusSearch(){
+  if(isResultsRoute()){var r=$("resultsSearch");window.scrollTo(0,0);if(r)r.focus();return}
+  goHome();setTimeout(function(){var i=$("hSearch");window.scrollTo(0,0);if(i)i.focus()},60);
+}
 
 /* ================= voice search (Urdu + English) =================
    Mic dabane par pehle ur-PK (Urdu) sunta hai. Urdu mein kuch samajh na
@@ -3014,7 +3112,7 @@ function scheduleAutoLocation(){
    Profile #/profile · Login #/login · Signup #/signup/<type>
    Ad #/ad/<id> · Terms #/terms · Privacy #/privacy waghaira */
 function currentRoute(){
-  var h=String(location.hash||"").replace(/^#\/?/,"");
+  var h=String(location.hash||"").replace(/^#\/?/,"").split("?")[0];
   var parts=h.split("/").filter(Boolean);
   var name=String(parts[0]||"home").toLowerCase();
   if(name==="adminpanel"||name==="admin-panel"||name==="admin_panel")name="admin";
@@ -3024,6 +3122,95 @@ function syncRouteChrome(name){
   /* Admin route par website ka header/bottom-menu/home chhupa rehta hai —
      panel alag screen lagta hai, aur load par home flash nahi hota. */
   document.documentElement.classList.toggle("route-admin",name==="admin");
+  document.documentElement.classList.toggle("route-results",name==="search"||name==="category");
+}
+var lastResultsKey="";
+function placeAdsSection(results){
+  var sec=$("adsSection"),slot=$(results?"adsResultsSlot":"adsHomeSlot");
+  if(sec&&slot&&sec.parentNode!==slot)slot.appendChild(sec);
+}
+function syncResultsToolbarTop(){
+  var header=document.querySelector("header");
+  var top=header?Math.round(header.getBoundingClientRect().height)+6:74;
+  document.documentElement.style.setProperty("--results-toolbar-top",top+"px");
+}
+window.addEventListener("resize",syncResultsToolbarTop);
+function syncResultsChrome(name){
+  var results=name==="search"||name==="category";
+  document.body.classList.toggle("results-page",results);
+  if(results)syncResultsToolbarTop();
+  var vr=$("view-results");if(vr)vr.classList.toggle("hidden",!results);
+  if(results){
+    $("view-home").classList.add("hidden");$("view-page").classList.add("hidden");
+    placeAdsSection(true);
+  }else{
+    placeAdsSection(false);closeFilterPanel();
+    if(name==="home"){$("view-home").classList.remove("hidden");$("view-page").classList.add("hidden")}
+  }
+}
+function renderResultsHead(list){
+  if(!isResultsRoute())return;
+  list=list||filteredAds();
+  var count=list.length,loading=!count&&!state.adsLoaded;
+  var catName=state.cat==="all"?"All Ads":catById(state.cat).name;
+  var title=state.q?('Results for "'+state.q+'"')
+    :(state.cat==="all"?"All ads in Pakistan":catName+" in Pakistan");
+  var eyebrow=state.q?"Search results":"Category";
+  var crumb=state.q?('"'+state.q+'"'):catName;
+  var meta=loading?"Loading ads…":($("adsSub")?$("adsSub").textContent:"");
+  if(state.q&&state.cat!=="all"&&!loading)meta=catName+" · "+meta;
+  if(filtersActive()&&!loading)meta+=" · "+filterCount()+(filterCount()===1?" filter":" filters")+" on";
+  var set=function(id,text){var el=$(id);if(el)el.textContent=text};
+  set("resultsEyebrow",eyebrow);set("resultsTitle",title);set("resultsMeta",meta);
+  set("resultsCrumb",crumb);
+  set("resultsCount",loading?"…":count+(count===1?" result":" results"));
+  var input=$("resultsSearch");
+  if(input){
+    if(document.activeElement!==input)input.value=state.q||"";
+    input.placeholder=state.cat==="all"?"Search cars, mobiles…":"Search in "+catName+"…";
+  }
+  document.title=title+" — Trust Sell";
+}
+function showResultsRoute(r){
+  showScreen(null);setActiveNav("");
+  var cat="all",q="";
+  if(r.name==="category"){
+    cat=validCatId(r.param)?r.param:"";
+    if(!cat){replaceHash(resultsRoute("other",""));applyRoute();return}
+  }else{
+    var parts=r.param?r.param.split("/"):[];
+    if(parts.length>1&&validCatId(parts[0])){cat=parts[0];q=parts.slice(1).join("/")}
+    else q=r.param||"";
+    q=String(q||"").trim();
+    if(!q){replaceHash(resultsRoute(cat,""));applyRoute();return}
+  }
+  var key=r.name+"|"+cat+"|"+q;
+  var changed=key!==lastResultsKey||state.cat!==cat||state.q!==q;
+  state.cat=cat;state.q=q;state.showFilters=true;state.filtersCollapsed=false;
+  syncSearchInputs(q);hideSuggest();
+  if(changed){
+    lastResultsKey=key;state.adsShown=ADS_PAGE_SIZE;
+    expandAdsListener();
+    if(cat!=="all")fetchCategoryAds(cat);
+    if(q){var idq=adIdQuery(q);
+      if(idq&&idq.length===10)fetchAdByNumber(idq);else searchOlderAds(3);}
+    renderCats();renderAds();
+  }else{
+    renderResultsHead(filteredAds());
+  }
+  if(state.pendingOpenFilters){
+    state.pendingOpenFilters=false;
+    if(window.matchMedia&&window.matchMedia("(max-width:1023px)").matches){
+      setTimeout(function(){
+        var panel=$("filterPanel"),bd=$("filterBackdrop");
+        if(panel)panel.classList.add("open");
+        if(bd)bd.classList.remove("hidden");
+        document.body.classList.add("filter-open");
+        var btn=$("filterBtn");if(btn)btn.setAttribute("aria-expanded","true");
+        renderFilterUI();
+      },60);
+    }
+  }
 }
 /* ---- Back navigation ka hisaab ----
    Pehle chat se back dabane par navigate("#/chats") history mein NAYI entry
@@ -3062,7 +3249,7 @@ window.addEventListener("scroll",function(){
   if(lastAppliedHash&&navHash()===lastAppliedHash)saveScrollFor(lastAppliedHash);
   /* Speed: page ke neeche ke qareeb pahuncho to baaki ads background
      mein aa jayen — pehli load halki rehti hai. */
-  if(adsListenLimit<60&&currentRoute().name==="home"){
+  if(adsListenLimit<60&&(currentRoute().name==="home"||isResultsRoute())){
     var de=document.documentElement;
     if((window.scrollY||de.scrollTop||0)+window.innerHeight>de.scrollHeight-1400)expandAdsListener();
   }
@@ -3200,7 +3387,12 @@ window.addEventListener("resize",stabilizeChatLayout);
 window.addEventListener("orientationchange",stabilizeChatLayout);
 if(window.visualViewport){window.visualViewport.addEventListener("resize",stabilizeChatLayout);window.visualViewport.addEventListener("scroll",stabilizeChatLayout)}
 function goHome(){
-  if(currentRoute().name==="home"){showScreen(null);$("view-page").classList.add("hidden");$("view-home").classList.remove("hidden");setActiveNav("home");scrollMem[navHash()]=0;window.scrollTo({top:0,behavior:"smooth"});return}
+  if(currentRoute().name==="home"){
+    var hadBrowse=!!state.q||state.cat!=="all"||filtersActive();
+    if(hadBrowse){resetBrowseState();renderCats();renderAds();renderRecentSearches();renderTrending()}
+    showScreen(null);$("view-page").classList.add("hidden");$("view-home").classList.remove("hidden");
+    setActiveNav("home");scrollMem[navHash()]=0;window.scrollTo({top:0,behavior:"smooth"});return;
+  }
   goBackTo("#/","ui");
 }
 function goBack(){
@@ -3257,14 +3449,20 @@ function applyRouteInner(){
   if(r.name!=="chat"&&typeof proofStream!=="undefined"&&(proofStream||proofRecorder))cancelProofRecorder();
   if(r.name!=="chat"&&typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
   syncRouteChrome(r.name);
+  syncResultsChrome(r.name);
   if(r.name!=="admin"&&!isAdmin())stopAdminListeners();
   if(r.name!=="contact"&&r.name!=="support")stopSupportListener();
   setTimeout(updateHelpPill,0);
   if(r.name==="home"){
-    var wasScreen=document.body.classList.contains("screen-open")||!$("view-page").classList.contains("hidden");
+    var hadBrowse=!!state.q||state.cat!=="all"||filtersActive();
+    if(hadBrowse)resetBrowseState();
     showScreen(null);$("view-page").classList.add("hidden");$("view-home").classList.remove("hidden");
-    setActiveNav("home");return;
+    document.title="Trust Sell — Buy & Sell with Trust";
+    setActiveNav("home");
+    if(hadBrowse){renderCats();renderAds();renderRecentSearches();renderTrending()}
+    return;
   }
+  if(r.name==="search"||r.name==="category"){showResultsRoute(r);return}
   if(r.name==="contact"||r.name==="support"){showContactScreen();return}
   if(PAGES[r.name]){showScreen(null);renderPage(r.name);setActiveNav("");return}
   if(r.name==="sell"){showSellScreen();return}
@@ -8305,7 +8503,7 @@ async function publishAd(e){
         }
       }else throw pubErr;
     }
-    state.cat="all";state.q="";state.sort="new";syncSortUI();($("heroSearch")||{}).value="";$("hSearch").value="";
+    state.cat="all";state.q="";state.sort="new";syncSortUI();syncSearchInputs("");
     var publishedSource=photoURL?(state.photoSource||"upload"):"";
     $("sellForm").reset();resetUploadBoxes();resetDealOptions();state.sellSpecs={};syncCatSearch();renderSellSpecs();hideTitleSuggest();navigate("#/");
     setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},80);
@@ -9921,7 +10119,7 @@ function clearRecentSearches(){tsSave("ts-recent-searches",[]);renderRecentSearc
 function renderRecentSearches(){
   var box=$("recentSection");if(!box)return;
   var r=recentSearches();
-  if(!r.length||state.q){box.classList.add("hidden");box.innerHTML="";return}
+  if(isResultsRoute()||!r.length||state.q){box.classList.add("hidden");box.innerHTML="";return}
   box.classList.remove("hidden");
   box.innerHTML='<div class="recent-head"><h2>Recent searches</h2>'
     +'<button type="button" onclick="clearRecentSearches()">Clear</button></div>'
@@ -10124,7 +10322,7 @@ function trendingAds(){
 }
 function renderTrending(){
   var box=$("trendingSection");if(!box)return;
-  if(state.q||state.cat!=="all"){box.classList.add("hidden");box.innerHTML="";return}
+  if(isResultsRoute()||state.q||state.cat!=="all"){box.classList.add("hidden");box.innerHTML="";return}
   var list=trendingAds();
   if(list.length<2){box.classList.add("hidden");box.innerHTML="";return}
   box.classList.remove("hidden");
@@ -10341,8 +10539,8 @@ renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHe
     if(!q){var m=String(location.hash||"").match(/[?&]q=([^&]+)/);if(m)q=decodeURIComponent(m[1].replace(/\+/g," "))}
   }catch(e){}
   if(q&&currentRoute().name==="home"){
-    state.q=q.trim();state.cat="all";
-    ($("heroSearch")||{}).value=state.q;$("hSearch").value=state.q;renderAds();
+    replaceHash(resultsRoute("all",q.trim()));
+    applyRoute();
   }
 })();
 /* Home pehle render ho chuka hai; Firebase foran background mein load hota

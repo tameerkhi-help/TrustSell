@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<script>try{if(/^#\/?admin/i.test(location.hash))document.documentElement.classList.add("route-admin")}catch(e){}</script>
+<script>try{if(/^#\/?admin/i.test(location.hash))document.documentElement.classList.add("route-admin");if(/^#\/?(search|category)(\/|$)/i.test(location.hash))document.documentElement.classList.add("route-results")}catch(e){}</script>
 <style>/* Admin pehla paint: app.js/style.css aane se pehle bhi khaali safed
    page nahi — loading nishan foran dikhta hai (Ahmed 2026-12-22). */
-html.route-admin header,html.route-admin .bottom-nav,html.route-admin #view-home,html.route-admin #view-page,html.route-admin footer{display:none!important}
+html.route-admin header,html.route-admin .bottom-nav,html.route-admin #view-home,html.route-admin #view-results,html.route-admin #view-page,html.route-admin footer{display:none!important}
+html.route-results #view-home,html.route-results #view-page{display:none!important}
+html.route-results #view-results{display:block!important}
+html.route-results header .hsearch{display:none!important}
 html.route-admin #ovAdmin{display:block}
 #ovAdmin{background:#f7f5fc;min-height:100dvh;color:#17122b;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #ovAdmin .sheet{max-width:1440px;margin:0 auto;padding:22px 20px 40px;box-sizing:border-box}
@@ -69,12 +72,12 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="style.css?v=1812000008">
+<link rel="stylesheet" href="style.css?v=1812000009">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://tameerkhi-help.github.io/TrustSell/#organization","name":"Trust Sell","url":"https://tameerkhi-help.github.io/TrustSell/","logo":"https://tameerkhi-help.github.io/TrustSell/img/icon-512.svg","description":"Pakistan marketplace for buying and selling used and new items with live-photo ads and shop accounts.","areaServed":{"@type":"Country","name":"Pakistan"},"founder":{"@type":"Person","name":"Ahmed Raza"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://tameerkhi-help.github.io/TrustSell/#/contact","availableLanguage":["en","ur"]}},
-{"@type":"WebSite","@id":"https://tameerkhi-help.github.io/TrustSell/#website","url":"https://tameerkhi-help.github.io/TrustSell/","name":"Trust Sell","publisher":{"@id":"https://tameerkhi-help.github.io/TrustSell/#organization"},"inLanguage":"en-PK","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://tameerkhi-help.github.io/TrustSell/#/?q={search_term_string}"},"query-input":"required name=search_term_string"}}
+{"@type":"WebSite","@id":"https://tameerkhi-help.github.io/TrustSell/#website","url":"https://tameerkhi-help.github.io/TrustSell/","name":"Trust Sell","publisher":{"@id":"https://tameerkhi-help.github.io/TrustSell/#organization"},"inLanguage":"en-PK","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://tameerkhi-help.github.io/TrustSell/#/search/all/{search_term_string}"},"query-input":"required name=search_term_string"}}
 ]}
 </script>
 </head>
@@ -163,11 +166,13 @@ html.route-admin #ovAdmin{display:block}
 
     <section class="block recent-block hidden" id="recentSection" aria-label="Recent searches"></section>
 
+    <div id="adsHomeSlot">
     <section class="block" id="adsSection" aria-label="Ads near you">
       <div class="sec-head">
         <div><h2 id="adsTitle">Ads near you</h2><p id="adsSub">Sorted by distance — the closest seller is always on top.</p></div>
       </div>
       <div class="active-search" id="activeSearch"></div>
+      <div class="results-brand-row hidden" id="resultsBrandChips" aria-label="Popular brands"></div>
       <div class="ads-toolbar">
         <button type="button" class="filter-btn" id="filterBtn" onclick="toggleFilterPanel(event)" aria-haspopup="true" aria-expanded="false" aria-controls="filterPanel">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M7 12h10M10 19h4"/><circle cx="9" cy="5" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="2" fill="currentColor" stroke="none"/></svg>
@@ -201,6 +206,7 @@ html.route-admin #ovAdmin{display:block}
       </div>
       <div class="filter-backdrop hidden" id="filterBackdrop" onclick="closeFilterPanel()"></div>
     </section>
+    </div>
 
     <div id="catSections"></div>
     <section class="block trending-block hidden" id="trendingSection" aria-label="Trending now"></section>
@@ -253,6 +259,30 @@ html.route-admin #ovAdmin{display:block}
       <p>Post your ad in under a minute with a live photo. Shop owners get a shop page with their location on the map.</p>
       <button class="btn" onclick="openSell()">Post an ad</button>
     </div>
+  </div>
+</main>
+
+<main id="view-results" class="hidden" aria-label="Search and category results">
+  <div class="wrap results-wrap">
+    <nav class="results-crumb" aria-label="Breadcrumb">
+      <button type="button" onclick="goHome()">Home</button><span aria-hidden="true">/</span><span id="resultsCrumb">Ads</span>
+    </nav>
+    <form class="results-search" onsubmit="return doSearch(event,this)">
+      <svg class="results-search-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="resultsSearch" type="search" autocomplete="off" placeholder="Search cars, mobiles…" aria-label="Search ads" oninput="searchSuggest(this,'resultsSuggest')" onfocus="searchSuggest(this,'resultsSuggest')">
+      <button type="button" class="mic-btn" onclick="voiceSearch('resultsSearch',this)" aria-label="Voice search" title="Voice search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
+      <button type="submit" class="results-search-btn">Search</button>
+      <div class="suggest hidden" id="resultsSuggest"></div>
+    </form>
+    <div class="results-head">
+      <div class="results-head-main">
+        <p class="results-eyebrow" id="resultsEyebrow">Category</p>
+        <h1 id="resultsTitle">Ads in Pakistan</h1>
+        <p id="resultsMeta">Loading ads…</p>
+      </div>
+      <span class="results-count" id="resultsCount">…</span>
+    </div>
+    <div id="adsResultsSlot"></div>
   </div>
 </main>
 
@@ -636,5 +666,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1812000008"></script></body>
+<script src="app.js?v=1812000009"></script></body>
 </html>
