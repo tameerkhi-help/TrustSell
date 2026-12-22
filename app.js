@@ -61,7 +61,7 @@ var SHOPS=[];
 var PAGES={
  terms:{t:"Terms of Use",b:'<p class="sub">Please read these terms before using Trust Sell. By posting or responding to an ad, you agree to them.</p>'+
   '<h3>1. What Trust Sell is</h3><p>Trust Sell is an online marketplace that connects buyers and sellers in Pakistan. Posting ads and opening a shop account are free. Trust Sell is not the seller of any item listed by users.</p>'+
-  '<h3>2. Deals, delivery and payment</h3><p>Trust Sell is only a connecting platform between buyers and sellers. Deals happen face-to-face, by pickup, or by delivery where the seller has ticked \u201cDelivery available\u201d on the ad. For delivery, the buyer/seller book a Bykea rider (same city) or a TCS / Leopards courier (another city) directly with that company.</p><p><b>Delivery and payment are between the buyer, seller and Bykea/courier only. Trust Sell does not take, hold, transfer or guarantee any payment, does not book or carry any parcel, and is not responsible for delivery, delays, damage, returns or any loss arising from a deal between users.</b> Cash on delivery is paid to the rider/courier for the seller \u2014 never to Trust Sell. Never send advance payment to a seller.</p>'+
+  '<h3>2. Deals, delivery and payment</h3><p>Trust Sell is only a connecting platform between buyers and sellers. Deals happen face-to-face, by pickup, or by delivery where the seller has ticked \u201cDelivery available\u201d on the ad. For delivery, the buyer/seller arrange a rider (same city) or a courier (another city) themselves, through any service they choose.</p><p><b>Delivery and payment are between the buyer, seller and rider/courier only. Trust Sell does not take, hold, transfer or guarantee any payment, does not book or carry any parcel, and is not responsible for delivery, delays, damage, returns or any loss arising from a deal between users.</b> Cash on delivery is paid to the rider/courier for the seller \u2014 never to Trust Sell. Never send advance payment to a seller.</p>'+
   '<h3>3. Seller responsibilities</h3><ul><li>Create your account with a correct email address and give correct details.</li><li>Post only items you own, with your own live photos and honest descriptions.</li><li>Do not post stolen, illegal, counterfeit or prohibited items.</li><li>Honour the price and condition stated in your ad.</li></ul>'+
   '<h3>4. Buyer responsibilities</h3><ul><li>Inspect the item, documents and IMEI / chassis numbers before paying.</li><li>Meet in a public place, preferably in daylight.</li><li>Report suspicious ads or users to us immediately.</li></ul>'+
   '<h3>5. Chat safety and admin review</h3><p>To stop fraud, abuse and illegal activity, the Trust Sell admin may review chats between buyers and sellers and can suspend or lock accounts that break these rules. Do not share bank details, OTP codes or advance payment in chat.</p>'+
@@ -75,21 +75,21 @@ var PAGES={
   '<h3>For buyers</h3><ul><li><b>Never pay in advance.</b> Trust Sell never takes or holds payment — anyone asking for advance, token or delivery charges first, or claiming to collect money for Trust Sell, is a red flag.</li><li>For delivery, share your location in chat and pay cash on delivery to the rider/courier only.</li><li>Meet in a public, busy place in daylight. Take someone with you for big deals.</li><li>Check IMEI on mobiles (dial *#06#), chassis/engine numbers and papers on vehicles.</li><li>Prefer verified sellers with a blue tick and a Live pic tag.</li></ul>'+
   '<h3>For sellers</h3><ul><li>Meet buyers in a public place; do not share your home address in the ad.</li><li>Confirm cash / bank transfer in your own account before handing over the item.</li><li>Use chat to agree on a safe public meeting point, and ask for a live video proof before you go.</li></ul>'+
   '<h3>Report</h3><p>If an ad or user looks fake, stop the deal and report it. Your report protects the next person too.</p>'},
- delivery:{t:"Delivery & Payment",b:'<p class="sub">Trust Sell only connects buyers and sellers. Delivery and payment stay between the buyer, seller and Bykea/courier \u2014 Trust Sell never takes or holds your money.</p>'+
-  '<h3>Same city \u2014 Bykea rider</h3><ul><li>The seller ticks \u201cDelivery available\u201d on the ad.</li><li>The buyer shares their location in chat (pin button).</li><li>Tap <b>Book Delivery</b> and choose Bykea \u2014 the Bykea app opens; paste the pickup and drop locations we show you.</li><li>The rider collects the item from the seller, delivers it, and cash on delivery is paid to the rider for the seller.</li></ul>'+
-  '<h3>Another city \u2014 TCS / Leopards courier</h3><ul><li>Tap <b>Book Delivery</b> and choose TCS or Leopards \u2014 their website opens, no app download needed.</li><li>The seller books the pickup on the courier website using the buyer details shown.</li><li>The courier collects the parcel, the buyer pays cash on delivery, and the courier pays the seller.</li></ul>'+
-  '<h3>Important</h3><p><b>Delivery and payment are between the buyer, seller and Bykea/courier only. Trust Sell does not take, hold or guarantee any payment and is not responsible for delivery.</b> Never send advance payment to anyone, and never pay anyone claiming to collect money for Trust Sell \u2014 that is a scam, report it.</p>'},
+ delivery:{t:"Delivery & Payment",b:'<p class="sub">Trust Sell only connects buyers and sellers. Delivery and payment stay between the buyer, seller and rider/courier \u2014 Trust Sell never takes or holds your money.</p>'+
+  '<h3>Same city \u2014 rider</h3><ul><li>The seller ticks \u201cDelivery available\u201d on the ad.</li><li>The buyer shares their location in chat (pin button).</li><li>Tap <b>Book Delivery</b> to copy the pickup and drop details, then give them to any rider you choose and arrange the delivery yourself.</li><li>The rider collects the item from the seller, delivers it, and cash on delivery is paid to the rider for the seller.</li></ul>'+
+  '<h3>Another city \u2014 courier</h3><ul><li>Tap <b>Book Delivery</b> to copy the booking details.</li><li>The seller arranges the pickup with any courier they choose, using the buyer details shown.</li><li>The courier collects the parcel, the buyer pays cash on delivery, and the courier pays the seller.</li></ul>'+
+  '<h3>Important</h3><p><b>Delivery and payment are between the buyer, seller and rider/courier only. Trust Sell does not take, hold or guarantee any payment and is not responsible for delivery.</b> Never send advance payment to anyone, and never pay anyone claiming to collect money for Trust Sell \u2014 that is a scam, report it.</p>'},
  trustscore:{t:"Seller Trust",b:'<p class="sub">Trust on Trust Sell comes from real checks, not star ratings.</p>'+
   '<h3>How sellers earn trust</h3><ul><li><b>Verified tick</b> \u2014 a blue tick is given only to sellers Trust Sell has checked, big sellers, or subscribing shops. Not every seller gets it.</li><li><b>Live pic &amp; live video</b> \u2014 ads can show a live photo and short video of the real item, and buyers can ask for a live video proof in chat.</li><li><b>Reports &amp; admin review</b> \u2014 fake ads and abuse can be reported; the admin can suspend or lock accounts that break the rules.</li></ul>'+
   '<p>Always inspect the item yourself before paying, meet in a public place, and never pay in advance.</p>'},
  founder:{t:"Founder",b:'<div class="founder-hero"><img class="founder-avatar" src="img/founder.svg" alt="Ahmed Raza" width="560" height="719"><div><span class="f-tag">FOUNDER</span><h2>Ahmed Raza</h2><p class="f-role">Founder, Trust Sell · Web Developer</p></div></div>'+
   '<p class="sub">Assalam-o-Alaikum! I am Ahmed Raza, the founder of Trust Sell. I built this website myself, and a lot of time, effort and dedication went into it.</p>'+
   '<h3>Why I built Trust Sell</h3><p>The biggest barrier to buying and selling online in Pakistan is trust — fake ads, old pictures and advance-payment fraud have destroyed people&#39;s confidence. My goal is a marketplace where every seller is verified, every ad shows a live photo and video of the real item, and the nearest deal always comes first.</p>'+
-  '<h3>Improving it every day</h3><p>Trust Sell is not a one-day project. I work on making it better every day — new features, stronger safety and easier use — so an ordinary buyer and a small shopkeeper can both deal here without fear. Delivery through Bykea riders and TCS / Leopards couriers is now available where sellers offer it, with payment always staying between buyer, seller and rider/courier.</p>'+
+  '<h3>Improving it every day</h3><p>Trust Sell is not a one-day project. I work on making it better every day — new features, stronger safety and easier use — so an ordinary buyer and a small shopkeeper can both deal here without fear. Delivery by rider in the same city and by courier to another city is now available where sellers offer it, with payment always staying between buyer, seller and rider/courier.</p>'+
   '<h3>My promise to you</h3><p>Anything that is not available yet will be stated clearly — no false claims. Thank you from the heart for your trust; that trust is this website&#39;s real strength.</p>'},
  about:{t:"About Trust Sell",b:'<p class="sub">Trust Sell is a Pakistani marketplace built on one idea: people will buy and sell happily when they can trust the person on the other side.</p>'+
   '<p>Buyers browse freely with no account. Sellers create an account with email and password — personal account for individuals, and a shop account with a map location for shop owners. Ads can carry a live photo and a short video of the real item, verified sellers carry a blue tick, and the nearest deals always come first.</p>'+
-  '<p>We are launching city by city, starting with Karachi. Deals are face-to-face, by pickup, or by Bykea/courier delivery where the seller offers it \u2014 payment always stays between buyer, seller and rider/courier, never with Trust Sell.</p>'+
+  '<p>We are launching city by city, starting with Karachi. Deals are face-to-face, by pickup, or by rider/courier delivery where the seller offers it \u2014 payment always stays between buyer, seller and rider/courier, never with Trust Sell.</p>'+
   '<h3>What makes Trust Sell different</h3><ul><li><b>Seller accounts</b> \u2014 personal and shop accounts, with a blue verified tick for checked sellers.</li><li><b>Live photo &amp; video ads</b> \u2014 see the real item, and ask for a live video proof in chat.</li><li><b>Nearest first</b> \u2014 closest ads and shops on top, with distance.</li><li><b>Shop accounts</b> \u2014 a shop page with map location for your business.</li><li><b>Voice search + voice chat</b> \u2014 search by voice, send voice messages in chat.</li></ul>'}
 };
 
@@ -2933,7 +2933,7 @@ function detailHTML(ad,st,deal){
     +'</div></section>';
   /* description */
   h+='<section class="dt-card dt-desc"><h3>Description</h3><p>'+esc(ad.desc||"No description added by the seller. Ask in chat for full details.")+'</p>'
-    +(delivery?'<p class="dt-delivery-note"><b>Delivery available.</b> Same city by Bykea rider, another city by TCS / Leopards. Payment stays between buyer, seller and rider/courier — Trust Sell only connects you.</p>':"")
+    +(delivery?'<p class="dt-delivery-note"><b>Delivery available.</b> Same city by rider, another city by courier — arranged by the seller through any service they choose. Payment stays between buyer, seller and rider/courier — Trust Sell only connects you.</p>':"")
     +'</section>';
   h+='<p class="dt-safety">Stay safe: inspect the item before paying and never send advance payment. Trust Sell never takes or holds money.</p>';
   h+='</div><aside class="dt-side">';
@@ -6632,7 +6632,7 @@ function renderProfile(){
    +'<h3 class="pf-group-title">Help &amp; Trust Sell</h3><div class="pf-menu">'
    +pfRow("chat","Contact / Support chat","Message Trust Sell — replies appear here","openSupport()","")
    +pfRow("shield","Safety Tips","Avoid advance-payment scams","showPage('safety')","")
-   +pfRow("truck","Delivery & Payment","Bykea rider and TCS / Leopards courier","showPage('delivery')","")
+   +pfRow("truck","Delivery & Payment","Rider in your city, courier to another city","showPage('delivery')","")
    +pfRow("doc","Terms of Use","","showPage('terms')","")
    +pfRow("lock","Privacy Policy","","showPage('privacy')","")
    +pfRow("user","Founder","Meet the person behind Trust Sell","showPage('founder')","")
@@ -7396,7 +7396,7 @@ function notifUnblockStepsHTML(){
    +'<b>2)</b> Permissions / Site settings <b>3)</b> Notifications <b>4)</b> Allow. '
    +'Then come back here and tap Turn on notifications. '
    +'Note: alerts arrive while Trust Sell is open or in a background tab; '
-   +'fully-closed app push (like OLX) needs a push server setup that comes later.</small>';
+   +'fully-closed app push needs a push server setup that comes later.</small>';
 }
 function renderNotifPrompt(){
   var box=document.getElementById("notifPrompt");if(!box)return;
@@ -7513,7 +7513,7 @@ function renderChatTools(chat){
   var dealOpts=(dealAd&&dealAd.dealOptions)||(chat&&chat.dealOptions);
   var truck='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h12v11h-12zM14.5 10h4l3 3.5V17h-7"/><circle cx="6.5" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/></svg>';
   var deliveryBtn=(!myAccountBlock()&&normalizeDealOptions(dealOpts).indexOf("delivery")>=0)
-    ?'<button type="button" class="delivery-chat-btn" onclick="openDeliveryChooser(\'chat\')" title="Book Bykea / TCS / Leopards delivery">'+truck+'<span>Book Delivery</span></button>':"";
+    ?'<button type="button" class="delivery-chat-btn" onclick="openDeliveryChooser(\'chat\')" title="Delivery details for any rider or courier">'+truck+'<span>Book Delivery</span></button>':"";
   if(myAccountBlock()){
     box.innerHTML='<div style="flex:1;min-width:200px">'+statusBannerHTML()+'</div>'+reportBtn;
   }else if(chatRole(chat)==="seller"){
@@ -8604,7 +8604,7 @@ async function sendMsg(e){
        nahi karni padti, seller un ki website par khud book karta hai.
    Location sirf chat ke dono bandon ko dikhti hai (messages participants-
    only hain); type:"location" purani rendering/report mein pehle se tha. */
-var DELIVERY_DISCLAIMER="Delivery and payment are between the buyer, seller and Bykea/courier only. Trust Sell only connects you \u2014 it does not take, hold or guarantee any payment and is not responsible for delivery.";
+var DELIVERY_DISCLAIMER="Delivery and payment are between the buyer, seller and rider/courier only. Trust Sell only connects you \u2014 it does not take, hold or guarantee any payment and is not responsible for delivery.";
 var deliveryCtx=null,locSharing=false;
 function nearestCityName(lat,lng){
   var best="",bestD=1e18;
@@ -8771,34 +8771,17 @@ function openDeliveryChooser(source,adId){
     +(drop?esc(drop):"Not shared yet — buyer: tap the pin button in chat to share your location")
     +'</b>'+(drop?'<button type="button" onclick="copyDeliveryText(deliveryCtx.dropCopy,\'Drop location link copied \u2713\')">Copy</button>':"")
     +'</div></div>'
-    +'<div class="delivery-opt"><b>Bykea rider — same city, about 45 minutes</b>'
-    +'<p>Bykea booking happens in the Bykea app (no website booking). Tap below to open the app, then paste the pickup and drop location links copied above (exact Maps pin). Cash on delivery is paid to the rider for the seller.</p>'
-    +'<button type="button" class="btn primary delivery-open" onclick="openBykeaApp()">Open Bykea app</button>'
-    +'<a class="delivery-alt" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.bykea.pk">No Bykea app? Get it on Google Play</a></div>'
-    +'<div class="delivery-opt"><b>TCS / Leopards courier — another city, website booking</b>'
-    +'<p>No app download needed. The seller books pickup on the courier website and pastes the details below. The courier collects the parcel, buyer pays cash on delivery, courier pays the seller. Trust Sell does not book it for you.</p>'
-    +'<div class="delivery-courier-btns">'
-    +'<a class="btn primary delivery-open" target="_blank" rel="noopener" href="https://www.tcsexpress.com/schedulePickUp">Book on TCS website</a>'
-    +'<a class="btn ghost-violet delivery-open" target="_blank" rel="noopener" href="https://www.leopardscourier.com/">Book on Leopards website</a></div>'
-    +'<button type="button" class="btn delivery-copy-all" onclick="copyDeliveryText(deliveryCtx.courierDetails,\'Booking details copied — paste them on the courier website \u2713\')">Copy booking details</button></div>'
+    +'<div class="delivery-opt"><b>Same city \u2014 rider</b>'
+    +'<p>Arrange any rider you choose yourself. Copy the pickup and drop details below and give them to the rider. Cash on delivery is paid to the rider for the seller.</p>'
+    +'<button type="button" class="btn primary delivery-open" onclick="copyDeliveryText(deliveryCtx.courierDetails,\'Delivery details copied \u2014 give them to your rider \u2713\')">Copy delivery details</button></div>'
+    +'<div class="delivery-opt"><b>Another city \u2014 courier</b>'
+    +'<p>Arrange any courier you choose yourself. Copy the booking details below and give them to the courier. The courier collects the parcel, buyer pays cash on delivery, courier pays the seller. Trust Sell does not book it for you.</p>'
+    +'<button type="button" class="btn primary delivery-open" onclick="copyDeliveryText(deliveryCtx.courierDetails,\'Booking details copied \u2014 give them to your courier \u2713\')">Copy booking details</button></div>'
     +'<p class="delivery-disclaimer">'+esc(DELIVERY_DISCLAIMER)+'</p>';
   $("deliveryChooser").classList.add("open");
 }
 function closeDeliveryChooser(){
   var m=$("deliveryChooser");if(m)m.classList.remove("open");
-}
-function openBykeaApp(){
-  var ua=navigator.userAgent||"";
-  if(/android/i.test(ua)){
-    var fallback=encodeURIComponent("https://play.google.com/store/apps/details?id=com.bykea.pk");
-    location.href="intent://#Intent;action=android.intent.action.MAIN;"
-      +"category=android.intent.category.LAUNCHER;package=com.bykea.pk;"
-      +"S.browser_fallback_url="+fallback+";end";
-    toast("Opening Bykea — paste the pickup and drop locations there");
-  }else{
-    window.open("https://bykea.com/","_blank","noopener");
-    toast("Bykea booking is in the Bykea app — install it, then paste the pickup and drop locations");
-  }
 }
 
 /* ================= install app + service worker =================
