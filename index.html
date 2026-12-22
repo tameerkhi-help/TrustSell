@@ -3,6 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<script>try{if(/^#\/?admin/i.test(location.hash))document.documentElement.classList.add("route-admin")}catch(e){}</script>
+<style>/* Admin pehla paint: app.js/style.css aane se pehle bhi khaali safed
+   page nahi — loading nishan foran dikhta hai (Ahmed 2026-12-22). */
+html.route-admin header,html.route-admin .bottom-nav,html.route-admin #view-home,html.route-admin #view-page,html.route-admin footer{display:none!important}
+html.route-admin #ovAdmin{display:block}
+#ovAdmin{background:#f7f5fc;min-height:100dvh;color:#17122b;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#ovAdmin .sheet{max-width:1440px;margin:0 auto;padding:22px 20px 40px;box-sizing:border-box}
+#ovAdmin .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#ovAdmin .sheet-head h2{margin:0;font-size:26px}
+.admin-loading{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:64px 20px;background:#fff;border:1px solid #e7e2f5;border-radius:20px;margin-top:18px}
+.admin-loading b{font-size:19px}
+.admin-loading span{color:#6b6486;font-size:15px}
+.admin-spin{width:46px;height:46px;border-radius:50%;border:5px solid #e7e2f5;border-top-color:#6d28d9;animation:tsAdminSpin .8s linear infinite}
+@keyframes tsAdminSpin{to{transform:rotate(360deg)}}
+.admin-skel{width:min(720px,100%);display:grid;gap:10px;margin-top:8px}
+.admin-skel i{display:block;height:18px;border-radius:9px;background:linear-gradient(90deg,#efeafc 25%,#e2d9f8 50%,#efeafc 75%);background-size:200% 100%;animation:tsAdminSkel 1.2s ease-in-out infinite}
+.admin-skel i:nth-child(2){width:82%}.admin-skel i:nth-child(3){width:64%}
+@keyframes tsAdminSkel{0%{background-position:120% 0}100%{background-position:-80% 0}}
+</style>
 <meta name="color-scheme" content="light">
 <meta name="description" content="Trust Sell is a Pakistan marketplace to buy and sell mobiles, cars, bikes, property and more near you. Live-photo ads, shop accounts and verified sellers.">
 <!-- Launch tak noindex: temporary github.io URL Google mein rank/duplicate na ho. trustsell.pk live hote hi isay index,follow kar dein. Direct link phir bhi khulta hai. -->
@@ -50,7 +69,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="style.css?v=1811000000">
+<link rel="stylesheet" href="style.css?v=1812000000">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -411,7 +430,7 @@
 <div class="overlay" id="ovAdmin" role="dialog" aria-modal="true">
   <div class="sheet wide">
     <div class="sheet-head"><h2>Admin Panel</h2><button class="x" onclick="closeOv('ovAdmin')" aria-label="Back">←</button></div>
-    <div id="adminBody"></div>
+    <div id="adminBody"><div class="admin-loading" role="status" aria-live="polite"><div class="admin-spin" aria-hidden="true"></div><b>Opening admin panel…</b><span>Checking your account and loading live data. No refresh needed.</span><div class="admin-skel" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
   </div>
 </div>
 
@@ -605,5 +624,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1811000000"></script></body>
+<script src="app.js?v=1812000000"></script></body>
 </html>

@@ -3342,14 +3342,34 @@ async function adminSwitchAccount(){
   applyUser(null);
   if(currentRoute().name==="admin")showAdminScreen();
 }
+function adminLoadingHTML(title,sub){
+  return '<div class="admin-loading" role="status" aria-live="polite">'
+    +'<div class="admin-spin" aria-hidden="true"></div><b>'+esc(title)+'</b>'
+    +'<span>'+esc(sub)+'</span>'
+    +'<div class="admin-skel" aria-hidden="true"><i></i><i></i><i></i></div></div>';
+}
+var adminAuthWaitTimer=null;
 function showAdminScreen(){
   syncRouteChrome("admin");
   setActiveNav("");
   showScreen("ovAdmin");
   if(!state.user&&!state.authResolved){
-    $("adminBody").innerHTML='<div class="admin-login"><h3>Admin Panel</h3><p>Checking your account… one second.</p></div>';
+    /* Khaali safed page kabhi nahi: foran loading nishan, aur Firebase
+       login check atak jaye to 8 second baad login form khud aa jaye —
+       refresh karne ki zaroorat na pade (Ahmed 2026-12-22). */
+    $("adminBody").innerHTML=adminLoadingHTML("Opening admin panel…",
+      "Checking your account and loading live data. No refresh needed.");
+    ensureFirebase().catch(function(){});
+    if(adminAuthWaitTimer)clearTimeout(adminAuthWaitTimer);
+    adminAuthWaitTimer=setTimeout(function(){
+      adminAuthWaitTimer=null;
+      if(currentRoute().name==="admin"&&!state.user&&!state.authResolved){
+        state.authResolved=true;renderAdminLogin();
+      }
+    },8000);
     return;
   }
+  if(adminAuthWaitTimer){clearTimeout(adminAuthWaitTimer);adminAuthWaitTimer=null}
   if(!state.user){
     /* Guest: seedha yahin admin email/password manga jata hai.
        Pehle se admin login ho to auth resolve hote hi panel khud khul jayega. */
@@ -3466,7 +3486,10 @@ function startAdminLiveTimer(){
     if(!isAdmin()){stopAdminListeners();return}
     if(currentRoute().name==="admin"){
       if(!adminUnsubs.length&&!adminListenersStarting)startAdminListeners();
-      refreshAdminCounts();renderAdminContent();
+      /* Har second poora panel dobara mat banao — PC par wahi der aur
+         rukawat banta tha. Data aane par listeners khud render karte
+         hain; counts taaza hon to un ka render bhi ho jata hai. */
+      refreshAdminCounts();
     }
   },1000);
 }
@@ -3488,7 +3511,8 @@ function startAdminPanel(){
     +[["all","All"],["violations","Violations"],["support","Support"],["users","Users"],["ads","Ads"],["chats","Chats"],["reports","Reports"],["promo","Ad Slot"],["banner","Home Banner"],["codes","Promo Codes"]].map(function(f){
         return '<button data-af="'+f[0]+'" class="'+(adminFilter===f[0]?"active":"")+'" onclick="setAdminFilter(\''+f[0]+'\')">'+f[1]+'</button>'}).join("")
     +'</div><button class="btn" style="margin-left:auto" onclick="logout()">Logout</button></div>'
-    +'<div id="adminContent"><div class="empty"><b>Connecting live data…</b>New users, ads and chats appear here automatically, no refresh needed.</div></div>';
+    +'<div id="adminContent">'+adminLoadingHTML("Connecting live data…",
+      "New users, ads and chats appear here automatically, no refresh needed.")+'</div>';
   startAdminListeners();startAdminLiveTimer();updateAdminFilterBadges();
   loadAdminPromoCodes();
 }
@@ -6235,7 +6259,8 @@ async function handleAuthState(fbUser){
     var wasCached=state.user.cachedUser;state.user.cachedUser=false;withAuthState(state.user,fbUser);cacheUserProfile(state.user);
     if(wasCached){listenMyProfile(fbUser.uid);listenChats();listenMyAds();listenPriceAlerts();syncMyPhotoToAds();
       var rn=currentRoute().name;
-      if(rn==="chats")showChatsScreen();else if(rn==="chat")showChatRoute(currentRoute().param);
+      if(rn==="admin")showAdminScreen();
+      else if(rn==="chats")showChatsScreen();else if(rn==="chat")showChatRoute(currentRoute().param);
       else if(rn==="profile"||rn==="login"||rn==="signup")showProfileScreen();}
     return;}
   var intent=readGoogleIntent();
@@ -9847,7 +9872,11 @@ if(cachedUser){state.user=cachedUser;state.loginType=cachedUser.type||"personal"
   state.shopPin=cachedUser.pin||null;
   if(cachedUser.city&&CITIES[cachedUser.city])state.city=cachedUser.city;
   $("sellerBtn").textContent=((cachedUser.name||"Account").split(" ")[0]+" \u2713");}
-try{var __ac=JSON.parse(localStorage.getItem("ts-ads-cache-v1")||"[]");if(__ac&&__ac.length){REAL_ADS=__ac;syncAds()}}catch(e){} renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();renderRecentSearches();renderTrending();scheduleGooglePrompt();
+try{var __ac=JSON.parse(localStorage.getItem("ts-ads-cache-v1")||"[]");if(__ac&&__ac.length){REAL_ADS=__ac;syncAds()}}catch(e){}
+/* Admin seedha khule to panel PEHLE dikhao — home ki saari rendering
+   pehle karne se admin khaali/der se aata tha (Ahmed 2026-12-22). */
+if(currentRoute().name==="admin"){applyRoute();ensureFirebase().catch(function(){})}
+renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();if(currentRoute().name!=="admin")applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();renderRecentSearches();renderTrending();scheduleGooglePrompt();
 /* SEO SearchAction / shared search link: #/?q=mobile ya ?q=mobile */
 (function(){
   var q="";
