@@ -50,7 +50,7 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="style.css?v=1810700000">
+<link rel="stylesheet" href="style.css?v=1810800000">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -526,6 +526,25 @@
   </div>
 </div>
 
+
+<div class="confirm-backdrop" id="adEdit" role="dialog" aria-modal="true" aria-labelledby="adEditTitle">
+  <div class="confirm-box ad-edit-box" style="text-align:left">
+    <h3 id="adEditTitle">Edit ad</h3>
+    <p id="adEditNote">You can change the title, description and price. Picture, category and location stay the same.</p>
+    <label class="f" for="adEditName">Ad title</label>
+    <input class="inp" id="adEditName" maxlength="80" placeholder="e.g. LED 24 inch Dell company">
+    <label class="f" for="adEditPrice">Price (Rs)</label>
+    <input class="inp" id="adEditPrice" type="number" min="1" inputmode="numeric" placeholder="e.g. 7000">
+    <label class="f" for="adEditDesc">Description</label>
+    <textarea class="inp ad-edit-desc" id="adEditDesc" maxlength="2000" placeholder="Condition, what's included, reason for selling, meeting area…"></textarea>
+    <div class="form-error" id="adEditError" role="alert"></div>
+    <div class="c-acts">
+      <button class="btn" onclick="closeAdEdit()">Cancel</button>
+      <button class="btn primary" id="adEditSaveBtn" onclick="saveAdEdit()">Save changes</button>
+    </div>
+  </div>
+</div>
+
 <div class="confirm-backdrop" id="chatReportConfirm" role="alertdialog" aria-modal="true" aria-labelledby="chatReportTitle">
   <div class="confirm-box" style="text-align:left">
     <h3 id="chatReportTitle" style="text-align:center">Report this chat?</h3>
@@ -586,5 +605,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1810700000"></script></body>
+<script src="app.js?v=1810800000"></script></body>
 </html>

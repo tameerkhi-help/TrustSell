@@ -300,7 +300,7 @@ function liteAdForCache(a){
   if(img.length>24000)img="";
   return{id:String(a.id),cat:a.cat||"mobiles",title:a.title||"Untitled ad",price:Number(a.price)||0,
     sold:a.sold===true,area:a.area||a.city||"Karachi",city:a.city||"Karachi",cond:a.cond||"",
-    img:img,thumb:img,sellerUid:a.sellerUid||"",createdMs:Number(a.createdMs)||0};
+    img:img,thumb:img,sellerUid:a.sellerUid||"",createdMs:Number(a.createdMs)||0,editedMs:Number(a.editedMs)||0};
 }
 function readProfileStatsCache(uid){
   try{var raw=localStorage.getItem(PROFILE_STATS_KEY);if(!raw)return null;
@@ -774,7 +774,7 @@ function mapRealAd(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES
     accountType:d.accountType||"personal",ratingSum:Number(d.sellerRatingSum)||0,ratingCount:Number(d.sellerRatingCount)||0,cond:d.cond||"Used — good",
     photoSource:(d.photoSource==="live"||d.livePhoto===true)?"live":(d.photoSource==="upload"?"upload":""),
     live:(d.photoSource==="live"||d.livePhoto===true),dealOptions:normalizeDealOptions(d.dealOptions),hrs:hoursSince(d.createdAt),createdMs:d.createdAt?tsMillis(d.createdAt):0,tags:Array.isArray(d.tags)?d.tags.map(String):[],desc:d.desc||"",
-    vehYear:d.year||d.modelYear||"",vehKm:d.km||d.mileage||"",vehFuel:d.fuel||"",vehGear:d.transmission||d.gear||""}}
+    vehYear:d.year||d.modelYear||"",vehKm:d.km||d.mileage||"",vehFuel:d.fuel||"",vehGear:d.transmission||d.gear||"",editedMs:Number(d.editedMs)||(d.editedAt?tsMillis(d.editedAt):0),editTimes:Array.isArray(d.editTimes)?d.editTimes.map(Number).filter(function(x){return x>0}):[]}}
 function mapRealShop(doc){var d=doc.data()||{};var city=d.city||d.area||"Karachi";if(!CITIES[city])city="Karachi";var c=CITIES[city];
   var approx=d.locApprox===true||d.pinSet===false||!hasCoords(d.lat,d.lng)||isCentreCoords(d.lat,d.lng,city);
   return{id:doc.id,uid:d.uid||doc.id,name:d.name||"Trust Sell shop",cat:d.cat||"Shop",area:d.area||city,city:city,
@@ -1874,6 +1874,127 @@ async function saveDealEdit(){
     showFormError("dealEditError",fbErrorMessage(err,"firestore"));
   }finally{btn.disabled=false;btn.textContent="Save deal options"}
 }
+
+/* ================= seller: apni ad edit karein (Ahmed 2026-12-22) =================
+   Sirf title, description aur price badal sakte hain. Picture, category
+   aur sheher/address band hain taake ek ad dusra ad na ban jaye aur
+   ek subscription mein do ads na chalen. Customer par zor nahi:
+   mahine mein 2 edit, naram saaf message. Edit par "Edited" + tareekh. */
+var AD_EDIT_LIMIT=2,AD_EDIT_WINDOW_MS=30*24*60*60*1000;
+var adEditId="",adEditFresh=null;
+function adEditTimesRecent(ad,now){
+  now=now||Date.now();
+  return (Array.isArray(ad&&ad.editTimes)?ad.editTimes:[])
+    .map(Number).filter(function(x){return x>0&&now-x<AD_EDIT_WINDOW_MS});
+}
+function adEditedLabel(ad){
+  var ms=Number(ad&&ad.editedMs)||0;if(!ms)return "";
+  return "Edited · "+new Date(ms).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+}
+function adEditLeftText(ad){
+  var used=adEditTimesRecent(ad).length;
+  var left=Math.max(0,AD_EDIT_LIMIT-used);
+  if(left<=0){
+    var oldest=Math.min.apply(null,adEditTimesRecent(ad));
+    var again=new Date(oldest+AD_EDIT_WINDOW_MS)
+      .toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+    return "You have used both edits for this month. You can edit this ad again after "+again+". Price and deal options can still be changed anytime.";
+  }
+  return "You can edit this ad "+left+(left===1?" more time":" more times")+" this month. Picture, category and location stay the same, so your ad keeps its place and buyers keep their trust.";
+}
+function fillAdEdit(ad){
+  $("adEditTitle").textContent="Edit ad";
+  $("adEditName").value=ad.title||"";
+  $("adEditPrice").value=ad.price||"";
+  $("adEditDesc").value=ad.desc||"";
+  $("adEditNote").textContent=adEditLeftText(ad);
+  var left=AD_EDIT_LIMIT-adEditTimesRecent(ad).length;
+  var btn=$("adEditSaveBtn");
+  btn.disabled=left<=0;
+  btn.textContent=left<=0?"Edit limit reached":"Save changes";
+}
+async function askAdEdit(adId){
+  var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
+  if(!state.user||ad.sellerUid!==state.user.uid){toast("Only the seller can edit this ad");return}
+  if(guardAccount("edit ads"))return;
+  adEditId=String(ad.id);adEditFresh=null;
+  fillAdEdit(ad);
+  showFormError("adEditError","");
+  $("adEdit").classList.add("open");
+  /* Cache wali ad mein description/edit ginti nahi hoti — asal doc
+     la kar bharte hain taake purani cheez overwrite na ho aur
+     mahine wali had sahi gini jaye. */
+  var btn=$("adEditSaveBtn"),wasDisabled=btn.disabled;
+  btn.disabled=true;btn.textContent="Loading…";
+  try{
+    await ensureFirebase();
+    var doc=await withTimeout(fbDb.collection("ads").doc(ad.id).get(),"firestore");
+    if(adEditId!==String(ad.id))return;
+    if(doc.exists){
+      adEditFresh=mapRealAd(doc);
+      fillAdEdit(adEditFresh);
+    }else{
+      showFormError("adEditError","This ad could not be found. Close this and refresh My Ads.");
+      btn.disabled=true;btn.textContent="Save changes";return;
+    }
+  }catch(err){
+    if(adEditId!==String(ad.id))return;
+    if(typeof ad.desc==="string"&&Array.isArray(ad.editTimes)){
+      adEditFresh=ad;fillAdEdit(ad);
+    }else{
+      showFormError("adEditError","Your ad could not be loaded. Check your internet and try again.");
+      btn.disabled=true;btn.textContent="Save changes";return;
+    }
+  }
+}
+function closeAdEdit(){$("adEdit").classList.remove("open");adEditId="";adEditFresh=null}
+async function saveAdEdit(){
+  if(guardAccount("edit ads")){closeAdEdit();return}
+  var ad=adEditFresh||ADS.filter(function(a){return String(a.id)===adEditId})[0];
+  if(!ad||!state.user||ad.sellerUid!==state.user.uid){closeAdEdit();return}
+  var title=$("adEditName").value.trim().slice(0,80);
+  var desc=$("adEditDesc").value.trim().slice(0,2000);
+  var price=Math.round(Number($("adEditPrice").value));
+  if(title.length<4){showFormError("adEditError","Write a clear ad title (at least 4 characters).");$("adEditName").focus();return}
+  if(!price||price<1){showFormError("adEditError","Enter a valid price, e.g. 40000.");$("adEditPrice").focus();return}
+  if(title===(ad.title||"")&&desc===(ad.desc||"")&&price===ad.price){
+    showFormError("adEditError","Nothing changed yet — change the title, description or price, then save.");return;
+  }
+  var now=Date.now();
+  var recent=adEditTimesRecent(ad,now);
+  if(recent.length>=AD_EDIT_LIMIT){
+    $("adEditNote").textContent=adEditLeftText(ad);
+    showFormError("adEditError","Both edits for this month are used. Your ad stays live as it is.");
+    var b0=$("adEditSaveBtn");b0.disabled=true;b0.textContent="Edit limit reached";return;
+  }
+  var btn=$("adEditSaveBtn");btn.disabled=true;btn.textContent="Saving…";
+  try{
+    await ensureFirebase();
+    /* Sirf ye teen cheezen + edit nishani. Picture/category/sheher
+       yahan bhejte hi nahi, is liye wo badal hi nahi sakte. */
+    await withTimeout(fbDb.collection("ads").doc(ad.id).update({
+      title:title,desc:desc,price:price,
+      prevPrice:price<ad.price?ad.price:(ad.prevPrice||0),
+      priceUpdatedAt:firebase.firestore.FieldValue.serverTimestamp(),
+      editedMs:now,editedAt:firebase.firestore.FieldValue.serverTimestamp(),
+      editTimes:recent.concat([now]),
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    }),"firestore");
+    [ad].concat(ADS.filter(function(a){return String(a.id)===String(ad.id)})).forEach(function(a){
+      a.title=title;a.desc=desc;
+      if(price<a.price)a.prevPrice=a.price;
+      a.price=price;a.editedMs=now;a.editTimes=recent.concat([now]);
+    });
+    closeAdEdit();renderAds();
+    if(currentRoute().name==="my-ads")showMyAdsScreen();
+    if(currentRoute().name==="profile")renderProfile();
+    if(currentRoute().name==="ad")showAd(ad.id,true);
+    toast("Ad updated ✓ Edited "+new Date(now).toLocaleDateString("en-GB",{day:"numeric",month:"short"}));
+  }catch(err){
+    showFormError("adEditError",fbErrorMessage(err,"firestore"));
+    btn.disabled=false;btn.textContent="Save changes";
+  }
+}
 /* ================= share ad =================
    Share dabane par ad ki picture wala professional card jata hai:
    canvas par picture + title + price + location + Trust Sell naam
@@ -2931,6 +3052,7 @@ function detailHTML(ad,st,deal){
     +'<div><span>Location</span><b>'+esc(locLabel(ad))+'</b></div>'
     +'<div><span>Deal options</span><b>'+esc(dealLabels(ad).join(" · "))+'</b></div>'
     +'<div><span>Posted</span><b>'+esc(dtPosted(ad))+'</b></div>'
+    +(adEditedLabel(ad)?'<div><span>Edited</span><b>'+esc(adEditedLabel(ad).replace(/^Edited · /,""))+'</b></div>':"")
     +'<div><span>Ad ID</span><b>'+esc(adNumericId(ad))+'</b></div>'
     +'</div></section>';
   /* description */
@@ -2968,6 +3090,7 @@ function detailHTML(ad,st,deal){
   if(own){
     h+='<details class="dt-own"><summary>Manage your ad</summary><div class="dt-own-body">'
       +'<button class="btn '+(ad.sold?'primary':'ghost-violet')+'" onclick="toggleSold('+jsArg(ad.id)+',this)">'+(ad.sold?"Mark as Available":"Mark as Sold")+'</button>'
+      +'<button class="btn ghost-violet" onclick="askAdEdit('+jsArg(ad.id)+')">Edit ad</button>'
       +'<button class="btn ghost-violet" onclick="askPriceEdit('+jsArg(ad.id)+')">Change price</button>'
       +'<button class="btn ghost-violet" onclick="askDealEdit('+jsArg(ad.id)+')">Deal options: '+esc(dealLabels(ad,true).join(" · "))+'</button>'
       +(state.user.type==="shop"?shopPinButtonHTML(state.user,"profile"):"")
@@ -6513,9 +6636,11 @@ function myAdsListHTML(snap){
        return '<div class="pf-ad">'+((a.thumb||a.img)?'<img loading="lazy" decoding="async" src="'+esc(a.thumb||a.img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\''+(CAT_PHOTO[a.cat]||"img/other.svg")+'\'}">':"")
         +'<div class="pf-ad-main"><b>'+esc(a.title)+'</b>'
         +'<div class="pf-ad-price">'+rs(a.price)+(a.sold?' <span class="sold-mini">SOLD</span>':' <span class="pf-live-dot">● Live</span>')+'</div>'
-        +'<small>'+esc(locLabel(a))+' · '+esc(a.cond)+'</small></div>'
+        +'<small>'+esc(locLabel(a))+' · '+esc(a.cond)+'</small>'
+        +(adEditedLabel(a)?'<small class="edited-mini">'+esc(adEditedLabel(a))+'</small>':"")+'</div>'
         +'<div class="pf-ad-acts">'
         +'<button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View</button>'
+        +'<button class="btn ghost-violet" onclick="askAdEdit('+jsArg(a.id)+')">Edit ad</button>'
         +'<button class="btn ghost-violet" onclick="askPriceEdit('+jsArg(a.id)+')">Change price</button>'
         +'<button class="btn ghost-violet" onclick="askDealEdit('+jsArg(a.id)+')">Deal options</button>'
         +'<button class="btn ghost-violet" onclick="toggleSold('+jsArg(a.id)+',this)">'+(a.sold?"Mark Available":"Mark Sold")+'</button>'

@@ -3664,3 +3664,15 @@ button{max-width:100%}
   .sub-pay{min-height:58px}
   .sub-code-row{grid-template-columns:minmax(0,1fr)}
 }
+
+/* My Ads Edit ad (Ahmed 2026-12-22): modal har screen par poora dikhe,
+   kuch kata hua na ho; Edited tareekh chhoti saaf line mein. */
+.ad-edit-box{width:min(520px,100%);max-height:calc(100dvh - 40px);overflow-y:auto}
+.ad-edit-box .f{margin-top:14px}
+.ad-edit-desc{min-height:110px;resize:vertical;line-height:1.55}
+.edited-mini{color:var(--violet)!important}
+@media(max-width:560px){
+  .confirm-backdrop{padding:14px}
+  .ad-edit-box{padding:20px 16px;max-height:calc(100dvh - 28px)}
+  .ad-edit-desc{min-height:96px}
+}
