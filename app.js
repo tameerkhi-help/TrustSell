@@ -276,7 +276,7 @@ function cacheUserProfile(profile){
       mobile:profile.mobile||"",addr:profile.addr||"",timing:profile.timing||"",pin:pin,
       photoURL:photo,ratingSum:Number(profile.ratingSum)||0,ratingCount:Number(profile.ratingCount)||0,
       status:profile.status||"",statusReason:profile.statusReason||"",createdMs:Number(profile.createdMs)||0,
-      emailVerified:profile.emailVerified===true,emailOtpVerified:profile.emailOtpVerified===true,authProvider:profile.authProvider||"",verifiedTick:profile.verifiedTick===true,adminGrantedTick:profile.adminGrantedTick===true,subscriptionActive:profile.subscriptionActive===true,subscription:profile.subscription||""}));
+      emailVerified:profile.emailVerified===true,emailOtpVerified:profile.emailOtpVerified===true,authProvider:profile.authProvider||"",verifiedTick:profile.verifiedTick===true,adminGrantedTick:profile.adminGrantedTick===true,subscriptionActive:profile.subscriptionActive===true,subscription:profile.subscription||"",subscriptionPlan:profile.subscriptionPlan||"",subscriptionSource:profile.subscriptionSource||"",subscriptionStartMs:Number(profile.subscriptionStartMs)||0,subscriptionEndMs:Number(profile.subscriptionEndMs)||0,promoCodeId:profile.promoCodeId||"",promoMember:profile.promoMember||""}));
   }catch(e){}}
 function readCachedUser(){
   try{var raw=localStorage.getItem(USER_CACHE_KEY);if(!raw)return null;
@@ -287,7 +287,7 @@ function readCachedUser(){
       pin:realPin(d.pin,d.city),photoURL:d.photoURL||"",photoError:"",
       ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
       profileSaved:true,profileMissing:false,profileError:"",
-      status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",createdMs:Number(d.createdMs)||0,emailVerified:d.emailVerified===true,emailOtpVerified:d.emailOtpVerified===true,authProvider:d.authProvider||"",cachedUser:true};
+      status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",subscriptionPlan:d.subscriptionPlan||"",subscriptionSource:d.subscriptionSource||"",subscriptionStartMs:Number(d.subscriptionStartMs)||0,subscriptionEndMs:Number(d.subscriptionEndMs)||0,promoCodeId:d.promoCodeId||"",promoMember:d.promoMember||"",createdMs:Number(d.createdMs)||0,emailVerified:d.emailVerified===true,emailOtpVerified:d.emailOtpVerified===true,authProvider:d.authProvider||"",cachedUser:true};
   }catch(e){return null}}
 function clearCachedUser(){try{localStorage.removeItem(USER_CACHE_KEY)}catch(e){}}
 /* Profile stats instant: aakhri My ads / Sold / Chats / Rating ka halka
@@ -334,6 +334,7 @@ function refreshProfileIfOpen(){
   if(!state.user||state.user.profileMissing||accountIncomplete(state.user))return;
   if(rn==="my-ads"){showMyAdsScreen();return}
   if(rn==="favourites"){showFavouritesScreen();return}
+  if(rn==="subscription"){showSubscriptionScreen();return}
   if(rn!=="profile")return;
   if(state.profileEditOpen&&typeof captureProfileDraft==="function")captureProfileDraft();
   renderProfile();
@@ -2750,6 +2751,7 @@ function applyRouteInner(){
   if(r.name==="profile"){showProfileScreen();return}
   if(r.name==="my-ads"){showMyAdsScreen();return}
   if(r.name==="favourites"){showFavouritesScreen();return}
+  if(r.name==="subscription"){showSubscriptionScreen();return}
   if(r.name==="login"){showLoginScreen("login",r.param);return}
   if(r.name==="signup"){showLoginScreen("create",r.param);return}
   if(r.name==="seller"){showSellerPage(r.param);return}
@@ -3272,7 +3274,7 @@ function stopAdminListeners(){
   adminLimits={ads:100,users:100,chats:100,reports:100,support:100};
   adminShown={ads:100,users:100,chats:100,reports:100,support:100,violations:100};
   if(typeof adminSupportDrafts!=="undefined")adminSupportDrafts={};
-  promoDraft=null;
+  promoDraft=null;subCodeDraft=null;subCodeLoaded=false;subCodeError="";subCodeCounts={};
 }
 function adminNotify(title,body,tag){
   toast(title);
@@ -3323,7 +3325,7 @@ function updateAdminFilterBadges(){
   var counts={violations:viol,support:sup,reports:rep};
   box.querySelectorAll("button[data-af]").forEach(function(b){
     var k=b.getAttribute("data-af"),n=counts[k]||0;
-    var label={all:"All",violations:"Violations",support:"Support",users:"Users",ads:"Ads",chats:"Chats",reports:"Reports",promo:"Ad Slot",banner:"Home Banner"}[k]||k;
+    var label={all:"All",violations:"Violations",support:"Support",users:"Users",ads:"Ads",chats:"Chats",reports:"Reports",promo:"Ad Slot",banner:"Home Banner",codes:"Promo Codes"}[k]||k;
     b.innerHTML=label+(n?' <span class="admin-badge">'+n+'</span>':"");
   });
 }
@@ -3355,16 +3357,18 @@ function startAdminPanel(){
     +'<input class="admin-search" id="adminSearch" type="search" placeholder="Search ads, sellers, users, email, city…" '
     +'value="'+esc(adminSearchQ)+'" oninput="adminSearchQ=this.value;renderAdminContent();adminServerSearch()" aria-label="Admin search"></div>'
     +'<div class="admin-toolbar"><div class="admin-filters" id="adminFilters">'
-    +[["all","All"],["violations","Violations"],["support","Support"],["users","Users"],["ads","Ads"],["chats","Chats"],["reports","Reports"],["promo","Ad Slot"],["banner","Home Banner"]].map(function(f){
+    +[["all","All"],["violations","Violations"],["support","Support"],["users","Users"],["ads","Ads"],["chats","Chats"],["reports","Reports"],["promo","Ad Slot"],["banner","Home Banner"],["codes","Promo Codes"]].map(function(f){
         return '<button data-af="'+f[0]+'" class="'+(adminFilter===f[0]?"active":"")+'" onclick="setAdminFilter(\''+f[0]+'\')">'+f[1]+'</button>'}).join("")
     +'</div><button class="btn" style="margin-left:auto" onclick="logout()">Logout</button></div>'
     +'<div id="adminContent"><div class="empty"><b>Connecting live data…</b>New users, ads and chats appear here automatically, no refresh needed.</div></div>';
   startAdminListeners();startAdminLiveTimer();updateAdminFilterBadges();
+  loadAdminPromoCodes();
 }
 function setAdminFilter(f){
   adminFilter=f;
+  if(f==="codes")loadAdminPromoCodes();
   var btns=$("adminFilters").querySelectorAll("button");
-  var keys=["all","violations","support","users","ads","chats","reports","promo","banner"];
+  var keys=["all","violations","support","users","ads","chats","reports","promo","banner","codes"];
   for(var i=0;i<btns.length;i++)btns[i].classList.toggle("active",keys[i]===f);
   renderAdminContent();
 }
@@ -3986,6 +3990,7 @@ function renderAdminContent(){
   var _ae=document.activeElement;
   if(_ae&&_ae.id&&_ae.id.indexOf("promo")===0)capturePromoDraft();
   if(_ae&&_ae.id&&_ae.id.indexOf("banner")===0)captureBannerDraft();
+  if(_ae&&_ae.id&&_ae.id.indexOf("subCode")===0)captureSubCodeDraft();
   if(_ae&&_ae.classList&&_ae.classList.contains("sup-admin-reply"))
     adminSupportDrafts[_ae.id.replace("supReply-","")]=_ae.value;
   var box=$("adminContent");
@@ -4082,6 +4087,7 @@ function renderAdminContent(){
   }
   if(adminFilter==="promo")html+=adminPromoHTML();
   if(adminFilter==="banner")html+=adminBannerHTML();
+  if(adminFilter==="codes")html+=adminSubCodesHTML();
   if(show("support")&&(supportList.length||adminFilter==="support"))
     html+=adminSupportHTML(supportList.slice(0,adminShown.support),adminData.errors.support,adminData.loaded.support)
       +capNote((adminData.support||[]).length,"support messages","support",supportList.length);
@@ -4974,7 +4980,7 @@ async function loadOrCreateGoogleProfile(fbUser,context){
       addr:d.addr||"",timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),
       photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",
       ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
-      profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",emailOtpVerified:d.emailOtpVerified===true,emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)};
+      profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",subscriptionPlan:d.subscriptionPlan||"",subscriptionSource:d.subscriptionSource||"",subscriptionStartMs:Number(d.subscriptionStartMs)||0,subscriptionEndMs:Number(d.subscriptionEndMs)||0,promoCodeId:d.promoCodeId||"",promoMember:d.promoMember||"",emailOtpVerified:d.emailOtpVerified===true,emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)};
   }
   /* Profile nahi hai — Google ke naam/email/picture se khud bana dein.
      Shop account choose kiya tha to type shop rahega, address/timing
@@ -5989,6 +5995,11 @@ function listenMyProfile(uid){
       if(u[k]!==v){u[k]=v;changed=true}});
     var newPin=realPin(d.pin,d.city||u.city);if(JSON.stringify(u.pin||null)!==JSON.stringify(newPin)){u.pin=newPin;state.shopPin=newPin;changed=true}
     if((d.emailOtpVerified===true)!==(u.emailOtpVerified===true)){u.emailOtpVerified=d.emailOtpVerified===true;changed=true}
+    ["subscriptionPlan","subscriptionSource","promoCodeId","promoMember"].forEach(function(k){
+      var v=d[k]==null?"":String(d[k]);if((u[k]||"")!==v){u[k]=v;changed=true}});
+    ["subscriptionStartMs","subscriptionEndMs"].forEach(function(k){
+      var v=Number(d[k])||0;if((Number(u[k])||0)!==v){u[k]=v;changed=true}});
+    if((d.subscriptionActive===true)!==(u.subscriptionActive===true)){u.subscriptionActive=d.subscriptionActive===true;changed=true}
     if((Number(d.ratingSum)||0)!==(u.ratingSum||0)){u.ratingSum=Number(d.ratingSum)||0;changed=true}
     if((Number(d.ratingCount)||0)!==(u.ratingCount||0)){u.ratingCount=Number(d.ratingCount)||0;changed=true}
     var statusChanged=false;
@@ -6005,6 +6016,7 @@ function listenMyProfile(uid){
     if(statusChanged&&currentRoute().name==="chat"&&state.currentChat)renderChatTools(state.currentChat);
     if(statusChanged&&currentRoute().name==="sell")showSellScreen();
     if(currentRoute().name==="profile"&&!u.profileMissing)showProfileScreen();
+    if(currentRoute().name==="subscription"&&!u.profileMissing)showSubscriptionScreen();
   },function(){/* listener error par purana profile hi dikhta rahega */});
 }
 /* Chats privacy: ek chat sirf usi ko dikhe jo us mein buyer ya seller hai.
@@ -6100,7 +6112,7 @@ async function handleAuthState(fbUser){
       var doc=await withTimeout(fbDb.collection("profiles").doc(fbUser.uid).get(),"firestore");
       if(doc.exists){var d=doc.data();profile={uid:fbUser.uid,email:fbUser.email,type:d.type||"personal",
         name:d.name||fbUser.displayName||"Seller",city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",
-        timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",createdMs:d.createdAt?tsMillis(d.createdAt):0,ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",emailOtpVerified:d.emailOtpVerified===true,emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)}}
+        timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",createdMs:d.createdAt?tsMillis(d.createdAt):0,ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",subscriptionPlan:d.subscriptionPlan||"",subscriptionSource:d.subscriptionSource||"",subscriptionStartMs:Number(d.subscriptionStartMs)||0,subscriptionEndMs:Number(d.subscriptionEndMs)||0,promoCodeId:d.promoCodeId||"",promoMember:d.promoMember||"",emailOtpVerified:d.emailOtpVerified===true,emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)}}
     }catch(err){profileError=fbErrorMessage(err,"firestore");setFbStatus(profileError,"err")}
   }
   if(isSocialUser(fbUser)){clearPendingSignup();setNeedsPassword(fbUser.uid,false)}
@@ -6211,7 +6223,7 @@ async function submitAuth(e){
         applyUser({uid:loginCred.user.uid,email:email,type:d.type||"personal",name:d.name||"Seller",
           city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),
           photoURL:d.photoURL||"",photoError:"",
-          ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",emailOtpVerified:d.emailOtpVerified===true,emailVerified:authEmailVerified(loginCred.user),authProvider:authProviderOf(loginCred.user)});
+          ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",subscriptionPlan:d.subscriptionPlan||"",subscriptionSource:d.subscriptionSource||"",subscriptionStartMs:Number(d.subscriptionStartMs)||0,subscriptionEndMs:Number(d.subscriptionEndMs)||0,promoCodeId:d.promoCodeId||"",promoMember:d.promoMember||"",emailOtpVerified:d.emailOtpVerified===true,emailVerified:authEmailVerified(loginCred.user),authProvider:authProviderOf(loginCred.user)});
         if(needsPasswordSet()&&!isEmailVerified(state.user)){
           state.authStep="otp";state.authStepEmail=email;state.authOtpSent=false;
           toast("Logged in \u2014 enter your 4-digit code to finish");
@@ -6393,7 +6405,8 @@ function pfIcon(name){
     edit:'<path d="M16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4L16.5 4.5Z"/>',
     logout:'<path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/>',
     pin:'<path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/>',
-    camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>'
+    camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>',
+    star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z"/>'
   }[name]||"";
   return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
 }
@@ -6525,6 +6538,315 @@ function showFavouritesScreen(){
   $("loginBody").innerHTML=statusBannerHTML()+favouritesHTML(true);
   showScreen("ovLogin");setActiveNav("profile");
 }
+/* ================= Trust Sell Subscription (Ahmed 2026-12-22) =================
+   Tayyari mukammal, asal payment baad mein: company registration ke
+   baad Easypaisa/JazzCash/card ka code inhi buttonon ke peeche lagega.
+   Abhi koi jhoota payment nahi — button saaf kehta hai payment jald
+   aa raha hai, pehla mahina free hai.
+   Paisa wala asool: subscription ka paisa Trust Sell company ko jayega;
+   buyer/seller ki deal ka paisa kabhi Trust Sell ke paas nahi aata.
+   Promo codes settings/subscriptionCodes mein sirf HASH ki surat hain
+   (settings sab parh sakte hain, asal code kabhi database mein nahi).
+   User ke profile par sirf tareekhen/source save hota hai;
+   subscriptionActive/tick admin ya server hi de sakta hai (Rules). */
+var SUB_FREE_DAYS=30;
+function subscriptionInfo(u){
+  u=u||{};
+  var start=Number(u.subscriptionStartMs)||0,end=Number(u.subscriptionEndMs)||0;
+  var now=Date.now();
+  return{start:start,end:end,active:end>now,
+    daysLeft:end>now?Math.max(1,Math.ceil((end-now)/86400000)):0,
+    source:u.subscriptionSource||"",promoMember:u.promoMember||""};
+}
+function subscriptionRowSub(u){
+  var info=subscriptionInfo(u);
+  if(info.active)return "Active — "+info.daysLeft+(info.daysLeft===1?" day":" days")+" left";
+  if(info.start)return "Ended — renew to keep your shop benefits";
+  return "First month free · then Rs 200–250/month for shops";
+}
+function subDate(ms){
+  if(!ms)return "—";
+  return new Date(ms).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+}
+function subSourceLabel(info){
+  if(info.source==="free-first-month")return "Free first month";
+  if(info.source==="promo")return "Promo code"+(info.promoMember?" · "+info.promoMember:"");
+  if(info.source==="payment")return "Paid subscription";
+  return "Subscription";
+}
+function showSubscriptionScreen(){
+  var u=state.user;
+  if(!u||accountIncomplete(u)||u.profileMissing){showProfileScreen();return}
+  var info=subscriptionInfo(u);
+  $("loginTitle").textContent="Trust Sell Subscription";setLoginHeadVisible(true);
+  var statusCard;
+  if(info.start){
+    statusCard='<div class="sub-status'+(info.active?" on":"")+'">'
+      +'<span class="sub-status-tag">'+(info.active?"ACTIVE":"ENDED")+'</span>'
+      +'<h3>'+esc(subSourceLabel(info))+'</h3>'
+      +'<div class="sub-dates">'
+      +'<div><small>Started</small><b>'+esc(subDate(info.start))+'</b></div>'
+      +'<div><small>'+(info.active?"Ends":"Ended")+'</small><b>'+esc(subDate(info.end))+'</b></div>'
+      +'<div><small>Days left</small><b>'+(info.active?info.daysLeft:"0")+'</b></div>'
+      +'</div>'
+      +(info.active
+        ?'<p>Your shop benefits stay on until '+esc(subDate(info.end))+'. We will remind you before it ends.</p>'
+        :'<p>Your subscription has ended. Renew below to turn your shop benefits back on.</p>')
+      +'</div>';
+  }else{
+    statusCard='<div class="sub-status">'
+      +'<span class="sub-status-tag free">FIRST MONTH FREE</span>'
+      +'<h3>Start free — no payment needed</h3>'
+      +'<p>Every shop gets the first month free. Start today, see the benefit first, and pay only from the next month.</p>'
+      +'<button type="button" class="btn primary sub-wide" id="subFreeBtn" onclick="startFreeMonth(this)">Start my free month</button>'
+      +'</div>';
+  }
+  $("loginBody").innerHTML=statusBannerHTML()
+   +'<div class="sub-wrap">'
+   +'<div class="sub-hero"><span class="sub-hero-tag">FOR SHOPS</span>'
+   +'<h3>Trust Sell Subscription</h3>'
+   +'<div class="sub-price"><b>Rs 200–250</b><span>/ month</span></div>'
+   +'<p class="sub-free-note">First month free for every shop.</p>'
+   +'<ul class="sub-benefits">'
+   +'<li><b>Verified tick</b> on your shop and ads</li>'
+   +'<li><b>Shop page</b> with location, timing and all your ads in one place</li>'
+   +'<li><b>More buyers</b> — subscribing shops get priority rotation in their category</li>'
+   +'<li><b>Trust first</b> — buyers choose checked, subscribing shops first</li>'
+   +'</ul></div>'
+   +'<div class="sub-side">'
+   +statusCard
+   +'<div class="sub-box"><h3>Have a promo code?</h3>'
+   +'<p>If a Trust Sell team member gave you a code, enter it here to get your free subscription time.</p>'
+   +'<div class="sub-promo-row"><input class="inp" id="subPromoInput" maxlength="24" autocomplete="off" '
+   +'placeholder="Enter promo code" aria-label="Promo code" '
+   +'onkeydown="if(event.key===\'Enter\'){event.preventDefault();applyPromoCode()}">'
+   +'<button type="button" class="btn primary" id="subPromoBtn" onclick="applyPromoCode()">Apply code</button></div>'
+   +'<div class="form-error" id="subPromoError" role="alert"></div>'
+   +'<p class="sub-ok" id="subPromoOk" hidden></p></div>'
+   +'<div class="sub-box"><h3>Pay for subscription</h3>'
+   +'<p>Choose how you want to pay when your free month ends.</p>'
+   +'<div class="sub-pay-grid">'
+   +'<button type="button" class="sub-pay" onclick="subscriptionPaySoon(\'Easypaisa\')"><b>Easypaisa</b><small>Mobile account</small></button>'
+   +'<button type="button" class="sub-pay" onclick="subscriptionPaySoon(\'JazzCash\')"><b>JazzCash</b><small>Mobile account</small></button>'
+   +'<button type="button" class="sub-pay" onclick="subscriptionPaySoon(\'Card\')"><b>Debit / Credit Card</b><small>Bank card</small></button>'
+   +'</div>'
+   +'<p class="sub-pay-note" id="subPayNote" hidden></p>'
+   +'<small class="sub-note">Subscription payment goes to the Trust Sell company only. '
+   +'Money for buying and selling items always stays between buyer and seller — Trust Sell never takes or holds deal money. '
+   +'Never pay any person or number outside this page claiming to collect subscription money.</small>'
+   +'</div>'
+   +'</div></div>';
+  showScreen("ovLogin");setActiveNav("profile");
+}
+function subscriptionPaySoon(method){
+  var note=$("subPayNote");
+  var msg=method+" payment is coming soon. Your first month is free — no payment is needed right now. "
+    +"When online payment starts, you will approve it safely from your own "+(method==="Card"?"bank card":method+" account")+" here.";
+  if(note){note.textContent=msg;note.hidden=false}
+  toast("Payment coming soon — first month is free");
+}
+async function saveSubscriptionFields(fields){
+  var u=state.user;if(!u)throw new Error("Please log in first");
+  await withTimeout(ensureFirebase(),"sdk");
+  await withTimeout(fbDb.collection("profiles").doc(u.uid).set(fields,{merge:true}),"firestore");
+  Object.keys(fields).forEach(function(k){u[k]=fields[k]});
+  cacheUserProfile(u);
+}
+async function startFreeMonth(btn){
+  var u=state.user;if(!u)return;
+  var info=subscriptionInfo(u);
+  if(info.start){toast("Your free month has already been used on this account");showSubscriptionScreen();return}
+  if(btn){btn.disabled=true;btn.textContent="Starting…"}
+  var now=Date.now();
+  try{
+    await saveSubscriptionFields({subscriptionPlan:"shop",subscriptionSource:"free-first-month",
+      subscriptionStartMs:now,subscriptionEndMs:now+SUB_FREE_DAYS*86400000});
+    toast("Your free month has started ✓");
+    showSubscriptionScreen();
+  }catch(err){
+    if(btn){btn.disabled=false;btn.textContent="Start my free month"}
+    toast("Could not start — check your internet and try again");
+  }
+}
+function normalizePromoCode(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"")}
+async function promoCodeHash(code){
+  var text="trustsell-promo|"+normalizePromoCode(code);
+  if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+    var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+    return Array.prototype.map.call(new Uint8Array(buf),function(b){
+      return ("0"+b.toString(16)).slice(-2)}).join("");
+  }
+  throw new Error("hash-unavailable");
+}
+function sanitizeSubCodes(d){
+  var list=(d&&Array.isArray(d.codes))?d.codes:[];
+  var out=[];
+  for(var i=0;i<5;i++){
+    var c=list[i]||{};
+    out.push({id:"code"+(i+1),member:String(c.member||"").slice(0,40),
+      codeHash:String(c.codeHash||""),days:Math.min(365,Math.max(1,Number(c.days)||30)),
+      validUntil:String(c.validUntil||""),active:c.active===true});
+  }
+  return out;
+}
+async function fetchSubCodes(){
+  await withTimeout(ensureFirebase(),"sdk");
+  var doc=await withTimeout(fbDb.collection("settings").doc("subscriptionCodes").get(),"firestore");
+  return sanitizeSubCodes(doc.exists?(doc.data()||{}):{});
+}
+async function applyPromoCode(){
+  var u=state.user;if(!u)return;
+  var input=$("subPromoInput"),btn=$("subPromoBtn"),errBox=$("subPromoError"),okBox=$("subPromoOk");
+  function fail(msg){if(errBox){errBox.textContent=msg;errBox.classList.add("on")}
+    if(okBox)okBox.hidden=true;if(input)input.focus()}
+  var code=normalizePromoCode(input?input.value:"");
+  if(code.length<4){fail("Please enter the promo code you were given.");return}
+  if(u.promoCodeId){fail("A promo code has already been used on this account. One promo code per account.");return}
+  if(btn){btn.disabled=true;btn.textContent="Checking…"}
+  if(errBox){errBox.textContent="";errBox.classList.remove("on")}
+  try{
+    var codes=await fetchSubCodes();
+    var hash=await promoCodeHash(code);
+    var match=null;
+    codes.forEach(function(c){if(c.active&&c.codeHash&&c.codeHash===hash)match=c});
+    if(!match){fail("This promo code is not correct or is no longer active. Please check the code and try again.");
+      if(btn){btn.disabled=false;btn.textContent="Apply code"}return}
+    if(match.validUntil){
+      var until=new Date(match.validUntil+"T23:59:59").getTime();
+      if(isFinite(until)&&Date.now()>until){
+        fail("This promo code has expired. Please ask the Trust Sell team for a new code.");
+        if(btn){btn.disabled=false;btn.textContent="Apply code"}return}
+    }
+    var now=Date.now(),info=subscriptionInfo(u);
+    var start=info.start||now;
+    var base=info.active?info.end:now;
+    await saveSubscriptionFields({subscriptionPlan:"shop",subscriptionSource:"promo",
+      subscriptionStartMs:start,subscriptionEndMs:base+match.days*86400000,
+      promoCodeId:match.id,promoMember:match.member||""});
+    toast("Promo code applied ✓ "+match.days+" free days added");
+    showSubscriptionScreen();
+    var ok=$("subPromoOk");
+    if(ok){ok.textContent="Promo code applied — "+match.days+" free days added to your subscription.";ok.hidden=false}
+  }catch(err){
+    if(btn){btn.disabled=false;btn.textContent="Apply code"}
+    fail("The code could not be checked right now. Check your internet and try again.");
+  }
+}
+
+/* ---------- admin: 5 promo codes (Ahmed khud set/badle) ---------- */
+var subCodeState=null,subCodeDraft=null,subCodeLoaded=false,subCodeError="",subCodeCounts={},subCodeBusy=false;
+async function loadAdminPromoCodes(){
+  if(!isAdmin()||subCodeBusy)return;
+  subCodeBusy=true;
+  try{
+    subCodeState=await fetchSubCodes();subCodeLoaded=true;subCodeError="";
+    /* Kis code se kitne user: profiles se ginti (sirf admin parh sakta hai) */
+    var counts={};
+    await Promise.all(subCodeState.map(async function(c){
+      try{
+        var q=fbDb.collection("profiles").where("promoCodeId","==",c.id);
+        if(q.count){var snap=await q.count().get();counts[c.id]=Number((snap.data()||{}).count)||0}
+        else{var s2=await q.limit(1000).get();counts[c.id]=s2.size}
+      }catch(e){counts[c.id]=null}
+    }));
+    subCodeCounts=counts;
+  }catch(err){
+    subCodeLoaded=true;
+    subCodeError="Promo codes could not be loaded. Check internet, then reopen this tab.";
+    if(!subCodeState)subCodeState=sanitizeSubCodes({});
+  }
+  subCodeBusy=false;
+  if(currentRoute().name==="admin"&&adminFilter==="codes")renderAdminContent();
+}
+function captureSubCodeDraft(){
+  if(!$("subCodeMember0"))return;
+  var draft=[];
+  for(var i=0;i<5;i++){
+    var base=(subCodeDraft&&subCodeDraft[i])||(subCodeState&&subCodeState[i])||{};
+    draft.push({id:"code"+(i+1),
+      member:$("subCodeMember"+i)?$("subCodeMember"+i).value:"",
+      newCode:$("subCodeNew"+i)?$("subCodeNew"+i).value:"",
+      codeHash:base.codeHash||"",
+      days:$("subCodeDays"+i)?$("subCodeDays"+i).value:30,
+      validUntil:$("subCodeUntil"+i)?$("subCodeUntil"+i).value:"",
+      active:$("subCodeActive"+i)?$("subCodeActive"+i).checked:false});
+  }
+  subCodeDraft=draft;
+}
+function adminSubCodesHTML(){
+  var codes=subCodeDraft||subCodeState||sanitizeSubCodes({});
+  var html='<div class="admin-sec"><h3>Promo Codes (5)</h3>'
+    +'<p class="admin-sub">Har member ko apna code do. User subscription page par code lagaye to usay free din milte hain. '
+    +'Code yahan likho aur Save karo — code database mein chhupa (hash) save hota hai, koi parh nahi sakta. '
+    +'Code badalna ho to naya code likh kar Save kar do, purana foran band ho jayega. '
+    +'Khali chhodo to purana code waisa hi rahega.</p>';
+  if(subCodeError)html+='<p class="admin-err-small">'+esc(subCodeError)+'</p>';
+  if(!subCodeLoaded)html+='<p class="admin-sub">Loading promo codes…</p>';
+  html+='<div class="sub-code-grid">';
+  codes.forEach(function(c,i){
+    var used=subCodeCounts[c.id];
+    html+='<div class="sub-code-card"><div class="sub-code-head"><b>Code '+(i+1)+'</b>'
+      +'<span class="sub-code-used">'+(used===null||used===undefined?"—":used)
+      +(used===1?" user":" users")+'</span></div>'
+      +'<label class="promo-field"><span>Member name</span>'
+      +'<input id="subCodeMember'+i+'" maxlength="40" placeholder="e.g. Ahmed" value="'+esc(c.member||"")+'" oninput="captureSubCodeDraft()"></label>'
+      +'<label class="promo-field"><span>'+(c.codeHash?"New code (blank = keep old)":"Promo code")+'</span>'
+      +'<input id="subCodeNew'+i+'" maxlength="24" autocomplete="off" placeholder="'
+      +(c.codeHash?"•••••• saved — write new to change":"e.g. AHMED100")+'" value="'
+      +esc(c.newCode||"")+'" oninput="captureSubCodeDraft()"></label>'
+      +'<div class="sub-code-row">'
+      +'<label class="promo-field"><span>Free days</span>'
+      +'<input id="subCodeDays'+i+'" type="number" min="1" max="365" inputmode="numeric" value="'
+      +esc(c.days||30)+'" oninput="captureSubCodeDraft()"></label>'
+      +'<label class="promo-field"><span>Valid until (optional)</span>'
+      +'<input id="subCodeUntil'+i+'" type="date" value="'+esc(c.validUntil||"")+'" onchange="captureSubCodeDraft()"></label>'
+      +'</div>'
+      +'<label class="promo-check"><input id="subCodeActive'+i+'" type="checkbox"'
+      +(c.active?" checked":"")+' onchange="captureSubCodeDraft()"> Code is active</label>'
+      +'</div>';
+  });
+  html+='</div><div class="promo-acts">'
+    +'<button class="btn primary" id="subCodeSaveBtn" onclick="saveAdminPromoCodes()">Save promo codes</button></div>'
+    +'<p class="admin-sub" style="margin-top:10px">Users wali ginti asal database se aati hai — kis member ke code se kitne log aaye, yahin dikhega.</p>'
+    +'</div>';
+  return html;
+}
+async function saveAdminPromoCodes(){
+  if(!isAdmin())return;
+  captureSubCodeDraft();
+  var draft=subCodeDraft||[];
+  var btn=$("subCodeSaveBtn");
+  var seen={};
+  for(var i=0;i<draft.length;i++){
+    var c=draft[i],nc=normalizePromoCode(c.newCode);
+    if(nc&&nc.length<4){toast("Code "+(i+1)+": code kam se kam 4 harf ka rakho");return}
+    if(nc){if(seen[nc]){toast("Do code ek jaise nahi ho sakte — Code "+(i+1)+" badlo");return}seen[nc]=1}
+    if(c.active&&!nc&&!c.codeHash){toast("Code "+(i+1)+": pehle code likho, phir active karo");return}
+    var days=Number(c.days);
+    if(!isFinite(days)||days<1||days>365){toast("Code "+(i+1)+": free din 1 se 365 ke beech rakho");return}
+  }
+  if(btn){btn.disabled=true;btn.textContent="Saving…"}
+  try{
+    var codes=[];
+    for(var j=0;j<draft.length;j++){
+      var d=draft[j],code=normalizePromoCode(d.newCode);
+      codes.push({id:d.id,member:String(d.member||"").trim().slice(0,40),
+        codeHash:code?await promoCodeHash(code):(d.codeHash||""),
+        days:Math.round(Number(d.days)||30),validUntil:d.validUntil||"",
+        active:d.active===true});
+    }
+    await withTimeout(ensureFirebase(),"sdk");
+    await withTimeout(fbDb.collection("settings").doc("subscriptionCodes")
+      .set({codes:codes,updatedMs:Date.now()}),"firestore");
+    subCodeState=codes;subCodeDraft=null;subCodeLoaded=true;subCodeError="";
+    toast("Promo codes saved ✓");
+    renderAdminContent();loadAdminPromoCodes();
+  }catch(err){
+    if(btn){btn.disabled=false;btn.textContent="Save promo codes"}
+    toast("Promo codes were not saved — check internet and try again");
+  }
+}
+
 function renderProfile(){
   var u=state.user;if(!u){showProfileScreen();return}
   if(accountIncomplete(u)){renderLogin();showScreen("ovLogin");setActiveNav("profile");return}
@@ -6626,6 +6948,7 @@ function renderProfile(){
    +pfRow("edit","Edit Profile",(shop?"Shop name, mobile, address, timing, picture":"Name, mobile, city, picture"),"toggleProfileEdit()","")
    +pfRow("bell","Notifications",notifSub,"profileNotifTap(this)","")
    +pfRow("download","Install Trust Sell app","Add to home screen for a faster app feel","installTrustSellApp(this)","")
+   +pfRow("star","Trust Sell Subscription",subscriptionRowSub(u),"navigate('#/subscription')",subscriptionInfo(u).active?"":(u.subscriptionStartMs?"":"FREE"))
    +'</div>'
    +'<small class="pf-note pf-notif-note">'+esc(notifStatusText())+'</small>'
    /* ---- menu: help ---- */

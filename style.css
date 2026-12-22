@@ -3599,3 +3599,68 @@ button{max-width:100%}
   .auth-welcome-proof{margin:9px 0 14px}
   .auth-welcome .google-btn,.auth-choice-btn{min-height:48px}
 }
+
+/* ---------- Trust Sell Subscription (Ahmed 2026-12-22) ---------- */
+#ovLogin .sheet:has(.sub-wrap){width:min(1080px,100%)}
+.sub-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.sub-hero{background:var(--grad);color:#fff;border-radius:20px;padding:24px;box-shadow:var(--shadow);min-width:0}
+.sub-hero-tag{display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:800;letter-spacing:.12em}
+.sub-hero h3{margin:14px 0 6px;font-size:26px;line-height:1.15;overflow-wrap:anywhere}
+.sub-price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.sub-price b{font-size:34px;line-height:1.1}
+.sub-price span{font-weight:700;opacity:.9}
+.sub-free-note{margin:8px 0 0;font-weight:800;color:#fde68a}
+.sub-benefits{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:11px}
+.sub-benefits li{position:relative;padding-left:26px;line-height:1.45;font-size:14.5px}
+.sub-benefits li::before{content:"✓";position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;
+  background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:11px;font-weight:900}
+.sub-side{display:grid;gap:14px;min-width:0}
+.sub-status,.sub-box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}
+.sub-status.on{border-color:#a7f3d0;background:#f0fdf7}
+.sub-status-tag{display:inline-block;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:900;letter-spacing:.1em;background:var(--soft);color:var(--violet)}
+.sub-status.on .sub-status-tag{background:#d1fae5;color:var(--good)}
+.sub-status-tag.free{background:#fef3c7;color:var(--warn)}
+.sub-status h3,.sub-box h3{margin:12px 0 6px;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.sub-status p,.sub-box p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.55}
+.sub-status p:last-child,.sub-box p:last-child{margin-bottom:0}
+.sub-dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.sub-dates>div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-width:0}
+.sub-dates small{display:block;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.sub-dates b{display:block;margin-top:3px;font-size:14.5px;overflow-wrap:anywhere}
+.sub-wide{width:100%}
+.sub-promo-row{display:flex;gap:9px;align-items:stretch}
+.sub-promo-row .inp{flex:1;min-width:0;text-transform:uppercase}
+.sub-promo-row .btn{flex:none}
+.sub-ok{margin-top:12px!important;color:var(--good)!important;font-weight:800}
+.sub-pay-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sub-pay{display:grid;gap:3px;justify-items:start;text-align:left;background:var(--bg);border:1.5px solid var(--line);
+  border-radius:16px;padding:15px 14px;min-height:72px;min-width:0}
+.sub-pay:hover,.sub-pay:focus-visible{border-color:var(--violet2);background:var(--soft);outline:none}
+.sub-pay b{font-size:15px;overflow-wrap:anywhere}
+.sub-pay small{color:var(--muted);font-size:12px;font-weight:700}
+.sub-pay-note{margin-top:13px!important;background:var(--warn-bg);border:1px solid #fde68a;border-radius:13px;
+  padding:12px 14px;color:var(--warn)!important;font-weight:700}
+.sub-note{display:block;margin-top:13px;color:var(--muted);font-size:12.5px;line-height:1.55}
+/* admin promo codes */
+.sub-code-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
+.sub-code-card{background:var(--bg);border:1px solid var(--line);border-radius:17px;padding:16px;display:grid;gap:11px;min-width:0}
+.sub-code-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sub-code-head b{font-size:16px}
+.sub-code-used{background:var(--soft);color:var(--violet);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:900;white-space:nowrap}
+.sub-code-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+.sub-code-card .promo-field input{width:100%;min-width:0}
+@media(max-width:820px){
+  .sub-wrap{grid-template-columns:minmax(0,1fr)}
+  .sub-hero{padding:20px}
+  .sub-hero h3{font-size:23px}
+  .sub-price b{font-size:30px}
+}
+@media(max-width:560px){
+  .sub-status,.sub-box{padding:17px 15px;border-radius:17px}
+  .sub-dates{grid-template-columns:minmax(0,1fr)}
+  .sub-promo-row{flex-direction:column}
+  .sub-promo-row .btn{width:100%}
+  .sub-pay-grid{grid-template-columns:minmax(0,1fr)}
+  .sub-pay{min-height:58px}
+  .sub-code-row{grid-template-columns:minmax(0,1fr)}
+}
