@@ -3727,3 +3727,17 @@ button{max-width:100%}
   .poster .pc-a img{transform:none}
   .poster .pc-a:hover img{transform:scale(1.02)}
 }
+
+/* Banner tiles square: picture tile ko poora bhare, crop bhi na ho,
+   side par khaali safed jagah bhi na bane (Ahmed 2026-12-22). */
+@media(min-width:901px){
+  .poster{grid-template-columns:minmax(0,42%) minmax(0,58%);min-height:224px}
+  .poster-collage{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:none;
+    align-items:center;padding:18px 18px 18px 6px;gap:10px}
+  .poster .pc{aspect-ratio:1/1}
+  .poster .pc-a{grid-row:auto}
+}
+@media(max-width:760px){
+  .poster-collage{grid-template-rows:none}
+  .poster .pc{aspect-ratio:1/1}
+}
