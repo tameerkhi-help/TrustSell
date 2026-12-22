@@ -3762,3 +3762,16 @@ button{max-width:100%}
 @media(min-width:1700px){
   #ovDetail .sheet{width:min(1840px,100%)}
 }
+
+/* ===== Profile page poori width, comfortable (Ahmed 2026-12-22) =====
+   PC par profile home/ad page jaisi chauraai par; stats aur
+   buttons comfortable bare. Login form aur mobile nahi chheda. */
+@media(min-width:901px){
+  #ovLogin .sheet:has(.pf-hero){width:min(1760px,100%);
+    padding-left:clamp(20px,2vw,36px);padding-right:clamp(20px,2vw,36px)}
+  .pf-hero{grid-template-columns:minmax(0,1fr) clamp(430px,32vw,560px)}
+  .pf-actions{max-width:720px}
+}
+@media(min-width:1700px){
+  #ovLogin .sheet:has(.pf-hero){width:min(1840px,100%)}
+}
