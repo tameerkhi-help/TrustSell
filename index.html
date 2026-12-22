@@ -69,7 +69,7 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="style.css?v=1812000007">
+<link rel="stylesheet" href="style.css?v=1812000008">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -169,6 +169,10 @@ html.route-admin #ovAdmin{display:block}
       </div>
       <div class="active-search" id="activeSearch"></div>
       <div class="ads-toolbar">
+        <button type="button" class="filter-btn" id="filterBtn" onclick="toggleFilterPanel(event)" aria-haspopup="true" aria-expanded="false" aria-controls="filterPanel">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M7 12h10M10 19h4"/><circle cx="9" cy="5" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="2" fill="currentColor" stroke="none"/></svg>
+          <span>Filters</span><span class="filter-count hidden" id="filterCount">0</span>
+        </button>
         <button type="button" class="loc-mini" id="locMiniBtn" onclick="useMyLocation(true)" title="Use my location for nearest ads" aria-label="Use my location for nearest ads">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>
           <span id="locMiniLabel">Near me</span>
@@ -176,7 +180,7 @@ html.route-admin #ovAdmin{display:block}
         <div class="sort-wrap">
           <button type="button" class="sort-btn" id="sortBtn" onclick="toggleSortMenu(event)" aria-haspopup="menu" aria-expanded="false">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-            <span>Sort:</span><b id="sortLabel">Nearest</b><span aria-hidden="true">▾</span>
+            <span class="sort-word">Sort:</span><b id="sortLabel">Nearest</b><span aria-hidden="true">▾</span>
           </button>
           <div class="sort-menu hidden" id="sortMenu" role="menu" aria-label="Sort ads">
             <button type="button" role="menuitemradio" aria-checked="true" class="sort-opt active" data-sort="near" onclick="setSort('near',this)">Nearest</button>
@@ -187,8 +191,15 @@ html.route-admin #ovAdmin{display:block}
           </div>
         </div>
       </div>
-      <div class="fb-status" id="firebaseStatus" role="status"></div>
-      <div class="grid" id="adsGrid"></div>
+      <div class="filter-chips hidden" id="filterChips" aria-label="Active filters"></div>
+      <div class="ads-layout" id="adsLayout">
+        <aside class="filter-panel" id="filterPanel" aria-label="Filter ads"></aside>
+        <div class="ads-main">
+          <div class="fb-status" id="firebaseStatus" role="status"></div>
+          <div class="grid" id="adsGrid"></div>
+        </div>
+      </div>
+      <div class="filter-backdrop hidden" id="filterBackdrop" onclick="closeFilterPanel()"></div>
     </section>
 
     <div id="catSections"></div>
@@ -354,6 +365,7 @@ html.route-admin #ovAdmin{display:block}
       <div class="combo"><input class="inp" id="sTitle" autocomplete="off" placeholder="Start typing — e.g. LED, iPhone, CG 125" required maxlength="80" oninput="titleSuggest(this)" onfocus="titleSuggest(this)" onblur="setTimeout(hideTitleSuggest,180)">
       <div class="suggest hidden" id="sTitleSuggest"></div></div>
       <small class="field-hint">Ready titles appear below as you type — tap one, or write your own.</small>
+      <div id="sellSpecs" class="sell-specs hidden"></div>
       <div class="frow">
         <div><label class="f" for="sArea">Area / neighbourhood</label><input class="inp" id="sArea" placeholder="e.g. Gulshan-e-Iqbal" required maxlength="80"></div>
         <div><label class="f" for="sCond">Condition</label>
@@ -624,5 +636,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1812000007"></script></body>
+<script src="app.js?v=1812000008"></script></body>
 </html>

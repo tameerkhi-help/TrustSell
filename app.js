@@ -102,6 +102,8 @@ var state={cat:"all",q:"",sort:"near",city:"Karachi",lat:CITIES.Karachi[0],lng:C
   chatWith:null,chatAd:null,chatId:null,chatOtherUid:null,chats:[],chatsOwnerUid:"",chatsLoaded:false,unsubMessages:null,unsubChats:null,pendingMsgs:[],publishBusy:false,nameBusy:false,
   photoURL:"",videoURL:"",photoFile:null,photoFiles:[],videoFile:null,photoSource:"",videoSource:"",videoDuration:0,videoBusy:false,shopPin:null,fbReady:false,fbListeners:false,
   pendingProfilePhotoFile:null,pendingProfilePhotoURL:"",pendingSignup:null,authStep:"",authStepEmail:"",authOtpSent:false,photoBusy:false,unsubProfile:null,authResolved:false,currentChat:null,sellerProfiles:{},priceAlerts:{},unsubPriceAlerts:null,chatSeen:{},chatsFirstLoad:true,favPrices:{},priceDropMarks:{},thumbBackfill:{},myAds:[],myAdsLoaded:false,myAdsOwnerUid:"",unsubMyAds:null};
+state.filters={brand:"",minPrice:"",maxPrice:"",city:"",area:"",cond:"",deal:"",verified:false,livePic:false,video:false};
+state.sellSpecs={};state.showFilters=false;state.filtersCollapsed=false;
 var firebaseConfig={
   apiKey:"AIzaSyBIK4s9b31Yn_CC6ftUKco4G-LQZ9SsQBs",
   authDomain:"trustsell-78bce.firebaseapp.com",
@@ -774,7 +776,7 @@ function mapRealAd(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES
     accountType:d.accountType||"personal",ratingSum:Number(d.sellerRatingSum)||0,ratingCount:Number(d.sellerRatingCount)||0,cond:d.cond||"Used — good",
     photoSource:(d.photoSource==="live"||d.livePhoto===true)?"live":(d.photoSource==="upload"?"upload":""),
     live:(d.photoSource==="live"||d.livePhoto===true),dealOptions:normalizeDealOptions(d.dealOptions),hrs:hoursSince(d.createdAt),createdMs:d.createdAt?tsMillis(d.createdAt):0,tags:Array.isArray(d.tags)?d.tags.map(String):[],desc:d.desc||"",
-    vehYear:d.year||d.modelYear||"",vehKm:d.km||d.mileage||"",vehFuel:d.fuel||"",vehGear:d.transmission||d.gear||"",editedMs:Number(d.editedMs)||(d.editedAt?tsMillis(d.editedAt):0),editTimes:Array.isArray(d.editTimes)?d.editTimes.map(Number).filter(function(x){return x>0}):[]}}
+    vehYear:d.year||d.modelYear||"",vehKm:d.km||d.mileage||"",vehFuel:d.fuel||"",vehGear:d.transmission||d.gear||"",specs:sanitizeSpecs(d.specs),editedMs:Number(d.editedMs)||(d.editedAt?tsMillis(d.editedAt):0),editTimes:Array.isArray(d.editTimes)?d.editTimes.map(Number).filter(function(x){return x>0}):[]}}
 function mapRealShop(doc){var d=doc.data()||{};var city=d.city||d.area||"Karachi";if(!CITIES[city])city="Karachi";var c=CITIES[city];
   var approx=d.locApprox===true||d.pinSet===false||!hasCoords(d.lat,d.lng)||isCentreCoords(d.lat,d.lng,city);
   return{id:doc.id,uid:d.uid||doc.id,name:d.name||"Trust Sell shop",cat:d.cat||"Shop",area:d.area||city,city:city,
@@ -865,6 +867,7 @@ function searchMatchCount(){
   return ADS.filter(function(ad){
     if(sellerBlocked(ad.sellerUid)&&!isAdmin())return false;
     if(state.cat!=="all"&&ad.cat!==state.cat&&!adIdQuery(state.q))return false;
+    if(filtersActive()&&!filterMatch(ad))return false;
     return state.q?searchScore(ad,state.q)>0:true;
   }).length;
 }
@@ -904,7 +907,7 @@ function fetchAdByNumber(no){
   }).catch(function(){searchOlderAds(3)});
 }
 function olderAdsButtonHTML(){
-  if(!(state.q||state.cat!=="all")||olderAdsDone)return "";
+  if(!(state.q||state.cat!=="all"||filtersActive())||olderAdsDone)return "";
   return '<div class="ads-more"><p>'+(olderAdsLoading?"Searching older ads…"
     :"Older ads are searched page by page so the site stays fast.")+'</p>'
     +'<button class="btn ghost-violet" '+(olderAdsLoading?"disabled ":"")
@@ -1258,7 +1261,7 @@ function toggleCats(btn){
   btn.setAttribute("aria-expanded",open?"true":"false");
   btn.querySelector("span").textContent=open?"Show less":"See all";
 }
-function setCat(id){expandAdsListener();fetchCategoryAds(id);state.adsShown=ADS_PAGE_SIZE;state.cat=id;state.q="";($("heroSearch")||{}).value="";$("hSearch").value="";hideSuggest();
+function setCat(id){expandAdsListener();fetchCategoryAds(id);state.adsShown=ADS_PAGE_SIZE;state.filtersCollapsed=false;if(state.filters)state.filters.brand="";state.cat=id;state.q="";($("heroSearch")||{}).value="";$("hSearch").value="";hideSuggest();
   if(currentRoute().name!=="home")navigate("#/");
   renderCats();renderAds();
   setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60)}
@@ -1298,7 +1301,9 @@ function adHaystack(ad){
   if(String(ad.cond).indexOf("Used")===0)extra+=" secondhand used";
   if(ad.cat==="mobiles"&&String(ad.cond).indexOf("Used")===0)extra+=" usedmobile";
   extra+=" "+dealLabels(ad).join(" ");
-  return normText([ad.title,ad.desc,ad.area,ad.city,ad.cat,cat.name,cat.alias,ad.seller,ad.cond,adNumericId(ad),(ad.tags||[]).join(" "),
+  var _sp=adSpecs(ad),_specText=Object.keys(_sp).map(function(k){return _sp[k]}).join(" ")
+    +(_sp.brand==="Apple"?" iphone":"")+(_sp.pta==="PTA Approved"?" pta approved":"");
+  return normText([ad.title,ad.desc,ad.area,ad.city,ad.cat,cat.name,cat.alias,ad.seller,ad.cond,adNumericId(ad),_specText,(ad.tags||[]).join(" "),
     (ad.tags||[]).join("").toLowerCase(),extra].join(" "));
 }
 /* Fuzzy match: aadha lafz ("ca"), beech ke harf ghayab ("cr" -> car),
@@ -1363,7 +1368,7 @@ function searchScore(ad,q){
   }
   return score;
 }
-function filteredAds(){
+function filteredAds(skipFilters){
   var scored=[];
   ADS.forEach(function(ad){
     /* Suspended/locked/deleted seller ki ads home/search mein nahi aati.
@@ -1372,6 +1377,7 @@ function filteredAds(){
     if(state.cat!=="all"&&ad.cat!==state.cat&&!adIdQuery(state.q))return;
     var sc=state.q?searchScore(ad,state.q):1;
     if(state.q&&!sc)return;
+    if(!skipFilters&&filtersActive()&&!filterMatch(ad))return;
     scored.push({ad:ad,score:sc});
   });
   scored.sort(function(x,y){
@@ -1403,24 +1409,412 @@ function photoTagHTML(ad){
   if(ad.photoSource==="live"||ad.live)return '<span class="pic-chip is-live" title="Live picture taken with the camera">● Live pic</span>';
   if(ad.photoSource==="upload")return '<span class="pic-chip" title="Picture uploaded from gallery/computer">Uploaded pic</span>';
   return ""}
-/* Card detail line (Ahmed 2026-12-20): sirf gaari/bike ads par, aur sirf
-   wahi maloomat jo ad mein asal mein hai — saal, kilometer, fuel, gear.
-   Pehle ad ke apne fields, na hon to seller ke likhe title/description
-   se. Kuch na mile to line aati hi nahi, jhooti detail kabhi nahi. */
-function cardDetailText(ad){
-  if(!ad||(ad.cat!=="cars"&&ad.cat!=="bikes"))return "";
-  var parts=[],text=" "+(ad.title||"")+" "+(ad.desc||"")+" "+((ad.tags||[]).join(" "))+" ";
-  var year=ad.vehYear||(text.match(/\b(19[8-9]\d|20[0-4]\d)\b/)||[])[1];
-  if(year)parts.push(String(year));
-  var km=ad.vehKm||(text.match(/([\d,]{3,})\s*km\b/i)||[])[1];
-  if(km){var kn=Number(String(km).replace(/,/g,""));if(kn>0)parts.push(kn.toLocaleString("en-US")+" km")}
-  var fuel=ad.vehFuel||(text.match(/\b(petrol|diesel|cng|hybrid|electric)\b/i)||[])[1];
-  if(fuel)parts.push(String(fuel).charAt(0).toUpperCase()+String(fuel).slice(1).toLowerCase());
-  if(ad.cat==="cars"){
-    var gear=ad.vehGear||(text.match(/\b(automatic|manual)\b/i)||[])[1];
-    if(gear)parts.push(String(gear).charAt(0).toUpperCase()+String(gear).slice(1).toLowerCase());
+/* ===== Category ke hisaab se extra detail (Ahmed 2026-12-23) =====
+   Car: brand/model/saal/kilometre/fuel/gear. Bike: brand/model/saal/
+   kilometre. Mobile: brand/model/storage/RAM/PTA. Property: type/
+   size/kamre/bathroom. Seller Sell form mein bharta hai, ad ke saath
+   specs mein save hota hai, card aur ad page par dikhta hai. Purani
+   ads jin mein specs nahi, un par sirf wahi detail aati hai jo seller
+   ne title/description mein asal likhi ho — khaali jagah kabhi nahi,
+   jhooti detail kabhi nahi. Copy nahi, apna saaf system hai. */
+var SPEC_FIELDS={
+ cars:[
+  {k:"brand",label:"Brand",type:"select",opts:["Toyota","Honda","Suzuki","Kia","Hyundai","Daihatsu","Nissan","Mitsubishi","Changan","Other"]},
+  {k:"model",label:"Model",ph:"e.g. Corolla GLi"},
+  {k:"year",label:"Model year",type:"year",ph:"e.g. 2019"},
+  {k:"km",label:"Kilometres driven",type:"number",ph:"e.g. 85000"},
+  {k:"fuel",label:"Fuel",type:"select",opts:["Petrol","Diesel","CNG","Hybrid","Electric"]},
+  {k:"gear",label:"Gear",type:"select",opts:["Automatic","Manual"]}],
+ bikes:[
+  {k:"brand",label:"Brand",type:"select",opts:["Honda","Yamaha","Suzuki","Road Prince","Unique","Other"]},
+  {k:"model",label:"Model",ph:"e.g. CG 125"},
+  {k:"year",label:"Model year",type:"year",ph:"e.g. 2021"},
+  {k:"km",label:"Kilometres driven",type:"number",ph:"e.g. 12000"}],
+ mobiles:[
+  {k:"brand",label:"Brand",type:"select",opts:["Apple","Samsung","Infinix","Tecno","Vivo","Oppo","Xiaomi","Realme","Huawei","Nokia","Other"]},
+  {k:"model",label:"Model",ph:"e.g. iPhone 13 / Galaxy A54"},
+  {k:"storage",label:"Storage",type:"select",opts:["32 GB","64 GB","128 GB","256 GB","512 GB","1 TB"]},
+  {k:"ram",label:"RAM",type:"select",opts:["2 GB","3 GB","4 GB","6 GB","8 GB","12 GB","16 GB"]},
+  {k:"pta",label:"PTA status",type:"select",opts:["PTA Approved","Non-PTA"]}],
+ property:[
+  {k:"ptype",label:"Property type",type:"select",opts:["Flat","House","Plot","Portion","Shop","Office","Room"]},
+  {k:"size",label:"Size",ph:"e.g. 120 sq yd / 10 marla / 1000 sq ft"},
+  {k:"beds",label:"Bedrooms",type:"select",opts:["Studio","1","2","3","4","5","6+"]},
+  {k:"baths",label:"Bathrooms",type:"select",opts:["1","2","3","4","5+"]}]
+};
+var SPEC_KEYS=["brand","model","year","km","fuel","gear","storage","ram","pta","ptype","size","beds","baths"];
+function sanitizeSpecs(d){
+  var out={};
+  if(!d||typeof d!=="object")return out;
+  SPEC_KEYS.forEach(function(k){
+    var v=d[k];
+    if(v===null||v===undefined||v==="")return;
+    if(k==="year"||k==="km"){var n=Math.round(Number(String(v).replace(/,/g,"")));if(n>0)out[k]=n;return}
+    v=String(v).trim().slice(0,60);if(v)out[k]=v;
+  });
+  return out;
+}
+/* Ad ki asal detail: pehle seller ke bhare hue specs, purani ads par
+   legacy fields, phir title/description mein likhi hui saaf detail. */
+function adSpecs(ad){
+  var sp=sanitizeSpecs(ad&&ad.specs);
+  if(!ad)return sp;
+  if(!sp.year&&ad.vehYear)sp.year=Math.round(Number(ad.vehYear))||sp.year;
+  if(!sp.km&&ad.vehKm)sp.km=Math.round(Number(String(ad.vehKm).replace(/,/g,"")))||sp.km;
+  if(!sp.fuel&&ad.vehFuel)sp.fuel=String(ad.vehFuel);
+  if(!sp.gear&&ad.vehGear)sp.gear=String(ad.vehGear);
+  var text=" "+(ad.title||"")+" "+(ad.desc||"")+" "+((ad.tags||[]).join(" "))+" ";
+  if(ad.cat==="cars"||ad.cat==="bikes"){
+    if(!sp.year){var y=(text.match(/\b(19[8-9]\d|20[0-4]\d)\b/)||[])[1];if(y)sp.year=Number(y)}
+    if(!sp.km){var km=(text.match(/([\d,]{3,})\s*km\b/i)||[])[1];if(km)sp.km=Number(km.replace(/,/g,""))||sp.km}
+    if(!sp.fuel){var f=(text.match(/\b(petrol|diesel|cng|hybrid|electric)\b/i)||[])[1];
+      if(f)sp.fuel=f.charAt(0).toUpperCase()+f.slice(1).toLowerCase()}
+    if(ad.cat==="cars"&&!sp.gear){var g=(text.match(/\b(automatic|manual)\b/i)||[])[1];
+      if(g)sp.gear=g.charAt(0).toUpperCase()+g.slice(1).toLowerCase()}
   }
+  if(ad.cat==="mobiles"&&!sp.pta){
+    if(/\bnon[-\s]?pta\b/i.test(text))sp.pta="Non-PTA";
+    else if(/\bpta\s*approved\b/i.test(text))sp.pta="PTA Approved";
+  }
+  return sp;
+}
+function specValueText(k,v){
+  if(v===null||v===undefined||v==="")return "";
+  if(k==="km"){var n=Number(v);return n>0?n.toLocaleString("en-US")+" km":""}
+  if(k==="beds")return v==="Studio"?"Studio":v+(v==="1"?" Bedroom":" Bedrooms");
+  if(k==="baths")return v+(v==="1"?" Bathroom":" Bathrooms");
+  return String(v);
+}
+/* Ad page Details table ke liye [label, value] jode, category ki tartib mein. */
+function specPairs(ad){
+  var fields=SPEC_FIELDS[ad&&ad.cat];if(!fields)return [];
+  var sp=adSpecs(ad),out=[];
+  fields.forEach(function(f){
+    var t=specValueText(f.k,sp[f.k]);
+    if(t)out.push([f.label,t]);
+  });
+  return out;
+}
+/* Card ki ek detail line: brand/model title mein hota hai, is liye card
+   par saal/kilometre/fuel/gear ya storage/RAM/PTA ya size/kamre.
+   Kuch na mile to line aati hi nahi — khaali jagah nahi. */
+function cardDetailText(ad){
+  if(!ad||!SPEC_FIELDS[ad.cat])return "";
+  var sp=adSpecs(ad),keys;
+  if(ad.cat==="cars")keys=["year","km","fuel","gear"];
+  else if(ad.cat==="bikes")keys=["year","km"];
+  else if(ad.cat==="mobiles")keys=["storage","ram","pta"];
+  else keys=["size","beds","baths"];
+  var parts=[];
+  keys.forEach(function(k){var t=specValueText(k,sp[k]);if(t)parts.push(t)});
+  if(!parts.length&&(sp.brand||sp.model))
+    parts.push([sp.brand,sp.model].filter(Boolean).join(" "));
   return parts.slice(0,4).join(" · ");
+}
+/* Sell form mein category badalte hi usi category ke khane aa jate hain.
+   Likhi hui detail yaad rehti hai, category idhar udhar karne se nahi urti. */
+function renderSellSpecs(){
+  var box=$("sellSpecs");if(!box)return;
+  var cat=$("sCat")?$("sCat").value:"";
+  var fields=SPEC_FIELDS[cat];
+  if(!fields){box.className="sell-specs hidden";box.innerHTML="";return}
+  var saved=state.sellSpecs||{};
+  var years="",nowY=new Date().getFullYear();
+  box.className="sell-specs";
+  box.innerHTML='<div class="sell-specs-head"><b>'+esc(catById(cat).name)+' details</b>'
+    +'<small>Buyers filter by these — fill what you know, all optional.</small></div>'
+    +'<div class="sell-specs-grid">'
+    +fields.map(function(f){
+      var val=saved[f.k]!==undefined?saved[f.k]:"";
+      var input;
+      if(f.type==="select"){
+        input='<select class="inp" data-spec="'+f.k+'" onchange="sellSpecInput(this)">'
+          +'<option value="">Select</option>'
+          +f.opts.map(function(o){return '<option'+(String(val)===o?" selected":"")+'>'+esc(o)+'</option>'}).join("")
+          +'</select>';
+      }else if(f.type==="year"){
+        years='<option value="">Select year</option>';
+        for(var y=nowY+1;y>=1980;y--)years+='<option'+(String(val)===String(y)?" selected":"")+'>'+y+'</option>';
+        input='<select class="inp" data-spec="'+f.k+'" onchange="sellSpecInput(this)">'+years+'</select>';
+      }else{
+        input='<input class="inp" data-spec="'+f.k+'" '+(f.type==="number"?'type="number" min="0" inputmode="numeric"':'type="text" maxlength="60"')
+          +' placeholder="'+esc(f.ph||"")+'" value="'+esc(val)+'" oninput="sellSpecInput(this)">';
+      }
+      return '<div class="sell-spec"><label class="f">'+esc(f.label)+'</label>'+input+'</div>';
+    }).join("")
+    +'</div>';
+}
+function sellSpecInput(el){
+  if(!el||!el.getAttribute)return;
+  state.sellSpecs=state.sellSpecs||{};
+  state.sellSpecs[el.getAttribute("data-spec")]=el.value;
+}
+/* Publish ke waqt sirf maujooda category ke bhare hue khane jate hain.
+   Ghalat saal/kilometre par saaf error, ad ruk jata hai. */
+function collectSellSpecs(){
+  var cat=$("sCat")?$("sCat").value:"";
+  var fields=SPEC_FIELDS[cat];if(!fields)return {};
+  var out={},nowY=new Date().getFullYear();
+  for(var i=0;i<fields.length;i++){
+    var f=fields[i],el=document.querySelector('[data-spec="'+f.k+'"]');
+    var v=el?String(el.value||"").trim():"";
+    if(!v)continue;
+    if(f.k==="year"){
+      var y=Math.round(Number(v));
+      if(!(y>=1980&&y<=nowY+1))return {error:"Choose a correct model year, e.g. 2019."};
+      out.year=y;
+    }else if(f.k==="km"){
+      var km=Math.round(Number(v.replace(/,/g,"")));
+      if(!(km>=0&&km<=2000000))return {error:"Write correct kilometres driven, e.g. 85000."};
+      if(km>0)out.km=km;
+    }else out[f.k]=v.slice(0,60);
+  }
+  return out;
+}
+
+/* ===== Filter system (Ahmed 2026-12-23) =====
+   Category/search par side board (computer) aur Filters button se
+   khulne wala board (mobile): brand ke naam, qeemat kitne se kitne
+   tak, sheher/area, condition, deal, verified/live pic/video, sort.
+   Upar active filter ke chips bhi aate hain, ek tap par hat jate hain.
+   Apna violet/gold look, kisi ki copy nahi. */
+var FILTER_BRANDS={
+ mobiles:["iPhone","Samsung","Infinix","Tecno","Vivo","Oppo","Xiaomi","Realme","Huawei","Nokia"],
+ cars:["Toyota","Honda","Suzuki","Kia","Hyundai","Daihatsu","Nissan","Mitsubishi"],
+ bikes:["Honda","Yamaha","Suzuki","Road Prince","Unique"],
+ electronics:["Samsung","LG","Sony","Haier","Dawlance","Pel","TCL"],
+ computers:["HP","Dell","Lenovo","Apple","Asus","Acer"],
+ appliances:["Haier","Dawlance","Pel","Orient","Gree","LG","Samsung"],
+ gaming:["PlayStation","Xbox","Nintendo"],
+ watches:["Rolex","Casio","Fossil","Smart Watch"]
+};
+function emptyFilters(){
+  return {brand:"",minPrice:"",maxPrice:"",city:"",area:"",cond:"",deal:"",
+    verified:false,livePic:false,video:false};
+}
+function filtersActive(){
+  var f=state.filters||{};
+  return !!(f.brand||f.minPrice||f.maxPrice||f.city||f.area||f.cond||f.deal
+    ||f.verified||f.livePic||f.video);
+}
+function filterCount(){
+  var f=state.filters||{},n=0;
+  ["brand","city","area","cond","deal"].forEach(function(k){if(f[k])n++});
+  if(f.minPrice||f.maxPrice)n++;
+  if(f.verified)n++;if(f.livePic)n++;if(f.video)n++;
+  return n;
+}
+function filterMatch(ad){
+  var f=state.filters||{};
+  if(f.brand){
+    var sp=adSpecs(ad);
+    var brandHit=sp.brand&&normText(sp.brand)===normText(f.brand)
+      ||(f.brand==="iPhone"&&normText(sp.brand)==="apple");
+    if(!brandHit&&!(searchScore(ad,f.brand)>0))return false;
+  }
+  var price=Number(ad.price)||0;
+  if(f.minPrice&&price<Number(f.minPrice))return false;
+  if(f.maxPrice&&price>Number(f.maxPrice))return false;
+  if(f.city&&ad.city!==f.city)return false;
+  if(f.area){
+    var a=normText(ad.area),w=normText(f.area);
+    if(a.indexOf(w)<0&&w.indexOf(a)<0)return false;
+  }
+  if(f.cond==="new"&&String(ad.cond).indexOf("Brand new")!==0)return false;
+  if(f.cond==="used"&&String(ad.cond).indexOf("Used")!==0)return false;
+  if(f.cond==="rent"&&String(ad.cond).indexOf("rent")<0)return false;
+  if(f.deal&&normalizeDealOptions(ad.dealOptions).indexOf(f.deal)<0)return false;
+  if(f.verified&&!hasVerifiedTick(state.sellerProfiles[ad.sellerUid]))return false;
+  if(f.livePic&&!(ad.photoSource==="live"||ad.live))return false;
+  if(f.video&&!ad.videoURL)return false;
+  return true;
+}
+function setFilter(key,value){
+  state.filters=state.filters||emptyFilters();
+  state.filters[key]=value;
+  if(key==="city")state.filters.area="";
+  if(key==="verified"&&value){
+    /* Verified tick seller profile se aata hai — maujooda ads ke seller
+       profile mangwa lo, aate hi list khud taza ho jati hai. */
+    var seen={};
+    ADS.slice(0,80).forEach(function(ad){
+      if(ad.sellerUid&&!seen[ad.sellerUid]){seen[ad.sellerUid]=1;
+        ensureProfile(ad.sellerUid,{name:ad.seller,photoURL:ad.sellerPhotoURL});}
+    });
+  }
+  state.adsShown=ADS_PAGE_SIZE;
+  renderAds();
+  if(filtersActive()&&!olderAdsDone)searchOlderAds(2);
+}
+function toggleFilterBrand(name){
+  var f=state.filters||emptyFilters();
+  setFilter("brand",f.brand===name?"":name);
+}
+function applyPriceFilter(){
+  var minEl=$("fMinPrice"),maxEl=$("fMaxPrice");
+  var min=minEl?String(minEl.value||"").replace(/[^0-9]/g,""):"";
+  var max=maxEl?String(maxEl.value||"").replace(/[^0-9]/g,""):"";
+  if(min&&max&&Number(min)>Number(max)){var t=min;min=max;max=t;
+    if(minEl)minEl.value=min;if(maxEl)maxEl.value=max;}
+  state.filters=state.filters||emptyFilters();
+  state.filters.minPrice=min;state.filters.maxPrice=max;
+  state.adsShown=ADS_PAGE_SIZE;
+  renderAds();
+  if(filtersActive()&&!olderAdsDone)searchOlderAds(2);
+}
+function quickPriceFilter(max){
+  var minEl=$("fMinPrice"),maxEl=$("fMaxPrice");
+  if(minEl)minEl.value="";if(maxEl)maxEl.value=max||"";
+  applyPriceFilter();
+}
+function clearFilter(key){
+  state.filters=state.filters||emptyFilters();
+  if(key==="price"){state.filters.minPrice="";state.filters.maxPrice=""}
+  else if(key==="city"){state.filters.city="";state.filters.area=""}
+  else if(key==="verified"||key==="livePic"||key==="video")state.filters[key]=false;
+  else state.filters[key]="";
+  state.adsShown=ADS_PAGE_SIZE;
+  renderAds();
+}
+function clearAllFilters(){
+  state.filters=emptyFilters();
+  state.adsShown=ADS_PAGE_SIZE;
+  renderAds();
+}
+function filterPanelVisible(){
+  return !state.filtersCollapsed
+    &&(state.cat!=="all"||!!state.q||filtersActive()||state.showFilters);
+}
+var filterPanelSig="";
+function renderFilterUI(){
+  var section=$("adsSection");if(!section)return;
+  var f=state.filters||emptyFilters();
+  var visible=filterPanelVisible();
+  section.classList.toggle("filters-on",visible);
+  var btn=$("filterBtn");
+  if(btn)btn.setAttribute("aria-expanded",
+    (visible||($("filterPanel")&&$("filterPanel").classList.contains("open")))?"true":"false");
+  var badge=$("filterCount"),n=filterCount();
+  if(badge){badge.textContent=n;badge.classList.toggle("hidden",!n)}
+  /* Active filter chips — ek tap par filter hat jaye */
+  var chips=$("filterChips");
+  if(chips){
+    if(!filtersActive()){chips.className="filter-chips hidden";chips.innerHTML=""}
+    else{
+      var items=[];
+      if(f.brand)items.push(["brand",f.brand]);
+      if(f.minPrice||f.maxPrice)items.push(["price",
+        (f.minPrice?rs(Number(f.minPrice)):"Any")+" – "+(f.maxPrice?rs(Number(f.maxPrice)):"Any")]);
+      if(f.city)items.push(["city",f.city]);
+      if(f.area)items.push(["area",f.area]);
+      if(f.cond)items.push(["cond",f.cond==="new"?"Brand new":f.cond==="used"?"Used":"For rent"]);
+      if(f.deal)items.push(["deal",f.deal==="face"?"Face-to-face":f.deal==="delivery"?"Delivery available":"Pickup"]);
+      if(f.verified)items.push(["verified","Verified sellers"]);
+      if(f.livePic)items.push(["livePic","Live pic"]);
+      if(f.video)items.push(["video","With video"]);
+      chips.className="filter-chips";
+      chips.innerHTML='<span class="filter-chips-label">Filters:</span>'
+        +items.map(function(it){
+          return '<button type="button" class="filter-chip" onclick="clearFilter(\''+it[0]+'\')" '
+            +'aria-label="Remove filter '+esc(it[1])+'">'+esc(it[1])+' <span aria-hidden="true">✕</span></button>';
+        }).join("")
+        +'<button type="button" class="filter-chip clear" onclick="clearAllFilters()">Clear all</button>';
+    }
+  }
+  /* Board dobara tab bane jab asal cheez badle — qeemat likhte waqt
+     board dobara ban jaye to likha hua ur jata hai. */
+  var panel=$("filterPanel");if(!panel)return;
+  var sig=[state.cat,f.brand,f.city,f.area,f.cond,f.deal,f.verified,f.livePic,f.video,state.sort].join("|");
+  if(sig===filterPanelSig&&panel.innerHTML)return;
+  filterPanelSig=sig;
+  var brands=FILTER_BRANDS[state.cat]||(SUBCATS[state.cat]||SUBCATS.all||[]).slice(0,10);
+  var brandTitle=FILTER_BRANDS[state.cat]?"Brand":"Popular";
+  var areas=f.city?(CITY_AREAS[f.city]||[]):[];
+  panel.innerHTML=
+    '<div class="filter-head"><b>Filters</b>'
+    +(filtersActive()?'<button type="button" class="filter-clear" onclick="clearAllFilters()">Clear all</button>':"")
+    +'<button type="button" class="filter-close" onclick="closeFilterPanel()" aria-label="Close filters">✕</button></div>'
+    +'<div class="filter-group"><label class="filter-label" for="fCat">Category</label>'
+    +'<select class="inp filter-inp" id="fCat" onchange="setCat(this.value)">'
+    +CATS.map(function(c){return '<option value="'+c.id+'"'+(state.cat===c.id?" selected":"")+'>'+esc(c.name)+'</option>'}).join("")
+    +'</select></div>'
+    +(brands.length
+      ?'<div class="filter-group"><span class="filter-label">'+brandTitle+'</span><div class="filter-brand-chips">'
+       +brands.map(function(b){
+          return '<button type="button" class="filter-brand'+(f.brand===b?" on":"")+'" '
+            +'onclick="toggleFilterBrand('+jsArg(b)+')" aria-pressed="'+(f.brand===b)+'">'+esc(b)+'</button>';
+        }).join("")
+       +'</div></div>'
+      :"")
+    +'<div class="filter-group"><span class="filter-label">Price (Rs)</span>'
+    +'<div class="filter-price-row">'
+    +'<input class="inp filter-inp" id="fMinPrice" type="number" min="0" inputmode="numeric" placeholder="Min" value="'+esc(f.minPrice)+'" onchange="applyPriceFilter()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();applyPriceFilter()}">'
+    +'<span class="filter-price-sep">–</span>'
+    +'<input class="inp filter-inp" id="fMaxPrice" type="number" min="0" inputmode="numeric" placeholder="Max" value="'+esc(f.maxPrice)+'" onchange="applyPriceFilter()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();applyPriceFilter()}">'
+    +'</div><div class="filter-quick">'
+    +[["Under 10,000",10000],["Under 50,000",50000],["Under 1 Lac",100000],["Under 5 Lac",500000]].map(function(q){
+        return '<button type="button" class="filter-brand'+(String(f.maxPrice)===String(q[1])&&!f.minPrice?" on":"")+'" onclick="quickPriceFilter('+q[1]+')">'+q[0]+'</button>';
+      }).join("")
+    +'</div></div>'
+    +'<div class="filter-group"><label class="filter-label" for="fCity">City</label>'
+    +'<select class="inp filter-inp" id="fCity" onchange="setFilter(\'city\',this.value)">'
+    +'<option value="">All Pakistan</option>'
+    +Object.keys(CITIES).map(function(c){return '<option'+(f.city===c?" selected":"")+'>'+esc(c)+'</option>'}).join("")
+    +'</select>'
+    +(f.city
+      ?'<label class="filter-label" for="fArea" style="margin-top:10px">Area</label>'
+       +'<select class="inp filter-inp" id="fArea" onchange="setFilter(\'area\',this.value)">'
+       +'<option value="">All areas in '+esc(f.city)+'</option>'
+       +areas.map(function(a){return '<option'+(f.area===a?" selected":"")+'>'+esc(a)+'</option>'}).join("")
+       +'</select>'
+      :"")
+    +'</div>'
+    +'<div class="filter-group"><span class="filter-label">Condition</span><div class="filter-brand-chips">'
+    +[["","Any"],["new","Brand new"],["used","Used"],["rent","For rent"]].map(function(o){
+        return '<button type="button" class="filter-brand'+(f.cond===o[0]?" on":"")+'" onclick="setFilter(\'cond\',\''+o[0]+'\')" aria-pressed="'+(f.cond===o[0])+'">'+o[1]+'</button>';
+      }).join("")
+    +'</div></div>'
+    +'<div class="filter-group"><label class="filter-label" for="fDeal">Deal option</label>'
+    +'<select class="inp filter-inp" id="fDeal" onchange="setFilter(\'deal\',this.value)">'
+    +'<option value="">Any deal</option>'
+    +'<option value="face"'+(f.deal==="face"?" selected":"")+'>Face-to-face</option>'
+    +'<option value="delivery"'+(f.deal==="delivery"?" selected":"")+'>Delivery available</option>'
+    +'<option value="pickup"'+(f.deal==="pickup"?" selected":"")+'>Pickup</option>'
+    +'</select></div>'
+    +'<div class="filter-group filter-toggles">'
+    +'<label class="filter-toggle"><input type="checkbox" '+(f.verified?"checked ":"")+'onchange="setFilter(\'verified\',this.checked)"><span>Verified sellers only</span></label>'
+    +'<label class="filter-toggle"><input type="checkbox" '+(f.livePic?"checked ":"")+'onchange="setFilter(\'livePic\',this.checked)"><span>Live pic ads only</span></label>'
+    +'<label class="filter-toggle"><input type="checkbox" '+(f.video?"checked ":"")+'onchange="setFilter(\'video\',this.checked)"><span>Ads with video</span></label>'
+    +'</div>'
+    +'<div class="filter-group"><label class="filter-label" for="fSort">Sort by</label>'
+    +'<select class="inp filter-inp" id="fSort" onchange="setSort(this.value)">'
+    +Object.keys(SORT_LABELS).map(function(k){
+        return '<option value="'+k+'"'+(state.sort===k?" selected":"")+'>'+esc(SORT_LABELS[k])+'</option>';
+      }).join("")
+    +'</select></div>'
+    +'<button type="button" class="btn primary filter-show" onclick="closeFilterPanel()">Show ads</button>';
+}
+function toggleFilterPanel(e){
+  if(e)e.stopPropagation();
+  var panel=$("filterPanel");if(!panel)return;
+  if(window.matchMedia&&window.matchMedia("(max-width:1023px)").matches){
+    var open=panel.classList.toggle("open");
+    var bd=$("filterBackdrop");if(bd)bd.classList.toggle("hidden",!open);
+    document.body.classList.toggle("filter-open",open);
+    var btn=$("filterBtn");if(btn)btn.setAttribute("aria-expanded",open?"true":"false");
+    if(open)renderFilterUI();
+  }else{
+    if(filterPanelVisible())state.filtersCollapsed=true;
+    else{state.filtersCollapsed=false;state.showFilters=true}
+    renderFilterUI();
+  }
+}
+function closeFilterPanel(){
+  var panel=$("filterPanel");
+  if(panel)panel.classList.remove("open");
+  var bd=$("filterBackdrop");if(bd)bd.classList.add("hidden");
+  document.body.classList.remove("filter-open");
+  var btn=$("filterBtn");if(btn)btn.setAttribute("aria-expanded",filterPanelVisible()?"true":"false");
 }
 /* Card time line: ad kitna purana hai, asal createdAt se. */
 function cardTimeText(ad){
@@ -1496,7 +1890,7 @@ function renderSellCats(){
   if(act&&act.scrollIntoView)act.scrollIntoView({block:"nearest",inline:"nearest"});
 }
 function pickCat(id){
-  $("sCat").value=id;$("sCatSearch").value=catById(id).name;hideCatSuggest();renderSellCats();
+  $("sCat").value=id;$("sCatSearch").value=catById(id).name;hideCatSuggest();renderSellCats();renderSellSpecs();
   var t=$("sTitle");if(t&&t.value.trim())titleSuggest(t);
 }
 function hideCatSuggest(){
@@ -1612,14 +2006,15 @@ function adCardHTML(ad){
     +'</div></div></article>';
 }
 function renderAds(){
+  renderFilterUI();
   var list=filteredAds();
   $("adsTitle").textContent=state.q?('Results for "'+state.q+'"'):(state.cat==="all"?"Ads near you":catById(state.cat).name+" near you");
   $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?(state.located?"nearest first, with distance":"nearest first"):state.sort==="low"?"lowest price first":state.sort==="high"?"highest price first":state.sort==="trust"?"highest Trust Score first":"newest first"):"The nearest seller is always on top.";
   if(list.some(function(a){return typeof a.adminRank==="number"&&!a.sold}))
     $("adsSub").textContent="Featured first · "+$("adsSub").textContent;
   var bar=$("activeSearch");
-  if(state.q||state.cat!=="all"){bar.className="active-search on";
-    bar.innerHTML='<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+(state.q&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span>'+(state.q?'<button class="save-search-btn" onclick="toggleSavedSearch()">'+(isSearchSaved(state.q)?'✓ Search saved':'Save search alert')+'</button>':"")+'<button onclick="clearSearch()">✕ Show all ads</button>';
+  if(state.q||state.cat!=="all"||filtersActive()){bar.className="active-search on";
+    bar.innerHTML='<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+((state.q||filtersActive())&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+(filtersActive()?(state.q||state.cat!=="all"?" · ":"")+'<b>'+filterCount()+(filterCount()===1?' filter':' filters')+'</b> on':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span>'+(state.q?'<button class="save-search-btn" onclick="toggleSavedSearch()">'+(isSearchSaved(state.q)?'✓ Search saved':'Save search alert')+'</button>':"")+'<button onclick="clearSearch()">✕ Show all ads</button>';
   }else{bar.className="active-search";bar.innerHTML=""}
   if(!list.length&&!state.adsLoaded){
     $("adsSub").textContent="Loading ads\u2026";
@@ -1628,11 +2023,11 @@ function renderAds(){
   if(!list.length&&state.adsError&&!state.q&&state.cat==="all"){
     $("adsGrid").innerHTML='<div class="empty"><b>Ads could not load</b>Check your internet connection, then tap Retry. Saved ads will appear here automatically when available.<br><br><button class="btn primary" onclick="retryAdsConnection()">Retry</button></div>';return}
   if(!list.length){
-    var searching=!!(state.q||state.cat!=="all");
+    var searching=!!(state.q||state.cat!=="all"||filtersActive());
     $("adsGrid").innerHTML='<div class="empty"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span>'
-    +'<b>'+(state.q?('No ads yet for "'+esc(state.q)+'"'):state.cat!=="all"?('No ads yet in '+esc(catById(state.cat).name)):"No ads yet — post the first one")+'</b>'
-    +(searching?"Check the spelling, or post this item yourself — buyers will find you here.":"Post an ad with a live photo of your item — nearby buyers will chat with you here.")
-    +'<br><br>'+(searching?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>'+olderAdsButtonHTML();return}
+    +'<b>'+(filtersActive()?"No ads match these filters":state.q?('No ads yet for "'+esc(state.q)+'"'):state.cat!=="all"?('No ads yet in '+esc(catById(state.cat).name)):"No ads yet — post the first one")+'</b>'
+    +(filtersActive()?"Try a wider price range, another city, or clear the filters to see every ad.":searching?"Check the spelling, or post this item yourself — buyers will find you here.":"Post an ad with a live photo of your item — nearby buyers will chat with you here.")
+    +'<br><br>'+(filtersActive()?'<button class="btn" onclick="clearAllFilters()">Clear filters</button> ':'')+(searching?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>'+olderAdsButtonHTML();return}
   $("adsGrid").innerHTML=list.slice(0,state.adsShown).map(adCardHTML).join("")
   +(list.length>ADS_PAGE_SIZE
     ?'<div class="ads-more"><p>Showing '+Math.min(state.adsShown,list.length)+' of '+list.length+(list.length===1?' ad':' ads')+'</p>'
@@ -2145,7 +2540,7 @@ async function toggleSold(adId,btn){
    search/category filter na ho — warna clutter hoga. */
 function renderCatSections(){
   var box=$("catSections");if(!box)return;
-  if(state.q||state.cat!=="all"||!ADS.length){box.innerHTML="";return}
+  if(state.q||state.cat!=="all"||filtersActive()||!ADS.length){box.innerHTML="";return}
   /* Popular categories ki alag lines (Ahmed 2026-12-19): Mobiles, Cars,
      Bikes waghaira har category ki apni line, sirf Trending nahi.
      Jis category mein ad hai us ki line aayegi, ek ad ho tab bhi. */
@@ -2163,7 +2558,7 @@ function renderCatSections(){
 }
 function filteredAdsForCat(id){
   var keep=state.cat;state.cat=id;
-  var list=filteredAds();state.cat=keep;return list;
+  var list=filteredAds(true);state.cat=keep;return list;
 }
 /* ===== Location selector: Pakistan / city tap -> neeche list ===== */
 var CITY_AREAS={
@@ -2283,7 +2678,7 @@ document.addEventListener("click",function(e){
      &&!e.target.closest("#sortMenu,#sortBtn"))closeSortMenu();
 });
 document.addEventListener("keydown",function(e){
-  if(e.key==="Escape"){closeSortMenu();closeLocationPanel()}});
+  if(e.key==="Escape"){closeSortMenu();closeLocationPanel();closeFilterPanel()}});
 function renderShops(){
   if(!$("shopsGrid"))return;
   SHOPS.forEach(function(sh){ensureProfile(sh.uid,{name:sh.name,photoURL:sh.photoURL||""})});
@@ -2336,7 +2731,7 @@ function doSearch(e,form){e.preventDefault();
   var input=form?form.querySelector("input[type=search]"):null;
   runSearch(input?input.value:(($("heroSearch")||{}).value||$("hSearch").value));
   return false}
-function clearSearch(){clearTimeout(liveSearchTimer);state.adsShown=ADS_PAGE_SIZE;state.q="";state.cat="all";($("heroSearch")||{}).value="";$("hSearch").value="";hideSuggest();
+function clearSearch(){clearTimeout(liveSearchTimer);state.adsShown=ADS_PAGE_SIZE;state.q="";state.cat="all";state.filters=emptyFilters();state.showFilters=false;($("heroSearch")||{}).value="";$("hSearch").value="";hideSuggest();
   renderCats();renderAds();
   setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},60)}
 function hideSuggest(){var a=$("heroSuggest"),b=$("hSuggest");if(a)a.classList.add("hidden");if(b)b.classList.add("hidden")}
@@ -2739,6 +3134,7 @@ function setActiveNav(name){
     if(on)btns[i].setAttribute("aria-current","page");else btns[i].removeAttribute("aria-current")}
 }
 function showScreen(id){
+  if(id!=="ovDetail"&&typeof dtPauseVideo==="function")dtPauseVideo();
   var changed=id!==lastScreenId;lastScreenId=id;
   ["ovDetail","ovLogin","ovSell","ovChat","ovAdmin"].forEach(function(x){$(x).classList.toggle("open",x===id)});
   document.body.classList.toggle("screen-open",!!id);
@@ -2975,36 +3371,65 @@ function dtPosted(ad){
   if(ad.createdMs)return new Date(ad.createdMs).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
   return ad.hrs<24?ad.hrs+" hours ago":Math.round(ad.hrs/24)+" days ago";
 }
-function dtShowMedia(kind,btn){
-  var img=$("dtMainImg"),vid=$("dtMainVideo");
-  if(img)img.classList.toggle("hidden",kind!=="img");
-  if(vid){vid.classList.toggle("hidden",kind!=="video");
-    var v=vid.querySelector("video");
-    if(v){if(kind==="video"){try{v.play()}catch(e){}}else{try{v.pause()}catch(e){}}}}
-  var thumbs=document.querySelectorAll(".dt-thumb");
-  for(var i=0;i<thumbs.length;i++)thumbs[i].classList.toggle("on",thumbs[i]===btn);
+/* Gallery ek hi tartib mein hai (Ahmed 2026-12-23): saari picture ek
+   ek karke — gol nishan (dots) par tap, swipe, teer ya neeche wali
+   chhoti picture, sab se wahi tartib — aur sab se aakhir mein video,
+   wahan pohnchte hi khud chal jati hai. 10 picture + video = 11 nishan. */
+var dtPhotos=[],dtPhotoIdx=0,dtMediaIdx=0,dtHasVideo=false,dtTouchX=null;
+function dtMediaTotal(){return dtPhotos.length+(dtHasVideo?1:0)}
+function dtPlayVideo(v){
+  if(!v)return;
+  try{
+    var p=v.play();
+    if(p&&p.catch)p.catch(function(){
+      /* Awaaz ke saath browser roke to khamosh chala do — video rukni
+         nahi chahiye, controls se awaaz khul jati hai. */
+      try{v.muted=true;var p2=v.play();if(p2&&p2.catch)p2.catch(function(){})}catch(e){}
+    });
+  }catch(e){}
 }
-var dtPhotos=[],dtPhotoIdx=0,dtTouchX=null;
-function dtShowPhoto(i){
-  if(!dtPhotos.length)return;
-  dtPhotoIdx=(i+dtPhotos.length)%dtPhotos.length;
-  var im=$("dtStageImg");if(im)im.src=dtPhotos[dtPhotoIdx];
-  var bg=$("dtStageBg");if(bg)bg.src=dtPhotos[dtPhotoIdx];
-  var c=$("dtCount");if(c)c.textContent=(dtPhotoIdx+1)+"/"+dtPhotos.length;
-  var dots=document.querySelectorAll(".dt-dot");
-  for(var d=0;d<dots.length;d++)dots[d].classList.toggle("on",d===dtPhotoIdx);
-  var thumbs=document.querySelectorAll(".dt-thumb[data-pi]");
-  for(var t=0;t<thumbs.length;t++)thumbs[t].classList.toggle("on",Number(thumbs[t].getAttribute("data-pi"))===dtPhotoIdx);
+function dtShowMediaIdx(i){
+  var total=dtMediaTotal();if(!total)return;
+  dtMediaIdx=((i%total)+total)%total;
+  var isVideo=dtHasVideo&&dtMediaIdx===dtPhotos.length;
   var stage=$("dtMainImg"),vid=$("dtMainVideo");
-  if(stage)stage.classList.remove("hidden");
-  if(vid){vid.classList.add("hidden");var v=vid.querySelector("video");if(v)try{v.pause()}catch(e){}}
+  if(!isVideo){
+    dtPhotoIdx=dtMediaIdx;
+    var im=$("dtStageImg");if(im)im.src=dtPhotos[dtPhotoIdx];
+    var bg=$("dtStageBg");if(bg)bg.src=dtPhotos[dtPhotoIdx];
+  }
+  if(stage)stage.classList.toggle("hidden",isVideo);
+  if(vid){
+    vid.classList.toggle("hidden",!isVideo);
+    var v=vid.querySelector("video");
+    if(v){if(isVideo)dtPlayVideo(v);else{try{v.pause()}catch(e){}}}
+  }
+  var c=$("dtCount");if(c)c.textContent=(dtMediaIdx+1)+"/"+total;
+  var dots=document.querySelectorAll(".dt-dot[data-mi]");
+  for(var d=0;d<dots.length;d++){
+    var on=Number(dots[d].getAttribute("data-mi"))===dtMediaIdx;
+    dots[d].classList.toggle("on",on);
+    dots[d].setAttribute("aria-current",on?"true":"false");
+  }
+  var thumbs=document.querySelectorAll(".dt-thumb[data-pi]");
+  for(var t=0;t<thumbs.length;t++)
+    thumbs[t].classList.toggle("on",Number(thumbs[t].getAttribute("data-pi"))===dtMediaIdx);
 }
-function dtNavPhoto(dir,ev){if(ev)ev.stopPropagation();dtShowPhoto(dtPhotoIdx+dir)}
+function dtShowPhoto(i){dtShowMediaIdx(i)}
+function dtShowMedia(kind,btn){
+  if(kind==="video")dtShowMediaIdx(dtPhotos.length);
+  else dtShowMediaIdx(dtPhotoIdx);
+}
+function dtNavPhoto(dir,ev){if(ev)ev.stopPropagation();dtShowMediaIdx(dtMediaIdx+dir)}
 function dtTouchStart(ev){dtTouchX=ev.changedTouches&&ev.changedTouches[0]?ev.changedTouches[0].clientX:null}
 function dtTouchEnd(ev){
   if(dtTouchX===null||!ev.changedTouches||!ev.changedTouches[0])return;
   var dx=ev.changedTouches[0].clientX-dtTouchX;dtTouchX=null;
-  if(Math.abs(dx)>42)dtShowPhoto(dtPhotoIdx+(dx<0?1:-1));
+  if(Math.abs(dx)>42)dtShowMediaIdx(dtMediaIdx+(dx<0?1:-1));
+}
+function dtPauseVideo(){
+  var vid=$("dtMainVideo"),v=vid?vid.querySelector("video"):null;
+  if(v){try{v.pause()}catch(e){}}
 }
 function detailHTML(ad,st,deal){
   var own=state.user&&ad.sellerUid===state.user.uid;
@@ -3023,37 +3448,55 @@ function detailHTML(ad,st,deal){
   var h="";
   h+='<div class="dt-layout"><div class="dt-main">';
   /* gallery: up to 10 pictures, swipe + arrows + count + thumbnails */
-  dtPhotos=((ad.imgs&&ad.imgs.length)?ad.imgs.slice(0,10):[ad.thumb||ad.img]).filter(Boolean);if(!dtPhotos.length)dtPhotos=[CAT_PHOTO[ad.cat]||"img/other.svg"];dtPhotoIdx=0;
+  dtPhotos=((ad.imgs&&ad.imgs.length)?ad.imgs.slice(0,10):[ad.thumb||ad.img]).filter(Boolean);if(!dtPhotos.length)dtPhotos=[CAT_PHOTO[ad.cat]||"img/other.svg"];dtPhotoIdx=0;dtMediaIdx=0;dtHasVideo=!!ad.videoURL;
+  var dtTotal=dtPhotos.length+(dtHasVideo?1:0);
   h+='<section class="dt-gallery">'
     +'<div class="dt-stage" id="dtMainImg" role="button" tabindex="0" aria-label="View full picture" title="Tap to view full picture" onclick="openImgViewer('+jsArg(ad.id)+',dtPhotoIdx)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openImgViewer('+jsArg(ad.id)+',dtPhotoIdx)}" ontouchstart="dtTouchStart(event)" ontouchend="dtTouchEnd(event)">'
     +'<img class="dt-stage-bg" id="dtStageBg" src="'+esc(dtPhotos[0])+'" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">'
     +'<img id="dtStageImg" src="'+esc(dtPhotos[0])+'" alt="'+esc(ad.title)+'" fetchpriority="high" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\''+(CAT_PHOTO[ad.cat]||"img/other.svg")+'\'}">'
     +(ad.sold?'<span class="dt-soldtag">SOLD</span>':"")
-    +(dtPhotos.length>1
-      ?'<button type="button" class="dt-arrow dt-prev" aria-label="Previous picture" onclick="dtNavPhoto(-1,event)">\u2039</button>'
-       +'<button type="button" class="dt-arrow dt-next" aria-label="Next picture" onclick="dtNavPhoto(1,event)">\u203a</button>'
-       +'<span class="dt-count" id="dtCount">1/'+dtPhotos.length+'</span>'
-       +'<span class="dt-dots">'+dtPhotos.map(function(_,i){return '<i class="dt-dot'+(i===0?" on":"")+'"></i>'}).join("")+'</span>'
+    +(dtTotal>1
+      ?'<button type="button" class="dt-arrow dt-prev" aria-label="Previous" onclick="dtNavPhoto(-1,event)">\u2039</button>'
+       +'<button type="button" class="dt-arrow dt-next" aria-label="Next" onclick="dtNavPhoto(1,event)">\u203a</button>'
+       +'<span class="dt-count" id="dtCount">1/'+dtTotal+'</span>'
+       +'<span class="dt-dots" role="tablist" aria-label="Pictures and video">'
+       +dtPhotos.map(function(_,i){
+          return '<button type="button" class="dt-dot'+(i===0?" on":"")+'" data-mi="'+i+'" role="tab" aria-current="'+(i===0)+'" aria-label="Picture '+(i+1)+' of '+dtTotal+'" onclick="event.stopPropagation();dtShowMediaIdx('+i+')"></button>';
+        }).join("")
+       +(dtHasVideo?'<button type="button" class="dt-dot dt-dot-vid" data-mi="'+dtPhotos.length+'" role="tab" aria-current="false" aria-label="Video, last of '+dtTotal+'" onclick="event.stopPropagation();dtShowMediaIdx('+dtPhotos.length+')"><span aria-hidden="true">\u25b6</span></button>':"")
+       +'</span>'
       :"")
     +'<span class="dt-picchip">'+photoTagHTML(ad)+'</span></div>';
   if(ad.videoURL){
-    h+='<div class="dt-stage dt-video hidden" id="dtMainVideo">'
+    h+='<div class="dt-stage dt-video hidden" id="dtMainVideo" ontouchstart="dtTouchStart(event)" ontouchend="dtTouchEnd(event)">'
       +(mediaPlayable(ad.videoURL)
         ?'<video src="'+esc(ad.videoURL)+'" poster="'+esc(ad.img)+'" controls playsinline preload="metadata" onerror="mediaPlayError(this)"></video>'
         :mediaFallbackHTML("video"))
-      +'<span class="dt-vidtag">'+(ad.videoSource==="live"?"\u25cf Seller LIVE video":"Item video")+'</span></div>';
+      +'<span class="dt-vidtag">'+(ad.videoSource==="live"?"\u25cf Seller LIVE video":"Item video")+'</span>'
+      +(dtTotal>1
+        ?'<button type="button" class="dt-arrow dt-prev" aria-label="Previous" onclick="dtNavPhoto(-1,event)">\u2039</button>'
+         +'<span class="dt-count" id="dtCountVid">'+dtTotal+'/'+dtTotal+'</span>'
+         +'<span class="dt-dots" role="tablist" aria-label="Pictures and video">'
+         +dtPhotos.map(function(_,i){
+            return '<button type="button" class="dt-dot" data-mi="'+i+'" role="tab" aria-current="false" aria-label="Picture '+(i+1)+' of '+dtTotal+'" onclick="event.stopPropagation();dtShowMediaIdx('+i+')"></button>';
+          }).join("")
+         +'<button type="button" class="dt-dot dt-dot-vid on" data-mi="'+dtPhotos.length+'" role="tab" aria-current="true" aria-label="Video, last of '+dtTotal+'" onclick="event.stopPropagation();dtShowMediaIdx('+dtPhotos.length+')"><span aria-hidden="true">\u25b6</span></button>'
+         +'</span>'
+        :"")
+      +'</div>';
   }
   if(dtPhotos.length>1||ad.videoURL)h+='<div class="dt-thumbs">'
     +dtPhotos.map(function(u,i){
       return '<button type="button" class="dt-thumb'+(i===0?" on":"")+'" data-pi="'+i+'" onclick="dtShowPhoto('+i+')" aria-label="Picture '+(i+1)+'"><img loading="lazy" decoding="async" src="'+esc(i===0?(ad.thumb||u):u)+'" alt=""></button>';
     }).join("")
-    +(ad.videoURL?'<button type="button" class="dt-thumb dt-thumb-vid" onclick="dtShowMedia(\'video\',this)" aria-label="Video"><img src="'+esc(ad.thumb||ad.img)+'" alt=""><span>\u25b6'+(ad.videoSource==="live"?" LIVE":" Video")+'</span></button>':"")
+    +(ad.videoURL?'<button type="button" class="dt-thumb dt-thumb-vid" data-pi="'+dtPhotos.length+'" onclick="dtShowMediaIdx('+dtPhotos.length+')" aria-label="Video"><img src="'+esc(ad.thumb||ad.img)+'" alt=""><span>\u25b6'+(ad.videoSource==="live"?" LIVE":" Video")+'</span></button>':"")
     +'</div></section>';
   else h+='</section>';
   /* details */
   h+='<section class="dt-card dt-details"><h3>Details</h3><div class="dt-table">'
     +'<div><span>Category</span><b>'+esc(catById(ad.cat).name)+'</b></div>'
     +'<div><span>Condition</span><b>'+esc(ad.cond||"Used")+'</b></div>'
+    +specPairs(ad).map(function(p){return '<div><span>'+esc(p[0])+'</span><b>'+esc(p[1])+'</b></div>'}).join("")
     +'<div><span>Location</span><b>'+esc(locLabel(ad))+'</b></div>'
     +'<div><span>Deal options</span><b>'+esc(dealLabels(ad).join(" · "))+'</b></div>'
     +'<div><span>Posted</span><b>'+esc(dtPosted(ad))+'</b></div>'
@@ -7278,7 +7721,7 @@ function showSellScreen(){
   var pub=$("publishBtn");
   if(pub){pub.disabled=!!block||!canPostAds();
     pub.textContent=block?"Ad posting is "+block.status:(!canPostAds()?"Verify email to publish":"Publish ad")}
-  renderSellPinBox();renderSellEmailNotice();
+  renderSellPinBox();renderSellEmailNotice();renderSellSpecs();
   showScreen("ovSell");setActiveNav("sell");
 }
 var MAX_AD_PHOTOS=10;
@@ -7780,6 +8223,8 @@ async function publishAd(e){
     renderSellEmailNotice();
   }
   if(state.videoBusy){toast("Video is still processing — tap Publish when it finishes");return false}
+  var sellSpecs=collectSellSpecs();
+  if(sellSpecs.error){showFormError("sellError",sellSpecs.error);toast(sellSpecs.error);return false}
   try{await ensureFirebase()}
   catch(loadErr){showFormError("sellError","Firebase SDK did not load — check your internet. Reason: "+((loadErr&&loadErr.message)||loadErr));return false}
   state.publishBusy=true;
@@ -7837,21 +8282,32 @@ async function publishAd(e){
       createdAt:firebase.firestore.FieldValue.serverTimestamp(),
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
     };
+    if(Object.keys(sellSpecs).length)adDoc.specs=sellSpecs;
+    if(sellSpecs.year)adDoc.year=sellSpecs.year;
+    if(sellSpecs.km)adDoc.km=sellSpecs.km;
+    if(sellSpecs.fuel)adDoc.fuel=sellSpecs.fuel;
+    if(sellSpecs.gear)adDoc.transmission=sellSpecs.gear;
     var photosTrimmed=false;
     try{await fbDb.collection("ads").add(adDoc)}
     catch(pubErr){
       /* Rules adNo field na dein to ad phir bhi lage — number doc id
          se khud ban jata hai, wahi har jagah dikhta hai. */
       if(pubErr&&(pubErr.code==="permission-denied"||pubErr.code==="firestore/permission-denied")){
-        delete adDoc.adNo;
-        if(adDoc.photoURLs&&adDoc.photoURLs.length>1)photosTrimmed=true;
-        delete adDoc.photoURLs;delete adDoc.photoSources;
-        await fbDb.collection("ads").add(adDoc);
+        delete adDoc.adNo;delete adDoc.specs;
+        delete adDoc.year;delete adDoc.km;delete adDoc.fuel;delete adDoc.transmission;
+        try{await fbDb.collection("ads").add(adDoc)}
+        catch(pubErr2){
+          if(pubErr2&&(pubErr2.code==="permission-denied"||pubErr2.code==="firestore/permission-denied")){
+            if(adDoc.photoURLs&&adDoc.photoURLs.length>1)photosTrimmed=true;
+            delete adDoc.photoURLs;delete adDoc.photoSources;
+            await fbDb.collection("ads").add(adDoc);
+          }else throw pubErr2;
+        }
       }else throw pubErr;
     }
     state.cat="all";state.q="";state.sort="new";syncSortUI();($("heroSearch")||{}).value="";$("hSearch").value="";
     var publishedSource=photoURL?(state.photoSource||"upload"):"";
-    $("sellForm").reset();resetUploadBoxes();resetDealOptions();syncCatSearch();hideTitleSuggest();navigate("#/");
+    $("sellForm").reset();resetUploadBoxes();resetDealOptions();state.sellSpecs={};syncCatSearch();renderSellSpecs();hideTitleSuggest();navigate("#/");
     setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},80);
     toast("Your ad is live · Ad ID "+newAdNo+""+(publishedSource==="live"?" ✓ with the Live pic tag":publishedSource==="upload"?" with the Uploaded pic tag":"")
       +(locApprox?" — exact location is not pinned yet, so only your area shows. Pin your live location from Profile/Sell to show the exact pin":"")
@@ -9865,7 +10321,7 @@ document.addEventListener("click",function(e){
 $("year").textContent=new Date().getFullYear();
 $("sCat").innerHTML=CATS.filter(function(c){return c.id!=="all"}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("");
 function syncCatSearch(){var i=$("sCatSearch"),s=$("sCat");if(i&&s)i.value=catById(s.value).name}
-syncCatSearch();renderSellCats();
+syncCatSearch();renderSellCats();renderSellSpecs();
 loadFavs();
 var cachedUser=readCachedUser();
 if(cachedUser){state.user=cachedUser;state.loginType=cachedUser.type||"personal";

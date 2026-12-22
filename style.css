@@ -3800,3 +3800,124 @@ button{max-width:100%}
 @media(min-width:1700px){
   #ovLogin .sheet:has(.pf-hero){width:min(1440px,100%)}
 }
+
+
+/* ===== Filter system + category extra detail + gallery dots
+   (Ahmed 2026-12-23) — apna violet/gold look, copy nahi.
+   Computer: category/search par side board. Mobile: Filters button
+   se side se khulne wala board. Upar active filter chips. ===== */
+.ads-toolbar{flex-wrap:wrap}
+.filter-btn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 14px;
+  border:1.5px solid var(--violet);border-radius:999px;background:var(--soft);color:var(--violet);
+  font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer;font-family:inherit}
+.filter-btn:hover{background:#e9e2ff}
+.filter-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;
+  border-radius:999px;background:var(--gold,#fbbf24);color:#3b0764;font-size:11.5px;font-weight:900}
+.filter-count.hidden{display:none}
+.filter-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.filter-chips.hidden{display:none}
+.filter-chips-label{font-size:13px;font-weight:800;color:var(--muted)}
+.filter-chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;
+  border:1.5px solid var(--violet);border-radius:999px;background:var(--violet);color:#fff;
+  font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit;max-width:100%}
+.filter-chip span{font-size:11px;opacity:.85}
+.filter-chip.clear{background:#fff;color:var(--violet)}
+.filter-chip:active{transform:scale(.97)}
+.ads-layout{display:block}
+.ads-main{min-width:0}
+.filter-panel{display:none;background:#fff;border:1px solid var(--line);border-radius:18px;
+  padding:16px;box-shadow:0 14px 34px rgba(76,29,149,.08)}
+.filter-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.filter-head b{font-size:17px;letter-spacing:-.01em}
+.filter-clear{margin-left:auto;background:none;border:0;color:var(--violet);font-weight:800;
+  font-size:13px;cursor:pointer;font-family:inherit;padding:6px 2px;min-height:36px}
+.filter-close{display:none;margin-left:auto;width:38px;height:38px;border-radius:50%;
+  border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:15px;font-weight:800;
+  cursor:pointer;place-items:center;padding:0}
+.filter-group{padding:13px 0;border-top:1px solid #f0ebfa}
+.filter-group:first-of-type{border-top:0}
+.filter-label{display:block;font-size:12px;font-weight:900;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted);margin:0 0 9px}
+.filter-inp{min-height:46px;padding:10px 12px;font-size:14.5px;border-radius:12px}
+.filter-brand-chips{display:flex;flex-wrap:wrap;gap:7px}
+.filter-brand{min-height:38px;padding:7px 13px;border:1.5px solid var(--line);border-radius:999px;
+  background:#fff;color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.filter-brand:hover{border-color:var(--violet);color:var(--violet)}
+.filter-brand.on{background:var(--violet);border-color:var(--violet);color:#fff;
+  box-shadow:0 6px 16px rgba(109,40,217,.28)}
+.filter-price-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;gap:8px}
+.filter-price-sep{color:var(--muted);font-weight:800}
+.filter-quick{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.filter-toggles{display:grid;gap:4px}
+.filter-toggle{display:flex;align-items:center;gap:10px;min-height:42px;cursor:pointer;
+  font-weight:700;font-size:14px}
+.filter-toggle input{width:20px;height:20px;accent-color:var(--violet);flex:none;margin:0}
+.filter-show{display:none;width:100%;margin-top:14px;padding:14px}
+.filter-backdrop{position:fixed;inset:0;z-index:118;background:rgba(28,18,51,.48)}
+.filter-backdrop.hidden{display:none}
+body.filter-open{overflow:hidden}
+/* Computer: side board, ads us ke barabar */
+@media(min-width:1024px){
+  #adsSection.filters-on .ads-layout{display:grid;grid-template-columns:264px minmax(0,1fr);
+    gap:18px;align-items:start}
+  #adsSection.filters-on .filter-panel{display:block;position:sticky;top:92px;
+    max-height:calc(100dvh - 112px);overflow-y:auto;scrollbar-width:thin}
+}
+@media(min-width:1024px) and (max-width:1399px){
+  #adsSection.filters-on .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* Mobile/tablet: board side se drawer ban kar khulta hai */
+@media(max-width:1023px){
+  .filter-panel{display:block;position:fixed;top:0;left:0;bottom:0;z-index:120;
+    width:min(334px,88vw);border-radius:0 20px 20px 0;border-left:0;overflow-y:auto;
+    transform:translateX(-106%);transition:transform .24s ease;
+    box-shadow:24px 0 48px rgba(28,18,51,.28);padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+  .filter-panel.open{transform:translateX(0)}
+  .filter-close{display:grid}
+  .filter-clear{margin-left:auto}
+  .filter-head .filter-clear + .filter-close{margin-left:0}
+  .filter-show{display:flex}
+}
+@media(max-width:560px){
+  .ads-toolbar{gap:7px}
+  .filter-btn,.loc-mini,.sort-btn{min-height:37px;padding:6px 10px;font-size:12.5px;gap:5px}
+  .sort-word{display:none}
+}
+@media(max-width:380px){
+  .filter-btn,.loc-mini,.sort-btn{padding:6px 8px;font-size:12px}
+  .filter-count{min-width:18px;height:18px;font-size:10.5px}
+}
+/* Sell form: category ke hisaab se extra detail khane */
+.sell-specs{margin-top:16px;background:var(--soft);border:1.5px solid var(--line);
+  border-radius:16px;padding:14px 14px 6px}
+.sell-specs.hidden{display:none}
+.sell-specs-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.sell-specs-head b{font-size:15px;color:var(--violet)}
+.sell-specs-head small{color:var(--muted);font-size:12.5px;font-weight:600}
+.sell-specs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));
+  gap:0 12px}
+.sell-spec{min-width:0}
+.sell-spec label.f{margin:11px 0 6px;font-size:12.5px}
+.sell-spec .inp{min-height:46px;padding:10px 12px;font-size:14.5px;background:#fff}
+/* Gallery gol nishan: tap karne ke qaabil, video wala sona nishan.
+   Ginti upar-right taake neeche nishan aur Live pic chip na takrayen. */
+.dt-count{top:10px;bottom:auto}
+.dt-dots{bottom:9px;gap:2px;pointer-events:auto;max-width:calc(100% - 16px);flex-wrap:nowrap}
+.dt-dot{position:relative;width:17px;height:24px;flex:none;border:0;background:transparent;
+  padding:0;cursor:pointer;display:grid;place-items:center}
+.dt-dot::before{content:"";width:7px;height:7px;border-radius:50%;
+  background:rgba(28,18,51,.32);box-shadow:0 0 0 1.5px rgba(255,255,255,.75);transition:all .18s}
+.dt-dot.on::before{background:var(--violet);width:18px;border-radius:999px}
+.dt-dot-vid span{position:relative;z-index:1;font-size:7px;line-height:1;color:#3b0764;
+  transform:translateX(.5px)}
+.dt-dot-vid::before{width:16px;height:16px;border-radius:50%;background:var(--gold,#fbbf24)}
+.dt-dot-vid.on::before{background:var(--violet);width:16px;border-radius:50%}
+.dt-dot-vid.on span{color:#fff}
+.dt-video .dt-dots{bottom:48px}
+.dt-video .dt-count{top:auto;bottom:48px}
+@media(max-width:560px){
+  .dt-dots{gap:1px}
+  .dt-dot{width:14px}
+  .dt-dot.on::before{width:15px}
+}
