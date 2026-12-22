@@ -3741,3 +3741,9 @@ button{max-width:100%}
   .poster-collage{grid-template-rows:none}
   .poster .pc{aspect-ratio:1/1}
 }
+
+/* Banner headline ek saaf line-break: "you." akela neeche na gire */
+@media(min-width:901px){
+  .poster{grid-template-columns:minmax(0,45%) minmax(0,55%)}
+  .poster h1{font-size:clamp(28px,2.7vw,40px)!important}
+}
