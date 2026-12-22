@@ -3679,3 +3679,36 @@ button{max-width:100%}
 
 .pf-pill-btn{border:1px solid rgba(255,255,255,.45);cursor:pointer;font-family:inherit}
 .pf-pill-btn:active{transform:scale(.97)}
+
+/* ===== Front page 6 masle fix (Ahmed 2026-12-22) =====
+   Sirf front page PC view: 1) trust, comma gap 2) banner khaali
+   jagah + Mobiles tile 3) Fashion/Bikes crop 4) category tasveer
+   chhoti 5) poori size na aana + khaali bands/toolbar darmiyan
+   6) ads ki pehli row neeche katna. Mobile aur baaki page nahi
+   chheda. */
+@media(min-width:901px){
+  header .wrap,#view-home .wrap,.footer-promo,footer .wrap{
+    max-width:min(1760px,100%);
+    padding-left:clamp(20px,2vw,36px);padding-right:clamp(20px,2vw,36px)}
+  .poster-hl{padding:0 .14em}
+  .poster{grid-template-columns:minmax(0,44%) minmax(0,56%);min-height:238px}
+  .poster-copy{padding:24px 4px 22px 36px}
+  .poster-collage{clip-path:none;padding:14px 14px 14px 10px;gap:10px}
+  .poster .pc-a img{transform:scale(1.22)}
+  .poster .pc-a:hover img{transform:scale(1.27)}
+  .poster .pc-b img,.poster .pc-e img,.poster .pc-f img{object-position:center 40%}
+  .poster .pc-c img{object-position:center 42%}
+  .poster .pc-d img{object-position:center 28%}
+  #view-home .cat{min-height:112px;padding:10px 6px 9px}
+  #view-home .cat .cic{width:84px;height:84px;margin-bottom:7px}
+  #view-home .cats .cat:nth-child(1) .cic img,
+  #view-home .cats .cat:nth-child(2) .cic img{transform:scale(1.28)}
+  #view-home section.block{padding-top:18px}
+  #view-home section.block.cat-block{padding-top:12px}
+  #adsSection{padding-top:12px}
+  .ads-toolbar{justify-content:flex-end;gap:10px;margin-bottom:10px}
+  #view-home .grid{grid-template-columns:repeat(auto-fill,minmax(202px,1fr));gap:14px}
+}
+@media(min-width:1700px){
+  header .wrap,#view-home .wrap,.footer-promo,footer .wrap{max-width:min(1840px,100%)}
+}

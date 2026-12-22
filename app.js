@@ -667,7 +667,7 @@ function renderHomeBanner(){
     img.onerror=function(){img.classList.add("hidden");poster.classList.remove("has-custom")};
   }else if(img){img.classList.add("hidden");poster.classList.remove("has-custom")}
   var t=$("posterTitle"),x=$("posterText");
-  if(t)t.innerHTML=b.title?esc(b.title):'Buy &amp; sell with <span class="poster-hl">trust</span>, right near you.';
+  if(t)t.innerHTML=b.title?esc(b.title):'Buy &amp; sell with <span class="poster-hl">trust,</span> right near you.';
   if(x)x.textContent=b.text||"Pakistan marketplace — live photo & video ads, shop accounts and nearest deals first. No account needed to browse.";
 }
 function listenHomeBanner(){
