@@ -3775,3 +3775,28 @@ button{max-width:100%}
 @media(min-width:1700px){
   #ovLogin .sheet:has(.pf-hero){width:min(1840px,100%)}
 }
+
+/* ===== Profile professional layout (Ahmed 2026-12-22) =====
+   Poori width par phaila hua nahi — original professional websites
+   jaisa saaf darmiyani container, profile card balanced, buttons
+   poori chauraai, menu cards comfortable. Copy nahi, apna version.
+   Mobile aur login form nahi chheda. */
+@media(min-width:901px){
+  #ovLogin .sheet:has(.pf-hero){width:min(1440px,100%);
+    padding-left:clamp(20px,2vw,36px);padding-right:clamp(20px,2vw,36px)}
+  .pf-hero{padding:28px 32px;gap:36px;
+    grid-template-columns:minmax(0,1fr) clamp(440px,36vw,540px);
+    background:linear-gradient(135deg,#ffffff 55%,#f4f1fb);
+    border-radius:22px;box-shadow:0 10px 30px rgba(76,29,149,.08)}
+  .pf-hero-main h3{font-size:27px}
+  .pf-stats>div{padding:16px 6px;border-radius:16px}
+  .pf-stats b{font-size:22px}
+  .pf-actions{max-width:none;margin-top:16px;gap:14px}
+  .pf-actions .btn{min-height:52px;font-size:15px;border-radius:14px}
+  .pf-group-title{margin:28px 2px 12px;font-size:17px}
+  .pf-menu{gap:14px}
+  .pf-row{min-height:76px;padding:16px 18px;border-radius:18px}
+}
+@media(min-width:1700px){
+  #ovLogin .sheet:has(.pf-hero){width:min(1440px,100%)}
+}
