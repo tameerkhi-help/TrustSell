@@ -3712,3 +3712,18 @@ button{max-width:100%}
 @media(min-width:1700px){
   header .wrap,#view-home .wrap,.footer-promo,footer .wrap{max-width:min(1840px,100%)}
 }
+
+/* ===== Banner design change: pictures crop nahi (Ahmed 2026-12-22) =====
+   Rang wahi violet/gold. Collage tiles ab saaf safed product card
+   jaisi hain, picture poori dikhti hai (contain), koi hissa kata
+   nahi. Baaki page bilkul nahi chheda. */
+.poster .pc{background:linear-gradient(160deg,#ffffff,#f4f1fb)}
+.poster .pc img{object-fit:contain;object-position:center;transform:none}
+.poster .pc:hover img{transform:scale(1.02)}
+.poster .pc-f{display:none}
+@media(min-width:901px){
+  .poster{min-height:252px}
+  .poster-collage{grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:1fr 1fr}
+  .poster .pc-a img{transform:none}
+  .poster .pc-a:hover img{transform:scale(1.02)}
+}
