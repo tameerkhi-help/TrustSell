@@ -3676,3 +3676,6 @@ button{max-width:100%}
   .ad-edit-box{padding:20px 16px;max-height:calc(100dvh - 28px)}
   .ad-edit-desc{min-height:96px}
 }
+
+.pf-pill-btn{border:1px solid rgba(255,255,255,.45);cursor:pointer;font-family:inherit}
+.pf-pill-btn:active{transform:scale(.97)}

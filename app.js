@@ -782,7 +782,9 @@ function mapRealShop(doc){var d=doc.data()||{};var city=d.city||d.area||"Karachi
     locApprox:approx,pinSet:!approx,img:d.img||"img/property.svg",
     ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",timing:d.timing||"Confirm timings with the shop",ads:0}}
 function ensureProfile(uid,fallback){
-  if(!uid||!fbDb||state.sellerProfiles[uid])return;
+  if(!uid||!fbDb)return;
+  var cached=state.sellerProfiles[uid];
+  if(cached&&(cached.loading||Date.now()-(cached.fetchedMs||0)<60000))return;
   fallback=fallback||{};
   state.sellerProfiles[uid]={loading:true,ratingSum:fallback.ratingSum||0,ratingCount:fallback.ratingCount||0,
     photoURL:fallback.photoURL||"",name:fallback.name||"",status:fallback.status||"",pin:fallback.pin||null};
@@ -790,15 +792,16 @@ function ensureProfile(uid,fallback){
     if(doc.exists){var d=doc.data()||{};
       state.sellerProfiles[uid]={ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
         photoURL:d.photoURL||fallback.photoURL||"",name:d.name||fallback.name||"",status:d.status||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",
-        pin:realPin(d.pin,d.city),memberMs:d.createdAt?tsMillis(d.createdAt):0};
+        pin:realPin(d.pin,d.city),memberMs:d.createdAt?tsMillis(d.createdAt):0,fetchedMs:Date.now()};
     }else state.sellerProfiles[uid]={ratingSum:fallback.ratingSum||0,ratingCount:fallback.ratingCount||0,
-      photoURL:fallback.photoURL||"",name:fallback.name||"",status:"",pin:fallback.pin||null};
+      photoURL:fallback.photoURL||"",name:fallback.name||"",status:"",pin:fallback.pin||null,fetchedMs:Date.now()};
     scheduleRenderAds();renderShops();
     if(currentRoute().name==="ad"){
       var shown=ADS.filter(function(a){return String(a.id)===String(currentRoute().param)})[0];
       if(shown&&shown.sellerUid===uid)showAd(currentRoute().param,true)}
     if(currentRoute().name==="chats")renderChatList();
     if(currentRoute().name==="chat"&&state.currentChat){renderChatHead(state.currentChat,state.chatAd,otherParticipant(state.currentChat))}
+    if(currentRoute().name==="seller"&&String(currentRoute().param)===String(uid))showSellerPage(uid);
   }).catch(function(){delete state.sellerProfiles[uid]});
 }
 var renderAdsTimer=null;
@@ -3660,7 +3663,9 @@ function adminStatusPill(u){
 }
 function adminUserActionsHTML(u){
   if(isAdminEmail(u.email)||(state.user&&u.uid===state.user.uid))
-    return '<span style="color:var(--muted);font-size:12.5px;font-weight:700">Admin account</span>';
+    /* Admin apne aap ko bhi tick de sakta hai (Ahmed 2026-12-22) */
+    return '<span class="admin-acts"><span style="color:var(--muted);font-size:12.5px;font-weight:700">Admin account</span>'
+      +'<button class="btn ghost-violet" onclick="adminToggleTick('+jsArg(u.uid)+')">'+(hasVerifiedTick(u)?"Remove tick":"Give tick")+'</button></span>';
   var st=accountStatusOf(u),id=jsArg(u.uid),out="";
   if(st==="active"){
     out+='<button class="btn danger" onclick="askAdminAction('+id+',\'suspended\')">Suspend</button>'
@@ -3689,7 +3694,15 @@ function adminToggleTick(uid){
     toast("Tick stays — this seller has an active subscription");return}
   adminTickBusy[uid]=true;
   withTimeout(fbDb.collection("profiles").doc(uid).set({verifiedTick:give,adminGrantedTick:give},{merge:true}),"firestore")
-    .then(function(){toast(give?"Tick granted \u2713 The Verified by Trust Sell tick is now shown":"Tick removed")})
+    .then(function(){
+      /* Foran dikhao: admin list, apna profile, seller cache — dobara
+         load ka intezaar nahi (Ahmed 2026-12-22: tick der se aata tha) */
+      u.verifiedTick=give;u.adminGrantedTick=give;
+      if(state.sellerProfiles[uid]){state.sellerProfiles[uid].verifiedTick=give;state.sellerProfiles[uid].adminGrantedTick=give}
+      if(state.user&&state.user.uid===uid){state.user.verifiedTick=give;state.user.adminGrantedTick=give;cacheUserProfile(state.user)}
+      renderAdminContent();renderAds();
+      if(currentRoute().name==="profile")showProfileScreen();
+      toast(give?"Tick granted \u2713 The Verified by Trust Sell tick is now shown":"Tick removed")})
     .catch(function(e){toast("Tick was not saved — Rules must allow admin verifiedTick write")})
     .finally(function(){delete adminTickBusy[uid]});
 }
@@ -4227,7 +4240,7 @@ function renderAdminContent(){
       +users.slice(0,adminShown.users).map(function(u){
         var myCount=adminAdsCache.filter(function(a){return a.sellerUid===u.uid}).length;
         var st=accountStatusOf(u);
-        return '<tr><td><span class="t-main">'+esc(u.name||"User")+'</span>'
+        return '<tr><td><span class="t-main">'+esc(u.name||"User")+tickHTML(u,14)+'</span>'
           +'<span class="t-sub">'+adminStatusPill(u)
           +(st!=="active"&&u.statusReason?' '+esc(u.statusReason):"")+'</span></td>'
           +'<td>'+esc(u.email||"—")+'</td>'
@@ -4239,7 +4252,7 @@ function renderAdminContent(){
       if(mobile)html+='<div class="admin-cards">'+users.slice(0,adminShown.users).map(function(u){
         var myCount=adminAdsCache.filter(function(a){return a.sellerUid===u.uid}).length;
         var st=accountStatusOf(u);
-        return '<div class="admin-card"><div class="c-main">'+esc(u.name||"User")+'</div>'
+        return '<div class="admin-card"><div class="c-main">'+esc(u.name||"User")+tickHTML(u,14)+'</div>'
           +'<div class="c-email">'+esc(u.email||"—")+'</div>'
           +'<div class="c-meta">'+adminStatusPill(u)
           +'<span class="c-pill">'+(u.type==="shop"?"Shop account":"Personal account")+'</span>'
@@ -6123,6 +6136,9 @@ function listenMyProfile(uid){
     ["subscriptionStartMs","subscriptionEndMs","freeMonthUsedMs"].forEach(function(k){
       var v=Number(d[k])||0;if((Number(u[k])||0)!==v){u[k]=v;changed=true}});
     if((d.subscriptionActive===true)!==(u.subscriptionActive===true)){u.subscriptionActive=d.subscriptionActive===true;changed=true}
+    ["verifiedTick","adminGrantedTick"].forEach(function(k){
+      if((d[k]===true)!==(u[k]===true)){u[k]=d[k]===true;changed=true}});
+    if((u.subscription||"")!==(d.subscription||"")){u.subscription=d.subscription||"";changed=true}
     if((Number(d.ratingSum)||0)!==(u.ratingSum||0)){u.ratingSum=Number(d.ratingSum)||0;changed=true}
     if((Number(d.ratingCount)||0)!==(u.ratingCount||0)){u.ratingCount=Number(d.ratingCount)||0;changed=true}
     var statusChanged=false;
@@ -6131,7 +6147,7 @@ function listenMyProfile(uid){
       if((u[k]||"")!==v){u[k]=v;changed=true;statusChanged=true}});
     if(!changed)return;
     u.profileSaved=true;u.profileMissing=false;
-    state.sellerProfiles[uid]={ratingSum:u.ratingSum||0,ratingCount:u.ratingCount||0,photoURL:u.photoURL||"",name:u.name||"",status:u.status||"",pin:realPin(u.pin,u.city)};
+    state.sellerProfiles[uid]={ratingSum:u.ratingSum||0,ratingCount:u.ratingCount||0,photoURL:u.photoURL||"",name:u.name||"",status:u.status||"",verifiedTick:u.verifiedTick===true,adminGrantedTick:u.adminGrantedTick===true,subscriptionActive:u.subscriptionActive===true,subscription:u.subscription||"",pin:realPin(u.pin,u.city)};
     $("sellerBtn").textContent=((u.name||"Account").split(" ")[0]+" \u2713");
     cacheUserProfile(u);writeProfileStatsCache();
     renderHeaderAvatar();renderAds();renderShops();
@@ -6177,7 +6193,7 @@ function applyUser(profile){
   }
   if(profile&&profile.uid){
     state.sellerProfiles[profile.uid]={ratingSum:profile.ratingSum||0,ratingCount:profile.ratingCount||0,
-      photoURL:profile.photoURL||"",name:profile.name||"",status:profile.status||"",pin:realPin(profile.pin,profile.city)};
+      photoURL:profile.photoURL||"",name:profile.name||"",status:profile.status||"",verifiedTick:profile.verifiedTick===true,adminGrantedTick:profile.adminGrantedTick===true,subscriptionActive:profile.subscriptionActive===true,subscription:profile.subscription||"",pin:realPin(profile.pin,profile.city)};
     listenMyProfile(profile.uid);
   }else if(state.unsubProfile){state.unsubProfile();state.unsubProfile=null}
   if(profile&&profile.type)state.loginType=profile.type;
@@ -6554,6 +6570,10 @@ function captureProfileDraft(){
   state.profileDraft={name:$("pfName").value,mobile:$("pfMobile")?$("pfMobile").value:"",
     city:$("pfCity")?$("pfCity").value:"",addr:$("pfAddr")?$("pfAddr").value:"",
     timing:$("pfTiming")?$("pfTiming").value:""};
+}
+function openEditProfileMobile(){
+  if(!state.profileEditOpen)toggleProfileEdit();
+  setTimeout(function(){var el=$("pfMobile");if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus()}},120);
 }
 function toggleProfileEdit(close){
   state.profileEditOpen=close?false:!state.profileEditOpen;
@@ -7046,7 +7066,7 @@ function renderProfile(){
    +'<div class="pf-pills">'
    +(block?'<span class="pf-pill warn">Account '+esc(statusLabel(block.status))+'</span>'
           :(u.mobile?'<span class="pf-pill warn">Number not verified yet</span>'
-                    :'<span class="pf-pill ghost">Add mobile in Edit Profile</span>'))
+                    :'<button type="button" class="pf-pill ghost pf-pill-btn" onclick="openEditProfileMobile()">Add mobile in Edit Profile</button>'))
    +'</div>'
    +(shop&&u.addr?'<div class="pf-shop-line">'+esc(u.addr)+(u.timing?' · '+esc(u.timing):"")+'</div>':"")
    +'</div></div>'
@@ -7104,11 +7124,9 @@ function renderProfile(){
    +pfRow("ads","My Ads",snap.adsCount?(snap.adsCount+(snap.adsCount===1?" ad":" ads")+(soldCount?" · "+soldCount+" sold":"")):(snap.loading?"Loading your ads…":"No ads yet — post your first ad"),"navigate('#/my-ads')",snap.adsCount?String(snap.adsCount):"")
    +pfRow("chat","My Chats",snap.chatsCount?(snap.chatsCount+(snap.chatsCount===1?" chat":" chats")):"Buyer and seller messages","openChats()",unreadTotal?String(unreadTotal):"")
    +pfRow("heart","My Favourites",favCount?(favCount+" saved · price-drop alert on"):"Saved ads with price-drop alerts","navigate('#/favourites')",favCount?String(favCount):"")
-   +pfRow("plus","Post an ad","Live photo, live video, nearest buyers first","openSell()","")
    +'</div>'
    /* ---- menu: account ---- */
    +'<h3 class="pf-group-title">Account</h3><div class="pf-menu">'
-   +pfRow("edit","Edit Profile",(shop?"Shop name, mobile, address, timing, picture":"Name, mobile, city, picture"),"toggleProfileEdit()","")
    +pfRow("bell","Notifications",notifSub,"profileNotifTap(this)","")
    +pfRow("download","Install Trust Sell app","Add to home screen for a faster app feel","installTrustSellApp(this)","")
    +pfRow("star","Trust Sell Subscription",subscriptionRowSub(u),"navigate('#/subscription')",subscriptionInfo(u).freeAvailable?"FREE":"")
@@ -7144,7 +7162,7 @@ async function saveProfilePhotoFile(f){
     var url=await makeProfilePhotoDataURL(f);
     /* Foran dikhao: header corner, bottom nav, profile aur ads — save se pehle hi */
     state.user.photoURL=url;state.user.photoError="";
-    state.sellerProfiles[state.user.uid]={ratingSum:state.user.ratingSum||0,ratingCount:state.user.ratingCount||0,photoURL:url,name:state.user.name||"",pin:realPin(state.user.pin,state.user.city)};
+    state.sellerProfiles[state.user.uid]={ratingSum:state.user.ratingSum||0,ratingCount:state.user.ratingCount||0,photoURL:url,name:state.user.name||"",verifiedTick:state.user.verifiedTick===true,adminGrantedTick:state.user.adminGrantedTick===true,subscriptionActive:state.user.subscriptionActive===true,subscription:state.user.subscription||"",pin:realPin(state.user.pin,state.user.city)};
     renderHeaderAvatar();renderAds();
     if(currentRoute().name==="profile")renderProfile();
     await withTimeout(ensureFirebase(),"sdk");
@@ -8639,7 +8657,7 @@ function renderChatList(){
     var isSel=state.chatId===chat.id||(!state.chatId&&lastOpened===chat.id);
     return '<button type="button" class="chat-item'+(unread?' has-unread':'')+(isSel?' selected':'')+'" data-chat-id="'+esc(chat.id)+'"'+(isSel?' aria-current="true"':'')+' onclick="openChatById('+jsArg(chat.id)+',this)">'
      +avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:52px;height:52px;font-size:19px")
-     +'<span class="ci-main"><span class="ci-top"><b>'+esc(other.name)+'</b>'
+     +'<span class="ci-main"><span class="ci-top"><b>'+esc(latest.name||other.name)+tickHTML(latest,13)+'</b>'
      +'<span class="ci-time">'+esc(fmtChatListTime(chatStampMs(chat)||chat.updatedAt))+'</span></span>'
      +'<small class="ci-ad">'+esc(chat.adTitle||"Trust Sell ad")+(chat.adPrice?' · '+rs(chat.adPrice):'')+'</small>'
      +'<small class="ci-last">'+esc(chat.lastMessage||"Start chatting")+'</small></span>'
