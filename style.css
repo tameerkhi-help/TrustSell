@@ -4779,15 +4779,15 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
    floating ad cards hare tick ke saath, Pakistan jhanda.
    Sirf pehla slide, baqi banner waisa hi. */
 .ts-pk-visual{overflow:visible}
-.ts-pk-scene{position:relative;width:min(540px,100%);height:248px;justify-self:end}
+.ts-pk-scene{position:relative;width:min(580px,100%);height:262px;justify-self:end}
 .ts-pk-svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  height:248px;width:auto;max-width:78%}
+  height:262px;width:auto;max-width:94%}
 .ts-pk-land{fill:rgba(251,146,60,.38);stroke:#fdba74;stroke-width:2.2;
   stroke-linejoin:round;filter:drop-shadow(0 0 8px rgba(251,146,60,.55))}
 .ts-pk-pin{fill:#fff;stroke:#f97316;stroke-width:2.2}
 .ts-pk-svg text{fill:#fff;font-size:10.5px;font-weight:800;
   paint-order:stroke;stroke:rgba(42,14,4,.8);stroke-width:3px}
-.ts-pk-card{position:absolute;margin:0;width:96px;background:#fff;
+.ts-pk-card{position:absolute;margin:0;width:84px;background:#fff;
   border-radius:14px;padding:5px 5px 4px;z-index:3;
   box-shadow:0 12px 26px rgba(42,14,4,.38)}
 .ts-pk-card img{width:100%;height:56px;max-height:56px;object-fit:contain;
@@ -4800,11 +4800,11 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   border-radius:50%;background:#059669;color:#fff;font-size:12px;
   font-weight:900;display:grid;place-items:center;
   box-shadow:0 4px 10px rgba(6,95,70,.45);border:2px solid #fff}
-.ts-pk-car{top:2px;left:16%}
-.ts-pk-bike{top:34%;left:0}
-.ts-pk-phone{bottom:0;left:38%}
-.ts-pk-house{bottom:6%;right:0}
-.ts-pk-flag{position:absolute;top:36%;right:4%;width:38px;z-index:3;
+.ts-pk-car{top:0;left:0}
+.ts-pk-bike{top:44%;left:0}
+.ts-pk-phone{bottom:0;left:14%}
+.ts-pk-house{bottom:0;right:0}
+.ts-pk-flag{position:absolute;top:4%;right:2%;width:38px;z-index:3;
   filter:drop-shadow(0 6px 12px rgba(0,0,0,.35))}
 .ts-pk-flag svg{display:block;width:100%;height:auto;border-radius:3px}
 @media(max-width:900px){
