@@ -5358,3 +5358,16 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-slide-visual,.ts-shop-visual{width:128px}
   .ts-pk-scene{width:128px}
 }
+
+/* Official Pakistan map (Ahmed 2026-12-23): GADM accurate outline,
+   Balochistan/Sindh/Punjab/KPK + Gilgit-Baltistan + Azad Kashmir +
+   poora Jammu & Kashmir, Shutterstock official map wali shakal */
+.ts-pk-svg{left:19%;width:62%}
+.ts-pk-region{stroke:rgba(255,237,213,.55);stroke-width:1;stroke-dasharray:none}
+.ts-pk-link{left:62%;top:26%;width:20%;transform:rotate(-16deg)}
+.ts-pk-flag{left:60%;top:2%;right:auto}
+@media(max-width:767px){
+  .ts-pk-svg{left:7%;width:86%}
+  .ts-pk-svg text{font-size:15px}
+  .ts-pk-flag{left:46%;right:auto;top:0}
+}
