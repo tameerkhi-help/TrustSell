@@ -4011,3 +4011,48 @@ body.screen-open #view-results,html.route-results body.screen-open #view-results
   .results-search .mic-btn{width:36px;height:36px}
   .results-head h1{font-size:23px}
 }
+
+/* ===== Popup / khaali patti / filter board fix (Ahmed 2026-12-23) =====
+   Google popup ab neeche-right chhota card hai: banner aur search bar
+   kabhi nahi dhakta. Search/category page par aata hi nahi. */
+.google-prompt{top:auto;bottom:22px;right:18px;width:min(302px,calc(100vw - 24px));
+  padding:14px;border-radius:16px}
+.google-prompt-head b{font-size:15px}
+.google-prompt-head small{font-size:12.5px;margin-top:2px}
+.google-prompt-btn{margin-top:12px;min-height:44px}
+.google-prompt-later{padding:8px 6px 0;min-height:34px}
+body.results-page .google-prompt{display:none!important}
+@media(max-width:900px){.google-prompt{top:auto;bottom:22px;right:12px}}
+@media(max-width:560px){
+  .google-prompt{left:12px;right:12px;width:auto;padding:12px;
+    bottom:calc(98px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .google-prompt-head small{display:none}
+  .google-prompt-btn{margin-top:10px;min-height:42px}
+}
+/* Results page par active-search bari khaali patti nahi: sirf chhote
+   button right par, koi safed dabba nahi. */
+#view-results .active-search{background:none;border:0;padding:0;margin:8px 0 2px;
+  justify-content:flex-end}
+#view-results .active-search button{margin-left:0}
+#view-results .active-search .save-search-btn{margin-right:auto}
+/* Filter board: computer par andar alag scroll khatam — board page ke
+   sath chalta hai, Condition/Verified/Sort kata hua nahi lagta.
+   Groups compact hain taake zyada cheezen ek nazar mein aayen. */
+.filter-group{padding:10px 0}
+.filter-label{margin:0 0 7px}
+.filter-inp{min-height:42px;padding:8px 11px}
+.filter-brand{min-height:34px;padding:6px 11px;font-size:12.5px}
+.filter-toggle{min-height:36px}
+.filter-head{margin-bottom:2px}
+@media(min-width:1024px){
+  #adsSection.filters-on .filter-panel{position:static;max-height:none;overflow:visible}
+  #view-results #adsSection.filters-on .filter-panel{position:static;max-height:none;overflow:visible}
+}
+/* Mobile drawer: upar Filters head aur neeche Show ads chipke rehte
+   hain, beech wala hissa scroll hota hai — board kata nahi lagta. */
+@media(max-width:1023px){
+  .filter-head{position:sticky;top:-16px;z-index:2;background:#fff;
+    margin:-16px -16px 2px;padding:16px 16px 8px;border-bottom:1px solid #f0ebfa}
+  .filter-show{position:sticky;bottom:calc(0px + env(safe-area-inset-bottom,0px));
+    z-index:2;box-shadow:0 -10px 24px rgba(255,255,255,.92)}
+}

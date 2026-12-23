@@ -1302,17 +1302,119 @@ function toggleSortMenu(e){
 function closeSortMenu(){
   var menu=$("sortMenu");if(menu)menu.classList.add("hidden");
   var btn=$("sortBtn");if(btn)btn.setAttribute("aria-expanded","false")}
-var SYNONYMS={gadi:"car",gaari:"car",vehicle:"car",motorbike:"bike",motorcycle:"bike",cell:"mobile",phone:"mobile",smartphone:"mobile",
-ghar:"property",house:"property",kiraya:"rent",zameen:"plot",kapre:"fashion",jootay:"shoes",ghari:"watch",sona:"gold",
-nokri:"job",naukri:"job",janwar:"animals",bakra:"goat",gai:"cow",kutta:"dog",billi:"cat",kitab:"book",dukan:"shop",almari:"wardrobe",};
+var SYNONYMS={gadi:"car",gaari:"car",gari:"car",gaddi:"car",vehicle:"car",motorbike:"bike",motorcycle:"bike",cell:"mobile",phone:"mobile",fone:"mobile",mobail:"mobile",mobil:"mobile",smartphone:"mobile",cellphone:"mobile",
+ghar:"property",house:"property",kiraya:"rent",kiraye:"rent",zameen:"plot",kapre:"fashion",kapray:"fashion",jootay:"shoes",joote:"shoes",ghari:"watch",sona:"gold",
+nokri:"job",naukri:"job",janwar:"animals",bakra:"goat",gai:"cow",kutta:"dog",billi:"cat",kitab:"book",dukan:"shop",dukaan:"shop",almari:"wardrobe",
+khi:"karachi",lhr:"lahore",isb:"islamabad",rwp:"rawalpindi",pindi:"rawalpindi",hyd:"hyderabad",fsd:"faisalabad",mux:"multan",pew:"peshawar",
+bachay:"kids",khilonay:"toys",khilone:"toys",poday:"plants",kheti:"agriculture",tracter:"tractor",istri:"iron",pankha:"fan",bijli:"electric",
+kursi:"chair",mez:"table",palang:"bed",charpai:"bed",cyclee:"cycle",saikal:"cycle",tota:"parrot",murghi:"hen",bhains:"buffalo",
+naukari:"job",mulazmat:"job",karobar:"business",machineryy:"machinery",aitem:"item",cheez:"item",saman:"item",saaman:"item"};
 function normText(t){return String(t||"").toLowerCase().replace(/#/g," ").replace(/[^a-z0-9]+/g," ").trim()}
-var QUERY_FILLER={sasta:1,sasti:1,cheap:1,qareeb:1,qareebi:1,near:1,mujhe:1,mujhay:1,chahiye:1,chahye:1,dikhao:1,please:1};
-function normTokens(t){var raw=normText(t).split(" ").filter(Boolean),out=[];
-  raw.forEach(function(w){if(QUERY_FILLER[w])return;if(SYNONYMS[w])w=SYNONYMS[w];
-    out.push(w);
-    if(w.length>3&&w.charAt(w.length-1)==="s")out.push(w.slice(0,-1));
-    var joined=w.replace(/\s/g,"");if(joined!==w)out.push(joined)});
-  return out}
+var QUERY_FILLER={sasta:1,sasti:1,sastay:1,cheap:1,qareeb:1,qareebi:1,near:1,nearby:1,mujhe:1,mujhay:1,chahiye:1,chahye:1,chahie:1,dikhao:1,dikha:1,please:1,search:1,karo:1,kar:1,do:1,hai:1,hain:1,ka:1,ki:1,ke:1,ko:1,ek:1,koi:1,aur:1,mein:1,main:1,par:1,se:1,wala:1,wali:1,walay:1,buy:1,kharidna:1,khareedna:1,show:1,me:1,want:1,need:1,for:1,the:1,acha:1,achha:1,good:1,best:1};
+/* Urdu script mein likhi search bhi samjhe: موبائل -> mobile, گاڑی -> car.
+   URDU_WORDS neeche voice search mein hai, function chalne tak tayyar hota hai. */
+function translateUrduQuery(t){
+  var s=String(t||"");
+  if(!/[\u0600-\u06FF]/.test(s))return s;
+  s=s.replace(/آئی\s*فون/g," iphone ").replace(/آئیفون/g," iphone ")
+     .replace(/سی\s*جی/g," cg ").replace(/پی\s*ٹی\s*اے/g," pta ")
+     .replace(/میک\s*بک/g," macbook ").replace(/پلے\s*اسٹیشن/g," playstation ")
+     .replace(/اسلام\s*آباد/g," islamabad ").replace(/فیصل\s*آباد/g," faisalabad ");
+  var map=(typeof URDU_WORDS!=="undefined")?URDU_WORDS:{};
+  return s.split(/\s+/).map(function(w){
+    var bare=w.replace(/[^\u0600-\u06FFa-zA-Z0-9]/g,"");
+    if(map[bare])return map[bare];
+    if(/[\u0600-\u06FF]/.test(bare))return ""; /* na samajh aaya Urdu lafz baaki search na roke */
+    return w;
+  }).join(" ");
+}
+function splitAlphaNum(w){
+  var parts=w.match(/[a-z]+|[0-9]+/g)||[];
+  return parts.length>1?parts:[];
+}
+function normTokens(t){
+  var raw=normText(translateUrduQuery(t)).split(" ").filter(Boolean),out=[],seen={};
+  function push(w){if(w&&!seen[w]){seen[w]=1;out.push(w)}}
+  raw.forEach(function(w){
+    if(QUERY_FILLER[w])return;
+    if(SYNONYMS[w])w=SYNONYMS[w];
+    push(w);
+    splitAlphaNum(w).forEach(function(part){
+      if(SYNONYMS[part])part=SYNONYMS[part];
+      push(part);
+    });
+    if(w.length>3&&w.charAt(w.length-1)==="s")push(w.slice(0,-1));
+  });
+  return out;
+}
+/* Qeemat se search: "iphone 50000", "car 20 lakh tak", "mobile under 30000",
+   "sofa 20k-50k", "bike 1.5 lakh se kam". Saal (2019) aur kilometre wali
+   tadaad qeemat nahi samjhi jati. */
+var _priceQueryCache={q:null,val:null};
+function parsePriceQuery(q){
+  if(_priceQueryCache.q===q)return _priceQueryCache.val;
+  var s=" "+translateUrduQuery(q).toLowerCase()
+    .replace(/(\d),(\d)/g,"$1$2").replace(/(\d),(\d)/g,"$1$2")
+    .replace(/[^a-z0-9.\-]+/g," ")+" ";
+  var price=null;
+  function amount(num,unit){
+    var n=parseFloat(num);if(!isFinite(n)||n<=0)return 0;
+    if(unit==="lakh"||unit==="lac"||unit==="lacs"||unit==="lakhs")n*=100000;
+    else if(unit==="crore"||unit==="crores"||unit==="karor")n*=10000000;
+    else if(unit==="hazar"||unit==="hazaar"||unit==="thousand"||unit==="k")n*=1000;
+    return Math.round(n);
+  }
+  var unitRe="(lakh|lac|lacs|lakhs|crore|crores|karor|hazar|hazaar|thousand|k)?";
+  var range=s.match(new RegExp("(\\d+(?:\\.\\d+)?)\\s*"+unitRe+"\\s*(?:-|to|se)\\s*(\\d+(?:\\.\\d+)?)\\s*"+unitRe+"\\b"));
+  if(range){
+    var lo=amount(range[1],range[2]||range[4]),hi=amount(range[3],range[4]||range[2]);
+    if(lo&&hi&&lo!==hi){price={min:Math.min(lo,hi),max:Math.max(lo,hi)};s=s.replace(range[0]," ")}
+  }
+  if(!price){
+    var m=s.match(new RegExp("(under|below|less than|max|tak|kam|se kam|andar)\\s*(?:rs|rupees|rupay|rupaye)?\\s*(\\d+(?:\\.\\d+)?)\\s*"+unitRe+"\\b"))
+      ||s.match(new RegExp("(\\d+(?:\\.\\d+)?)\\s*"+unitRe+"\\s*(tak|se kam|kam|andar|below|under)\\b"));
+    if(m){
+      var isFirst=/^(under|below|less|max|tak|kam|se|andar)/.test(m[1]);
+      var v=isFirst?amount(m[2],m[3]):amount(m[1],m[2]);
+      if(v){price={max:v};s=s.replace(m[0]," ")}
+    }
+  }
+  if(!price){
+    var m2=s.match(new RegExp("(above|over|more than|min|se zyada|zyada)\\s*(?:rs|rupees|rupay|rupaye)?\\s*(\\d+(?:\\.\\d+)?)\\s*"+unitRe+"\\b"))
+      ||s.match(new RegExp("(\\d+(?:\\.\\d+)?)\\s*"+unitRe+"\\s*(se zyada|zyada|above|over)\\b"));
+    if(m2){
+      var first2=/^(above|over|more|min|se|zyada)/.test(m2[1]);
+      var v2=first2?amount(m2[2],m2[3]):amount(m2[1],m2[2]);
+      if(v2){price={min:v2};s=s.replace(m2[0]," ")}
+    }
+  }
+  if(!price){
+    var m3=s.match(new RegExp("(?:rs|rupees|rupay|rupaye|price|qeemat|kimat)\\s*(\\d+(?:\\.\\d+)?)\\s*"+unitRe+"\\b"))
+      ||s.match(new RegExp("\\b(\\d+(?:\\.\\d+)?)\\s*(lakh|lac|lacs|lakhs|crore|crores|karor|hazar|hazaar)\\b"))
+      ||s.match(/\b(\d{4,})\s*(rs|rupees|rupay|rupaye)?\b/);
+    if(m3){
+      var num=m3[1],unit=m3[2]||"";
+      var plainYear=/^(19[8-9]\d|20[0-4]\d)$/.test(num)&&!unit;
+      var kmAfter=/^\s*km\b/.test(s.slice(s.indexOf(m3[0])+m3[0].length));
+      var v3=amount(num,unit==="rs"||unit==="rupees"||unit==="rupay"||unit==="rupaye"?"":unit);
+      if(v3>=1000&&!plainYear&&!kmAfter){price={approx:v3};s=s.replace(m3[0]," ")}
+    }
+  }
+  var val={price:price,rest:s.trim()};
+  _priceQueryCache={q:q,val:val};
+  return val;
+}
+function priceScore(ad,price){
+  var p=Number(ad.price)||0;if(!p)return 0;
+  if(price.min&&p<price.min)return 0;
+  if(price.max&&p>price.max)return 0;
+  if(price.approx){
+    if(p>price.approx*1.15)return 0;
+    var diff=Math.abs(p-price.approx)/price.approx;
+    return Math.max(4,Math.round(30-diff*40));
+  }
+  return 18;
+}
 function adHaystack(ad){
   var cat=catById(ad.cat);
   var extra="nearme near freead verifiedseller verified";
@@ -1324,8 +1426,20 @@ function adHaystack(ad){
   extra+=" "+dealLabels(ad).join(" ");
   var _sp=adSpecs(ad),_specText=Object.keys(_sp).map(function(k){return _sp[k]}).join(" ")
     +(_sp.brand==="Apple"?" iphone":"")+(_sp.pta==="PTA Approved"?" pta approved":"");
-  return normText([ad.title,ad.desc,ad.area,ad.city,ad.cat,cat.name,cat.alias,ad.seller,ad.cond,adNumericId(ad),_specText,(ad.tags||[]).join(" "),
+  if(ad.accountType==="shop")extra+=" shop dukaan store";
+  var base=normText([ad.title,ad.desc,ad.area,ad.city,ad.cat,cat.name,cat.alias,ad.seller,ad.cond,adNumericId(ad),_specText,(ad.tags||[]).join(" "),
     (ad.tags||[]).join("").toLowerCase(),extra].join(" "));
+  /* "iphone13" likha ad "iphone 13" search se bhi mile, aur ulta bhi:
+     har lafz ke harf/number hisse bhi jod do. Apple<->iPhone, Galaxy<->Samsung. */
+  var parts=[];
+  base.split(" ").forEach(function(w){
+    splitAlphaNum(w).forEach(function(x){parts.push(x)});
+    if(w==="apple")parts.push("iphone");
+    if(w==="iphone")parts.push("apple");
+    if(w==="galaxy")parts.push("samsung");
+    if(w==="samsung")parts.push("galaxy");
+  });
+  return base+(parts.length?" "+parts.join(" "):"");
 }
 /* Fuzzy match: aadha lafz ("ca"), beech ke harf ghayab ("cr" -> car),
    ya ek-do harf ki ghalti ("moble", "cra") — sab par ad milna chahiye.
@@ -1357,7 +1471,7 @@ function wordMatchScore(words,t){
     if(w===t)return 10;
     if(t.length>=2&&w.indexOf(t)===0)best=Math.max(best,8);          /* aadha lafz: ca -> car */
     else if(t.length>=3&&w.indexOf(t)>0)best=Math.max(best,6);       /* beech mein: obil -> mobile */
-    else if(t.length>=2&&w.charAt(0)===t.charAt(0)&&w.length<=t.length+3&&isSubseq(t,w))
+    else if(t.length>=2&&w.charAt(0)===t.charAt(0)&&w.length<=t.length+(t.length<=3?1:3)&&isSubseq(t,w))
       best=Math.max(best,6);                                          /* harf ghayab: cr -> car */
     else if(t.length>=3&&w.charAt(0)===t.charAt(0)){
       var d=editDist(t,w);
@@ -1374,18 +1488,36 @@ function searchScore(ad,q){
     if(no===idq)return 1000;
     if(idq.length>=6&&no.indexOf(idq)===0)return 900;
     return 0}
-  var tokens=normTokens(q);if(!tokens.length)return 1;
-  var words=adHaystack(ad).split(" "),titleW=normText(ad.title).split(" "),
-      tagW=normText((ad.tags||[]).join(" ")).split(" "),
+  var parsed=parsePriceQuery(q);
+  var tokens=normTokens(parsed.price?parsed.rest:q);
+  var pScore=0;
+  if(parsed.price){
+    pScore=priceScore(ad,parsed.price);
+    if(!pScore)return 0;
+  }
+  if(!tokens.length)return parsed.price?pScore:1;
+  if(!ad._hayWords){
+    ad._hayWords=adHaystack(ad).split(" ");
+    ad._titleWords=normText(ad.title).split(" ");
+    ad._tagWords=normText((ad.tags||[]).join(" ")).split(" ");
+  }
+  var words=ad._hayWords,titleW=ad._titleWords,tagW=ad._tagWords,
       catW=normText(catById(ad.cat).name+" "+catById(ad.cat).alias).split(" ");
-  var score=0;
+  var score=pScore,missed=0;
   for(var i=0;i<tokens.length;i++){
     var t=tokens[i],base=wordMatchScore(words,t);
-    if(!base)return 0;            /* har lafz ka koi na koi match lazmi */
+    if(!base){missed++;continue}
     score+=base;
     if(wordMatch(titleW,t))score+=5;
     if(wordMatch(tagW,t))score+=4;
     if(ad.cat===t||wordMatch(catW,t))score+=3;
+  }
+  /* Teen ya zyada lafz hon to ek lafz na mile tab bhi qareebi ad dikhao,
+     lekin poori match wali ads hamesha upar rahengi. Ek-do lafz par
+     sakhti rehti hai taake ghalat ads na aayen. */
+  if(missed){
+    if(tokens.length>=3&&missed===1&&score>pScore)return Math.max(1,score-25);
+    return 0;
   }
   return score;
 }
@@ -2078,7 +2210,11 @@ function renderAds(){
     $("adsSub").textContent="Featured first · "+$("adsSub").textContent;
   renderResultsHead(list);
   var bar=$("activeSearch");
-  if(state.q||state.cat!=="all"||filtersActive()){bar.className="active-search on";
+  if(isResultsRoute()&&!state.q&&!filtersActive()){
+    /* Category page par title/count pehle se hai — sirf "Show all ads"
+       wali khaali safed patti tooti hui lagti thi, ab nahi aati. */
+    bar.className="active-search";bar.innerHTML="";
+  }else if(state.q||state.cat!=="all"||filtersActive()){bar.className="active-search on";
     bar.innerHTML=(isResultsRoute()?"":'<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+((state.q||filtersActive())&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+(filtersActive()?(state.q||state.cat!=="all"?" · ":"")+'<b>'+filterCount()+(filterCount()===1?' filter':' filters')+'</b> on':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span>')+(state.q?'<button class="save-search-btn" onclick="toggleSavedSearch()">'+(isSearchSaved(state.q)?'✓ Search saved':'Save search alert')+'</button>':"")+'<button onclick="clearSearch()">✕ Show all ads</button>';
   }else{bar.className="active-search";bar.innerHTML=""}
   if(!list.length&&!state.adsLoaded){
@@ -2784,7 +2920,7 @@ function renderShops(){
 
 /* ================= search & location ================= */
 function exactCategoryForQuery(q){
-  var nq=normText(q);if(!nq)return "";
+  var nq=normTokens(q).join(" ")||normText(q);if(!nq)return "";
   for(var i=0;i<CATS.length;i++){
     var c=CATS[i];
     if(nq===normText(c.name)||nq===normText(c.s))return c.id;
@@ -2897,7 +3033,7 @@ var URDU_WORDS={
  "نیا":"new","پرانا":"used","اچھا":"good","بڑا":"big","چھوٹا":"small","کراچی":"karachi","لاہور":"lahore",
  "اسلام":"islamabad","آباد":"islamabad","گلشن":"gulshan","ناظم":"nazimabad","نارتھ":"north","جناح":"jinnah",
  "واشنگ":"washing","مشین":"machine","اے":"ac","سی":"ac","جنریٹر":"generator","کھلونے":"toys","بچے":"kids",
- "کرکٹ":"cricket","بیٹ":"bat","جم":"gym","سروس":"service","مرمت":"repair","پلمبر":"plumber"};
+ "کرکٹ":"cricket","بیٹ":"bat","جم":"gym","سروس":"service","مرمت":"repair","پلمبر":"plumber","لاکھ":"lakh","ہزار":"hazar","کروڑ":"crore","روپے":"rs","قیمت":"qeemat","سے":"se","کم":"kam","زیادہ":"zyada","تک":"tak","ملتان":"multan","پشاور":"peshawar","حیدرآباد":"hyderabad","کوئٹہ":"quetta","گوجرانوالہ":"gujranwala","سیالکوٹ":"sialkot","راولپنڈی":"rawalpindi","گلبرگ":"gulberg","ڈیفنس":"defence","کلفٹن":"clifton","کورنگی":"korangi","لیاری":"lyari","اورنگی":"orangi","ملیر":"malir","شاہ":"shah","فیصل":"faisal","ٹرک":"truck","ٹریکٹر":"tractor","جنریٹر":"generator","سولر":"solar","بیٹری":"battery","ٹائر":"tyre","پنکھا":"fan","استری":"iron","کھلونا":"toys","بچوں":"kids","کتابیں":"books","جانور":"animals","بھینس":"buffalo","مرغی":"hen","طوطا":"parrot","سونے":"gold","چاندی":"silver","انگوٹھی":"ring","زنجیر":"chain","پرفیوم":"perfume","میک":"makeup","اپ":"up","لیپ ٹاپ":"laptop"};
 var VOICE_FILLER={mujhe:1,mujhay:1,chahiye:1,chahye:1,dikhao:1,dikha:1,do:1,search:1,karo:1,kar:1,
  please:1,show:1,me:1,i:1,want:1,need:1,buy:1,kharidna:1,khareedna:1,hai:1,hain:1,ka:1,ki:1,ke:1,
  ko:1,ek:1,koi:1,aur:1,and:1,the:1,a:1,an:1,for:1,in:1,nearby:1,
@@ -3193,7 +3329,7 @@ function showResultsRoute(r){
     expandAdsListener();
     if(cat!=="all")fetchCategoryAds(cat);
     if(q){var idq=adIdQuery(q);
-      if(idq&&idq.length===10)fetchAdByNumber(idq);else searchOlderAds(3);}
+      if(idq&&idq.length===10)fetchAdByNumber(idq);else searchOlderAds(5);}
     renderCats();renderAds();
   }else{
     renderResultsHead(filteredAds());
