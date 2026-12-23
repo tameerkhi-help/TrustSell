@@ -1205,6 +1205,12 @@ function normalizeCat(raw,title,desc,tags){
      Appliances — chahe seller ne koi aur category chuni ho. */
   if(/ (breaker|mcb) /.test(text))return "electronics";
   if(/ (ceiling fan|pedestal fan|exhaust fan|fan) /.test(text))return "appliances";
+  /* Title mein laptop/macbook wazeh ho to Computers hi hai — "hp
+     laptop" Mobile Phones mein is liye aaya ke seller ki chuni
+     category ko title par tarjeeh milti thi (Ahmed 2026-12-23).
+     Sirf title dekha hai, description ka zikr category nahi badlega. */
+  var titleText=" "+normText(title||"")+" ";
+  if(/ (laptop|macbook) /.test(titleText))return "computers";
   for(var i=0;i<CATS.length;i++)if(CATS[i].id===id&&id!=="all")return id;
   var rules=[["appliances",/ (fridge|refrigerator|freezer|washing machine|geyser|microwave|air cooler|kettle) /],
    ["computers",/ (laptop|macbook|desktop pc|gaming pc) /],
@@ -2162,7 +2168,9 @@ function hideTitleSuggest(){var b=$("sTitleSuggest");if(b)b.classList.add("hidde
 function fitCardImg(img){
   try{
     var r=img.naturalWidth&&img.naturalHeight?img.naturalWidth/img.naturalHeight:0;
-    if(r&&r>2.6)img.classList.add("ph-contain");
+    /* Boht chauri ya boht lambi picture square card mein cover se
+       zyada kat-ti hai — wo poori dikhao (Ahmed 2026-12-23). */
+    if(r&&(r>1.9||r<0.62))img.classList.add("ph-contain");
     else img.classList.remove("ph-contain");
   }catch(e){}
 }
@@ -2750,10 +2758,12 @@ function renderCatSections(){
   var html="";
   order.forEach(function(id){
     var list=filteredAdsForCat(id);
-    if(!list.length)return;
+    /* 1-2 ads wali line khaali aur repeat lagti hai — sirf bhari
+       hui category lines dikhao (Ahmed 2026-12-23). */
+    if(list.length<3)return;
     html+='<section class="block cat-sec" aria-label="'+esc(names[id])+'"><div class="sec-head"><div><h2>'+esc(names[id])+'</h2></div>'
       +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'
-      +'<div class="cat-row">'+list.slice(0,10).map(adCardHTML).join("")+'</div></section>';
+      +'<div class="cat-row">'+list.slice(0,8).map(adCardHTML).join("")+'</div></section>';
   });
   box.innerHTML=html;
 }
@@ -3867,7 +3877,11 @@ function detailHTML(ad,st,deal){
       ?'<small class="dt-trust-line">★ Trust Score <b>'+st.score+'/100</b> · '+st.count+(st.count===1?" rating":" ratings")+'</small>'
       :'')
     +'</span></button></div>'
-    +(!own&&ad.sellerUid?'<div class="dt-seller-acts"><button type="button" class="btn ghost-violet" onclick="toggleFollowSeller('+jsArg(ad.sellerUid)+','+jsArg(st.name)+',this)">'+(isFollowingSeller(ad.sellerUid)?'✓ Following':'Follow seller')+'</button><button type="button" class="btn" onclick="openSeller('+jsArg(ad.sellerUid)+')">All ads by seller</button></div>':"")
+    /* Follow sirf Shop account ko (Ahmed 2026-12-23): aam personal
+       seller ko Follow nahi dikhna chahiye. */
+    +(!own&&ad.sellerUid?'<div class="dt-seller-acts">'
+      +(ad.accountType==="shop"?'<button type="button" class="btn ghost-violet" onclick="toggleFollowSeller('+jsArg(ad.sellerUid)+','+jsArg(st.name)+',this)">'+(isFollowingSeller(ad.sellerUid)?'✓ Following':'Follow shop')+'</button>':"")
+      +'<button type="button" class="btn" onclick="openSeller('+jsArg(ad.sellerUid)+')">All ads by seller</button></div>':"")
 ;
   if(own){
     h+='<details class="dt-own"><summary>Manage your ad</summary><div class="dt-own-body">'
@@ -10488,6 +10502,8 @@ function showSellerPage(uid){
   var member=prof.memberMs?new Date(prof.memberMs).toLocaleDateString("en-GB",{month:"short",year:"numeric"}):"";
   var active=ads.filter(function(a){return !a.sold}).length;
   var own=state.user&&state.user.uid===uid;
+  /* Follow sirf Shop account ko (Ahmed 2026-12-23). */
+  var isShopSeller=!!shop||(first&&first.accountType==="shop");
   var shopLine="";
   if(shop){
     shopLine='<p class="seller-shop-line"><b>'+esc(shop.name)+'</b> · '+esc(shop.addr||shop.area||shop.city)
@@ -10505,12 +10521,12 @@ function showSellerPage(uid){
     +'<p>'+(tick?"Verified by Trust Sell":shop?"Shop on Trust Sell":"Seller on Trust Sell")
     +(member?" · Member since "+esc(member):"")
     +' · '+active+(active===1?" active ad":" active ads")
-    +' · <span data-follower-count="'+esc(uid)+'">Followers: counting\u2026</span></p>'
+    +(isShopSeller?' · <span data-follower-count="'+esc(uid)+'">Followers: counting\u2026</span>':"")+'</p>'
     +shopLine
     +'<div class="seller-hero-acts">'
     +(own?'<button type="button" class="btn primary" onclick="openProfile()">Your profile</button>'
-      :'<button type="button" class="btn primary" onclick="toggleFollowSeller('+jsArg(uid)+','+jsArg(name)+',this)">'
-        +(isFollowingSeller(uid)?"✓ Following":"Follow seller")+'</button>')
+      :isShopSeller?'<button type="button" class="btn primary" onclick="toggleFollowSeller('+jsArg(uid)+','+jsArg(name)+',this)">'
+        +(isFollowingSeller(uid)?"✓ Following":"Follow shop")+'</button>':"")
     +(first&&!own&&!first.sold
       ?'<button type="button" class="btn" onclick="openChat('+jsArg(first.id)+')">Chat with seller</button>':"")
     +'</div></div></section>'
@@ -10518,7 +10534,7 @@ function showSellerPage(uid){
     +'<p>'+ads.length+(ads.length===1?" ad":" ads")+' · newest first, sold ads at the end.</p></div></div>'
     +(ads.length
       ?'<div class="grid">'+ads.map(adCardHTML).join("")+'</div>'
-      :'<div class="empty"><b>No live ads right now</b>Follow this seller and new ads will be shown to you here.</div>')
+      :'<div class="empty"><b>No live ads right now</b>'+(isShopSeller?"Follow this shop and new ads will be shown to you here.":"Check back later for new ads from this seller.")+'</div>')
     +'</section>';
   observeCardVideos();
   loadFollowerCounts([uid]);
@@ -10666,7 +10682,33 @@ try{var __ac=JSON.parse(localStorage.getItem("ts-ads-cache-v1")||"[]");if(__ac&&
 /* Admin seedha khule to panel PEHLE dikhao — home ki saari rendering
    pehle karne se admin khaali/der se aata tha (Ahmed 2026-12-22). */
 if(currentRoute().name==="admin"){applyRoute();ensureFirebase().catch(function(){})}
-renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();if(currentRoute().name!=="admin")applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();renderRecentSearches();renderTrending();scheduleGooglePrompt();
+renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();if(currentRoute().name!=="admin")applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();renderRecentSearches();renderTrending();scheduleGooglePrompt();initPosterCycle();
+/* Banner auto-cycle (Ahmed 2026-12-23): category tiles bari bari
+   naram ring se ubharti hain, page bhara hua nahi lagta. Admin ka
+   custom banner ho to cycle nahi chalta. Hover par ruk jata hai,
+   reduced-motion par bilkul nahi chalta. */
+function initPosterCycle(){
+  try{
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    var collage=$("posterCollage");if(!collage)return;
+    var tiles=Array.prototype.filter.call(collage.querySelectorAll(".pc"),function(t){
+      return window.getComputedStyle(t).display!=="none"});
+    if(tiles.length<2)return;
+    var idx=0,paused=false;
+    collage.addEventListener("mouseenter",function(){paused=true});
+    collage.addEventListener("mouseleave",function(){paused=false});
+    collage.addEventListener("focusin",function(){paused=true});
+    collage.addEventListener("focusout",function(){paused=false});
+    setInterval(function(){
+      var poster=$("homePoster");
+      if(paused||document.hidden||!poster||poster.classList.contains("has-custom"))return;
+      if(currentRoute().name!=="home")return;
+      tiles.forEach(function(t){t.classList.remove("pc-live")});
+      tiles[idx%tiles.length].classList.add("pc-live");
+      idx++;
+    },2600);
+  }catch(e){}
+}
 /* SEO SearchAction / shared search link: #/?q=mobile ya ?q=mobile */
 (function(){
   var q="";

@@ -4056,3 +4056,58 @@ body.results-page .google-prompt{display:none!important}
   .filter-show{position:sticky;bottom:calc(0px + env(safe-area-inset-bottom,0px));
     z-index:2;box-shadow:0 -10px 24px rgba(255,255,255,.92)}
 }
+
+/* ===== Screen batch: saaf front page (Ahmed 2026-12-23) =====
+   Category cards chhotay professional, search wazeh, banner halka
+   auto-cycle, results list saaf. Rang wahi violet/gold, copy nahi.
+   Mobile layout nahi chheda. */
+@media(min-width:901px){
+  /* Category cards: poori chauraai par phailay 185px dabbe khatam,
+     darmiyan mein saaf ~138px cards, picture/label balanced. */
+  #view-home .cats{max-width:1340px;margin-left:auto;margin-right:auto;gap:12px}
+  #view-home .cat{min-height:104px;padding:10px 6px 9px;border-radius:16px}
+  #view-home .cat .cic{width:66px;height:66px;margin-bottom:6px;border-radius:14px}
+  #view-home .cat .cic img{border-radius:14px}
+  #view-home .cats .cat:nth-child(1) .cic img,
+  #view-home .cats .cat:nth-child(2) .cic img{transform:scale(1.15)}
+  #view-home .cats-all{max-width:1340px;margin-left:auto;margin-right:auto;
+    grid-template-columns:repeat(auto-fill,minmax(122px,138px));justify-content:center}
+  /* Search bar: page ka sab se wazeh hissa, bara aur saaf */
+  .hsearch{min-height:52px;border:2px solid #ddd0fb;border-radius:14px;
+    background:#fff;padding-left:18px;box-shadow:0 6px 18px rgba(76,29,149,.08)}
+  .hsearch:focus-within{border-color:var(--violet2);
+    box-shadow:0 0 0 4px rgba(109,40,217,.12),0 6px 18px rgba(76,29,149,.10)}
+  .hsearch input{font-size:16px;font-weight:600}
+  .hsearch>button[type=submit]{min-height:42px;padding:11px 26px;border-radius:11px;
+    font-size:15px;font-weight:900;box-shadow:0 8px 20px rgba(109,40,217,.28)}
+  .loc-btn{min-height:52px;border-radius:14px;padding-left:16px;padding-right:16px}
+  /* Banner halka: kam unchaai, tiles auto-cycle par naram ring */
+  .poster{min-height:208px}
+  .poster-collage{padding-top:14px;padding-bottom:14px}
+  .poster .pc{transition:transform .45s ease,box-shadow .45s ease}
+  .poster .pc.pc-live{transform:translateY(-5px);
+    box-shadow:0 14px 30px rgba(0,0,0,.28),0 0 0 3px var(--gold,#fbbf24)}
+  /* Advertise / Sell banners ki khaali jagah kam */
+  .footer-slot{padding:26px 30px 20px;min-height:0}
+  .cta{padding:28px 30px;margin-top:32px}
+  .cta p{margin-bottom:16px}
+  /* Results/category page: picture ek taraf, detail saath — saaf list */
+  #view-results .grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  #view-results .grid>.ad{display:flex;flex-direction:row;align-items:stretch}
+  #view-results .grid>.ad>.ph{flex:0 0 264px;width:264px;aspect-ratio:4/3;height:auto}
+  #view-results .grid>.ad>.bd{flex:1;min-width:0;display:flex;flex-direction:column;
+    justify-content:center;padding:16px 20px;gap:2px}
+  #view-results .grid>.ad .price{font-size:22px}
+  #view-results .grid>.ad h3{font-size:17px}
+  #view-results .grid>.ad .card-meta{margin-top:8px}
+  #view-results .ads-more{grid-column:1/-1}
+}
+@media(max-width:900px){
+  .poster .pc{transition:transform .45s ease,box-shadow .45s ease}
+  .poster .pc.pc-live{transform:translateY(-3px);
+    box-shadow:0 10px 22px rgba(0,0,0,.25),0 0 0 3px var(--gold,#fbbf24)}
+}
+@media(prefers-reduced-motion:reduce){
+  .poster .pc{transition:none}
+  .poster .pc.pc-live{transform:none}
+}
