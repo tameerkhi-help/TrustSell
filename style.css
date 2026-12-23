@@ -4774,10 +4774,10 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-pk-map text{font-size:12px}
 }
 
+
 /* ===== S1 Pakistan map design (Ahmed 2026-12-23 picture) =====
    Mukammal Pakistan outline, narangi rang, shehar pins, aas paas
-   floating ad cards hare tick ke saath, Pakistan jhanda.
-   Sirf pehla slide, baqi banner waisa hi. */
+   floating ad cards hare tick ke saath, Pakistan jhanda. */
 .ts-pk-visual{overflow:visible}
 .ts-pk-scene{position:relative;width:min(580px,100%);height:262px;justify-self:end}
 .ts-pk-svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
@@ -4808,23 +4808,164 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   filter:drop-shadow(0 6px 12px rgba(0,0,0,.35))}
 .ts-pk-flag svg{display:block;width:100%;height:auto;border-radius:3px}
 @media(max-width:900px){
-  .ts-pk-scene{height:224px}
-  .ts-pk-svg{height:224px}
-  .ts-pk-card{width:80px}
-  .ts-pk-card img{height:46px;max-height:46px}
+.ts-pk-scene{height:224px}
+.ts-pk-svg{height:224px}
+.ts-pk-card{width:80px}
+.ts-pk-card img{height:46px;max-height:46px}
 }
 @media(max-width:760px){
-  .ts-pk-scene{height:150px;width:100%}
-  .ts-pk-svg{height:150px;max-width:96%}
-  .ts-pk-svg text{font-size:12px}
-  .ts-pk-card{width:46px;border-radius:9px;padding:3px}
-  .ts-pk-card img{height:28px;max-height:28px;padding:1px;border-radius:6px}
-  .ts-pk-card figcaption{font-size:7.5px;gap:2px;padding:2px 0 0}
-  .ts-pk-card figcaption i{width:4px;height:4px;box-shadow:none}
-  .ts-pk-tick{width:13px;height:13px;font-size:8px;top:-5px;right:-5px;border-width:1px}
-  .ts-pk-car{top:0;left:6%}
-  .ts-pk-bike{display:none}
-  .ts-pk-phone{bottom:0;left:30%}
-  .ts-pk-house{bottom:2%;right:0}
-  .ts-pk-flag{width:22px;top:30%;right:0}
+.ts-pk-scene{height:150px;width:100%}
+.ts-pk-svg{height:150px;max-width:96%}
+.ts-pk-svg text{font-size:12px}
+.ts-pk-card{width:46px;border-radius:9px;padding:3px}
+.ts-pk-card img{height:28px;max-height:28px;padding:1px;border-radius:6px}
+.ts-pk-card figcaption{font-size:7.5px;gap:2px;padding:2px 0 0}
+.ts-pk-card figcaption i{width:4px;height:4px;box-shadow:none}
+.ts-pk-tick{width:13px;height:13px;font-size:8px;top:-5px;right:-5px;border-width:1px}
+.ts-pk-car{top:0;left:6%}
+.ts-pk-bike{display:none}
+.ts-pk-phone{bottom:0;left:30%}
+.ts-pk-house{bottom:2%;right:0}
+.ts-pk-flag{width:22px;top:30%;right:0}
+}
+
+
+/* ===== Sheet banner design (Ahmed 2026-12-23, mobile + PC sheets) =====
+   Chaaron banner sheets jaise: 1 Live Proof royal purple phone
+   mockup, 2 Verified Shops emerald shop card (star rating NAHI),
+   3 Sell golden amber, button sirf "Sell", 4 Pakistan sunset
+   orange mukammal map. Rang bright, over-dark nahi. Dots chhote
+   ek jaise. Jhoota dawa nahi (100+ cities / reviews nahi). */
+.ts-slide{border-radius:24px}
+.ts-slide-brand{color:#fff;letter-spacing:.08em}
+.ts-slide-tag{background:linear-gradient(120deg,#fde68a,#fbbf24 55%,#d4a437);
+  color:#3b0764;letter-spacing:.10em;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.ts-slide .poster-sell{background:rgba(18,6,36,.88);color:#fff;
+  border:1.5px solid rgba(255,255,255,.35);
+  box-shadow:0 12px 26px rgba(0,0,0,.35)}
+.ts-slide .poster-sell:hover{background:rgba(18,6,36,.96);color:#fde68a}
+.ts-dot{width:8px;height:8px;flex:none}
+.ts-dot.active{width:8px;height:8px;background:#111827}
+
+/* 1 Live Proof: bright royal purple */
+.ts-s2{background:
+  radial-gradient(520px 280px at 92% -18%,rgba(251,191,36,.30),transparent 60%),
+  radial-gradient(620px 360px at 108% 118%,rgba(192,132,252,.55),transparent 60%),
+  linear-gradient(112deg,#4c1d95 0%,#6d28d9 42%,#9333ea 74%,#a855f7 100%)}
+.ts-s2 h2{color:#fff!important}
+.ts-s2 p{color:#f3e8ff!important}
+.ts-live-visual{position:relative;display:grid;place-items:center;min-height:0}
+.ts-phone{position:relative;width:124px;height:240px;background:#111827;
+  border-radius:30px;padding:9px;box-shadow:0 24px 48px rgba(20,4,50,.55),
+  0 0 0 2px rgba(212,164,55,.55);transform:rotate(2deg)}
+.ts-phone img{width:100%;height:100%;max-height:none;object-fit:contain;
+  background:#fff;border-radius:22px;padding:14px 8px;border:0}
+.ts-phone-live{position:absolute;top:16px;left:16px;z-index:3;background:#dc2626;
+  color:#fff;font-size:9px;font-weight:900;letter-spacing:.08em;
+  padding:3px 8px;border-radius:999px}
+.ts-phone-play{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
+  width:44px;height:44px;border-radius:50%;background:rgba(17,24,39,.72);
+  color:#fff;display:grid;place-items:center;font-size:16px;
+  border:2px solid rgba(255,255,255,.85)}
+.ts-phone-rec{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
+  width:26px;height:26px;border-radius:50%;background:#dc2626;
+  border:3px solid #fff}
+.ts-float-card{position:absolute;margin:0;width:104px;background:#fff;
+  border-radius:16px;padding:6px;z-index:3;
+  box-shadow:0 16px 34px rgba(20,4,50,.45)}
+.ts-float-card img{width:100%;height:64px;max-height:64px;object-fit:contain;
+  border:0;border-radius:11px;background:#faf5ff;padding:4px;display:block}
+.ts-float-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:30px;height:30px;border-radius:50%;background:rgba(17,24,39,.72);
+  color:#fff;display:grid;place-items:center;font-size:11px;
+  border:2px solid rgba(255,255,255,.85)}
+.ts-float-a{left:2%;bottom:12%}
+.ts-float-b{right:0;top:8%}
+
+/* 2 Verified Shops: emerald se bright teal, shop card, rating nahi */
+.ts-s3{background:
+  radial-gradient(520px 280px at 92% -18%,rgba(153,246,228,.50),transparent 60%),
+  radial-gradient(620px 360px at 108% 118%,rgba(45,212,191,.55),transparent 60%),
+  linear-gradient(112deg,#065f46 0%,#059669 42%,#0d9488 74%,#14b8a6 100%)}
+.ts-s3 h2{color:#fff!important}
+.ts-s3 p{color:#d1fae5!important}
+.ts-s3 .poster-sell{background:rgba(2,44,34,.90)}
+.ts-shop-visual{display:grid;place-items:center;min-height:0}
+.ts-shop-stack{width:min(440px,100%);display:grid;gap:12px}
+.ts-shop-card{display:flex;align-items:center;gap:12px;background:#fff;
+  border-radius:18px;padding:12px 14px;box-shadow:0 18px 38px rgba(2,44,34,.42)}
+.ts-shop-avatar{position:relative;width:52px;height:52px;flex:none;
+  border-radius:50%;background:#ccfbf1;display:grid;place-items:center}
+.ts-shop-avatar svg{width:34px;height:34px}
+.ts-shop-avatar i{position:absolute;right:-2px;bottom:-2px;width:19px;height:19px;
+  border-radius:50%;background:#059669;color:#fff;font-style:normal;
+  font-size:11px;font-weight:900;display:grid;place-items:center;
+  border:2px solid #fff}
+.ts-shop-meta{display:grid;gap:2px;min-width:0}
+.ts-shop-meta b{color:#064e3b;font-size:16px;white-space:nowrap}
+.ts-shop-meta b em{font-style:normal;color:#059669}
+.ts-shop-meta small{color:#64748b;font-weight:700;font-size:12.5px}
+.ts-shop-badge{margin-left:auto;flex:none;background:#059669;color:#fff;
+  font-size:11.5px;font-weight:900;padding:5px 11px;border-radius:999px}
+.ts-shop-products{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ts-shop-products figure{position:relative;margin:0;background:#fff;
+  border-radius:18px;padding:10px;box-shadow:0 16px 34px rgba(2,44,34,.38)}
+.ts-shop-products img{width:100%;height:92px;max-height:92px;object-fit:contain;
+  border:0;border-radius:12px;background:#f0fdf9;padding:6px;display:block}
+.ts-shop-products i{position:absolute;top:6px;right:6px;width:20px;height:20px;
+  border-radius:50%;background:#059669;color:#fff;font-style:normal;
+  font-size:12px;font-weight:900;display:grid;place-items:center;
+  border:2px solid #fff}
+
+/* 3 Sell: bright golden amber, gehra text, button sirf Sell */
+.ts-s4{background:
+  radial-gradient(520px 280px at 92% -18%,rgba(255,255,255,.65),transparent 60%),
+  radial-gradient(620px 360px at 108% 118%,rgba(217,119,6,.45),transparent 60%),
+  linear-gradient(112deg,#d97706 0%,#f59e0b 42%,#fbbf24 74%,#fcd34d 100%)}
+.ts-s4 h2{color:#451a03!important;text-shadow:none}
+.ts-s4 p{color:#5b2c0c!important}
+.ts-s4 .ts-slide-brand{color:#fff;text-shadow:0 2px 10px rgba(69,26,3,.45)}
+.ts-s4 .ts-slide-tag{background:rgba(255,251,235,.92);color:#92400e;
+  box-shadow:0 6px 18px rgba(69,26,3,.28)}
+.ts-s4 .poster-sell{background:#451a03;color:#fff;border-color:rgba(255,255,255,.4)}
+.ts-s4 .poster-sell:hover{background:#2a0e04;color:#fde68a}
+.ts-s4 .ts-visual-trio img{background:#fff;border:0;
+  box-shadow:0 16px 34px rgba(69,26,3,.35)}
+.ts-s4 .ts-visual-trio figcaption{color:#451a03;text-shadow:none}
+
+/* 4 Pakistan: sunset orange bright, mukammal map waisa hi */
+.ts-s1{background:
+  radial-gradient(520px 280px at 92% -18%,rgba(253,224,171,.55),transparent 60%),
+  radial-gradient(620px 360px at 108% 118%,rgba(251,146,60,.55),transparent 60%),
+  linear-gradient(112deg,#9a3412 0%,#ea580c 42%,#f97316 74%,#fb923c 100%)}
+.ts-s1 h2{color:#fff!important}
+.ts-s1 p{color:#ffedd5!important}
+.ts-s1 .poster-sell{background:#fff;color:#431407;border-color:rgba(255,255,255,.6)}
+.ts-s1 .poster-sell:hover{background:#ffedd5;color:#431407}
+
+@media(max-width:900px){
+  .ts-phone{width:108px;height:208px}
+  .ts-float-card{width:88px}
+  .ts-shop-products img{height:76px;max-height:76px}
+}
+@media(max-width:760px){
+  .ts-phone{width:78px;height:152px;border-radius:22px;padding:6px}
+  .ts-phone img{border-radius:16px;padding:8px 4px}
+  .ts-phone-live{top:10px;left:10px;font-size:7.5px;padding:2px 6px}
+  .ts-phone-play{width:30px;height:30px;font-size:11px}
+  .ts-phone-rec{width:18px;height:18px;bottom:10px;border-width:2px}
+  .ts-float-card{display:none}
+  .ts-shop-stack{gap:7px}
+  .ts-shop-card{padding:7px 9px;border-radius:13px;gap:8px}
+  .ts-shop-avatar{width:34px;height:34px}
+  .ts-shop-avatar svg{width:22px;height:22px}
+  .ts-shop-avatar i{width:14px;height:14px;font-size:8px}
+  .ts-shop-meta b{font-size:11.5px}
+  .ts-shop-meta small{font-size:9.5px}
+  .ts-shop-badge{display:none}
+  .ts-shop-products{gap:7px}
+  .ts-shop-products figure{padding:5px;border-radius:12px}
+  .ts-shop-products img{height:46px;max-height:46px;padding:3px;border-radius:8px}
+  .ts-shop-products i{width:14px;height:14px;font-size:8px;top:3px;right:3px}
+  .ts-s2 .ts-slide-visual::after,.ts-s3 .ts-slide-visual::after{content:none}
 }
