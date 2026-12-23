@@ -10687,7 +10687,7 @@ renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHe
    badalte hain, har 5.5 second. Hover/touch/focus par pause, dots
    aur arrows se khud bhi badal sakte hain. Admin custom banner ho
    to slides nahi chalte. Reduced-motion par auto nahi chalta. */
-var tsBannerIdx=0,tsBannerPaused=false;
+var tsBannerIdx=0,tsBannerPaused=false,tsBannerUserPaused=false;
 function tsBannerShow(i){
   var slides=document.querySelectorAll("#tsSlides .ts-slide");
   var dots=document.querySelectorAll(".ts-dot");
@@ -10701,6 +10701,14 @@ function tsBannerShow(i){
 }
 function tsBannerGo(i){tsBannerShow(i)}
 function tsBannerStep(d){tsBannerShow(tsBannerIdx+d)}
+function tsBannerTogglePlay(){
+  tsBannerUserPaused=!tsBannerUserPaused;
+  var b=$("tsPlayPause");if(!b)return;
+  b.innerHTML=tsBannerUserPaused?"&#9654;":"&#10074;&#10074;";
+  b.setAttribute("aria-label",tsBannerUserPaused?"Play banner":"Pause banner");
+  b.title=tsBannerUserPaused?"Play":"Pause";
+  b.classList.toggle("paused",tsBannerUserPaused);
+}
 function initPosterCycle(){
   try{
     var poster=$("homePoster");if(!poster||!$("tsSlides"))return;
@@ -10710,7 +10718,7 @@ function initPosterCycle(){
       poster.addEventListener(ev,function(){tsBannerPaused=false},{passive:true})});
     if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     setInterval(function(){
-      if(tsBannerPaused||document.hidden)return;
+      if(tsBannerPaused||tsBannerUserPaused||document.hidden)return;
       var p=$("homePoster");
       if(!p||p.classList.contains("has-custom"))return;
       if(currentRoute().name!=="home")return;
