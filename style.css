@@ -4248,3 +4248,28 @@ body.results-page .google-prompt{display:none!important}
 /* Live/Uploaded badge chhota */
 .ph-chip .pic-chip,.pic-chip{font-size:8.5px!important;padding:2px 6px!important;letter-spacing:.01em}
 .opt-word{color:var(--muted);font-weight:600;font-size:11px}
+
+/* ===== Lines/Banner/Sell PC fix (Ahmed 2026-12-23) =====
+   Banner aur patla professional, category lines wapas,
+   Sell page PC par chaura comfortable. */
+.poster.ts-banner,.ts-slides{min-height:182px}
+.poster.ts-banner.has-custom{min-height:182px}
+.ts-slide{padding:16px 48px 38px}
+.ts-slide-copy{gap:6px}
+.ts-slide h2{font-size:clamp(24px,2.6vw,33px)!important}
+.ts-slide p{font-size:13.5px;line-height:1.45}
+.ts-banner-nav{bottom:9px}
+@media(max-width:760px){
+  .poster.ts-banner,.ts-slides{min-height:168px}
+  .poster.ts-banner.has-custom{min-height:168px}
+  .ts-slide{padding:13px 16px 36px}
+  .ts-slide h2{font-size:clamp(20px,5.6vw,25px)!important}
+}
+/* Category line mein kam ads hon to khaali jagah saaf lage */
+.cat-sec .cat-row{justify-content:flex-start}
+@media(min-width:901px){
+  #ovSell .sheet{width:min(1120px,100%)}
+  #sellForm{padding:26px 30px}
+  #sellForm .frow{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  #sellForm .upload-grid{grid-template-columns:1fr 1fr}
+}

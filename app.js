@@ -2753,14 +2753,14 @@ function renderCatSections(){
   /* Popular categories ki alag lines (Ahmed 2026-12-19): Mobiles, Cars,
      Bikes waghaira har category ki apni line, sirf Trending nahi.
      Jis category mein ad hai us ki line aayegi, ek ad ho tab bhi. */
-  var order=["mobiles","cars","electronics","property","furniture","appliances","fashion"];
-  var names={mobiles:"Mobile Phones",cars:"Motors",bikes:"Bikes",electronics:"Electronics",property:"Property",furniture:"Furniture",appliances:"Home Appliances",fashion:"Fashion & Beauty"};
+  var order=["mobiles","cars","property","electronics","computers","appliances","furniture","fashion","jobs"];
+  var names={mobiles:"Mobile Phones",cars:"Motors",bikes:"Bikes",electronics:"Electronics",computers:"Computers & Laptops",jobs:"Jobs",property:"Property",furniture:"Furniture",appliances:"Home Appliances",fashion:"Fashion & Beauty"};
   var html="";
   order.forEach(function(id){
     var list=filteredAdsForCat(id);
-    /* 1-2 ads wali line khaali aur repeat lagti hai — sirf bhari
-       hui category lines dikhao (Ahmed 2026-12-23). */
-    if(list.length<3)return;
+    /* Ahmed 2026-12-23: jis category mein ad hai us ki line zaroor
+       aaye, 1 ad ho tab bhi; bilkul khaali category ki line na aaye. */
+    if(list.length<1)return;
     html+='<section class="block cat-sec" aria-label="'+esc(names[id])+'"><div class="sec-head"><div><h2>'+esc(names[id])+'</h2></div>'
       +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'
       +'<div class="row-wrap"><button type="button" class="row-arrow row-prev" aria-label="Previous ads" onclick="scrollAdRow(this,-1)">&#8249;</button><div class="cat-row">'+list.slice(0,14).map(adCardHTML).join("")+'</div><button type="button" class="row-arrow row-next" aria-label="More ads" onclick="scrollAdRow(this,1)">&#8250;</button></div></section>';
