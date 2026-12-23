@@ -4676,10 +4676,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .ts-s2 .ts-slide-brand .poster-mark{background:rgba(30,11,58,.45);
   border-color:rgba(212,164,55,.75);
   box-shadow:0 0 16px rgba(212,164,55,.30)}
-/* Dots sirf jab purple banner chal raha ho: preview jaise
-   safed halke, active gold. Baaki banner par dots waisay hi. */
-.poster.ts-banner:has(.ts-s2.active) .ts-dot{background:rgba(255,255,255,.45);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
-.poster.ts-banner:has(.ts-s2.active) .ts-dot.active{width:28px;
-  background:linear-gradient(90deg,#fbbf24,#d4a437);
-  box-shadow:0 0 12px rgba(251,191,36,.65)}
+/* Dots sab banner par ek jaise chhote (Ahmed 2026-12-23):
+   purple banner par peela bada active dot nahi hoga,
+   baaki banneron wala chhota kaala active dot hi rahega. */
