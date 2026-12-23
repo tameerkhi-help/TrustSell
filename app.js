@@ -6786,17 +6786,17 @@ async function compressImageToDataURL(file,maxChars){
   return best;
 }
 /* ================= thumbnail =================
-   Ad post karte waqt bari picture ke saath chhoti thumbnail (320px)
+   Ad post karte waqt bari picture ke saath thumbnail (480px, saaf)
    bhi banti hai. Home/search/chat list par thumbnail load hoti hai,
    detail par bari picture — list halki aur tez rehti hai. Purani ads
    jin ki thumbnail nahi, seller ke kholne par khud ban jati hai. */
-var MAX_THUMB_DATAURL=10*1024;
+var MAX_THUMB_DATAURL=18*1024;
 async function makeThumbDataURL(file){
   try{
     var bmp=await loadImageBitmap(file);
     var iw=bmp.width||bmp.naturalWidth,ih=bmp.height||bmp.naturalHeight;
     if(!iw||!ih)return "";
-    var attempts=[[320,0.5],[280,0.45],[240,0.42]],best="";
+    var attempts=[[480,0.62],[420,0.55],[360,0.5]],best="";
     for(var i=0;i<attempts.length;i++){
       var tscale=Math.min(1,attempts[i][0]/Math.max(iw,ih));
       var canvas=document.createElement("canvas");
@@ -6809,7 +6809,7 @@ async function makeThumbDataURL(file){
       if(best.length<=MAX_THUMB_DATAURL)break;
     }
     if(bmp.close)bmp.close();
-    return best&&best.length<=16*1024?best:"";
+    return best&&best.length<=24*1024?best:"";
   }catch(e){return ""}
 }
 function thumbFromDataURL(dataURL){
@@ -6817,14 +6817,14 @@ function thumbFromDataURL(dataURL){
     var img=new Image();
     img.onload=function(){
       try{
-        var scale=Math.min(1,320/Math.max(img.naturalWidth,img.naturalHeight));
+        var scale=Math.min(1,480/Math.max(img.naturalWidth,img.naturalHeight));
         var canvas=document.createElement("canvas");
         canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
         canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
         var ctx=canvas.getContext("2d");
         ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
         ctx.drawImage(img,0,0,canvas.width,canvas.height);
-        var out=canvas.toDataURL("image/jpeg",0.55);
+        var out=canvas.toDataURL("image/jpeg",0.62);
         resolve(out.length<=40*1024?out:"");
       }catch(e){resolve("")}
     };

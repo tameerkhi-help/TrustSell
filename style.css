@@ -4485,3 +4485,26 @@ body.results-page .google-prompt{display:none!important}
 @media(max-width:760px){
   .ad .ph .fav{width:30px;height:30px;top:7px;right:7px}
 }
+
+/* ===== Ad card photo square wapas (Ahmed 2026-12-23) =====
+   4:3 karne se guitar/fan jaisi photo upar-neeche se kat rahi thi.
+   Ahmed ka asal faisla square filled look tha, wahi wapas hai.
+   Banner/categories compact hone se ads upar hi rahenge, pehli
+   2 ad pictures poori dikhengi. Baaki card layout nahi chhua:
+   heart top-right, condition line, location ek line, grey date.
+   Heart 28px chhota, Live/Uploaded pill bhi chhota taake photo
+   kam chhupe. Koi overlay/blur/filter photo par nahi hai. */
+.ad>.ph,.grid>.ad>.ph,.cat-row>.ad>.ph{position:relative;width:100%;
+  aspect-ratio:1/1;height:auto;max-height:none;flex:0 0 auto;overflow:hidden}
+.ad>.ph>img.ph-main,.grid>.ad>.ph>img.ph-main,.cat-row>.ad>.ph>img.ph-main{
+  position:absolute;inset:0;width:100%;height:100%;max-width:none;
+  object-fit:cover;object-position:center;display:block;filter:none;opacity:1}
+.ad>.ph>img.ph-main.ph-contain,.grid>.ad>.ph>img.ph-main.ph-contain{
+  object-fit:contain;object-position:center}
+.ad .ph .fav{width:28px;height:28px;top:7px;right:7px;
+  box-shadow:0 2px 7px rgba(28,18,51,.16)}
+.ad .ph-chip{right:7px;bottom:7px}
+.ad .ph-chip .pic-chip{font-size:9px!important;padding:3px 7px!important}
+@media(max-width:760px){
+  .ad .ph .fav{width:28px;height:28px;top:7px;right:7px}
+}
