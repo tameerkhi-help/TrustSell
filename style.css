@@ -5224,3 +5224,38 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-slide-visual{width:130px}
   .ts-pk-scene{width:130px}
 }
+/* Pakistan banner 5 bugs fix (2026-12-23): official smooth map AJK/GB, card text fit,
+   Karachi card left/down, northern labels alag, flag map ke northern corner paas */
+.ts-pk-scene{width:min(520px,100%);height:236px;margin:0 auto}
+.ts-pk-svg{left:21%;top:0;transform:none;width:55%;height:100%}
+.ts-pk-land{fill:rgba(251,146,60,.60);stroke:#ffedd5;stroke-width:2.2;stroke-linejoin:round}
+.ts-pk-region{fill:none;stroke:rgba(255,237,213,.8);stroke-width:1.4;stroke-dasharray:4 3;stroke-linejoin:round;stroke-linecap:round}
+.ts-pk-pin{fill:#fff;stroke:#c2410c;stroke-width:2}
+.ts-pk-svg text{font-size:11px}
+.ts-pk-link{position:absolute;left:59.5%;top:25%;width:23%;border-top:2px dashed rgba(255,255,255,.9);transform:rotate(-13deg);transform-origin:left center;z-index:2;filter:drop-shadow(0 1px 2px rgba(42,14,4,.6))}
+.ts-pk-card{width:auto;min-width:84px;box-sizing:border-box;z-index:4}
+.ts-pk-card img{width:100%;min-width:64px;height:42px;max-height:42px;object-fit:cover;padding:0}
+.ts-pk-card figcaption{white-space:nowrap;padding:3px 10px 1px}
+.ts-pk-car{top:36%;left:0;bottom:auto;right:auto}
+.ts-pk-bike{display:block;top:34%;right:0;left:auto;bottom:auto}
+.ts-pk-phone{bottom:0;left:1%;top:auto;right:auto}
+.ts-pk-house{top:0;right:0;left:auto;bottom:auto;min-width:94px}
+.ts-pk-flag{top:1%;left:72.5%;right:auto;width:34px}
+@media(max-width:760px){
+  .ts-pk-scene{width:142px;height:188px}
+  .ts-pk-svg{left:8%;width:84%;height:100%}
+  .ts-pk-svg text{font-size:16px;stroke-width:4px}
+  .ts-pk-link{left:64%;top:38%;width:16%;transform:rotate(-62deg)}
+  .ts-pk-card{width:40px;min-width:40px;padding:2px;border-radius:9px}
+  .ts-pk-card img{min-width:0;height:26px;max-height:26px;border-radius:6px}
+  .ts-pk-card figcaption{display:none}
+  .ts-pk-car{top:32%;left:0}
+  .ts-pk-bike{top:52%;right:0}
+  .ts-pk-phone{bottom:0;left:2%}
+  .ts-pk-house{top:0;right:0;left:auto;min-width:40px}
+  .ts-pk-flag{left:70%;top:23%;right:auto;width:20px}
+}
+@media(max-width:380px){
+  .ts-pk-scene{width:130px}
+  .ts-pk-svg{left:6%;width:88%}
+}
