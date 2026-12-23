@@ -4550,3 +4550,93 @@ body.results-page .google-prompt{display:none!important}
   #view-results{
     padding-bottom:calc(156px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
+
+/* ===== Deep Purple / Gold theme FINAL (Ahmed 2026-12-23) =====
+   Ahmed ne 9 rang dekh kar Deep Purple/Gold final kiya.
+   Darmiyana gehra purple: zyada dark nahi, zyada halka nahi.
+   Sirf theme rang pakka kiya hai — layout, JS, Firebase,
+   search, login, ads loading bilkul nahi chhua.
+   Chaar banner ek rang ke NAHI: sirf purple wala (S2 Live
+   Proof) picture wale hisaab se behtar kiya, baaki teen
+   banner (orange, mint, peela) bilkul nahi chhede.
+   Verified tick green hi rahega. */
+:root{
+  --violet:#5b21b6; --violet2:#7c3aed; --deep:#4c1d95;
+  --gold:#d4a437; --gold2:#fbbf24;
+  --ink:#21123d; --muted:#5f5673; --bg:#f8f6fc;
+  --soft:#f1eafd; --line:#e6def5;
+  --grad:linear-gradient(120deg,#4c1d95 0%,#5b21b6 52%,#7c3aed 100%);
+  --shadow:0 10px 30px rgba(76,29,149,.10);
+}
+body{background:var(--bg);color:var(--ink)}
+::selection{background:#ddd0f7;color:var(--ink)}
+:focus-visible{outline-color:rgba(91,33,182,.35)}
+/* Logo: deep purple shield, gold ring, Sell gold-purple pehchan */
+.logo-mark{background:var(--grad);
+  box-shadow:0 8px 18px rgba(76,29,149,.32),inset 0 0 0 2px rgba(212,164,55,.55)}
+.logo-name{color:var(--ink)}
+.logo-name span{background:none;-webkit-background-clip:initial;
+  background-clip:initial;color:var(--violet)}
+header .logo:hover .logo-name span,
+header .logo:focus-visible .logo-name span{color:var(--violet)}
+/* Search + Sell + primary buttons: deep purple, safed text */
+.hsearch:focus-within{border-color:var(--violet2);
+  box-shadow:0 0 0 4px rgba(91,33,182,.12)}
+.hsearch>button[type=submit],.hero-search>button[type=submit]{
+  background:var(--grad);color:#fff}
+.sell-btn{background:var(--grad)!important;color:#fff!important;
+  box-shadow:0 8px 20px rgba(76,29,149,.30),inset 0 0 0 1px rgba(212,164,55,.45)}
+.btn.primary{background:var(--grad);color:#fff;border-color:transparent;
+  box-shadow:0 8px 20px rgba(76,29,149,.26)}
+.btn.primary:hover,.sell-btn:hover,
+.hsearch>button[type=submit]:hover{background:#4c1d95;color:#fff}
+/* Headings gehra purple-ink, aam text saaf */
+.sec-head h2,.cat-head h2,.sheet-head h2{color:var(--ink)}
+/* Active category: deep purple kinara + halka purple bhara */
+.cat.active{background:var(--soft);border-color:var(--violet);
+  box-shadow:0 0 0 1px var(--violet),0 8px 18px rgba(76,29,149,.14)}
+.cat.active .cname{color:var(--violet);font-weight:800}
+/* Filters / Near me / Sort: purple kinara, gold ginti */
+.filter-btn{border-color:var(--violet);background:var(--soft);color:var(--violet)}
+.filter-btn:hover{background:#e7dcfc}
+.filter-chip{border-color:var(--violet);background:var(--violet);color:#fff}
+.filter-chip.clear{background:#fff;color:var(--violet)}
+.filter-count{background:var(--gold2);color:#3b0764}
+.sort-btn b{color:var(--violet)}
+.sort-btn:hover{border-color:var(--violet)}
+.sort-opt.active{color:var(--violet);background:var(--soft)}
+/* Neeche menu: active deep purple, Sell gold ring ke saath */
+.bottom-nav{border-color:rgba(91,33,182,.16)}
+.bottom-nav .nav-ic{color:var(--violet);
+  background:linear-gradient(150deg,#f6f1ff 0%,#e9defc 100%);
+  box-shadow:inset 0 0 0 1px rgba(91,33,182,.18),
+    inset 0 1px 0 rgba(255,255,255,.95),0 4px 10px rgba(76,29,149,.10)}
+.bottom-nav button.active{color:var(--violet)}
+.bottom-nav button.active .nav-ic{
+  background:linear-gradient(145deg,#7c3aed 0%,#5b21b6 55%,#4c1d95 100%);
+  color:#fff;
+  box-shadow:0 12px 26px rgba(76,29,149,.45),
+    0 0 0 3px rgba(212,164,55,.30),
+    inset 0 1px 0 rgba(255,255,255,.4)}
+.bottom-nav .sell-fab{
+  background:linear-gradient(145deg,#7c3aed 0%,#5b21b6 52%,#4c1d95 100%);
+  box-shadow:0 16px 32px rgba(76,29,149,.45),
+    0 0 0 2px rgba(212,164,55,.90),
+    inset 0 1px 0 rgba(255,255,255,.4)}
+.bottom-nav button.sell,.bottom-nav button.sell .nav-label{color:var(--violet)}
+/* Sirf purple banner (S2 Live Proof) picture wale hisaab se:
+   darmiyana deep purple, halki gold chamak, safed button.
+   Baaki teen banner bilkul nahi chhede. */
+.ts-s2{background:
+  radial-gradient(560px 260px at 92% -10%,rgba(251,191,36,.28),transparent 60%),
+  radial-gradient(520px 300px at -8% 110%,rgba(124,58,237,.55),transparent 62%),
+  linear-gradient(115deg,#3b1470 0%,#4c1d95 42%,#5b21b6 72%,#6d28d9 100%)}
+.ts-s2 .ts-slide-tag{background:linear-gradient(120deg,#fbbf24,#d4a437);color:#3b0764}
+.ts-s2 .poster-sell{background:#fff;color:#4c1d95;
+  box-shadow:0 10px 22px rgba(28,10,60,.32),inset 0 0 0 1px rgba(212,164,55,.55)}
+.ts-s2 .poster-sell:hover{background:#fbbf24;color:#3b0764}
+.ts-s2 .ts-slide-visual img{background:rgba(255,255,255,.97);
+  border:2px solid rgba(212,164,55,.65);
+  box-shadow:0 16px 34px rgba(28,10,60,.38)}
+.ts-s2 .ts-slide-brand .poster-mark{
+  background:rgba(255,255,255,.14);border-color:rgba(212,164,55,.60)}
