@@ -72,7 +72,7 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="style.css?v=1812000011">
+<link rel="stylesheet" href="style.css?v=1812000012">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -128,26 +128,65 @@ html.route-admin #ovAdmin{display:block}
   <div id="notifPrompt" class="hidden" style="max-width:1180px;margin:14px auto 0;padding:0 16px"></div>
   <section class="hero" aria-label="Trust Sell introduction">
     <div class="wrap">
-      <div class="poster" id="homePoster">
-        <div class="poster-copy">
-          <span class="poster-brand"><span class="poster-mark" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="M32 13.2 44.6 17.4V30c0 8.9-5.2 15.5-12.6 19.4C24.6 45.5 19.4 38.9 19.4 30V17.4L32 13.2Z" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#fbbf24"/></svg></span>TRUSTSELL</span>
-          <h1 id="posterTitle">Buy &amp; sell with <span class="poster-hl">trust,</span> right near you.</h1>
-          <p id="posterText">Pakistan marketplace — live photo &amp; video ads, shop accounts and nearest deals first. No account needed to browse.</p>
-          <div class="poster-acts">
-            <button type="button" class="poster-sell" onclick="openSell()">+ Sell an item</button>
-            <button type="button" class="poster-browse" onclick="document.querySelector('.cat-block').scrollIntoView({behavior:'smooth'})">Browse ads</button>
-          </div>
-          <div class="poster-points"><span>✓ Live photo ads</span><span>✓ Shop accounts</span><span>✓ Verified sellers</span></div>
+      <div class="poster ts-banner" id="homePoster">
+        <div class="ts-slides" id="tsSlides">
+          <article class="ts-slide ts-s1 active" aria-hidden="false">
+            <div class="ts-slide-copy">
+              <span class="ts-slide-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#fbbf24"/></svg></span>TRUST SELL</span>
+              <span class="ts-slide-tag">PAKISTAN MARKETPLACE</span>
+              <h2>Buy &amp; sell with <span class="poster-hl">trust</span> in Pakistan</h2>
+              <p>Nearest deals first, real sellers near you, and no account needed to browse.</p>
+              <div class="poster-acts"><button type="button" class="poster-sell" onclick="document.querySelector('.cat-block').scrollIntoView({behavior:'smooth'})">Browse ads</button></div>
+            </div>
+            <div class="ts-slide-visual"><img src="img/allads.svg" decoding="async" alt="Trust Sell marketplace categories"></div>
+          </article>
+          <article class="ts-slide ts-s2" aria-hidden="true">
+            <div class="ts-slide-copy">
+              <span class="ts-slide-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#fbbf24"/></svg></span>TRUST SELL</span>
+              <span class="ts-slide-tag">LIVE PROOF</span>
+              <h2>See the real item, live</h2>
+              <p>Live photos, short video ads and video proof in chat — check before you meet.</p>
+              <div class="poster-acts"><button type="button" class="poster-sell" onclick="document.querySelector('.cat-block').scrollIntoView({behavior:'smooth'})">Browse ads</button></div>
+            </div>
+            <div class="ts-slide-visual"><img src="img/mobiles.svg" decoding="async" alt="Mobile phones with live photo ads"></div>
+          </article>
+          <article class="ts-slide ts-s3" aria-hidden="true">
+            <div class="ts-slide-copy">
+              <span class="ts-slide-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#fbbf24"/></svg></span>TRUST SELL</span>
+              <span class="ts-slide-tag">VERIFIED SHOPS</span>
+              <h2>Follow shops you trust</h2>
+              <p>Verified shop accounts with a green tick, their location on the map, and new ads in your feed.</p>
+              <div class="poster-acts"><button type="button" class="poster-sell" onclick="document.querySelector('.shops').scrollIntoView({behavior:'smooth'})">See shops</button></div>
+            </div>
+            <div class="ts-slide-visual"><img src="img/business.svg" decoding="async" alt="Verified shops on Trust Sell"></div>
+          </article>
+          <article class="ts-slide ts-s4" aria-hidden="true">
+            <div class="ts-slide-copy">
+              <span class="ts-slide-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#fbbf24"/></svg></span>TRUST SELL</span>
+              <span class="ts-slide-tag">SELL ON TRUST SELL</span>
+              <h2>Post your ad in under a minute</h2>
+              <p>Add a live photo, set your price, and reach buyers near you across Pakistan.</p>
+              <div class="poster-acts"><button type="button" class="poster-sell" onclick="openSell()">Sell</button></div>
+            </div>
+            <div class="ts-slide-visual"><img src="img/electronics.svg" decoding="async" alt="Sell electronics and more on Trust Sell"></div>
+          </article>
         </div>
-        <div class="poster-collage" id="posterCollage" aria-label="Popular categories">
-          <button type="button" class="pc pc-a" onclick="setCat('mobiles')"><img src="img/mobiles.svg" fetchpriority="high" decoding="async" alt="Mobile phones for sale in Pakistan"><span>Mobiles</span></button>
-          <button type="button" class="pc pc-b" onclick="setCat('cars')"><img src="img/cars.svg" decoding="async" alt="Cars for sale in Pakistan"><span>Cars</span></button>
-          <button type="button" class="pc pc-c" onclick="setCat('bikes')"><img src="img/bikes.svg" decoding="async" alt="Bikes for sale in Pakistan"><span>Bikes</span></button>
-          <button type="button" class="pc pc-d" onclick="setCat('fashion')"><img src="img/fashion.svg" loading="lazy" decoding="async" alt="Fashion for sale in Pakistan"><span>Fashion</span></button>
-          <button type="button" class="pc pc-e" onclick="setCat('electronics')"><img src="img/electronics.svg" loading="lazy" decoding="async" alt="Electronics for sale in Pakistan"><span>Electronics</span></button>
-          <button type="button" class="pc pc-f" onclick="setCat('gaming')"><img src="img/gaming.svg" loading="lazy" decoding="async" alt="Gaming for sale in Pakistan"><span>Gaming</span></button>
+        <div class="ts-banner-nav">
+          <button type="button" class="ts-arrow" onclick="tsBannerStep(-1)" aria-label="Previous banner">&#8249;</button>
+          <div class="ts-dots" role="tablist" aria-label="Banner slides">
+            <button type="button" class="ts-dot active" onclick="tsBannerGo(0)" aria-label="Banner 1"></button>
+            <button type="button" class="ts-dot" onclick="tsBannerGo(1)" aria-label="Banner 2"></button>
+            <button type="button" class="ts-dot" onclick="tsBannerGo(2)" aria-label="Banner 3"></button>
+            <button type="button" class="ts-dot" onclick="tsBannerGo(3)" aria-label="Banner 4"></button>
+          </div>
+          <button type="button" class="ts-arrow" onclick="tsBannerStep(1)" aria-label="Next banner">&#8250;</button>
         </div>
         <img class="poster-custom hidden" id="posterCustom" alt="">
+        <div class="poster-copy ts-custom-copy">
+          <span class="poster-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#fbbf24"/></svg></span>TRUST SELL</span>
+          <h1 id="posterTitle">Buy &amp; sell with <span class="poster-hl">trust,</span> right near you.</h1>
+          <p id="posterText">Pakistan marketplace — live photo &amp; video ads, shop accounts and nearest deals first.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -666,5 +705,5 @@ if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 var __n=document.getElementById("bottomProfileAvatar");
 if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1812000011"></script></body>
+<script src="app.js?v=1812000012"></script></body>
 </html>

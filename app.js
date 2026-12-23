@@ -742,7 +742,7 @@ function adminBannerHTML(){
   return '<div class="admin-sec"><h3>Home Banner</h3>'
     +'<p class="admin-sub">This is the large colourful poster at the top of the home page. Add your own picture — '
     +'choose one from your phone/PC or paste an https picture link — and edit the headline and short line. '
-    +'Leave the picture empty to keep the default colourful collage poster (Mobiles/Cars/Bikes…). '
+    +'Leave the picture empty to keep the 4 automatic Trust Sell branding banners. '
     +'Saving needs Firestore Rules permission for <b>settings/homeBanner</b> (public read, admin write); '
     +'without it, saving shows a clear message and the default poster keeps showing.</p>'
     +'<div class="promo-form">'
@@ -760,7 +760,7 @@ function adminBannerHTML(){
     +'</div><p class="admin-sub" style="margin-top:14px"><b>Preview</b></p>'
     +'<img id="bannerPreviewImg" class="'+(b.image?"":"hidden")+'" src="'+esc(b.image)+'" alt="" '
     +'style="width:100%;max-height:260px;object-fit:cover;border-radius:16px" onerror="this.classList.add(\'hidden\')">'
-    +(b.image?"":'<p class="admin-sub">Abhi default colourful collage poster lag raha hai.</p>')
+    +(b.image?"":'<p class="admin-sub">Abhi 4 automatic Trust Sell branding banners chal rahe hain.</p>')
     +'</div>';
 }
 
@@ -10683,30 +10683,39 @@ try{var __ac=JSON.parse(localStorage.getItem("ts-ads-cache-v1")||"[]");if(__ac&&
    pehle karne se admin khaali/der se aata tha (Ahmed 2026-12-22). */
 if(currentRoute().name==="admin"){applyRoute();ensureFirebase().catch(function(){})}
 renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();if(currentRoute().name!=="admin")applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();renderRecentSearches();renderTrending();scheduleGooglePrompt();initPosterCycle();
-/* Banner auto-cycle (Ahmed 2026-12-23): category tiles bari bari
-   naram ring se ubharti hain, page bhara hua nahi lagta. Admin ka
-   custom banner ho to cycle nahi chalta. Hover par ruk jata hai,
-   reduced-motion par bilkul nahi chalta. */
+/* Home banner 4 slides (Ahmed 2026-12-23): ek jagah automatic
+   badalte hain, har 5.5 second. Hover/touch/focus par pause, dots
+   aur arrows se khud bhi badal sakte hain. Admin custom banner ho
+   to slides nahi chalte. Reduced-motion par auto nahi chalta. */
+var tsBannerIdx=0,tsBannerPaused=false;
+function tsBannerShow(i){
+  var slides=document.querySelectorAll("#tsSlides .ts-slide");
+  var dots=document.querySelectorAll(".ts-dot");
+  if(!slides.length)return;
+  tsBannerIdx=((i%slides.length)+slides.length)%slides.length;
+  slides.forEach(function(sl,k){
+    sl.classList.toggle("active",k===tsBannerIdx);
+    sl.setAttribute("aria-hidden",k===tsBannerIdx?"false":"true");
+  });
+  dots.forEach(function(d,k){d.classList.toggle("active",k===tsBannerIdx)});
+}
+function tsBannerGo(i){tsBannerShow(i)}
+function tsBannerStep(d){tsBannerShow(tsBannerIdx+d)}
 function initPosterCycle(){
   try{
+    var poster=$("homePoster");if(!poster||!$("tsSlides"))return;
+    ["mouseenter","touchstart","focusin"].forEach(function(ev){
+      poster.addEventListener(ev,function(){tsBannerPaused=true},{passive:true})});
+    ["mouseleave","touchend","focusout"].forEach(function(ev){
+      poster.addEventListener(ev,function(){tsBannerPaused=false},{passive:true})});
     if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    var collage=$("posterCollage");if(!collage)return;
-    var tiles=Array.prototype.filter.call(collage.querySelectorAll(".pc"),function(t){
-      return window.getComputedStyle(t).display!=="none"});
-    if(tiles.length<2)return;
-    var idx=0,paused=false;
-    collage.addEventListener("mouseenter",function(){paused=true});
-    collage.addEventListener("mouseleave",function(){paused=false});
-    collage.addEventListener("focusin",function(){paused=true});
-    collage.addEventListener("focusout",function(){paused=false});
     setInterval(function(){
-      var poster=$("homePoster");
-      if(paused||document.hidden||!poster||poster.classList.contains("has-custom"))return;
+      if(tsBannerPaused||document.hidden)return;
+      var p=$("homePoster");
+      if(!p||p.classList.contains("has-custom"))return;
       if(currentRoute().name!=="home")return;
-      tiles.forEach(function(t){t.classList.remove("pc-live")});
-      tiles[idx%tiles.length].classList.add("pc-live");
-      idx++;
-    },2600);
+      tsBannerShow(tsBannerIdx+1);
+    },5500);
   }catch(e){}
 }
 /* SEO SearchAction / shared search link: #/?q=mobile ya ?q=mobile */
