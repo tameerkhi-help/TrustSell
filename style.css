@@ -4969,3 +4969,87 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-shop-products i{width:14px;height:14px;font-size:8px;top:3px;right:3px}
   .ts-s2 .ts-slide-visual::after,.ts-s3 .ts-slide-visual::after{content:none}
 }
+
+/* ===== Sheet banners fix2 (Ahmed 2026-12-23) =====
+   Sheets wali tarteeb pakki: 1 Live Proof purple, 2 Verified
+   Shops emerald, 3 Sell golden, 4 Pakistan orange mukammal map.
+   Rang sheet jaise, visual banner ke andar poora, kuch kata nahi.
+   Star rating / reviews / 100+ cities nahi, button sirf Sell. */
+.poster.ts-banner,.ts-slides{min-height:300px}
+.ts-slide{grid-template-columns:minmax(0,52%) minmax(0,48%);gap:16px;
+  padding:26px 48px 48px;overflow:hidden}
+.ts-slide-visual{overflow:visible;max-height:226px}
+.ts-slide-copy{gap:8px}
+.ts-slide h2{font-size:clamp(30px,3.4vw,42px)!important}
+.ts-b1{background:radial-gradient(560px 300px at 96% -20%,rgba(192,132,252,.55),transparent 62%),linear-gradient(112deg,#2e1065 0%,#4c1d95 38%,#6d28d9 72%,#9333ea 100%)}
+.ts-b2{background:radial-gradient(560px 300px at 96% -20%,rgba(45,212,191,.50),transparent 62%),linear-gradient(112deg,#064e3b 0%,#047857 42%,#0d9488 76%,#14b8a6 100%)}
+.ts-b3{background:radial-gradient(560px 300px at 96% -20%,rgba(255,255,255,.55),transparent 62%),linear-gradient(112deg,#f59e0b 0%,#fbbf24 55%,#fcd34d 100%)}
+.ts-b4{background:radial-gradient(560px 300px at 96% -20%,rgba(251,191,36,.45),transparent 62%),linear-gradient(112deg,#7c2d12 0%,#c2410c 40%,#ea580c 74%,#f97316 100%)}
+.ts-b4 .poster-sell{background:rgba(67,20,7,.92);color:#fff}
+.ts-b4 .poster-sell:hover{background:#431407;color:#fde68a}
+.ts-phone{width:112px;height:216px}
+.ts-float-card{width:92px}
+.ts-float-a{left:4%;bottom:6%}
+.ts-float-b{right:2%;top:4%}
+.ts-shop-stack{width:min(420px,100%);gap:10px}
+.ts-shop-products img{height:78px;max-height:78px}
+.ts-b3 .ts-visual-trio img{height:132px;max-height:132px}
+.ts-pk-visual{overflow:visible}
+.ts-pk-scene{width:min(520px,100%);height:226px;margin:0 auto}
+.ts-pk-svg{left:0;top:0;transform:none;width:100%;height:100%}
+.ts-pk-land{fill:rgba(251,146,60,.55);stroke:#ffedd5;stroke-width:2.4}
+.ts-pk-card{width:72px}
+.ts-pk-card img{height:44px;max-height:44px}
+.ts-pk-car{top:0;left:0}
+.ts-pk-bike{top:42%;left:0}
+.ts-pk-phone{bottom:0;left:16%}
+.ts-pk-house{bottom:0;right:0}
+.ts-pk-flag{top:2%;right:1%;width:34px}
+.ts-dot,.ts-dot.active{width:8px;height:8px}
+@media(max-width:900px){
+  .poster.ts-banner,.ts-slides{min-height:272px}
+  .ts-slide{padding:22px 32px 46px}
+  .ts-slide-visual{max-height:204px}
+  .ts-phone{width:100px;height:194px}
+  .ts-pk-scene{height:204px}
+  .ts-shop-products img{height:64px;max-height:64px}
+  .ts-b3 .ts-visual-trio img{height:108px;max-height:108px}
+}
+@media(max-width:760px){
+  .poster.ts-banner,.ts-slides{min-height:238px}
+  .ts-slide{grid-template-columns:minmax(0,1fr) 134px;gap:8px;padding:14px 14px 42px}
+  .ts-slide-copy{gap:6px}
+  .ts-slide-brand{font-size:9.5px;letter-spacing:.18em}
+  .ts-slide h2{font-size:clamp(19px,5.4vw,24px)!important}
+  .ts-slide p{font-size:11.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .ts-slide .poster-sell{padding:8px 16px;font-size:13px}
+  .ts-slide-visual{overflow:visible;max-height:182px;width:134px}
+  .ts-phone{width:84px;height:164px}
+  .ts-float-card{display:none}
+  .ts-shop-stack{gap:6px}
+  .ts-shop-card{padding:6px 8px}
+  .ts-shop-products{gap:6px}
+  .ts-shop-products figure{padding:4px}
+  .ts-shop-products img{height:40px;max-height:40px}
+  .ts-b3 .ts-visual-trio{grid-template-columns:1fr;gap:6px;width:134px}
+  .ts-b3 .ts-visual-trio figure{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.94);border-radius:13px;padding:5px 8px;text-align:left;box-shadow:0 8px 18px rgba(69,26,3,.22)}
+  .ts-b3 .ts-visual-trio img{width:40px;height:40px;max-height:40px;padding:3px;border-radius:9px;box-shadow:none}
+  .ts-b3 .ts-visual-trio figcaption{margin:0;font-size:12px}
+  .ts-pk-scene{width:134px;height:182px}
+  .ts-pk-svg{width:100%;height:100%;max-width:100%}
+  .ts-pk-svg text{font-size:13px}
+  .ts-pk-card{width:38px;padding:2px;border-radius:8px}
+  .ts-pk-card img{height:24px;max-height:24px}
+  .ts-pk-card figcaption{display:none}
+  .ts-pk-car{top:0;left:0}
+  .ts-pk-bike{display:none}
+  .ts-pk-phone{bottom:0;left:4%}
+  .ts-pk-house{bottom:0;right:0}
+  .ts-pk-flag{width:20px;top:0;right:0}
+  .ts-banner-nav{right:12px;bottom:10px}
+}
+@media(max-width:380px){
+  .ts-slide{grid-template-columns:minmax(0,1fr) 122px;padding:12px 12px 40px}
+  .ts-slide-visual,.ts-b3 .ts-visual-trio{width:122px}
+  .ts-pk-scene{width:122px}
+}
