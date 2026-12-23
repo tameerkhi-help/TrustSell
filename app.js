@@ -1241,21 +1241,27 @@ var CAT_PHOTO={all:"img/allads.svg",mobiles:"img/mobiles.svg",cars:"img/cars.svg
  books:"img/books.svg",agriculture:"img/agriculture.svg",business:"img/business.svg",
  watches:"img/watches.svg",other:"img/other.svg"};
 var MAIN_CATS=["mobiles","cars","property","electronics","appliances","furniture","fashion","jobs"];
-function catBtn(c,full){
+function catBtn(c,full,extraClass,desktopIndex){
   var pic=CAT_PHOTO[c.id];
   var inner=pic?'<img src="'+pic+'" alt="" loading="eager" decoding="async" width="128" height="128" onerror="this.remove()">'
     :'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg>';
   /* Naam hamesha chhota poora (Appliances/Fashion/Pets...) — kata hua
      "Home Applia..." kabhi nahi. Neeche ads ki ginti NAHI (Ahmed
      2026-12-18 23:02) — sirf category ka naam. */
-  return '<button class="cat'+(state.cat===c.id?" active":"")+'" style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="setCat(\''+c.id+'\')" aria-label="'+esc(c.name)+'"><span class="cic'+(pic?" has-photo":"")+'">'+inner+'</span><span class="cname">'+esc(c.name||c.s)+'</span></button>';
+  return '<button class="cat'+(state.cat===c.id?" active":"")+(extraClass?" "+extraClass:"")+'" data-cat="'+c.id+'"'+(desktopIndex!=null?' data-desktop-index="'+desktopIndex+'"':"")+' style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="setCat(\''+c.id+'\')" aria-label="'+esc(c.name)+'"><span class="cic'+(pic?" has-photo":"")+'">'+inner+'</span><span class="cname">'+esc(c.name||c.s)+'</span></button>';
 }
 function renderCats(){
   /* Home par sirf All Ads + 8 bari categories; baaki See all mein.
      Chuni hui category bari list se bahar ho to wo bhi row mein dikhe. */
   var mainIds=["all"].concat(MAIN_CATS);
   if(mainIds.indexOf(state.cat)<0)mainIds.splice(1,0,state.cat);
-  $("cats").innerHTML=mainIds.map(function(id){return catBtn(catById(id),false)}).join("");
+  /* Desktop collapsed row CATS ki pehli 11 categories hai (All Ads +
+     Mobiles se Fashion tak), expanded mein wahi order aage badhta hai.
+     Mobile wali asal row alag rakhi hai taake mobile layout bilkul
+     waisa hi rahe; CSS screen ke hisaab se ek hi set dikhata hai. */
+  var desktopIds=CATS.slice(0,11).map(function(c){return c.id});
+  $("cats").innerHTML=mainIds.map(function(id){return catBtn(catById(id),false,"cat-mobile-main")}).join("")
+    +desktopIds.map(function(id,i){return catBtn(catById(id),false,"cat-desktop-main",i)}).join("");
   $("catsAll").innerHTML=CATS.map(function(c){return catBtn(c,true)}).join("");
   var row=document.querySelector(".cats-wrap");if(row)row.classList.toggle("hidden",catsOpen);
 }

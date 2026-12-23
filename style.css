@@ -5385,3 +5385,72 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-pk-flag{left:0;right:auto;top:0}
   .ts-dots{left:50%;transform:translate(-50%,-50%)}
 }
+
+/* ===== Desktop Categories: See all / Show less ek hi size (Ahmed 2026-12-24) =====
+   Mobile bilkul nahi chhera: desktop wale extra cards chhoti screen par
+   hidden hain aur saari nayi layout sirf min-width:901px mein hai.
+   Collapsed aur expanded dono ek hi 12-column grid use karte hain;
+   All Ads featured span-2 hai, is liye collapsed 12/12 aur expanded
+   24/24 slots full hote hain — click par card size jump nahi hota. */
+#view-home .cat-desktop-main{display:none!important}
+@media(min-width:901px){
+  #view-home .cat-mobile-main{display:none!important}
+  #view-home .cat-desktop-main{display:flex!important}
+  #view-home .cat-block .cats-wrap{width:100%}
+  #view-home .cat-block .cats,
+  #view-home .cat-block .cats-all{
+    display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;
+    width:100%;max-width:none;margin:0;padding:0;overflow:visible;
+    background:transparent;border:0;border-radius:0;box-shadow:none;
+    -webkit-mask-image:none;mask-image:none}
+  #view-home .cat-block .cats-arrow{display:none!important}
+  #view-home .cat-block .cat{
+    width:100%;height:122px;min-height:122px;max-height:122px;
+    padding:9px 6px 7px;border-radius:16px;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    transition:border-color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease}
+  #view-home .cat-block .cat[data-cat="all"]{grid-column:span 2;
+    background:var(--soft);border-color:#c9b8f2}
+  #view-home .cat-block .cat:hover{border-color:#c9b8f2;background:#fff;
+    transform:translateY(-2px);box-shadow:0 8px 18px rgba(76,29,149,.10)}
+  #view-home .cat-block .cat.active{background:var(--soft);border-color:var(--violet)}
+  #view-home .cat-block .cat .cic{
+    width:clamp(62px,4.4vw,68px);height:clamp(62px,4.4vw,68px);
+    margin:0 auto 6px;padding:3px;border-radius:12px;overflow:hidden;flex:none;
+    background:#F5F3FA!important;border:1px solid #ECE7F7;box-shadow:none}
+  #view-home .cat-block .cat[data-cat="all"] .cic{
+    width:calc(clamp(62px,4.4vw,68px)*1.45)}
+  #view-home .cat-block .cat .cic img{
+    width:100%;height:100%;object-fit:cover;object-position:center;
+    border-radius:9px;transform:none}
+  #view-home .cat-block .cat[data-cat="all"] .cic img{object-fit:contain}
+  /* Electronics living-room ki jagah TV wala hissa qareeb se;
+     Fashion full-body ki jagah upper-body close crop. Asal photos
+     wahi hain, koi fake/replacement photo nahi lagayi. */
+  #view-home .cat-block .cat[data-cat="electronics"] .cic img{
+    object-position:27% 50%;transform:scale(1.65)}
+  #view-home .cat-block .cat[data-cat="fashion"] .cic img{
+    object-position:50% 24%;transform:scale(1.45)}
+  #view-home .cat-block .cat[data-cat="beauty"] .cic img,
+  #view-home .cat-block .cat[data-cat="other"] .cic img{
+    filter:contrast(1.08) saturate(1.08)}
+  #view-home .cat-block .cat .cname{
+    display:block;min-height:30px;max-width:100%;
+    font-size:12px;font-weight:600;line-height:1.25;text-align:center;
+    overflow-wrap:break-word}
+  #view-home .cat-block .cat.active .cname{font-weight:800}
+  /* Show less par arrow upar; See all par right arrow waisa hi. */
+  #view-home .cat-all-btn.open svg{transform:rotate(-90deg)}
+}
+/* Chhoti laptop par 12 columns tang hote hain: dono states mein ek hi
+   8-column grid. Collapsed mein pehle 7 cards (All Ads span-2 + 6)
+   ek full row banate hain, expanded mein 24/24 slots = 3 full rows.
+   Card size dono states mein phir bhi bilkul ek jaisa rehta hai. */
+@media(min-width:901px) and (max-width:1179px){
+  #view-home .cat-block .cats,
+  #view-home .cat-block .cats-all{grid-template-columns:repeat(8,minmax(0,1fr))}
+  #view-home .cat-block .cats .cat-desktop-main[data-desktop-index="7"],
+  #view-home .cat-block .cats .cat-desktop-main[data-desktop-index="8"],
+  #view-home .cat-block .cats .cat-desktop-main[data-desktop-index="9"],
+  #view-home .cat-block .cats .cat-desktop-main[data-desktop-index="10"]{display:none!important}
+}
