@@ -4374,3 +4374,37 @@ body.results-page .google-prompt{display:none!important}
   .ts-visual-trio figcaption{font-size:9px}
   .ts-visual-trio img{height:66px;max-height:66px}
 }
+
+
+/* ===== Banner dots/controls overlap fix (Ahmed 2026-12-23) =====
+   Poster ka size Ahmed ko sahi tha, size nahi ghataaya.
+   Asal masla: dots nav dabbe ke darmiyan absolute thay, is liye
+   circle arrows/pause ke upar chadh jate thay — mobile aur PC dono.
+   Ab dots banner ke darmiyan saaf, controls alag right par. */
+.ts-s3 .ts-slide-brand .poster-mark svg path:first-child{stroke:#065f46}
+.ts-s4 .ts-slide-brand .poster-mark svg path:first-child{stroke:#451a03}
+.ts-banner-nav{left:0;right:0;bottom:14px;height:38px;justify-content:center;gap:0}
+.ts-dots{position:static;transform:none;align-items:center}
+.ts-dot{box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
+.ts-dot.active{box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.ts-banner-nav .ts-arrow,.ts-banner-nav .ts-playpause{position:absolute;top:0}
+.ts-banner-nav>*:nth-child(1){right:128px}
+.ts-banner-nav>*:nth-child(3){right:76px}
+.ts-banner-nav>*:nth-child(4){right:24px}
+@media(max-width:760px){
+  .ts-s1 .ts-slide-visual img{border-width:1px}
+  /* Mobile par arrows band (swipe + dots tap), pause alag right */
+  .ts-banner-nav{bottom:10px;height:32px}
+  .ts-banner-nav .ts-arrow{display:none}
+  .ts-banner-nav>*:nth-child(4){right:14px}
+  .ts-s2 .ts-slide-visual::after{content:"\25CF LIVE";position:absolute;top:2px;right:2px;z-index:3;
+    background:#dc2626;color:#fff;font-size:9px;font-weight:900;letter-spacing:.06em;
+    padding:3px 8px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .ts-s3 .ts-slide-visual::after{content:"\2713 Verified";position:absolute;top:2px;right:2px;z-index:3;
+    background:#059669;color:#fff;font-size:9px;font-weight:900;letter-spacing:.04em;
+    padding:3px 8px;border-radius:999px;box-shadow:0 4px 12px rgba(6,78,59,.30)}
+  /* Categories: 5th card ka kinara dikhe, swipe ka pata chale */
+  #view-home .cats{gap:10px}
+  #view-home .cats .cat{flex:0 0 calc((100% - 40px)/4.4);min-height:98px}
+  #view-home .cat .cic{width:62px;height:62px}
+}

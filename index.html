@@ -72,7 +72,7 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="style.css?v=1812000017">
+<link rel="stylesheet" href="style.css?v=1812000018">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -144,7 +144,7 @@ html.route-admin #ovAdmin{display:block}
             <div class="ts-slide-copy">
               <span class="ts-slide-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#fbbf24"/></svg></span>TRUST SELL</span>
               <span class="ts-slide-tag">LIVE PROOF</span>
-              <h2>See the real item, live</h2>
+              <h2>See the real <span style="white-space:nowrap">item, live</span></h2>
               <p>Live photos, short video ads and video proof in chat — check before you meet.</p>
               <div class="poster-acts"><button type="button" class="poster-sell" onclick="document.querySelector('.cat-block').scrollIntoView({behavior:'smooth'})">Browse ads</button></div>
             </div>
@@ -704,7 +704,6 @@ if(__b)__b.textContent=String(__tsu.name).split(" ")[0]+" \u2713";
 var __a=document.getElementById("headerProfileBtn");
 if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
-var __n=document.getElementById("bottomProfileAvatar");
-if(__n)__n.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();}}catch(e){}</script>
-<script src="app.js?v=1812000017"></script></body>
+/* bottom Account tab: sirf user icon, photo/initial duplicate nahi */}}catch(e){}</script>
+<script src="app.js?v=1812000018"></script></body>
 </html>

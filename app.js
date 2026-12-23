@@ -1163,9 +1163,10 @@ function renderHeaderAvatar(){
     btn.setAttribute("aria-label",u?("Account: "+(u.name||"Profile")):"Account / Profile");
   }
   if(nav){
-    nav.classList.toggle("has-initial",!!(u&&!u.photoURL));
-    nav.innerHTML=u?(esc(String(u.name||"S").trim().charAt(0).toUpperCase())
-      +(u.photoURL?'<img src="'+esc(u.photoURL)+'" alt="" onerror="this.remove()">':"")):person;
+    /* Bottom Account tab mein photo duplicate thi (header mein pehle
+       se hai) — yahan sirf saaf user icon, click/login waisa hi. */
+    nav.classList.remove("has-initial");
+    nav.innerHTML=person;
   }
 }
 function pinSvg(c){return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="'+(c||"currentColor")+'" stroke-width="2.2"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>'}
@@ -10716,6 +10717,20 @@ function initPosterCycle(){
       poster.addEventListener(ev,function(){tsBannerPaused=true},{passive:true})});
     ["mouseleave","touchend","focusout"].forEach(function(ev){
       poster.addEventListener(ev,function(){tsBannerPaused=false},{passive:true})});
+    /* Mobile swipe: ungli left/right ghaseeto to slide badle.
+       Sirf horizontal harkat par, page scroll nahi rukta. */
+    var tsTouchX=null,tsTouchY=null;
+    poster.addEventListener("touchstart",function(e){
+      var t=e.changedTouches&&e.changedTouches[0];
+      if(t){tsTouchX=t.clientX;tsTouchY=t.clientY}
+    },{passive:true});
+    poster.addEventListener("touchend",function(e){
+      var t=e.changedTouches&&e.changedTouches[0];
+      if(!t||tsTouchX===null)return;
+      var dx=t.clientX-tsTouchX,dy=t.clientY-tsTouchY;
+      tsTouchX=null;tsTouchY=null;
+      if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)tsBannerStep(dx<0?1:-1);
+    },{passive:true});
     if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     setInterval(function(){
       if(tsBannerPaused||tsBannerUserPaused||document.hidden)return;
