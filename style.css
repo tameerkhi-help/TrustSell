@@ -4342,3 +4342,35 @@ body.results-page .google-prompt{display:none!important}
   .ts-banner-nav{right:14px;bottom:12px}
   .ts-arrow,.ts-playpause{width:32px;height:32px}
 }
+
+/* ===== Banner mobile thoda chhota + picture kata nahi (Ahmed 2026-12-23) =====
+   PC/laptop perfect hai, waisa hi — ye sirf 760px se neeche mobile hai.
+   Wajah: trio/grid cards shrink nahi ho rahe thay (grid item ki
+   min-width), is liye Property card right kinare se kat jata tha.
+   Ab cards apni jagah ke andar fit hain aur banner thoda chhota hai. */
+@media(max-width:760px){
+  .poster.ts-banner,.ts-slides{min-height:260px}
+  .poster.ts-banner.has-custom{min-height:260px}
+  .ts-slide{grid-template-columns:minmax(0,1fr) 148px;gap:8px;padding:14px 14px 44px}
+  .ts-slide-copy{gap:5px}
+  .ts-slide-brand{font-size:9px}
+  .ts-slide-brand .poster-mark{width:20px;height:20px}
+  .ts-slide-tag{font-size:9px;padding:2px 7px}
+  .ts-slide h2{font-size:clamp(19px,5.4vw,24px)!important;line-height:1.08!important}
+  .ts-slide p{font-size:11.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .ts-slide .poster-sell{padding:7px 15px;font-size:12.5px}
+  .ts-slide-visual{min-width:0;overflow:hidden}
+  .ts-slide-visual img{max-width:100%;max-height:128px}
+  .ts-visual-grid,.ts-visual-trio{width:100%;min-width:0}
+  .ts-visual-grid{gap:6px}
+  .ts-visual-grid img{height:58px;max-height:58px;min-width:0}
+  .ts-visual-trio{gap:5px}
+  .ts-visual-trio figure{min-width:0}
+  .ts-visual-trio img{width:100%;height:74px;max-height:74px;min-width:0;padding:5px}
+  .ts-visual-trio figcaption{font-size:10px;margin-top:4px;white-space:nowrap}
+}
+@media(max-width:380px){
+  .ts-slide{grid-template-columns:minmax(0,1fr) 128px;padding:12px 12px 42px}
+  .ts-visual-trio figcaption{font-size:9px}
+  .ts-visual-trio img{height:66px;max-height:66px}
+}
