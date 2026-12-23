@@ -5371,3 +5371,17 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-pk-svg text{font-size:15px}
   .ts-pk-flag{left:46%;right:auto;top:0}
 }
+
+/* Card names hatao, flag side par, dots beech mein (Ahmed 2026-12-23):
+   map ke barabar pictures lagi rahen, un par shehar naam nahi;
+   flag Gilgit par nahi, scene ke top-left khaali side par;
+   chaar dots mobile/desktop banner ke bilkul beech mein. */
+.ts-pk-card figcaption{display:none!important}
+.ts-pk-flag{left:1%;right:auto;top:0}
+.ts-banner-nav{left:0;right:0}
+.ts-dots{position:absolute;left:50%;right:auto;top:50%;bottom:auto;
+  transform:translate(-50%,-50%);margin:0;justify-content:center;align-items:center}
+@media(max-width:767px){
+  .ts-pk-flag{left:0;right:auto;top:0}
+  .ts-dots{left:50%;transform:translate(-50%,-50%)}
+}
