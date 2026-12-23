@@ -5053,3 +5053,174 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-slide-visual,.ts-b3 .ts-visual-trio{width:122px}
   .ts-pk-scene{width:122px}
 }
+
+/* ===== Other-AI banner fixes (Ahmed 2026-12-23) =====
+   Buttons/dots/controls safe zones, phone viewfinder, shop card
+   saaf, Sell mockup, mukammal official Pakistan map (AJK+GB),
+   sahi shehar pins/cards. Star rating NAHI, Sell arrow ke saath. */
+/* 1 Global: ek height, copy flex, buttons exact ek size */
+.poster.ts-banner,.ts-slides{height:316px;min-height:316px}
+.ts-slide{height:100%;align-items:stretch;padding:26px 48px 54px;overflow:hidden}
+.ts-slide-copy{height:100%;justify-content:center;gap:9px}
+.ts-slide .poster-acts{margin-top:6px}
+.ts-slide .poster-sell{height:46px;min-height:46px;padding:0 24px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-size:15px;line-height:1;box-sizing:border-box}
+.ts-slide-visual{height:100%;max-height:none;min-width:0;overflow:visible}
+.ts-banner-nav{left:0;right:0;bottom:14px;padding:0 22px;pointer-events:none}
+.ts-banner-nav>*{pointer-events:auto}
+.ts-banner-nav .ts-arrow:first-child{margin-left:auto}
+.ts-dots{left:50%;transform:translateX(-50%);bottom:8px}
+.ts-dot,.ts-dot.active{width:8px;height:8px;flex:none}
+.ts-arrow,.ts-playpause{width:36px;height:36px;flex:none}
+/* 2 Live Proof: phone full-bleed viewfinder, cards phone ke qareeb */
+.ts-live-visual{position:relative}
+.ts-phone{width:118px;height:228px;padding:8px}
+.ts-phone img{width:100%;height:100%;max-height:none;object-fit:cover;
+  padding:0;background:#1e1b4b;border-radius:24px;
+  filter:brightness(.82) saturate(1.1)}
+.ts-phone::after{content:"";position:absolute;inset:8px;border-radius:24px;
+  background:linear-gradient(180deg,rgba(20,4,50,.38),transparent 34%,transparent 62%,rgba(20,4,50,.55));
+  pointer-events:none;z-index:2}
+.ts-phone-live{top:18px;left:18px;z-index:4}
+.ts-phone-focus{position:absolute;left:50%;top:46%;width:54px;height:54px;
+  transform:translate(-50%,-50%);z-index:4;
+  background:
+   linear-gradient(#fff,#fff) left top/16px 3px,
+   linear-gradient(#fff,#fff) left top/3px 16px,
+   linear-gradient(#fff,#fff) right top/16px 3px,
+   linear-gradient(#fff,#fff) right top/3px 16px,
+   linear-gradient(#fff,#fff) left bottom/16px 3px,
+   linear-gradient(#fff,#fff) left bottom/3px 16px,
+   linear-gradient(#fff,#fff) right bottom/16px 3px,
+   linear-gradient(#fff,#fff) right bottom/3px 16px;
+  background-repeat:no-repeat;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.ts-phone-play{z-index:4;top:46%}
+.ts-phone-rec{z-index:4;bottom:18px}
+.ts-float-card{width:96px;z-index:5}
+.ts-float-card img{height:60px;max-height:60px;object-fit:cover;padding:0}
+.ts-float-a{left:calc(50% - 128px);bottom:9%}
+.ts-float-b{right:calc(50% - 128px);top:7%}
+/* 3 Verified Shops: duplicate badge gaya, images cover, no crop */
+.ts-shop-visual{overflow:hidden}
+.ts-shop-stack{width:min(430px,100%);max-width:100%;box-sizing:border-box}
+.ts-shop-card{max-width:100%;box-sizing:border-box}
+.ts-shop-avatar{background:linear-gradient(145deg,#ccfbf1,#99f6e4);
+  box-shadow:inset 0 0 0 2px rgba(5,150,105,.25)}
+.ts-shop-products{grid-template-columns:repeat(3,minmax(0,1fr));max-width:100%}
+.ts-shop-products figure{padding:5px;min-width:0;box-sizing:border-box}
+.ts-shop-products img{width:100%;height:84px;max-height:84px;object-fit:cover;
+  padding:0;background:#ecfdf5;border:1px solid rgba(5,150,105,.18);border-radius:13px}
+/* 4 Sell: dark brown subtext, tilted phone mockup + chips */
+.ts-b3 p{color:#451a03!important;font-weight:500}
+.ts-sell-visual{position:relative;display:grid;place-items:center}
+.ts-sell-phone{position:relative;width:122px;height:224px;background:#fffdf7;
+  border-radius:26px;transform:rotate(5deg);padding:26px 14px 14px;
+  box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:10px;
+  box-shadow:0 24px 48px rgba(69,26,3,.42),0 0 0 2px rgba(255,255,255,.65)}
+.ts-sell-live{position:absolute;top:-11px;right:-26px;background:#451a03;color:#fde68a;
+  font-size:9.5px;font-weight:900;letter-spacing:.06em;padding:5px 9px;border-radius:999px;
+  transform:rotate(-4deg);box-shadow:0 8px 18px rgba(69,26,3,.35);white-space:nowrap}
+.ts-sell-cam{width:58px;height:58px;border-radius:18px;background:#fef3c7;color:#b45309;
+  display:grid;place-items:center}
+.ts-sell-cam svg{width:34px;height:34px}
+.ts-sell-line{height:9px;border-radius:99px;background:#fde68a;display:block}
+.ts-sell-line.w70{width:74%}.ts-sell-line.w50{width:52%}
+.ts-sell-bar{margin-top:auto;width:100%;height:30px;border-radius:99px;
+  background:linear-gradient(90deg,#d97706,#f59e0b)}
+.ts-sell-chip{position:absolute;z-index:3;background:rgba(255,251,235,.97);color:#451a03;
+  font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:999px;
+  box-shadow:0 10px 22px rgba(69,26,3,.30);white-space:nowrap}
+.chip-mobiles{left:calc(50% - 150px);top:16%}
+.chip-motors{right:calc(50% - 148px);top:34%}
+.chip-property{left:calc(50% - 156px);bottom:20%}
+.chip-bikes{right:calc(50% - 140px);bottom:9%}
+/* 5 Pakistan: mukammal map, sahi cards, controls se door */
+.ts-pk-visual{overflow:visible}
+.ts-pk-scene{width:min(520px,100%);height:236px;margin:0 auto}
+.ts-pk-svg{left:0;top:0;transform:none;width:100%;height:100%}
+.ts-pk-land{fill:rgba(251,146,60,.60);stroke:#ffedd5;stroke-width:2.2;stroke-linejoin:round}
+.ts-pk-pin{fill:#fff;stroke:#c2410c;stroke-width:2}
+.ts-pk-svg text{font-size:10px}
+.ts-pk-card{width:70px;z-index:4}
+.ts-pk-card img{height:42px;max-height:42px;object-fit:cover;padding:0}
+.ts-pk-car{top:34%;left:0;bottom:auto;right:auto}      /* Quetta west */
+.ts-pk-bike{display:block;top:30%;right:0;left:auto;bottom:auto} /* Lahore east */
+.ts-pk-phone{bottom:0;left:22%;top:auto;right:auto}   /* Karachi south */
+.ts-pk-house{top:0;left:52%;right:auto;bottom:auto}   /* Islamabad north */
+.ts-pk-flag{top:0;right:2%;width:34px}
+@media(max-width:900px){
+  .poster.ts-banner,.ts-slides{height:292px;min-height:292px}
+  .ts-slide{padding:22px 32px 52px}
+  .ts-phone{width:104px;height:202px}
+  .ts-float-card{width:82px}
+  .ts-float-a{left:calc(50% - 112px)}
+  .ts-float-b{right:calc(50% - 112px)}
+  .ts-shop-products img{height:70px;max-height:70px}
+  .ts-sell-phone{width:108px;height:198px}
+  .chip-mobiles{left:calc(50% - 132px)}.chip-property{left:calc(50% - 138px)}
+  .chip-motors{right:calc(50% - 130px)}.chip-bikes{right:calc(50% - 122px)}
+  .ts-pk-scene{height:212px}
+}
+@media(max-width:760px){
+  .poster.ts-banner,.ts-slides{height:252px;min-height:252px}
+  .ts-slide{grid-template-columns:minmax(0,1fr) 142px;gap:8px;padding:14px 14px 50px}
+  .ts-slide-copy{gap:6px}
+  .ts-slide .poster-sell{height:40px;min-height:40px;padding:0 18px;font-size:13.5px}
+  .ts-banner-nav{bottom:10px;padding:0 12px}
+  .ts-arrow{display:none}
+  .ts-playpause{width:32px;height:32px;margin-left:auto}
+  .ts-dots{bottom:9px}
+  .ts-slide-visual{width:142px;max-height:none}
+  /* Live: phone + 2 chote cards, crop nahi */
+  .ts-phone{width:76px;height:150px;padding:6px;border-radius:22px}
+  .ts-phone img{border-radius:17px}
+  .ts-phone::after{inset:6px;border-radius:17px}
+  .ts-phone-live{top:12px;left:12px;font-size:7px;padding:2px 6px}
+  .ts-phone-focus{width:38px;height:38px}
+  .ts-phone-play{width:28px;height:28px;font-size:10px}
+  .ts-phone-rec{width:17px;height:17px;bottom:12px}
+  .ts-float-card{display:block;width:52px;padding:3px;border-radius:11px}
+  .ts-float-card img{height:34px;max-height:34px;border-radius:8px}
+  .ts-float-play{width:18px;height:18px;font-size:7px}
+  .ts-float-a{left:0;bottom:8%}
+  .ts-float-b{right:0;top:5%}
+  /* Shops: poora group andar, zero clipping */
+  .ts-shop-stack{width:100%;gap:6px}
+  .ts-shop-card{padding:6px 8px;gap:7px}
+  .ts-shop-avatar{width:32px;height:32px}
+  .ts-shop-meta b{font-size:11px}
+  .ts-shop-meta small{font-size:9px}
+  .ts-shop-products{gap:5px}
+  .ts-shop-products figure{padding:3px;border-radius:11px}
+  .ts-shop-products img{height:42px;max-height:42px;border-radius:8px}
+  .ts-shop-products i{width:14px;height:14px;font-size:8px;top:3px;right:3px}
+  /* Sell mobile compact */
+  .ts-sell-phone{width:78px;height:152px;padding:20px 9px 9px;border-radius:20px;gap:7px}
+  .ts-sell-live{right:-14px;font-size:7.5px;padding:4px 7px}
+  .ts-sell-cam{width:40px;height:40px;border-radius:13px}
+  .ts-sell-cam svg{width:24px;height:24px}
+  .ts-sell-line{height:7px}
+  .ts-sell-bar{height:22px}
+  .ts-sell-chip{font-size:9.5px;padding:4px 8px}
+  .chip-mobiles{left:0;top:13%}
+  .chip-motors{right:0;top:32%}
+  .chip-property{left:0;bottom:17%}
+  .chip-bikes{right:0;bottom:6%}
+  /* Pakistan mobile: map poora, cards controls se door */
+  .ts-pk-scene{width:142px;height:188px}
+  .ts-pk-svg text{font-size:11px}
+  .ts-pk-card{width:40px;padding:2px;border-radius:9px}
+  .ts-pk-card img{height:26px;max-height:26px;border-radius:6px}
+  .ts-pk-card figcaption{display:none}
+  .ts-pk-car{top:32%;left:0}
+  .ts-pk-bike{top:28%;right:0}
+  .ts-pk-phone{bottom:2%;left:18%}
+  .ts-pk-house{top:0;left:46%}
+  .ts-pk-flag{width:20px;top:0;right:0}
+}
+@media(max-width:380px){
+  .ts-slide{grid-template-columns:minmax(0,1fr) 130px;padding:12px 12px 48px}
+  .ts-slide-visual{width:130px}
+  .ts-pk-scene{width:130px}
+}
