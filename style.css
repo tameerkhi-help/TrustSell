@@ -4273,3 +4273,72 @@ body.results-page .google-prompt{display:none!important}
   #sellForm .frow{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   #sellForm .upload-grid{grid-template-columns:1fr 1fr}
 }
+
+/* ===== Colorful 4 banner (Ahmed 2026-12-23, eBay pictures ke rang) =====
+   Har slide alag rang, gol kone, copy nahi apni branding.
+   S1 poori photo asar, S2 gehra rang, S3 halka mint grid, S4 sunehra trio. */
+.poster.ts-banner{border-radius:24px;background:#f4f4f5;box-shadow:0 14px 34px rgba(28,18,51,.16)}
+.poster.ts-banner,.ts-slides{min-height:320px}
+.poster.ts-banner.has-custom{min-height:320px}
+.ts-slide{grid-template-columns:minmax(0,52%) minmax(0,48%);gap:18px;padding:34px 56px 52px;border-radius:24px}
+.ts-slide-visual{display:grid}
+.ts-slide h2{font-size:clamp(30px,3.6vw,44px)!important;max-width:15ch}
+.ts-slide p{font-size:15.5px}
+.ts-slide .poster-sell{border-radius:999px;padding:12px 26px;font-weight:800;white-space:nowrap}
+.ts-slide-visual img{width:min(380px,100%);max-height:240px;padding:14px;border-radius:20px}
+/* S1: photo background asar, halki dark shade left, safed text/button */
+.ts-s1{background:linear-gradient(90deg,rgba(20,12,40,.78) 0%,rgba(20,12,40,.45) 46%,rgba(20,12,40,.05) 78%),linear-gradient(120deg,#7c2d12,#ea580c 55%,#f59e0b)}
+.ts-s1 .ts-slide-visual img{background:rgba(255,255,255,.96)}
+/* S2: gehra violet/neela, safed text, gol safed button */
+.ts-s2{background:linear-gradient(115deg,#1e1b4b 0%,#4c1d95 55%,#7c3aed 100%)}
+/* S3: halka safed/mint, gehra text, kala gol button, product grid */
+.ts-s3{background:linear-gradient(115deg,#f7f7f5 0%,#ecfdf5 60%,#d1fae5 100%)}
+.ts-s3 h2{color:#111827!important}
+.ts-s3 p{color:#374151!important}
+.ts-s3 .ts-slide-brand{color:#065f46}
+.ts-s3 .ts-slide-tag{background:#6ee7b7;color:#064e3b}
+.ts-s3 .poster-sell{background:#111827;color:#fff}
+.ts-s3 .poster-sell:hover{background:#065f46;color:#fff}
+.ts-visual-grid{grid-template-columns:1fr 1fr;gap:12px;max-width:430px;justify-self:end;width:100%}
+.ts-visual-grid img{width:100%;height:112px;max-height:112px;object-fit:contain;padding:10px;border:0;border-radius:18px;background:#fff;box-shadow:0 8px 20px rgba(6,78,59,.14)}
+/* S4: sunehra/peela, gehra text, gehra button, 3 pictures labels ke saath */
+.ts-s4{background:linear-gradient(115deg,#f59e0b 0%,#fbbf24 55%,#facc15 100%)}
+.ts-s4 h2{color:#451a03!important}
+.ts-s4 p{color:#78350f!important}
+.ts-s4 .ts-slide-brand{color:#451a03}
+.ts-s4 .ts-slide-tag{background:#451a03;color:#fde68a}
+.ts-s4 .poster-sell{background:#451a03;color:#fde68a}
+.ts-s4 .poster-sell:hover{background:#78350f;color:#fff}
+.ts-visual-trio{grid-template-columns:repeat(3,1fr);gap:16px;align-items:end;width:100%}
+.ts-visual-trio figure{margin:0;text-align:center}
+.ts-visual-trio img{width:100%;height:150px;max-height:150px;object-fit:contain;padding:12px;border:0;border-radius:20px;background:rgba(255,255,255,.92);box-shadow:0 10px 24px rgba(69,26,3,.20)}
+.ts-visual-trio figcaption{margin-top:10px;font-weight:800;font-size:16px;color:#451a03}
+/* Nav: neeche dots darmiyan, gol arrows + pause right neeche eBay asar */
+.ts-banner-nav{left:auto;right:22px;bottom:18px;justify-content:flex-end;gap:10px}
+.ts-dots{position:absolute;left:50%;transform:translateX(-50%);bottom:6px}
+.ts-dot{background:rgba(120,120,130,.45)}
+.ts-dot.active{width:10px;background:#111827}
+.ts-arrow,.ts-playpause{width:38px;height:38px;background:#fff;color:#111827;border:0;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.ts-arrow:hover,.ts-playpause:hover{background:#f3f4f6}
+.ts-playpause.paused{background:#111827;color:#fff}
+@media(max-width:900px){
+  .poster.ts-banner,.ts-slides{min-height:300px}
+  .ts-slide{padding:28px 34px 52px}
+  .ts-visual-grid img{height:96px;max-height:96px}
+  .ts-visual-trio img{height:120px;max-height:120px}
+}
+@media(max-width:760px){
+  .poster.ts-banner,.ts-slides{min-height:280px;border-radius:20px}
+  .poster.ts-banner.has-custom{min-height:280px}
+  .ts-slide{grid-template-columns:minmax(0,1fr) 118px;gap:10px;padding:20px 18px 50px;border-radius:20px}
+  .ts-slide h2{font-size:clamp(21px,6vw,28px)!important}
+  .ts-slide p{font-size:12.5px}
+  .ts-slide-visual img{max-height:150px;padding:8px;border-radius:16px}
+  .ts-visual-grid{gap:8px}
+  .ts-visual-grid img{height:66px;max-height:66px;padding:6px;border-radius:14px}
+  .ts-visual-trio{gap:8px}
+  .ts-visual-trio img{height:84px;max-height:84px;padding:6px;border-radius:14px}
+  .ts-visual-trio figcaption{font-size:11px;margin-top:5px}
+  .ts-banner-nav{right:14px;bottom:12px}
+  .ts-arrow,.ts-playpause{width:32px;height:32px}
+}
