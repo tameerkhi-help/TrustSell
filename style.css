@@ -4204,3 +4204,47 @@ body.results-page .google-prompt{display:none!important}
 @media(max-width:760px){
   .ts-playpause{width:28px;height:28px;font-size:10px}
 }
+
+
+/* ===== Row/Motors batch (Ahmed 2026-12-23) =====
+   Banner chhota saaf, sab ek chaurai ek line, 7 cards row,
+   circle arrow, heart picture ke neeche, badge chhota. */
+.poster.ts-banner,.ts-slides{min-height:212px}
+.ts-slide{grid-template-columns:minmax(0,1fr);padding:20px 48px 42px}
+.ts-slide-visual{display:none}
+.ts-slide-copy{gap:7px;max-width:720px}
+.ts-slide h2{font-size:clamp(26px,3vw,38px)!important;max-width:22ch}
+.ts-slide p{font-size:14px}
+.ts-slide .poster-sell{white-space:nowrap;padding:10px 22px}
+.poster.ts-banner.has-custom{min-height:212px}
+@media(max-width:760px){
+  .poster.ts-banner,.ts-slides{min-height:196px}
+  .poster.ts-banner.has-custom{min-height:196px}
+  .ts-slide{grid-template-columns:minmax(0,1fr);padding:16px 18px 40px}
+  .ts-slide h2{font-size:clamp(21px,6vw,27px)!important}
+  .ts-slide p{font-size:12.5px}
+}
+/* Alignment: banner, categories, ads ek hi chaurai, kinare ek line */
+#view-home .cats{max-width:none;margin-left:0;margin-right:0}
+#view-home .cats-all{max-width:none;margin-left:0;margin-right:0;justify-content:stretch}
+@media(min-width:901px){
+  #view-home .grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+  .cat-row,.trending-row{grid-auto-columns:calc((100% - 72px)/7)}
+}
+.cat-row,.trending-row{scrollbar-width:none}
+.cat-row::-webkit-scrollbar,.trending-row::-webkit-scrollbar{display:none}
+.row-wrap{position:relative}
+.row-arrow{position:absolute;top:38%;z-index:6;width:42px;height:42px;border-radius:50%;
+  border:1px solid #e7e1f5;background:#fff;color:#4c1d95;font-size:26px;line-height:1;
+  display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 22px rgba(28,18,51,.18)}
+.row-arrow:hover{background:#f5f0ff}
+.row-prev{left:-14px}.row-next{right:-14px}
+@media(max-width:760px){.row-arrow{width:36px;height:36px;font-size:22px}.row-prev{left:-4px}.row-next{right:-4px}}
+/* Heart picture ke neeche price wali line mein, picture saaf */
+.ad .price-row{justify-content:space-between}
+.ad .price-row .fav{position:static;flex:none;width:34px;height:34px;top:auto;right:auto;
+  background:#f5f0ff;color:#6b6480}
+.ad .price-row .fav.on{color:var(--coral);background:#fff1f2}
+/* Live/Uploaded badge chhota */
+.ph-chip .pic-chip,.pic-chip{font-size:8.5px!important;padding:2px 6px!important;letter-spacing:.01em}
+.opt-word{color:var(--muted);font-weight:600;font-size:11px}

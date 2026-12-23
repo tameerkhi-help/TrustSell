@@ -8,7 +8,7 @@ Quetta:[30.1798,66.9750],Gujranwala:[32.1877,74.1945],Sialkot:[32.4945,74.5229]}
 var CATS=[
  {id:"all",name:"All Ads",s:"All Ads",alias:"sab everything all",tint:"#efe9fd",tintc:"#6d28d9",icon:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'},
  {id:"mobiles",name:"Mobiles",s:"Mobiles",alias:"mobile phone smartphone cell",tint:"#e3edff",tintc:"#2563eb",icon:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5.2h3"/><circle cx="12" cy="18.4" r=".6" fill="currentColor"/>'},
- {id:"cars",name:"Cars",s:"Cars",alias:"car gadi gaari vehicle",tint:"#ffe8ec",tintc:"#d81b4c",icon:'<path d="M2.5 16.5v-2.3c0-.8.5-1.5 1.3-1.7l2.2-.6 2-3.1A2 2 0 0 1 9.7 7.9h4.1a2 2 0 0 1 1.7.9l2.1 3.1 2.3.7c.8.2 1.3.9 1.3 1.7v2.2"/><path d="M8.1 11.9l1.7-2.7h2v2.7M12.8 11.9V9.2h1.1l1.8 2.7"/><path d="M2.5 16.5h2.7M9.2 16.5h5.6M18.8 16.5h2.7"/><circle cx="7.2" cy="16.8" r="1.9"/><circle cx="16.8" cy="16.8" r="1.9"/>'},
+ {id:"cars",name:"Motors",s:"Motors",alias:"motors car gadi gaari vehicle bike motorcycle truck loader suzuki pickup",tint:"#ffe8ec",tintc:"#d81b4c",icon:'<path d="M2.5 16.5v-2.3c0-.8.5-1.5 1.3-1.7l2.2-.6 2-3.1A2 2 0 0 1 9.7 7.9h4.1a2 2 0 0 1 1.7.9l2.1 3.1 2.3.7c.8.2 1.3.9 1.3 1.7v2.2"/><path d="M8.1 11.9l1.7-2.7h2v2.7M12.8 11.9V9.2h1.1l1.8 2.7"/><path d="M2.5 16.5h2.7M9.2 16.5h5.6M18.8 16.5h2.7"/><circle cx="7.2" cy="16.8" r="1.9"/><circle cx="16.8" cy="16.8" r="1.9"/>'},
  {id:"bikes",name:"Bikes",s:"Bikes",alias:"bike motorcycle motorbike",tint:"#fff1d6",tintc:"#b45309",icon:'<circle cx="5" cy="17" r="3.2"/><circle cx="19" cy="17" r="3.2"/><path d="M5 17l4.2-6.5h3.6L15.5 15M9.2 10.5 7.8 6.5H5.4M12.8 10.5l1.6-4h2.2M9.5 17h5"/>'},
  {id:"vehicleparts",name:"Vehicle Parts",s:"Parts",alias:"parts tyre tire alloy wheel rim battery car parts bike parts spare",tint:"#e8eaf6",tintc:"#3949ab",icon:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v5.5M12 15v5.5M3.5 12H9M15 12h5.5M6 6l3.9 3.9M14.1 14.1 18 18M18 6l-3.9 3.9M9.9 14.1 6 18"/>'},
  {id:"property",name:"Property",s:"Property",alias:"ghar house flat plot rent kiraya zameen apartment",tint:"#dcf5ec",tintc:"#047857",icon:'<path d="m3.5 11 8.5-7.5L20.5 11"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.8 20v-5.2h4.4V20"/>'},
@@ -33,7 +33,7 @@ var CATS=[
 var SUBCATS={
  all:["iPhone","Samsung","Corolla","Civic","CG 125","PS5","Sofa","Fridge","Smart TV","MacBook","Kurta","Watch","Flat","Shoes"],
  mobiles:["iPhone","Samsung","Infinix","Tecno","Vivo","Oppo","Xiaomi","Realme","PTA Approved","5G Mobile","Mobile Accessories","Tablet"],
- cars:["Corolla","Civic","Mehran","Cultus","Alto","Wagon R","City","Fortuner","Automatic Car","Suzuki","Toyota","Honda"],
+ cars:["Cars","Bikes","Trucks","Loader","Pickup","Vehicle Parts","Corolla","Civic","Mehran","Cultus","Alto","Wagon R","City","Fortuner","Automatic Car","Suzuki","Toyota","Honda"],
  bikes:["CG 125","CD 70","Yamaha","Suzuki Bike","Road Prince","Unique","Honda Bike","70cc","125cc","Heavy Bike"],
  property:["Flat for Sale","Flat for Rent","House for Sale","House for Rent","Plot","Portion","Shop for Rent","Office","DHA","Gulshan","Nazimabad"],
  electronics:["Smart TV","LED TV","Camera","Generator","UPS","AirPods","Breaker","MCB Breaker","Electrical Switch","Wire","Inverter","Solar Panel"],
@@ -1239,7 +1239,7 @@ var CAT_PHOTO={all:"img/allads.svg",mobiles:"img/mobiles.svg",cars:"img/cars.svg
  services:"img/services.svg",animals:"img/animals.svg",kids:"img/kids.svg",
  books:"img/books.svg",agriculture:"img/agriculture.svg",business:"img/business.svg",
  watches:"img/watches.svg",other:"img/other.svg"};
-var MAIN_CATS=["mobiles","cars","bikes","property","electronics","furniture","fashion","jobs"];
+var MAIN_CATS=["mobiles","cars","property","electronics","appliances","furniture","fashion","jobs"];
 function catBtn(c,full){
   var pic=CAT_PHOTO[c.id];
   var inner=pic?'<img src="'+pic+'" alt="" loading="eager" decoding="async" width="128" height="128" onerror="this.remove()">'
@@ -1533,7 +1533,7 @@ function filteredAds(skipFilters){
     /* Suspended/locked/deleted seller ki ads home/search mein nahi aati.
        Admin ko panel mein phir bhi dikhti hain (wahan alag list hai). */
     if(sellerBlocked(ad.sellerUid)&&!isAdmin())return;
-    if(state.cat!=="all"&&ad.cat!==state.cat&&!adIdQuery(state.q))return;
+    if(state.cat!=="all"&&ad.cat!==state.cat&&!(state.cat==="cars"&&(ad.cat==="bikes"||ad.cat==="vehicleparts"))&&!adIdQuery(state.q))return;
     var sc=state.q?searchScore(ad,state.q):1;
     if(state.q&&!sc)return;
     if(!skipFilters&&filtersActive()&&!filterMatch(ad))return;
@@ -1681,7 +1681,7 @@ function renderSellSpecs(){
   var years="",nowY=new Date().getFullYear();
   box.className="sell-specs";
   box.innerHTML='<div class="sell-specs-head"><b>'+esc(catById(cat).name)+' details</b>'
-    +'<small>Buyers filter by these — fill what you know, all optional.</small></div>'
+    +'<small>Optional — skip anything you do not know. Your ad will still post.</small></div>'
     +'<div class="sell-specs-grid">'
     +fields.map(function(f){
       var val=saved[f.k]!==undefined?saved[f.k]:"";
@@ -1699,7 +1699,7 @@ function renderSellSpecs(){
         input='<input class="inp" data-spec="'+f.k+'" '+(f.type==="number"?'type="number" min="0" inputmode="numeric"':'type="text" maxlength="60"')
           +' placeholder="'+esc(f.ph||"")+'" value="'+esc(val)+'" oninput="sellSpecInput(this)">';
       }
-      return '<div class="sell-spec"><label class="f">'+esc(f.label)+'</label>'+input+'</div>';
+      return '<div class="sell-spec"><label class="f">'+esc(f.label)+' <span class="opt-word">(optional)</span></label>'+input+'</div>';
     }).join("")
     +'</div>';
 }
@@ -2194,7 +2194,6 @@ function adCardHTML(ad){
     +(ad.videoURL?(ad.videoSource==="live"
         ?'<span class="badge live-video-tag"><i></i>LIVE VIDEO'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'
         :'<span class="badge video-tag">▶ Video'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'):"")
-    +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button>'
     /* Live/Uploaded chip picture ke neeche-right glass pill par
        (Ahmed 2026-12-20): qeemat wali line poori qeemat ki hai,
        is liye qeemat kabhi kat-ti nahi — "Rs 5,0..." wala masla
@@ -2202,7 +2201,7 @@ function adCardHTML(ad){
        neeche-left par hai, dono takrate nahi. */
     +(photoTagHTML(ad)?'<span class="ph-chip">'+photoTagHTML(ad)+'</span>':"")
     +'</div>'
-    +'<div class="bd"><div class="price-row"><div class="price'+(rs(ad.price).length>11?' price-long':"")+'">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div></div>'
+    +'<div class="bd"><div class="price-row"><div class="price'+(rs(ad.price).length>11?' price-long':"")+'">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div>'+'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button>'+'</div>'
     +'<h3>'+esc(ad.title)+'</h3>'
     +(cardDetailText(ad)?'<div class="card-detail">'+esc(cardDetailText(ad))+'</div>':"")
     +'<div class="card-meta"><div class="meta meta-loc" title="'+esc(locLabel(ad))+'">'+pinSvg()+'<span class="loc-txt">'+esc(locLabel(ad))+'</span>'+(cardDistText(ad)?'<span class="loc-dist">\u00b7 '+esc(cardDistText(ad))+'</span>':"")+'</div>'
@@ -2747,14 +2746,15 @@ async function toggleSold(adId,btn){
 /* Category sections home par: Mobile Phones / Cars / Bikes waghaira,
    har section mein us category ki ads + View all. Sirf tab jab koi
    search/category filter na ho — warna clutter hoga. */
+function scrollAdRow(btn,dir){var w=btn&&btn.parentElement;if(!w)return;var r=w.querySelector(".cat-row,.trending-row");if(r)r.scrollBy({left:dir*r.clientWidth*0.85,behavior:"smooth"})}
 function renderCatSections(){
   var box=$("catSections");if(!box)return;
   if(isResultsRoute()||state.q||state.cat!=="all"||filtersActive()||!ADS.length){box.innerHTML="";return}
   /* Popular categories ki alag lines (Ahmed 2026-12-19): Mobiles, Cars,
      Bikes waghaira har category ki apni line, sirf Trending nahi.
      Jis category mein ad hai us ki line aayegi, ek ad ho tab bhi. */
-  var order=["mobiles","cars","bikes","electronics","property","furniture","appliances","fashion"];
-  var names={mobiles:"Mobile Phones",cars:"Cars",bikes:"Bikes",electronics:"Electronics",property:"Property",furniture:"Furniture",appliances:"Home Appliances",fashion:"Fashion & Beauty"};
+  var order=["mobiles","cars","electronics","property","furniture","appliances","fashion"];
+  var names={mobiles:"Mobile Phones",cars:"Motors",bikes:"Bikes",electronics:"Electronics",property:"Property",furniture:"Furniture",appliances:"Home Appliances",fashion:"Fashion & Beauty"};
   var html="";
   order.forEach(function(id){
     var list=filteredAdsForCat(id);
@@ -2763,7 +2763,7 @@ function renderCatSections(){
     if(list.length<3)return;
     html+='<section class="block cat-sec" aria-label="'+esc(names[id])+'"><div class="sec-head"><div><h2>'+esc(names[id])+'</h2></div>'
       +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'
-      +'<div class="cat-row">'+list.slice(0,8).map(adCardHTML).join("")+'</div></section>';
+      +'<div class="row-wrap"><button type="button" class="row-arrow row-prev" aria-label="Previous ads" onclick="scrollAdRow(this,-1)">&#8249;</button><div class="cat-row">'+list.slice(0,14).map(adCardHTML).join("")+'</div><button type="button" class="row-arrow row-next" aria-label="More ads" onclick="scrollAdRow(this,1)">&#8250;</button></div></section>';
   });
   box.innerHTML=html;
 }
@@ -10468,7 +10468,7 @@ function trendingAds(){
       return{ad:ad,score:score};
     })
     .sort(function(a,b){return b.score-a.score||a.ad.hrs-b.ad.hrs})
-    .slice(0,8).map(function(x){return x.ad});
+    .slice(0,14).map(function(x){return x.ad});
 }
 function renderTrending(){
   var box=$("trendingSection");if(!box)return;
@@ -10478,7 +10478,7 @@ function renderTrending(){
   box.classList.remove("hidden");
   box.innerHTML='<div class="sec-head"><div><h2>Trending now</h2>'
     +'<p>Ads people are opening and saving most.</p></div></div>'
-    +'<div class="trending-row">'+list.map(adCardHTML).join("")+'</div>';
+    +'<div class="row-wrap"><button type="button" class="row-arrow row-prev" aria-label="Previous ads" onclick="scrollAdRow(this,-1)">&#8249;</button><div class="trending-row">'+list.map(adCardHTML).join("")+'</div><button type="button" class="row-arrow row-next" aria-label="More ads" onclick="scrollAdRow(this,1)">&#8250;</button></div>';
   observeCardVideos();
 }
 
