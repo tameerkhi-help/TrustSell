@@ -5259,3 +5259,102 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-pk-scene{width:130px}
   .ts-pk-svg{left:6%;width:88%}
 }
+
+/* ===== Compact mobile + blend controls + map labels (Ahmed 2026-12-23) ===== */
+/* Desktop CTA exact ek bottom line */
+.ts-slide-copy{display:flex;flex-direction:column;justify-content:flex-start}
+.ts-slide .poster-acts{margin-top:auto}
+.ts-b3 .poster-sell{min-width:128px}
+.ts-shop-trusted{margin-left:auto;flex:none;background:#ecfdf5;color:#047857;
+  border:1px solid rgba(5,150,105,.28);border-radius:999px;padding:6px 11px;
+  font-size:12px;font-weight:900;white-space:nowrap}
+.ts-sell-bar{display:grid;place-items:center;color:#fff;font-size:11px;
+  font-weight:900;letter-spacing:.04em}
+/* Controls: solid white gaya, background mein blend */
+.ts-arrow,.ts-playpause{background:rgba(255,255,255,.12)!important;
+  border:1px solid rgba(255,255,255,.18)!important;color:rgba(255,255,255,.55)!important;
+  box-shadow:none!important;backdrop-filter:blur(6px);opacity:.32;
+  transition:opacity .25s ease,background .25s ease}
+.poster.ts-banner:hover .ts-arrow,.poster.ts-banner:hover .ts-playpause,
+.ts-arrow:focus-visible,.ts-playpause:focus-visible{opacity:.85}
+.poster.ts-banner:has(.ts-b3.active) .ts-arrow,
+.poster.ts-banner:has(.ts-b3.active) .ts-playpause{
+  background:rgba(45,28,0,.10)!important;border-color:rgba(45,28,0,.15)!important;
+  color:rgba(45,28,0,.50)!important}
+/* Pakistan flag map ke paas breathing space mein, border par chipka nahi */
+.ts-pk-flag{left:69.5%;top:0;right:auto}
+.ts-pk-svg text{font-size:10.5px}
+@media(max-width:767px){
+  /* Mobile banner compact ~20% chhota: 252 -> 204 */
+  .poster.ts-banner,.ts-slides{height:204px;min-height:204px}
+  .ts-slide{grid-template-columns:minmax(0,1fr) 138px;gap:6px;padding:14px 14px 38px}
+  .ts-slide-copy{gap:4px;min-width:0}
+  .ts-slide-brand{font-size:8.5px}
+  .ts-slide-tag{font-size:8.5px;padding:3px 8px}
+  .ts-slide h2{font-size:clamp(17px,5vw,21px)!important;line-height:1.12}
+  .ts-slide p{font-size:10.5px;line-height:1.32;-webkit-line-clamp:2}
+  .ts-slide .poster-acts{margin-top:auto}
+  .ts-slide .poster-sell{height:34px;min-height:34px;padding:0 14px;font-size:12.5px}
+  .ts-b3 .poster-sell{min-width:104px}
+  .ts-banner-nav{bottom:8px;padding:0 12px}
+  .ts-dots{bottom:7px}
+  .ts-playpause{width:25px;height:25px;margin-left:auto;font-size:9px;opacity:.45}
+  .poster.ts-banner:hover .ts-playpause{opacity:.85}
+  .ts-slide-visual{width:138px;min-width:0;box-sizing:border-box}
+  /* Banner 1 visual scale down, card record button se door */
+  .ts-phone{width:68px;height:132px;padding:5px;border-radius:20px}
+  .ts-phone img,.ts-phone::after{border-radius:15px}
+  .ts-phone::after{inset:5px}
+  .ts-phone-live{top:10px;left:10px;font-size:6.5px;padding:2px 5px}
+  .ts-phone-focus{width:32px;height:32px}
+  .ts-phone-play{width:24px;height:24px;font-size:9px}
+  .ts-phone-rec{width:15px;height:15px;bottom:10px}
+  .ts-float-card{width:46px;padding:2px;border-radius:10px}
+  .ts-float-card img{height:29px;max-height:29px;border-radius:7px}
+  .ts-float-a{left:0;bottom:14%}
+  .ts-float-b{right:0;top:3%}
+  /* Banner 2 zero right-edge clipping */
+  .ts-shop-visual{overflow:hidden;width:138px;padding-right:3px}
+  .ts-shop-stack{width:100%;max-width:100%;box-sizing:border-box;gap:5px}
+  .ts-shop-card{width:100%;max-width:100%;box-sizing:border-box;padding:5px 7px;gap:6px}
+  .ts-shop-avatar{width:28px;height:28px;flex:none}
+  .ts-shop-meta{min-width:0}
+  .ts-shop-meta b{font-size:10.5px;white-space:nowrap}
+  .ts-shop-meta small{font-size:8.5px;white-space:nowrap}
+  .ts-shop-trusted{display:none}
+  .ts-shop-products{width:100%;max-width:100%;box-sizing:border-box;gap:4px;
+    grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ts-shop-products figure{min-width:0;flex:1;padding:2px;border-radius:10px;box-sizing:border-box}
+  .ts-shop-products img{width:100%;height:34px;max-height:34px;border-radius:7px}
+  .ts-shop-products i{width:13px;height:13px;font-size:7.5px;top:2px;right:2px}
+  /* Banner 3 chips andar, pause/border collision nahi */
+  .ts-sell-phone{width:70px;height:132px;padding:17px 8px 8px;border-radius:18px;gap:6px}
+  .ts-sell-live{right:-10px;top:-9px;font-size:7px;padding:3px 6px}
+  .ts-sell-cam{width:34px;height:34px;border-radius:11px}
+  .ts-sell-cam svg{width:20px;height:20px}
+  .ts-sell-bar{height:20px;font-size:9px}
+  .ts-sell-chip{font-size:8.5px;padding:3px 7px}
+  .chip-mobiles{left:0;top:9%}
+  .chip-motors{right:2px;top:27%}
+  .chip-property{left:0;bottom:23%}
+  .chip-bikes{right:4px;bottom:15%}
+  /* Banner 4 mobile: major cities, cards border/dots se door */
+  .ts-pk-scene{width:138px;height:152px}
+  .ts-pk-svg{left:7%;width:86%}
+  .ts-pk-svg text{font-size:17px;stroke-width:4.5px}
+  .ts-pk-svg text.ts-pk-minor{display:none}
+  .ts-pk-link{display:none}
+  .ts-pk-card{width:36px;min-width:36px;padding:2px;border-radius:8px}
+  .ts-pk-card img{height:23px;max-height:23px;border-radius:5px}
+  .ts-pk-car{top:30%;left:0}
+  .ts-pk-bike{top:50%;right:2px}
+  .ts-pk-phone{bottom:3%;left:3%}
+  .ts-pk-house{top:15%;right:2px;min-width:36px}
+  .ts-pk-flag{left:auto;right:3px;top:0;width:18px}
+}
+@media(max-width:380px){
+  .poster.ts-banner,.ts-slides{height:198px;min-height:198px}
+  .ts-slide{grid-template-columns:minmax(0,1fr) 128px;padding:13px 12px 37px}
+  .ts-slide-visual,.ts-shop-visual{width:128px}
+  .ts-pk-scene{width:128px}
+}
