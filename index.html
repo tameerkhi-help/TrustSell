@@ -72,7 +72,7 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="style.css?v=1812000026">
+<link rel="stylesheet" href="style.css?v=1812000027">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -138,7 +138,14 @@ html.route-admin #ovAdmin{display:block}
               <p>Nearest deals first, real sellers near you, and no account needed to browse.</p>
               <div class="poster-acts"><button type="button" class="poster-sell" onclick="document.querySelector('.cat-block').scrollIntoView({behavior:'smooth'})">Browse ads</button></div>
             </div>
-            <div class="ts-slide-visual ts-pk-visual"><div class="ts-pk-map" role="img" aria-label="Map of Pakistan with Karachi, Lahore and Islamabad marked"><svg viewBox="0 0 210 205" fill="none" aria-hidden="true"><path class="ts-pk-land" d="M58 172 78 181 104 176 101 151 108 132 119 116 128 98 136 82 141 68 134 54 151 43 170 34 158 18 139 24 121 15 104 24 88 20 76 36 68 53 58 68 61 84 52 98 42 108 31 124 24 143 19 160 38 167 58 172Z"/><circle class="ts-pk-pin" cx="121" cy="45" r="4.5"/><circle class="ts-pk-pin" cx="134" cy="74" r="4.5"/><circle class="ts-pk-pin" cx="59" cy="168" r="4.5"/><text x="129" y="42">Islamabad</text><text x="142" y="78">Lahore</text><text x="68" y="172">Karachi</text></svg></div></div>
+            <div class="ts-slide-visual ts-pk-visual"><div class="ts-pk-scene" role="img" aria-label="Complete map of Pakistan with Islamabad, Lahore, Karachi and Quetta marked, with verified ads near you">
+              <svg class="ts-pk-svg" viewBox="0 0 260 220" fill="none" aria-hidden="true"><path class="ts-pk-land" d="M179 13 196 8 218 14 238 28 228 46 210 56 197 70 192 84 188 98 176 114 155 132 141 145 128 159 121 172 112 192 102 205 86 196 71 190 36 190 9 190 9 162 13 132 29 114 57 123 77 104 92 95 112 84 126 72 138 57 148 42 166 22Z"/><circle class="ts-pk-pin" cx="169" cy="61" r="4"/><circle class="ts-pk-pin" cx="186" cy="94" r="4"/><circle class="ts-pk-pin" cx="85" cy="193" r="4"/><circle class="ts-pk-pin" cx="83" cy="114" r="3.4"/><text x="176" y="58">Islamabad</text><text x="193" y="98">Lahore</text><text x="58" y="212">Karachi</text><text x="90" y="112">Quetta</text></svg>
+              <figure class="ts-pk-card ts-pk-car"><img src="img/cars.svg" alt=""><span class="ts-pk-tick">&#10003;</span><figcaption><i></i>Karachi</figcaption></figure>
+              <figure class="ts-pk-card ts-pk-bike"><img src="img/bikes.svg" alt=""><span class="ts-pk-tick">&#10003;</span><figcaption><i></i>Lahore</figcaption></figure>
+              <figure class="ts-pk-card ts-pk-phone"><img src="img/mobiles.svg" alt=""><span class="ts-pk-tick">&#10003;</span><figcaption><i></i>Karachi</figcaption></figure>
+              <figure class="ts-pk-card ts-pk-house"><img src="img/property.svg" alt=""><span class="ts-pk-tick">&#10003;</span><figcaption><i></i>Quetta</figcaption></figure>
+              <span class="ts-pk-flag" aria-hidden="true"><svg viewBox="0 0 36 24"><rect width="36" height="24" rx="3" fill="#01411c"/><rect width="9" height="24" fill="#fff"/><circle cx="23" cy="12" r="6" fill="#fff"/><circle cx="25.5" cy="10.5" r="5" fill="#01411c"/><path d="m29 6 .9 2 2.1.2-1.6 1.4.5 2-1.9-1.1-1.8 1.1.4-2L26 8.2l2.1-.2Z" fill="#fff"/></svg></span>
+            </div></div>
           </article>
           <article class="ts-slide ts-s2" aria-hidden="true">
             <div class="ts-slide-copy">
@@ -705,5 +712,5 @@ var __a=document.getElementById("headerProfileBtn");
 if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 /* bottom Account tab: sirf user icon, photo/initial duplicate nahi */}}catch(e){}</script>
-<script src="app.js?v=1812000026"></script></body>
+<script src="app.js?v=1812000027"></script></body>
 </html>

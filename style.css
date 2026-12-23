@@ -4773,3 +4773,58 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-pk-map svg{max-height:112px}
   .ts-pk-map text{font-size:12px}
 }
+
+/* ===== S1 Pakistan map design (Ahmed 2026-12-23 picture) =====
+   Mukammal Pakistan outline, narangi rang, shehar pins, aas paas
+   floating ad cards hare tick ke saath, Pakistan jhanda.
+   Sirf pehla slide, baqi banner waisa hi. */
+.ts-pk-visual{overflow:visible}
+.ts-pk-scene{position:relative;width:min(540px,100%);height:248px;justify-self:end}
+.ts-pk-svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  height:248px;width:auto;max-width:78%}
+.ts-pk-land{fill:rgba(251,146,60,.38);stroke:#fdba74;stroke-width:2.2;
+  stroke-linejoin:round;filter:drop-shadow(0 0 8px rgba(251,146,60,.55))}
+.ts-pk-pin{fill:#fff;stroke:#f97316;stroke-width:2.2}
+.ts-pk-svg text{fill:#fff;font-size:10.5px;font-weight:800;
+  paint-order:stroke;stroke:rgba(42,14,4,.8);stroke-width:3px}
+.ts-pk-card{position:absolute;margin:0;width:96px;background:#fff;
+  border-radius:14px;padding:5px 5px 4px;z-index:3;
+  box-shadow:0 12px 26px rgba(42,14,4,.38)}
+.ts-pk-card img{width:100%;height:56px;max-height:56px;object-fit:contain;
+  padding:2px;border-radius:10px;background:#fff7ed;display:block}
+.ts-pk-card figcaption{display:flex;align-items:center;gap:4px;
+  font-size:11px;font-weight:800;color:#7c2d12;padding:3px 2px 1px}
+.ts-pk-card figcaption i{width:7px;height:7px;border-radius:50%;
+  background:#f97316;flex:none;box-shadow:0 0 0 2px #ffedd5}
+.ts-pk-tick{position:absolute;top:-7px;right:-7px;width:20px;height:20px;
+  border-radius:50%;background:#059669;color:#fff;font-size:12px;
+  font-weight:900;display:grid;place-items:center;
+  box-shadow:0 4px 10px rgba(6,95,70,.45);border:2px solid #fff}
+.ts-pk-car{top:2px;left:16%}
+.ts-pk-bike{top:34%;left:0}
+.ts-pk-phone{bottom:0;left:38%}
+.ts-pk-house{bottom:6%;right:0}
+.ts-pk-flag{position:absolute;top:36%;right:4%;width:38px;z-index:3;
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,.35))}
+.ts-pk-flag svg{display:block;width:100%;height:auto;border-radius:3px}
+@media(max-width:900px){
+  .ts-pk-scene{height:224px}
+  .ts-pk-svg{height:224px}
+  .ts-pk-card{width:80px}
+  .ts-pk-card img{height:46px;max-height:46px}
+}
+@media(max-width:760px){
+  .ts-pk-scene{height:150px;width:100%}
+  .ts-pk-svg{height:150px;max-width:96%}
+  .ts-pk-svg text{font-size:12px}
+  .ts-pk-card{width:46px;border-radius:9px;padding:3px}
+  .ts-pk-card img{height:28px;max-height:28px;padding:1px;border-radius:6px}
+  .ts-pk-card figcaption{font-size:7.5px;gap:2px;padding:2px 0 0}
+  .ts-pk-card figcaption i{width:4px;height:4px;box-shadow:none}
+  .ts-pk-tick{width:13px;height:13px;font-size:8px;top:-5px;right:-5px;border-width:1px}
+  .ts-pk-car{top:0;left:6%}
+  .ts-pk-bike{display:none}
+  .ts-pk-phone{bottom:0;left:30%}
+  .ts-pk-house{bottom:2%;right:0}
+  .ts-pk-flag{width:22px;top:30%;right:0}
+}
