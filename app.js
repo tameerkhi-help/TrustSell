@@ -2170,9 +2170,24 @@ function fitCardImg(img){
   try{
     var r=img.naturalWidth&&img.naturalHeight?img.naturalWidth/img.naturalHeight:0;
     /* Boht chauri ya boht lambi picture square card mein cover se
-       zyada kat-ti hai — wo poori dikhao (Ahmed 2026-12-23). */
-    if(r&&(r>1.9||r<0.62))img.classList.add("ph-contain");
-    else img.classList.remove("ph-contain");
+       zyada kat-ti hai — wo poori dikhao (contain), lekin peeche
+       usi photo ka halka blur bhar do taake dono taraf purple
+       patti na aaye aur card poora bhara lage (Ahmed 2026-12-23).
+       Aam picture cover filled hi rehti hai. */
+    var ph=img.parentNode,bg=ph?ph.querySelector(".ph-bg"):null;
+    if(r&&(r>1.9||r<0.62)){
+      img.classList.add("ph-contain");
+      if(ph&&!bg){
+        bg=document.createElement("img");
+        bg.className="ph-bg";bg.alt="";
+        bg.setAttribute("aria-hidden","true");
+        ph.insertBefore(bg,img);
+      }
+      if(bg)bg.src=img.currentSrc||img.src;
+    }else{
+      img.classList.remove("ph-contain");
+      if(bg)bg.remove();
+    }
   }catch(e){}
 }
 function adCardHTML(ad){

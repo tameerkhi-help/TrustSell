@@ -4508,3 +4508,45 @@ body.results-page .google-prompt{display:none!important}
 @media(max-width:760px){
   .ad .ph .fav{width:28px;height:28px;top:7px;right:7px}
 }
+
+/* ===== Ad card patti khatam + barabar unchaai (Ahmed 2026-12-23) =====
+   Screenshot ke masle: bohat lambi photo par dono taraf halki
+   purple patti, title/location ki lambai alag alag, aakhri card
+   neeche wale menu ke peeche.
+   1) Lambi/chauri photo poori dikhegi (contain, zyada kate nahi)
+      lekin peeche usi photo ka halka blur bhara hoga — purple
+      patti khatam, card poora bhara, sab card ek jaise.
+      Aam photo pehle ki tarah cover filled hai.
+   2) Title hamesha 2 line ki pakki jagah, location poora naam
+      2 line tak wrap (aadha kata "Ka..." nahi) — har card ki
+      unchaai aur andar ki lines barabar.
+   3) Neeche menu ke liye scroll ke aakhir mein aur pakki jagah,
+      aakhri card poora menu ke upar dikhega. */
+.ad>.ph,.grid>.ad>.ph,.cat-row>.ad>.ph{background:#f4f2f8}
+.ad>.ph>img.ph-bg,.grid>.ad>.ph>img.ph-bg,.cat-row>.ad>.ph>img.ph-bg{
+  position:absolute;inset:-14px;width:calc(100% + 28px);
+  height:calc(100% + 28px);max-width:none;object-fit:cover;
+  object-position:center;display:block;z-index:0;
+  filter:blur(16px) saturate(1.15) brightness(.97);transform:scale(1.06)}
+.ad>.ph>img.ph-main,.grid>.ad>.ph>img.ph-main,
+.cat-row>.ad>.ph>img.ph-main{z-index:1}
+.ad>.ph>img.ph-main.ph-contain,.grid>.ad>.ph>img.ph-main.ph-contain,
+.cat-row>.ad>.ph>img.ph-main.ph-contain{object-fit:contain}
+.ad h3{min-height:2.7em;line-height:1.35;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  white-space:normal}
+.ad .meta-loc{align-items:flex-start;min-height:2.7em;line-height:1.35}
+.ad .meta-loc svg{margin-top:2px}
+.ad .meta-loc .loc-txt{white-space:normal;overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow-wrap:anywhere}
+@media(max-width:760px){
+  .ad .meta-loc{font-size:11.5px}
+}
+@media(max-width:900px){
+  html{scroll-padding-bottom:156px}
+  footer,.page,.sheet{
+    padding-bottom:calc(156px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #view-results{
+    padding-bottom:calc(156px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
