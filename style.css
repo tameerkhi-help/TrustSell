@@ -4455,3 +4455,33 @@ body.results-page .google-prompt{display:none!important}
   #view-home .cats .cat{height:88px;max-height:88px}
   #view-home .cat .cic{width:50px;height:50px}
 }
+
+/* ===== Ad card report fixes (Ahmed 2026-12-23) =====
+   Dusre AI ki report check karke sirf sahi wale:
+   heart picture top-right safed gol, price ko poori width;
+   specs na hon to condition line (khaali hole nahi);
+   price-drop badge amber (green sirf Live/Verified);
+   time ke saath orange dot khatam; location ek line;
+   picture 4:3 compact, halka border. Banner rang waisay hi
+   colourful — Ahmed ko pasand hain, nahi badlay. */
+.ad{border:1px solid #ECEAF3}
+.ad>.ph,.grid>.ad>.ph,.cat-row>.ad>.ph{aspect-ratio:4/3;height:auto}
+.ad .ph .fav{position:absolute;top:8px;right:8px;z-index:4;width:32px;height:32px;
+  border-radius:50%;border:0;background:rgba(255,255,255,.94);display:grid;
+  place-items:center;color:#6b6480;cursor:pointer;padding:0;
+  box-shadow:0 3px 10px rgba(28,18,51,.18)}
+.ad .ph .fav.on{color:var(--coral,#e11d48);background:#fff1f2}
+.ad .price-row{justify-content:flex-start}
+.ad h3{min-height:0}
+.ad .card-detail.card-cond{color:var(--muted,#6b6480);font-weight:600}
+.badge.price-drop-tag{background:#d97706!important;color:#fff}
+.ad .ph-chip .pic-chip{font-size:8px!important;padding:2px 5px!important}
+.ad .meta-time::before{display:none;content:none}
+.ad .meta-loc{display:flex;align-items:center;gap:4px;min-width:0}
+.ad .meta-loc svg{flex:none}
+.ad .meta-loc .loc-txt{flex:1 1 auto;min-width:0;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.ad .meta-loc .loc-dist{flex:none;white-space:nowrap}
+@media(max-width:760px){
+  .ad .ph .fav{width:30px;height:30px;top:7px;right:7px}
+}
