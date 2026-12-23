@@ -4679,3 +4679,97 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 /* Dots sab banner par ek jaise chhote (Ahmed 2026-12-23):
    purple banner par peela bada active dot nahi hoga,
    baaki banneron wala chhota kaala active dot hi rahega. */
+
+/* ===== Teen banner premium, apne hisaab se (Ahmed 2026-12-23) =====
+   Dusre AI ki picture se sirf khayal liya, bilkul same nahi banaya.
+   Sach wali baat hi hai: rating nahi (band hai), 100+ cities nahi.
+   Purple S2 bilkul nahi chhua, dots chhote ek jaise hi hain.
+   S1 orange Pakistan poora map, S3 gehra emerald Verified,
+   S4 gehra amber Sell — har banner ka apna rang. */
+.ts-s1,.ts-s3,.ts-s4{overflow:hidden}
+.ts-s1::before,.ts-s3::before,.ts-s4::before{content:"";position:absolute;
+  right:-16%;bottom:-82%;width:80%;aspect-ratio:1;border-radius:50%;
+  pointer-events:none}
+.ts-s1::after,.ts-s3::after,.ts-s4::after{content:"";position:absolute;
+  right:-6%;bottom:-62%;width:58%;aspect-ratio:1;border-radius:50%;
+  pointer-events:none}
+.ts-s1 .ts-slide-copy,.ts-s3 .ts-slide-copy,.ts-s4 .ts-slide-copy{z-index:2}
+.ts-s1 .ts-slide-visual,.ts-s3 .ts-slide-visual,.ts-s4 .ts-slide-visual{z-index:1}
+.ts-s1 h2,.ts-s3 h2,.ts-s4 h2{color:#fff!important;
+  text-shadow:0 3px 18px rgba(0,0,0,.38)}
+.ts-s1 .ts-slide-brand,.ts-s3 .ts-slide-brand,.ts-s4 .ts-slide-brand{color:#fff}
+.ts-s3 .ts-slide-brand .poster-mark svg path:first-child,
+.ts-s4 .ts-slide-brand .poster-mark svg path:first-child{stroke:#fff}
+.ts-s1 .ts-slide-tag,.ts-s3 .ts-slide-tag,.ts-s4 .ts-slide-tag{
+  background:linear-gradient(120deg,#fde68a,#fbbf24 55%,#d4a437);
+  color:#3b0764;box-shadow:0 6px 18px rgba(212,164,55,.42);
+  letter-spacing:.10em}
+/* S1: gehra burnt orange, poora Pakistan map gold kinare ke saath */
+.ts-s1{background:
+  radial-gradient(460px 240px at 90% -24%,rgba(253,224,171,.50),transparent 62%),
+  radial-gradient(560px 320px at 108% 118%,rgba(251,191,36,.34),transparent 58%),
+  linear-gradient(112deg,#431407 0%,#7c2d12 36%,#c2410c 68%,#ea580c 100%)}
+.ts-s1::before{border:2px solid rgba(251,191,36,.50);
+  box-shadow:0 0 0 20px rgba(234,88,12,.16),0 0 70px rgba(251,191,36,.26)}
+.ts-s1::after{border:1.5px solid rgba(251,191,36,.32)}
+.ts-s1 p{color:#ffedd5!important}
+.ts-s1 .poster-hl{background:linear-gradient(120deg,#fde68a,#fbbf24);
+  color:#431407}
+.ts-s1 .poster-sell{background:#2a0e04;color:#fff;
+  border:1.5px solid rgba(212,164,55,.85);
+  box-shadow:0 12px 26px rgba(42,14,4,.45),0 0 22px rgba(212,164,55,.22)}
+.ts-s1 .poster-sell:hover{background:#431407;color:#fde68a}
+.ts-s1 .ts-slide-brand .poster-mark{background:rgba(42,14,4,.45);
+  border-color:rgba(212,164,55,.75);box-shadow:0 0 16px rgba(212,164,55,.30)}
+.ts-pk-map{width:min(330px,100%);justify-self:end;padding:10px 14px;
+  border-radius:20px;background:rgba(42,14,4,.34);
+  border:1.5px solid rgba(212,164,55,.65);
+  box-shadow:0 18px 40px rgba(42,14,4,.42),0 0 28px rgba(251,191,36,.18);
+  backdrop-filter:blur(3px)}
+.ts-pk-map svg{display:block;width:100%;height:auto;max-height:236px}
+.ts-pk-land{fill:rgba(251,146,60,.42);stroke:#fbbf24;stroke-width:2.4;
+  stroke-linejoin:round;filter:drop-shadow(0 0 7px rgba(251,191,36,.55))}
+.ts-pk-pin{fill:#fff;stroke:#059669;stroke-width:2.4}
+.ts-pk-map text{fill:#fff;font-size:11px;font-weight:800;
+  paint-order:stroke;stroke:rgba(42,14,4,.75);stroke-width:3px}
+/* S3: gehra emerald Verified Shops, green tick waisa hi */
+.ts-s3{background:
+  radial-gradient(460px 240px at 90% -24%,rgba(110,231,183,.42),transparent 62%),
+  radial-gradient(560px 320px at 108% 118%,rgba(212,164,55,.30),transparent 58%),
+  linear-gradient(112deg,#022c22 0%,#064e3b 38%,#065f46 68%,#0f766e 100%)}
+.ts-s3::before{border:2px solid rgba(251,191,36,.48);
+  box-shadow:0 0 0 20px rgba(16,185,129,.15),0 0 70px rgba(52,211,153,.26)}
+.ts-s3::after{border:1.5px solid rgba(251,191,36,.30)}
+.ts-s3 p{color:#d1fae5!important}
+.ts-s3 .poster-sell{background:#022c22;color:#fff;
+  border:1.5px solid rgba(212,164,55,.85);
+  box-shadow:0 12px 26px rgba(2,44,34,.48),0 0 22px rgba(212,164,55,.20)}
+.ts-s3 .poster-sell:hover{background:#064e3b;color:#fde68a}
+.ts-s3 .ts-slide-brand .poster-mark{background:rgba(2,44,34,.45);
+  border-color:rgba(212,164,55,.75);box-shadow:0 0 16px rgba(212,164,55,.28)}
+.ts-s3 .ts-visual-grid img{border:1.5px solid rgba(212,164,55,.70);
+  box-shadow:0 14px 30px rgba(2,44,34,.42)}
+/* S4: gehra amber Sell, trio cards gold kinare ke saath */
+.ts-s4{background:
+  radial-gradient(460px 240px at 90% -24%,rgba(254,243,199,.55),transparent 62%),
+  radial-gradient(560px 320px at 108% 118%,rgba(217,119,6,.38),transparent 58%),
+  linear-gradient(112deg,#451a03 0%,#92400e 38%,#d97706 70%,#f59e0b 100%)}
+.ts-s4::before{border:2px solid rgba(253,224,171,.55);
+  box-shadow:0 0 0 20px rgba(245,158,11,.16),0 0 70px rgba(251,191,36,.28)}
+.ts-s4::after{border:1.5px solid rgba(253,224,171,.34)}
+.ts-s4 p{color:#fef3c7!important}
+.ts-s4 .poster-sell{background:#2a0e04;color:#fff;
+  border:1.5px solid rgba(253,224,171,.90);
+  box-shadow:0 12px 26px rgba(42,14,4,.45),0 0 22px rgba(251,191,36,.24)}
+.ts-s4 .poster-sell:hover{background:#451a03;color:#fde68a}
+.ts-s4 .ts-slide-brand .poster-mark{background:rgba(42,14,4,.45);
+  border-color:rgba(212,164,55,.75);box-shadow:0 0 16px rgba(212,164,55,.30)}
+.ts-s4 .ts-visual-trio img{border:1.5px solid rgba(253,224,171,.80);
+  box-shadow:0 14px 30px rgba(69,26,3,.40)}
+.ts-s4 .ts-visual-trio figcaption{color:#fff;
+  text-shadow:0 2px 10px rgba(69,26,3,.55)}
+@media(max-width:760px){
+  .ts-pk-map{padding:5px 7px;border-radius:15px}
+  .ts-pk-map svg{max-height:112px}
+  .ts-pk-map text{font-size:12px}
+}
