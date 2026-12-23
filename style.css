@@ -4408,3 +4408,50 @@ body.results-page .google-prompt{display:none!important}
   #view-home .cats .cat{flex:0 0 calc((100% - 40px)/4.4);min-height:98px}
   #view-home .cat .cic{width:62px;height:62px}
 }
+
+/* ===== Mobile home compact: heading saaf, categories chhoti,
+   ads upar (Ahmed 2026-12-23) =====
+   Sirf 760px se neeche mobile. PC/laptop banner size theek tha,
+   waisa hi hai. Masle: "Buy" ka y peele trust dabbe mein dub
+   raha tha (line-height bohat kam), category cards lambay aur
+   khaali jagah zyada, ads bohat neeche thay. */
+@media(max-width:760px){
+  /* Banner thoda aur chhota, sirf mobile */
+  .poster.ts-banner,.ts-slides{min-height:208px}
+  .poster.ts-banner.has-custom{min-height:208px}
+  .ts-slide{padding:12px 14px 38px;align-items:center}
+  .ts-slide-copy{gap:4px}
+  /* Heading: har lafz poora, y ka neeche wala hissa kata/duba nahi */
+  .ts-slide h2{line-height:1.22!important;padding-bottom:2px;overflow:visible}
+  .ts-slide h2 .poster-hl{padding:.01em .16em .05em;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .ts-slide p{-webkit-line-clamp:2}
+  .ts-slide-visual img{max-height:104px}
+  .ts-visual-grid img{height:50px;max-height:50px}
+  .ts-visual-trio img{height:62px;max-height:62px}
+  .ts-banner-nav{bottom:8px}
+  /* Categories compact: lambai kam, picture card ke andar fit */
+  #view-home section.block.cat-block{padding-top:10px}
+  #view-home .cat-head{margin-bottom:6px}
+  #view-home .cats{align-items:flex-start;padding:2px 2px 2px}
+  #view-home .cats .cat{flex:0 0 calc((100% - 40px)/4.4);
+    height:92px;min-height:0;max-height:92px;
+    padding:7px 4px 5px;overflow:hidden;justify-content:flex-start}
+  #view-home .cat .cic{width:54px;height:54px;flex:none;
+    margin:0 auto 4px;overflow:hidden}
+  #view-home .cat .cic img{width:100%;height:100%;display:block;
+    object-fit:cover;transform:none}
+  #view-home .cat .cname{max-width:100%;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+  /* Ads upar: darmiyan ki faltu jagah kam, 2 ad pictures dikhein */
+  #view-home #adsSection{padding-top:10px}
+  #view-home #adsSection .sec-head{margin-bottom:6px}
+  #view-home #adsSection .sec-head p{margin-top:2px}
+  #view-home .ads-toolbar{margin-bottom:8px}
+}
+@media(max-width:380px){
+  .poster.ts-banner,.ts-slides{min-height:198px}
+  .poster.ts-banner.has-custom{min-height:198px}
+  #view-home .cats .cat{height:88px;max-height:88px}
+  #view-home .cat .cic{width:50px;height:50px}
+}
