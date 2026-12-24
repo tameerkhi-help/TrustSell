@@ -1281,13 +1281,7 @@ var CAT_PHOTO={all:"img/allads.svg",mobiles:"img/mobiles.svg",cars:"img/cars.svg
 var MAIN_CATS=["mobiles","cars","property","electronics","appliances","furniture","fashion","jobs"];
 function catBtn(c,full,extraClass,desktopIndex){
   var pic=CAT_PHOTO[c.id];
-  /* All Ads approved picture sirf desktop/laptop bare screen par
-     (Ahmed 2026-12-24): mobile par purani img/allads.svg aur mobile
-     sizes bilkul waisay hi, source media se mobile par nayi picture
-     load bhi nahi hoti. */
-  var inner=pic?(c.id==="all"
-    ?'<picture><source media="(min-width:901px)" srcset="img/allads-desktop.svg"><img src="'+pic+'" alt="" loading="eager" decoding="async" width="128" height="128" onerror="this.remove()"></picture>'
-    :'<img src="'+pic+'" alt="" loading="eager" decoding="async" width="128" height="128" onerror="this.remove()">')
+  var inner=pic?'<img src="'+pic+'" alt="" loading="eager" decoding="async" width="128" height="128" onerror="this.remove()">'
     :'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg>';
   /* Naam hamesha chhota poora (Appliances/Fashion/Pets...) — kata hua
      "Home Applia..." kabhi nahi. Neeche ads ki ginti NAHI (Ahmed
