@@ -95,9 +95,9 @@ var PAGES={
 
 
 /* ================= state ================= */
-var REAL_ADS=[],REAL_SHOPS=[],FEATURED_ADS=[],EXTRA_ADS=[]; /* EXTRA: search/category par page-by-page aayi purani ads */
+var REAL_ADS=[],REAL_SHOPS=[],FEATURED_ADS=[],PROMO_ADS=[],EXTRA_ADS=[]; /* EXTRA: search/category par page-by-page aayi purani ads */
 var ADS_PAGE_SIZE=20; /* main page par ek dafa mein itni ads; Show More par agle 20 */
-var state={cat:"all",q:"",sort:"near",city:"Karachi",lat:CITIES.Karachi[0],lng:CITIES.Karachi[1],located:false,
+var state={cat:"all",q:"",sort:"near",city:"Karachi",area:"",lat:CITIES.Karachi[0],lng:CITIES.Karachi[1],located:false,
   adsShown:ADS_PAGE_SIZE,adsLoaded:false,adsError:"",adsRetryCount:0,user:null,loginType:"personal",authMode:"create",authView:"welcome",loginIdType:"email",pendingAction:null,pendingProfile:null,favs:{},
   chatWith:null,chatAd:null,chatId:null,chatOtherUid:null,chats:[],chatsOwnerUid:"",chatsLoaded:false,unsubMessages:null,unsubChats:null,pendingMsgs:[],publishBusy:false,nameBusy:false,
   photoURL:"",videoURL:"",photoFile:null,photoFiles:[],videoFile:null,photoSource:"",videoSource:"",videoDuration:0,videoBusy:false,shopPin:null,fbReady:false,fbListeners:false,
@@ -308,7 +308,8 @@ function liteAdForCache(a){
   if(img.length>24000)img="";
   return{id:String(a.id),cat:a.cat||"mobiles",title:a.title||"Untitled ad",price:Number(a.price)||0,
     sold:a.sold===true,area:a.area||a.city||"Karachi",city:a.city||"Karachi",cond:a.cond||"",
-    img:img,thumb:img,sellerUid:a.sellerUid||"",createdMs:Number(a.createdMs)||0,editedMs:Number(a.editedMs)||0};
+    img:img,thumb:img,sellerUid:a.sellerUid||"",createdMs:Number(a.createdMs)||0,editedMs:Number(a.editedMs)||0,
+    views:Number(a.views)||0,contacts:Number(a.contacts)||0,promoUntilMs:Number(a.promoUntilMs)||0};
 }
 function readProfileStatsCache(uid){
   try{var raw=localStorage.getItem(PROFILE_STATS_KEY);if(!raw)return null;
@@ -468,6 +469,7 @@ function syncAds(){
   var byId={};
   EXTRA_ADS.forEach(function(a){byId[String(a.id)]=a});
   REAL_ADS.forEach(function(a){byId[String(a.id)]=a});
+  PROMO_ADS.forEach(function(a){byId[String(a.id)]=a});
   FEATURED_ADS.forEach(function(a){byId[String(a.id)]=a});
   /* Apni ads newest-60 se bahar hon tab bhi My Ads / detail / actions
      foran kaam karein — is liye dedicated my-ads list bhi merge hai. */
@@ -793,7 +795,9 @@ function mapRealAd(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES
     accountType:d.accountType||"personal",ratingSum:Number(d.sellerRatingSum)||0,ratingCount:Number(d.sellerRatingCount)||0,cond:d.cond||"Used — good",
     photoSource:(d.photoSource==="live"||d.livePhoto===true)?"live":(d.photoSource==="upload"?"upload":""),
     live:(d.photoSource==="live"||d.livePhoto===true),dealOptions:normalizeDealOptions(d.dealOptions),hrs:hoursSince(d.createdAt),createdMs:d.createdAt?tsMillis(d.createdAt):0,tags:Array.isArray(d.tags)?d.tags.map(String):[],desc:d.desc||"",
-    vehYear:d.year||d.modelYear||"",vehKm:d.km||d.mileage||"",vehFuel:d.fuel||"",vehGear:d.transmission||d.gear||"",specs:sanitizeSpecs(d.specs),editedMs:Number(d.editedMs)||(d.editedAt?tsMillis(d.editedAt):0),editTimes:Array.isArray(d.editTimes)?d.editTimes.map(Number).filter(function(x){return x>0}):[]}}
+    vehYear:d.year||d.modelYear||"",vehKm:d.km||d.mileage||"",vehFuel:d.fuel||"",vehGear:d.transmission||d.gear||"",specs:sanitizeSpecs(d.specs),editedMs:Number(d.editedMs)||(d.editedAt?tsMillis(d.editedAt):0),editTimes:Array.isArray(d.editTimes)?d.editTimes.map(Number).filter(function(x){return x>0}):[],
+    views:Math.max(0,Number(d.views)||0),contacts:Math.max(0,Number(d.contacts)||0),
+    promoStartMs:Number(d.promoStartMs)||0,promoUntilMs:Number(d.promoUntilMs)||0,promoDays:Number(d.promoDays)||0}}
 function mapRealShop(doc){var d=doc.data()||{};var city=d.city||d.area||"Karachi";if(!CITIES[city])city="Karachi";var c=CITIES[city];
   var approx=d.locApprox===true||d.pinSet===false||!hasCoords(d.lat,d.lng)||isCentreCoords(d.lat,d.lng,city);
   return{id:doc.id,uid:d.uid||doc.id,name:d.name||"Trust Sell shop",cat:d.cat||"Shop",area:d.area||city,city:city,
@@ -1013,6 +1017,23 @@ function listenFeaturedAds(){
    sirf newest-60 home ads mein se gine jate thay — profile pehle khul
    jaye ya apni ad 60 se bahar ho to 0 dikhta tha, dair baad theek hota
    tha. Ye query Firestore cache se foran aati hai, phir live rehti hai. */
+/* Promotion wali ads alag se bhi aati hain, taake purani ad
+   newest-60 se bahar ho tab bhi upar dikhe. Hadd 60 hai — ads ke
+   document mein picture bhi hoti hai, 300 ek saath laana phone
+   aur free quota dono par bhari padega. Jo promotion sab se pehle
+   khatam hone wala hai wo pehle aata hai, taake kisi ka waqt
+   zaya na ho. Asal bara system server par hoga. */
+function listenPromoAds(){
+  fbDb.collection("ads").where("promoUntilMs",">",Date.now())
+    .orderBy("promoUntilMs","asc").limit(60)
+  .onSnapshot(function(snap){
+    PROMO_ADS=[];snap.forEach(function(doc){PROMO_ADS.push(mapRealAd(doc))});
+    syncAds();scheduleRenderAds();fetchSellerProfiles();maybeShowRoutedAd();
+    refreshProfileIfOpen();
+  },function(err){
+    try{console.error("[TrustSell] promotion ads",err&&err.code,err&&err.message)}catch(e){}
+  });
+}
 function listenMyAds(){
   if(!state.user||!fbDb)return;
   var uid=state.user.uid;
@@ -1082,7 +1103,7 @@ function startFbListeners(){
   });
   listenRealAds();listenPromo();listenHomeBanner();
   /* Chat ko pehle raasta mile: shops/featured thodi dair baad, home ads foran */
-  setTimeout(function(){listenRealShops();listenFeaturedAds()},1200);
+  setTimeout(function(){listenRealShops();listenFeaturedAds();listenPromoAds()},1200);
 }
 function initFirebase(){
   if(state.fbReady)return true;
@@ -1551,6 +1572,130 @@ function searchScore(ad,q){
   }
   return score;
 }
+
+/* ===== Views / Contacts + Promotion (Ahmed 2026-12-24) =====
+   Views = ad khulna, Contacts = Chat / Show phone / Call dabana.
+   Sirf seller ko dikhta hai (My Ads, apni ad, apni shop), dusro ko
+   nahi — warna jhooti views badhane ka khel shuru ho jata hai.
+   Ek banda ek din mein ek hi dafa count: is phone par nishan lag
+   jata hai, refresh se views nahi badhte. Seller khud apni ad
+   khole to count nahi. Purani ads par views/contacts 0 se shuru.
+   Database mein count tabhi save hota hai jab Firestore Rules
+   stats-only update (+1) ki ijazat dein — Rules publish na hon to
+   count chup chaap ruk jata hai, website kabhi nahi tootti.
+   Promotion: promoUntilMs tak ad home/search/category mein upar,
+   "Featured" tag ke saath. Location on ho to qareeb tareen pehle
+   (Kharadar wale ko Kharadar, phir Lyari, phir Karachi), location
+   off ho to apna shehar pehle, phir naye. Barabar doori wale
+   promotion ads har refresh par bari bari upar aate hain
+   (rotation), taake 300 promotion hon tab bhi sab ko mauqa mile.
+   Ek category + shehar mein ek waqt mein had hai, slot full ho to
+   naya promotion nahi milta. Pehle mahina free test hai, paisa
+   company registration ke baad aayega — abhi koi jhoota payment
+   nahi. Promotion khatam ho to ad khud asal jagah wapas. */
+var PROMO_SLOT_LIMIT=20;
+var promoSeed=(function(){
+  try{
+    var v=sessionStorage.getItem("ts-promo-seed");
+    if(!v){v=String(Math.floor(Math.random()*1000000000));sessionStorage.setItem("ts-promo-seed",v)}
+    return v;
+  }catch(e){return String(Math.floor(Math.random()*1000000000))}
+})();
+function isPromoActive(ad,now){
+  return !!(ad&&!ad.sold&&Number(ad.promoUntilMs)>(now||Date.now()));
+}
+function isFeaturedAd(ad){
+  return !!(ad&&!ad.sold&&(typeof ad.adminRank==="number"||isPromoActive(ad)));
+}
+function promoDaysLeft(ad){
+  var ms=Number(ad&&ad.promoUntilMs)-Date.now();
+  return ms>0?Math.max(1,Math.ceil(ms/86400000)):0;
+}
+function promoUntilText(ad){
+  var ms=Number(ad&&ad.promoUntilMs)||0;
+  return ms?new Date(ms).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
+}
+function adStatsText(ad){
+  return "Views "+(Number(ad&&ad.views)||0)+" · Contacts "+(Number(ad&&ad.contacts)||0);
+}
+function promoRotationKey(ad){
+  var str=promoSeed+"|"+String(ad&&ad.id),h=2166136261;
+  for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
+  return h>>>0;
+}
+/* Promotion ki doori wali patti: chhoti patti = zyada qareeb.
+   Asal pin ho to asal doori, pin na ho to area/shehar ka naam —
+   jhooti doori kabhi nahi banate. */
+function promoTier(ad){
+  if(state.located){
+    var ex=exactLatLng(ad);
+    if(ex){
+      var km=distKm(state.lat,state.lng,ex.lat,ex.lng);
+      if(km<=2)return 0;
+      if(km<=5)return 1;
+      if(km<=10)return 2;
+      if(km<=25)return 3;
+      return ad.city===state.city?4:6;
+    }
+    if(state.area&&normText(ad.area)===normText(state.area))return 1;
+    return ad.city===state.city?4:6;
+  }
+  if(state.area&&normText(ad.area)===normText(state.area))return 0;
+  return ad.city===state.city?1:3;
+}
+function comparePromoAds(x,y){
+  /* Admin ki upar ki hui ad sab se pehle, admin wali tartib mein */
+  var xr=(typeof x.ad.adminRank==="number")?x.ad.adminRank:null,
+      yr=(typeof y.ad.adminRank==="number")?y.ad.adminRank:null;
+  if(xr!==null||yr!==null){
+    if(xr===null)return 1;
+    if(yr===null)return -1;
+    if(xr!==yr)return xr-yr;
+  }
+  if(state.q&&y.score!==x.score)return y.score-x.score;
+  var tx=promoTier(x.ad),ty=promoTier(y.ad);
+  if(tx!==ty)return tx-ty;
+  /* Ek hi patti mein asal doori, phir rotation (har refresh par
+     dusra upar), phir naya ad pehle */
+  if(state.located){
+    var ex=exactLatLng(x.ad),ey=exactLatLng(y.ad);
+    if(ex&&ey){
+      var dd=distKm(state.lat,state.lng,ex.lat,ex.lng)-distKm(state.lat,state.lng,ey.lat,ey.lng);
+      if(Math.abs(dd)>0.5)return dd;
+    }
+  }
+  var rk=promoRotationKey(x.ad)-promoRotationKey(y.ad);
+  if(rk)return rk;
+  return x.ad.hrs-y.ad.hrs;
+}
+function statDayKey(){
+  var d=new Date();
+  return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+function countAdStat(ad,field){
+  if(!ad||!ad.id||ad.sold)return;
+  if(state.user&&ad.sellerUid&&ad.sellerUid===state.user.uid)return;
+  var key="ts-stat-"+field+"-"+String(ad.id)+"-"+statDayKey();
+  try{if(localStorage.getItem(key))return}catch(e){}
+  var done=function(ok){
+    if(!ok)return;
+    try{localStorage.setItem(key,"1")}catch(e){}
+    ad[field]=(Number(ad[field])||0)+1;
+  };
+  ensureFirebase().then(function(){
+    if(!fbDb||!window.firebase)return;
+    var data={};data[field]=firebase.firestore.FieldValue.increment(1);
+    data.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
+    return fbDb.collection("ads").doc(String(ad.id)).update(data);
+  }).then(function(){done(true)}).catch(function(){
+    /* Rules abhi stats update nahi dete ya net band hai — count
+       ruk gaya, lekin ad/chat/call bilkul nahi rukega. Nishan
+       nahi lagta, taake Rules publish hone ke baad wahi banda
+       usi din count ho sake. */
+  });
+}
+function countAdView(ad){countAdStat(ad,"views")}
+function countAdContact(ad){countAdStat(ad,"contacts")}
 function filteredAds(skipFilters){
   var scored=[];
   ADS.forEach(function(ad){
@@ -1565,13 +1710,9 @@ function filteredAds(skipFilters){
   });
   scored.sort(function(x,y){
     if(!!x.ad.sold!==!!y.ad.sold)return x.ad.sold?1:-1;   /* sold ads sab se peeche */
-    var xr=(typeof x.ad.adminRank==="number")?x.ad.adminRank:null,
-        yr=(typeof y.ad.adminRank==="number")?y.ad.adminRank:null;
-    if(xr!==null||yr!==null){
-      if(xr===null)return 1;    /* admin ki upar ki hui ad pehle */
-      if(yr===null)return -1;
-      if(xr!==yr)return xr-yr;  /* featured ads admin wali tartib mein */
-    }
+    var xf=isFeaturedAd(x.ad),yf=isFeaturedAd(y.ad);
+    if(xf!==yf)return xf?-1:1;  /* promotion/admin featured ad sab se upar */
+    if(xf&&yf)return comparePromoAds(x,y);
     if(state.q&&y.score!==x.score)return y.score-x.score;   /* best match first */
     var a=x.ad,b=y.ad;
     if(state.sort==="low")return a.price-b.price;
@@ -2224,9 +2365,9 @@ function adCardHTML(ad){
     +(ad.sold?'<span class="sold-tag">SOLD</span>':"")
     /* Featured / Was / Price dropped: ek hi column stack — pehle teeno
        top-left par ikatthe chadh jate thay aur ek dusre ko dhak dete thay. */
-    +((!ad.sold&&typeof ad.adminRank==="number")||state.priceDropMarks[ad.id]||dropped||(deal>=8&&!dropped)
+    +(isFeaturedAd(ad)||state.priceDropMarks[ad.id]||dropped||(deal>=8&&!dropped)
       ?'<span class="badge-stack">'
-      +(!ad.sold&&typeof ad.adminRank==="number"?'<span class="badge featured-tag">★ Featured</span>':"")
+      +(isFeaturedAd(ad)?'<span class="badge featured-tag">★ Featured</span>':"")
       +(dropped?'<span class="badge price-drop-tag">↓ Was '+rs(ad.prevPrice)+'</span>'
         :state.priceDropMarks[ad.id]?'<span class="badge fav-drop-tag">↓ Price dropped</span>':"")
       +(deal>=8&&!dropped&&!state.priceDropMarks[ad.id]?'<span class="badge deal">'+deal+'% below market</span>':"")
@@ -2254,7 +2395,7 @@ function renderAds(){
   var list=filteredAds();
   $("adsTitle").textContent=state.q?('Results for "'+state.q+'"'):(state.cat==="all"?"Ads near you":catById(state.cat).name+" near you");
   $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?(state.located?"nearest first, with distance":"nearest first"):state.sort==="low"?"lowest price first":state.sort==="high"?"highest price first":state.sort==="trust"?"highest Shop Trust Score first":"newest first"):"The nearest seller is always on top.";
-  if(list.some(function(a){return typeof a.adminRank==="number"&&!a.sold}))
+  if(list.some(function(a){return isFeaturedAd(a)}))
     $("adsSub").textContent="Featured first · "+$("adsSub").textContent;
   renderResultsHead(list);
   var bar=$("activeSearch");
@@ -2644,6 +2785,100 @@ async function saveAdEdit(){
     btn.disabled=false;btn.textContent="Save changes";
   }
 }
+
+/* ===== Promotion: seller apni ad upar kare (Ahmed 2026-12-24) =====
+   3 / 7 / 30 din, pehle mahina free test. Ek category + shehar
+   mein ek waqt mein PROMO_SLOT_LIMIT se zyada promotion nahi —
+   slot full ho to saaf message, paisa/waqt zaya nahi. Slot ki
+   ginti database se hoti hai (sirf is phone ki list se nahi),
+   taake 300 bande ek saath promotion lein tab bhi had na toote.
+   Promotion chal raha ho to extend karne par din aage judte hain,
+   peeche nahi jate. */
+var promoteAdId="",promoteDays=7,promoteBusy=false;
+function countAdContactById(id){
+  var ad=ADS.filter(function(a){return String(a.id)===String(id)})[0];
+  if(ad)countAdContact(ad);
+}
+function askPromoteAd(adId){
+  var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
+  if(!state.user||ad.sellerUid!==state.user.uid){toast("Only the seller can promote this ad");return}
+  if(guardAccount("promote ads"))return;
+  if(ad.sold){toast("This ad is sold — promotion is only for live ads");return}
+  promoteAdId=String(ad.id);promoteDays=7;
+  $("promoteTitle").textContent="Promote — "+ad.title;
+  $("promoteBody").innerHTML="Your ad will come <b>on top</b> on the home page, in search and in "
+    +esc(catById(ad.cat).name)+", with a <b>★ Featured</b> tag. Buyers near you see it first — "
+    +"the closer the buyer, the higher your ad. <b>Free test</b> right now; paid promotion starts "
+    +"after company registration.<br><br>So far: <b>"+esc(adStatsText(ad))+"</b>"
+    +(isPromoActive(ad)?"<br>Promotion is already on until <b>"+esc(promoUntilText(ad))+"</b> — new days will be added after that date.":"");
+  syncPromoteDays();
+  showFormError("promoteError","");
+  $("promoteBox").classList.add("open");
+}
+function syncPromoteDays(){
+  [3,7,30].forEach(function(d){
+    var b=$("promoteDay"+d);
+    if(b)b.classList.toggle("on",promoteDays===d);
+  });
+}
+function setPromoteDays(d){promoteDays=d;syncPromoteDays()}
+function closePromoteAd(){$("promoteBox").classList.remove("open");promoteAdId=""}
+async function savePromoteAd(){
+  if(promoteBusy)return;
+  if(guardAccount("promote ads")){closePromoteAd();return}
+  var ad=ADS.filter(function(a){return String(a.id)===promoteAdId})[0];
+  if(!ad||!state.user||ad.sellerUid!==state.user.uid){closePromoteAd();return}
+  var btn=$("promoteSaveBtn");promoteBusy=true;btn.disabled=true;btn.textContent="Checking slots…";
+  showFormError("promoteError","");
+  try{
+    await ensureFirebase();
+    var now=Date.now();
+    /* Slot ginti: database mein chal rahe saare promotion la kar
+       isi category + shehar wale gino. Apni ad pehle se promotion
+       mein ho to wo apna slot khud nahi rokti. */
+    var snap=await withTimeout(
+      fbDb.collection("ads").where("promoUntilMs",">",now).limit(500).get(),"firestore");
+    var taken=0;
+    snap.forEach(function(doc){
+      var d=doc.data()||{};
+      if(String(doc.id)!==String(ad.id)&&d.cat===ad.cat&&d.city===ad.city&&!d.sold)taken++;
+    });
+    if(!isPromoActive(ad,now)&&taken>=PROMO_SLOT_LIMIT){
+      showFormError("promoteError","Promotion slots are full for "+catById(ad.cat).name
+        +" in "+ad.city+" right now ("+PROMO_SLOT_LIMIT+" ads). Please try again tomorrow — "
+        +"your ad stays live in its normal place.");
+      return;
+    }
+    var start=Math.max(now,Number(ad.promoUntilMs)||0);
+    var until=start+promoteDays*86400000;
+    if(until>now+60*86400000){
+      showFormError("promoteError","Promotion is already on for a long time (until "
+        +promoUntilText(ad)+"). You can extend it again when fewer days are left.");
+      return;
+    }
+    btn.textContent="Starting promotion…";
+    await withTimeout(fbDb.collection("ads").doc(ad.id).update({
+      promoStartMs:isPromoActive(ad,now)?(Number(ad.promoStartMs)||now):now,
+      promoUntilMs:until,promoDays:promoteDays,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    }),"firestore");
+    ADS.concat(state.myAds||[]).forEach(function(a){
+      if(String(a.id)===String(ad.id)){
+        if(!isPromoActive(a,now))a.promoStartMs=now;
+        a.promoUntilMs=until;a.promoDays=promoteDays;
+      }
+    });
+    closePromoteAd();renderAds();
+    if(currentRoute().name==="my-ads")showMyAdsScreen();
+    if(currentRoute().name==="ad")showAd(ad.id,true);
+    toast("★ Promotion on for "+promoteDays+" days — your ad is now on top until "
+      +new Date(until).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}));
+  }catch(err){
+    showFormError("promoteError","Promotion was not started: "+fbErrorMessage(err,"firestore"));
+  }finally{
+    promoteBusy=false;btn.disabled=false;btn.textContent="Start promotion — free test";
+  }
+}
 /* ================= share ad =================
    Share dabane par ad ki picture wala professional card jata hai:
    canvas par picture + title + price + location + Trust Sell naam
@@ -2889,7 +3124,7 @@ function filterLocations(q){var list=$("locList");if(list)list.innerHTML=locatio
 function pickLocation(city,area){
   closeLocationPanel();
   if(city==="Pakistan"){
-    state.city="Karachi";state.located=false;
+    state.city="Karachi";state.area="";state.located=false;
     $("locLabel").textContent="Pakistan";
     updateLocMini();
     state.q="";syncSearchInputs("");
@@ -2899,6 +3134,7 @@ function pickLocation(city,area){
     return;
   }
   setCity(city);
+  state.area=area||"";
   if(area){
     $("locLabel").textContent=area;
     runSearch(area);
@@ -3240,7 +3476,7 @@ function updateLocMini(){
   if(btn){btn.classList.toggle("on",!!state.located);
     btn.title=state.located?"Location on — nearest ads first":"Use my location for nearest ads"}}
 function applyMyLocation(pos,manual){
-  state.lat=pos.coords.latitude;state.lng=pos.coords.longitude;state.located=true;
+  state.lat=pos.coords.latitude;state.lng=pos.coords.longitude;state.located=true;state.area="";
   locStore(LOC_CHOICE_KEY,"granted");locStore(LOC_ASKED_KEY,"1");
   $("locLabel").textContent="Near me";updateLocMini();
   state.sort="near";syncSortUI();
@@ -3932,7 +4168,12 @@ function detailHTML(ad,st,deal){
       +'<button class="btn ghost-violet" onclick="askDealEdit('+jsArg(ad.id)+')">Deal options: '+esc(dealLabels(ad,true).join(" · "))+'</button>'
       +(state.user.type==="shop"?shopPinButtonHTML(state.user,"profile"):"")
       +'<button class="btn danger" onclick="askDeleteAd('+jsArg(ad.id)+')">Delete this ad</button>'
-      +'</div></details>';
+      +'</div></details>'
+      +'<p class="dt-stats">'+esc(adStatsText(ad))
+      +(isPromoActive(ad)?' · ★ Featured until '+esc(promoUntilText(ad))+' ('+promoDaysLeft(ad)+(promoDaysLeft(ad)===1?' day':' days')+' left)':"")
+      +'</p>'
+      +(!ad.sold?'<button class="btn primary dt-wide" onclick="askPromoteAd('+jsArg(ad.id)+')">'
+        +(isPromoActive(ad)?'Extend promotion':'Promote this ad — free test')+'</button>':"");
   }else if(ad.sold){
     h+='<button class="btn dt-wide" disabled>Sold — no longer available</button>';
   }else{
@@ -3974,7 +4215,7 @@ function detailHTML(ad,st,deal){
   if(!own&&!ad.sold){
     h+='<div class="dt-stickybar">'
       +(ad.sellerMobile
-        ?'<a class="btn ghost-violet" href="tel:'+esc(String(ad.sellerMobile).replace(/[^0-9+]/g,""))+'">Call</a>'
+        ?'<a class="btn ghost-violet" href="tel:'+esc(String(ad.sellerMobile).replace(/[^0-9+]/g,""))+'" onclick="countAdContactById('+jsArg(ad.id)+')">Call</a>'
         :'<button type="button" class="btn ghost-violet" onclick="toast(\'Seller has not added a phone number — please chat here\')">Call</button>')
       +'<button class="btn offer-btn" onclick="askOffer('+jsArg(ad.id)+')">Offer</button>'
       +'<button class="btn primary" onclick="openChat('+jsArg(ad.id)+')">Chat</button>'
@@ -4026,6 +4267,7 @@ function showAd(id,force){
     $("detailBody").innerHTML='<div class="empty"><b>This ad is not available</b>The seller account is currently suspended or removed by the admin, so this ad cannot be viewed or chatted on.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';
     return;
   }
+  countAdView(ad);
   var st=sellerTrust(ad);
   $("dTitle").textContent=ad.title;
   var deal=ad.market&&ad.price<ad.market?Math.round((1-ad.price/ad.market)*100):0;
@@ -5742,7 +5984,7 @@ async function confirmDeleteAd(){
   }
 }
 function showNumber(btn,id){var ad=ADS.filter(function(a){return String(a.id)===String(id)})[0];
-  if(ad&&ad.sellerMobile){btn.textContent=ad.sellerMobile+" · not verified yet";return}
+  if(ad&&ad.sellerMobile){countAdContact(ad);btn.textContent=ad.sellerMobile+" · not verified yet";return}
   btn.textContent="Ask for number in chat";
   toast("The seller has not made the number public — ask in chat")}
 
@@ -7522,6 +7764,9 @@ function myAdsListHTML(snap){
         +'<div class="pf-ad-main"><b>'+esc(a.title)+'</b>'
         +'<div class="pf-ad-price">'+rs(a.price)+(a.sold?' <span class="sold-mini">SOLD</span>':' <span class="pf-live-dot">● Live</span>')+'</div>'
         +'<small>'+esc(locLabel(a))+' · '+esc(a.cond)+'</small>'
+        +'<small class="pf-ad-stats">'+esc(adStatsText(a))
+        +(isPromoActive(a)?' · ★ Featured until '+esc(promoUntilText(a))+' ('+promoDaysLeft(a)+(promoDaysLeft(a)===1?' day':' days')+' left)':"")
+        +'</small>'
         +(adEditedLabel(a)?'<small class="edited-mini">'+esc(adEditedLabel(a))+'</small>':"")+'</div>'
         +'<div class="pf-ad-acts">'
         +'<button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View</button>'
@@ -7529,6 +7774,8 @@ function myAdsListHTML(snap){
         +'<button class="btn ghost-violet" onclick="askPriceEdit('+jsArg(a.id)+')">Change price</button>'
         +'<button class="btn ghost-violet" onclick="askDealEdit('+jsArg(a.id)+')">Deal options</button>'
         +'<button class="btn ghost-violet" onclick="toggleSold('+jsArg(a.id)+',this)">'+(a.sold?"Mark Available":"Mark Sold")+'</button>'
+        +(!a.sold?'<button class="btn primary" onclick="askPromoteAd('+jsArg(a.id)+')">'
+          +(isPromoActive(a)?'Extend promotion':'Promote — free test')+'</button>':"")
         +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">Delete</button>'
         +'</div></div>'}).join("")+'</div>';
 }
@@ -8674,6 +8921,7 @@ async function publishAd(e){
       photoURL:photoURL,photoURLs:photoURLs,photoSources:photoList.map(function(x){return x.source||"upload"}),thumbURL:thumbURL,sold:false,photoSource:(photoURL?(state.photoSource||"upload"):""),livePhoto:!!(photoURL&&state.photoSource==="live"),videoURL:videoURL,videoSource:(videoURL?(state.videoSource||"upload"):""),videoDuration:(videoURL?Math.round(state.videoDuration||0):0),cond:$("sCond").value,dealOptions:selectedDealOptions(),desc:$("sDesc").value.trim(),tags:tags,
       sellerUid:state.user.uid,sellerName:state.user.name,sellerMobile:state.user.mobile||"",sellerPhotoURL:state.user.photoURL||"",
       accountType:state.user.type,sellerRatingSum:Number(state.user.ratingSum)||0,sellerRatingCount:Number(state.user.ratingCount)||0,trust:trustFromRatings(state.user.ratingSum,state.user.ratingCount),
+      views:0,contacts:0,promoStartMs:0,promoUntilMs:0,promoDays:0,
       createdAt:firebase.firestore.FieldValue.serverTimestamp(),
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
     };
@@ -9606,6 +9854,7 @@ async function openChat(adId,offerAmount){
   if(sellerBlocked(ad.sellerUid)){toast("This seller account is suspended by the admin, so chat cannot start.");return}
   if(ad.sellerUid===state.user.uid){toast("This is your own ad");return}
   if(!ad.sellerUid){toast("This ad has no seller account linked, so chat cannot start. Please choose another ad.");return}
+  countAdContact(ad);
   var chatId=ad.id+"_"+state.user.uid+"_"+ad.sellerUid;
   var existing=myChats().filter(function(c){return c.id===chatId})[0];
   var chat=existing||{id:chatId,adId:ad.id,adTitle:ad.title,adPrice:ad.price,
@@ -10508,7 +10757,7 @@ function trendingAds(){
     .map(function(ad){
       var score=(Number(views[String(ad.id)])||0)*10
         +(state.favs[ad.id]?25:0)
-        +(typeof ad.adminRank==="number"?30:0)
+        +(isFeaturedAd(ad)?30:0)
         +(ad.prevPrice&&ad.price<ad.prevPrice?20:0)
         +(ad.videoURL?8:0)+(ad.live?6:0)
         +Math.max(0,24-Math.min(24,ad.hrs||24));
@@ -10573,6 +10822,10 @@ function showSellerPage(uid){
       ?' · ★ Shop Trust Score <b>'+trustFromRatings(prof.ratingSum||(shop&&shop.ratingSum),prof.ratingCount||(shop&&shop.ratingCount))+'/100</b> ('+(prof.ratingCount||shop.ratingCount)+' ratings)':"")
     +'</p>'
     +shopLine
+    +(own?'<p class="seller-shop-line"><b>Your '+(isShopSeller?'shop':'ads')+' total:</b> Views '
+      +ads.reduce(function(t,a){return t+(Number(a.views)||0)},0)
+      +' · Contacts '+ads.reduce(function(t,a){return t+(Number(a.contacts)||0)},0)
+      +' <span>(only you can see this)</span></p>':"")
     +'<div class="seller-hero-acts">'
     +(own?'<button type="button" class="btn primary" onclick="openProfile()">Your profile</button>'
       :isShopSeller?'<button type="button" class="btn primary" onclick="toggleFollowSeller('+jsArg(uid)+','+jsArg(name)+',this)">'

@@ -5494,3 +5494,13 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .dt-stage>img#dtStageImg{width:100%;height:auto;max-height:72dvh}
   .dt-stage.dt-video video{max-height:72dvh}
 }
+
+/* Views/Contacts + Promotion (Ahmed 2026-12-24): sirf seller ko
+   dikhta hai. Mobile aur PC dono par ek hi saaf line, koi kata
+   hua lafz nahi. */
+.pf-ad-stats{color:var(--violet)!important;font-weight:800!important}
+.dt-stats{margin:10px 0 8px;font-size:13.5px;font-weight:800;color:var(--violet);line-height:1.45}
+.promote-days{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.promote-days button{flex:1 1 84px;min-height:44px;border:1.5px solid var(--line);background:var(--soft);
+  color:var(--ink);border-radius:999px;font:inherit;font-weight:800;cursor:pointer;padding:9px 10px}
+.promote-days button.on{background:var(--grad);color:#fff;border-color:transparent}

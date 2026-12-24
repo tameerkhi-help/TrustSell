@@ -72,7 +72,7 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="style.css?v=1812000038">
+<link rel="stylesheet" href="style.css?v=1812000039">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -632,6 +632,23 @@ html.route-admin #ovAdmin{display:block}
   </div>
 </div>
 
+<div class="confirm-backdrop" id="promoteBox" role="dialog" aria-modal="true" aria-labelledby="promoteTitle">
+  <div class="confirm-box" style="text-align:left">
+    <h3 id="promoteTitle">Promote this ad</h3>
+    <p id="promoteBody">Your ad will come on top with a Featured tag.</p>
+    <div class="promote-days" role="group" aria-label="Promotion days">
+      <button type="button" id="promoteDay3" onclick="setPromoteDays(3)">3 days</button>
+      <button type="button" id="promoteDay7" onclick="setPromoteDays(7)">7 days</button>
+      <button type="button" id="promoteDay30" onclick="setPromoteDays(30)">30 days</button>
+    </div>
+    <div class="form-error" id="promoteError" role="alert"></div>
+    <div class="c-acts">
+      <button class="btn" onclick="closePromoteAd()">Cancel</button>
+      <button class="btn primary" id="promoteSaveBtn" onclick="savePromoteAd()">Start promotion — free test</button>
+    </div>
+  </div>
+</div>
+
 <div class="confirm-backdrop" id="priceEdit" role="dialog" aria-modal="true" aria-labelledby="priceEditTitle">
   <div class="confirm-box" style="text-align:left">
     <h3 id="priceEditTitle">Change price</h3>
@@ -741,5 +758,5 @@ var __a=document.getElementById("headerProfileBtn");
 if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 /* bottom Account tab: sirf user icon, photo/initial duplicate nahi */}}catch(e){}</script>
-<script src="app.js?v=1812000038"></script></body>
+<script src="app.js?v=1812000039"></script></body>
 </html>
