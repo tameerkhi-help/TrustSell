@@ -80,7 +80,7 @@ var PAGES={
   '<h3>Another city \u2014 courier</h3><ul><li>Tap <b>Book Delivery</b> to copy the booking details.</li><li>The seller arranges the pickup with any courier they choose, using the buyer details shown.</li><li>The courier collects the parcel, the buyer pays cash on delivery, and the courier pays the seller.</li></ul>'+
   '<h3>Important</h3><p><b>Delivery and payment are between the buyer, seller and rider/courier only. Trust Sell does not take, hold or guarantee any payment and is not responsible for delivery.</b> Never send advance payment to anyone, and never pay anyone claiming to collect money for Trust Sell \u2014 that is a scam, report it.</p>'},
  trustscore:{t:"Seller Trust",b:'<p class="sub">Trust on Trust Sell comes from real checks, not star ratings.</p>'+
-  '<h3>How sellers earn trust</h3><ul><li><b>Verified tick</b> \u2014 a green tick is given only to sellers Trust Sell has checked, big sellers, or subscribing shops. Not every seller gets it.</li><li><b>Live pic &amp; live video</b> \u2014 ads can show a live photo and short video of the real item, and buyers can ask for a live video proof in chat.</li><li><b>Reports &amp; admin review</b> \u2014 fake ads and abuse can be reported; the admin can suspend or lock accounts that break the rules.</li></ul>'+
+  '<h3>How sellers earn trust</h3><ul><li><b>Shop Trust Score</b> \u2014 shown only for shop accounts, from buyer ratings. Personal sellers do not carry a Trust Score.</li><li><b>Verified tick</b> \u2014 a green tick is given only to sellers Trust Sell has checked, big sellers, or subscribing shops. Not every seller gets it.</li><li><b>Live pic &amp; live video</b> \u2014 ads can show a live photo and short video of the real item, and buyers can ask for a live video proof in chat.</li><li><b>Reports &amp; admin review</b> \u2014 fake ads and abuse can be reported; the admin can suspend or lock accounts that break the rules.</li></ul>'+
   '<p>Always inspect the item yourself before paying, meet in a public place, and never pay in advance.</p>'},
  founder:{t:"Founder",b:'<div class="founder-hero"><img class="founder-avatar" src="img/founder.svg" alt="Ahmed Raza" width="560" height="719"><div><span class="f-tag">FOUNDER</span><h2>Ahmed Raza</h2><p class="f-role">Founder, Trust Sell · Web Developer</p></div></div>'+
   '<p class="sub">Assalam-o-Alaikum! I am Ahmed Raza, the founder of Trust Sell. I built this website myself, and a lot of time, effort and dedication went into it.</p>'+
@@ -134,6 +134,12 @@ function sellerTrust(ad){var pr=state.sellerProfiles[ad.sellerUid];
   if(state.user&&ad.sellerUid===state.user.uid)
     return{sum:state.user.ratingSum||0,count:state.user.ratingCount||0,score:trustFromRatings(state.user.ratingSum,state.user.ratingCount),photoURL:state.user.photoURL||ad.sellerPhotoURL||"",name:state.user.name||ad.seller,tick:hasVerifiedTick(state.user),memberMs:state.user.createdMs||0};
   return{sum:ad.ratingSum||0,count:ad.ratingCount||0,score:trustFromRatings(ad.ratingSum,ad.ratingCount),photoURL:ad.sellerPhotoURL||"",name:ad.seller,tick:ad.sellerVerifiedTick===true,memberMs:0}}
+/* Trust Score sirf SHOPS ke liye (Ahmed 2026-12-24): personal seller
+   par score/rating nahi dikhega. Sort mein shop ads score ki tartib
+   mein pehle, personal ads us ke baad. */
+function shopTrustScore(ad){
+  if(!ad||ad.accountType!=="shop")return -1;
+  return sellerTrust(ad).score}
 /* ================= account status: suspend / lock / delete =================
    Admin profiles/{uid} par status likhta hai: "suspended" | "locked" |
    "deleted" (+ statusReason). Suspended banda ad post aur chat nahi kar
@@ -1310,7 +1316,7 @@ function setCat(id){
   renderCats();lastResultsKey="";
   navigate(resultsRoute(id,""));
 }
-var SORT_LABELS={near:"Nearest",new:"Newest",low:"Price: Low to High",high:"Price: High to Low",trust:"Trust Score"};
+var SORT_LABELS={near:"Nearest",new:"Newest",low:"Price: Low to High",high:"Price: High to Low",trust:"Shop Trust Score"};
 function syncSortUI(){
   var lbl=$("sortLabel");if(lbl)lbl.textContent=SORT_LABELS[state.sort]||"Nearest";
   var opts=document.querySelectorAll(".sort-opt[data-sort]");
@@ -1570,7 +1576,7 @@ function filteredAds(skipFilters){
     var a=x.ad,b=y.ad;
     if(state.sort==="low")return a.price-b.price;
     if(state.sort==="high")return b.price-a.price;
-    if(state.sort==="trust")return sellerTrust(b).score-sellerTrust(a).score||adDist(a)-adDist(b);
+    if(state.sort==="trust")return shopTrustScore(b)-shopTrustScore(a)||adDist(a)-adDist(b);
     if(state.sort==="new")return a.hrs-b.hrs;
     /* GPS on ho to asal pin wali ads pehle, exact doori ki tartib mein;
        bina pin wali us ke baad (centre se jhooti doori ki tartib nahi). */
@@ -2192,19 +2198,20 @@ function fitCardImg(img){
        patti na aaye aur card poora bhara lage (Ahmed 2026-12-23).
        Aam picture cover filled hi rehti hai. */
     var ph=img.parentNode,bg=ph?ph.querySelector(".ph-bg"):null;
-    if(r&&(r>1.9||r<0.62)){
-      img.classList.add("ph-contain");
-      if(ph&&!bg){
-        bg=document.createElement("img");
-        bg.className="ph-bg";bg.alt="";
-        bg.setAttribute("aria-hidden","true");
-        ph.insertBefore(bg,img);
-      }
-      if(bg)bg.src=img.currentSrc||img.src;
-    }else{
-      img.classList.remove("ph-contain");
-      if(bg)bg.remove();
+    /* Ahmed 2026-12-24: uploaded picture ka sirf upar wala hissa aa raha
+       tha, poori picture beech se nahi aa rahi thi. Wajah: aam portrait
+       picture (3:4) square card mein cover se upar-neeche kat-ti thi.
+       Ab HAR picture poori contain, beech mein, kuch kata nahi; peeche
+       usi photo ka halka blur taake khaali patti na aaye aur card
+       bhara lage. */
+    img.classList.add("ph-contain");
+    if(ph&&!bg){
+      bg=document.createElement("img");
+      bg.className="ph-bg";bg.alt="";
+      bg.setAttribute("aria-hidden","true");
+      ph.insertBefore(bg,img);
     }
+    if(bg)bg.src=img.currentSrc||img.src;
   }catch(e){}
 }
 function adCardHTML(ad){
@@ -2246,7 +2253,7 @@ function renderAds(){
   renderFilterUI();
   var list=filteredAds();
   $("adsTitle").textContent=state.q?('Results for "'+state.q+'"'):(state.cat==="all"?"Ads near you":catById(state.cat).name+" near you");
-  $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?(state.located?"nearest first, with distance":"nearest first"):state.sort==="low"?"lowest price first":state.sort==="high"?"highest price first":state.sort==="trust"?"highest Trust Score first":"newest first"):"The nearest seller is always on top.";
+  $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?(state.located?"nearest first, with distance":"nearest first"):state.sort==="low"?"lowest price first":state.sort==="high"?"highest price first":state.sort==="trust"?"highest Shop Trust Score first":"newest first"):"The nearest seller is always on top.";
   if(list.some(function(a){return typeof a.adminRank==="number"&&!a.sold}))
     $("adsSub").textContent="Featured first · "+$("adsSub").textContent;
   renderResultsHead(list);
@@ -3907,8 +3914,8 @@ function detailHTML(ad,st,deal){
     +'<small>'+(st.tick?"Verified by Trust Sell":"Seller on Trust Sell")
     +(member?" · Member since "+esc(member):"")
     +' · '+activeAds+(activeAds===1?" active ad":" active ads")+'</small>'
-    +(st.count>0
-      ?'<small class="dt-trust-line">★ Trust Score <b>'+st.score+'/100</b> · '+st.count+(st.count===1?" rating":" ratings")+'</small>'
+    +(ad.accountType==="shop"&&st.count>0
+      ?'<small class="dt-trust-line">★ Shop Trust Score <b>'+st.score+'/100</b> · '+st.count+(st.count===1?" rating":" ratings")+'</small>'
       :'')
     +'</span></button></div>'
     /* Follow sirf Shop account ko (Ahmed 2026-12-23): aam personal
@@ -10561,7 +10568,10 @@ function showSellerPage(uid){
     +'<p>'+(tick?"Verified by Trust Sell":shop?"Shop on Trust Sell":"Seller on Trust Sell")
     +(member?" · Member since "+esc(member):"")
     +' · '+active+(active===1?" active ad":" active ads")
-    +(isShopSeller?' · <span data-follower-count="'+esc(uid)+'">Followers: counting\u2026</span>':"")+'</p>'
+    +(isShopSeller?' · <span data-follower-count="'+esc(uid)+'">Followers: counting\u2026</span>':"")
+    +(isShopSeller&&((prof.ratingCount||(shop&&shop.ratingCount)||0)>0)
+      ?' · ★ Shop Trust Score <b>'+trustFromRatings(prof.ratingSum||(shop&&shop.ratingSum),prof.ratingCount||(shop&&shop.ratingCount))+'/100</b> ('+(prof.ratingCount||shop.ratingCount)+' ratings)':"")
+    +'</p>'
     +shopLine
     +'<div class="seller-hero-acts">'
     +(own?'<button type="button" class="btn primary" onclick="openProfile()">Your profile</button>'

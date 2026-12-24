@@ -72,7 +72,7 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="style.css?v=1812000037">
+<link rel="stylesheet" href="style.css?v=1812000038">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -268,7 +268,7 @@ html.route-admin #ovAdmin{display:block}
             <button type="button" role="menuitemradio" aria-checked="false" class="sort-opt" data-sort="new" onclick="setSort('new',this)">Newest</button>
             <button type="button" role="menuitemradio" aria-checked="false" class="sort-opt" data-sort="low" onclick="setSort('low',this)">Price: Low to High</button>
             <button type="button" role="menuitemradio" aria-checked="false" class="sort-opt" data-sort="high" onclick="setSort('high',this)">Price: High to Low</button>
-            <button type="button" role="menuitemradio" aria-checked="false" class="sort-opt" data-sort="trust" onclick="setSort('trust',this)">Trust Score</button>
+            <button type="button" role="menuitemradio" aria-checked="false" class="sort-opt" data-sort="trust" onclick="setSort('trust',this)">Shop Trust Score</button>
           </div>
         </div>
       </div>
@@ -338,7 +338,7 @@ html.route-admin #ovAdmin{display:block}
   </div>
 </main>
 
-<main id="view-results" class="hidden" aria-label="Search and category results">
+<div id="view-results" class="hidden" role="region" aria-label="Search and category results">
   <div class="wrap results-wrap">
     <nav class="results-crumb" aria-label="Breadcrumb">
       <button type="button" onclick="goHome()">Home</button><span aria-hidden="true">/</span><span id="resultsCrumb">Ads</span>
@@ -360,7 +360,7 @@ html.route-admin #ovAdmin{display:block}
     </div>
     <div id="adsResultsSlot"></div>
   </div>
-</main>
+</div>
 
 <div id="view-page" class="hidden">
   <div class="wrap page">
@@ -741,5 +741,5 @@ var __a=document.getElementById("headerProfileBtn");
 if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 /* bottom Account tab: sirf user icon, photo/initial duplicate nahi */}}catch(e){}</script>
-<script src="app.js?v=1812000037"></script></body>
+<script src="app.js?v=1812000038"></script></body>
 </html>

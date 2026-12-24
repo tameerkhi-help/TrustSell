@@ -5462,3 +5462,35 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   background:#e1edf5!important;border:1px solid #c7dde8}
 #view-home .cat-block .cat[data-cat="appliances"] .cic img{
   filter:contrast(1.12) saturate(1.18)}
+
+/* ===== Picture/video POORI, beech mein (Ahmed 2026-12-24) =====
+   Shikayat: uploaded picture ka sirf upar wala hissa aa raha tha,
+   poori picture beech se nahi aa rahi thi; video bhi poori nahi
+   aa rahi thi. Wajah: card par aam portrait picture square frame
+   mein cover se kat-ti thi, card video bhi cover thi, detail video
+   16/9 frame mein band thi.
+   Ab: card picture/video, sell preview, detail picture/video aur
+   thumbnails sab contain + centre — kuch kata nahi, poori cheez
+   beech mein. Card ke peeche usi photo ka halka blur (ph-bg) hai
+   taake khaali patti na aaye. Banner/categories nahi chhere. */
+.ad>.ph>img.ph-main,.grid>.ad>.ph>img.ph-main,.cat-row>.ad>.ph>img.ph-main,
+.ad>.ph>img.ph-main.ph-contain,.grid>.ad>.ph>img.ph-main.ph-contain,
+.cat-row>.ad>.ph>img.ph-main.ph-contain{
+  object-fit:contain;object-position:center}
+.ad>.ph>video.card-video,.grid>.ad>.ph>video.card-video,
+.cat-row>.ad>.ph>video.card-video{
+  object-fit:contain;object-position:center;background:#1c1233;z-index:2}
+.sell-photo img{object-fit:contain;object-position:center}
+.video-preview video{object-fit:contain;object-position:center}
+.dt-stage{display:grid;place-items:center}
+.dt-stage>img#dtStageImg{object-fit:contain;object-position:center;
+  max-width:100%;max-height:min(72dvh,640px);margin:0 auto}
+.dt-stage.dt-video{aspect-ratio:auto;min-height:0;background:#14101f}
+.dt-stage.dt-video video{width:100%;height:auto;max-height:min(72dvh,640px);
+  object-fit:contain;object-position:center;display:block;margin:0 auto}
+.dt-thumb img{object-fit:contain;object-position:center;background:#fff}
+.shop .ph img,.pf-ad img,.my-ad img{object-fit:contain;object-position:center}
+@media(max-width:900px){
+  .dt-stage>img#dtStageImg{width:100%;height:auto;max-height:72dvh}
+  .dt-stage.dt-video video{max-height:72dvh}
+}
