@@ -5454,3 +5454,11 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   #view-home .cat-block .cats .cat-desktop-main[data-desktop-index="9"],
   #view-home .cat-block .cats .cat-desktop-main[data-desktop-index="10"]{display:none!important}
 }
+
+/* Home Appliances safed fridge saaf dikhe (Ahmed 2026-12-24):
+   photo wahi asal hai, sirf halka neela backdrop + contrast taake
+   safed fridge safed card mein gayab na lage. Layout nahi chhera. */
+#view-home .cat-block .cat[data-cat="appliances"] .cic{
+  background:#e1edf5!important;border:1px solid #c7dde8}
+#view-home .cat-block .cat[data-cat="appliances"] .cic img{
+  filter:contrast(1.12) saturate(1.18)}

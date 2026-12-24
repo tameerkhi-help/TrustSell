@@ -445,6 +445,16 @@ function fbErrorMessage(err,service){
 function tsMillis(v){if(!v)return Date.now();if(typeof v.toMillis==="function")return v.toMillis();
   if(v.seconds)return v.seconds*1000;var n=Number(v);return isNaN(n)?Date.now():n}
 function hoursSince(v){return Math.max(0,Math.round((Date.now()-tsMillis(v))/3600000))}
+/* Andar ka test ad public list mein kabhi na dikhe (Ahmed 2026-12-24):
+   categories kaam ke dauran prompt wala title ad ban gaya tha aur har
+   visitor ko sab se upar nazar aa raha tha. Sirf ye exact test ad
+   chhupa hai — Ahmed ki My Ads / Admin list mein ye phir bhi rahega
+   taake wo wahan se permanent delete kar sake. Kisi seller ka asal
+   ad is se mutasir nahi hota. */
+function isInternalTestAd(a){
+  return !!(a&&String(a.title||"").trim().toUpperCase()==="FAINT PHOTOS REPLACE YA CROP KARO"
+    &&String(a.seller||"")==="Ahmed Raza");
+}
 function syncAds(){
   /* Newest 60 + admin ki upar ki hui (featured) ads mila kar ek list.
      Ek hi ad dono mein ho to featured wali copy rakho (us ka adminRank
@@ -456,7 +466,8 @@ function syncAds(){
   /* Apni ads newest-60 se bahar hon tab bhi My Ads / detail / actions
      foran kaam karein — is liye dedicated my-ads list bhi merge hai. */
   (state.myAds||[]).forEach(function(a){byId[String(a.id)]=a});
-  ADS=Object.keys(byId).map(function(k){return byId[k]});
+  ADS=Object.keys(byId).map(function(k){return byId[k]})
+    .filter(function(a){return !isInternalTestAd(a)});
 }
 function syncShops(){SHOPS=REAL_SHOPS.slice()}
 
@@ -3983,7 +3994,13 @@ function showAd(id,force){
       return withTimeout(fbDb.collection("ads").doc(String(id)).get(),"firestore");
     }).then(function(doc){
       if(currentRoute().name!=="ad"||String(currentRoute().param)!==String(id))return;
-      if(doc&&doc.exists){adFetchState={id:String(id),status:""};var fetched=mapRealAd(doc);
+      if(doc&&doc.exists){var fetched=mapRealAd(doc);
+        if(isInternalTestAd(fetched)){
+          adFetchState={id:String(id),status:"missing"};
+          $("dTitle").textContent="Ad not available";
+          $("detailBody").innerHTML='<div class="empty"><b>This ad is not available</b>It may have been removed by the seller or admin.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';
+          return}
+        adFetchState={id:String(id),status:""};
         if(!REAL_ADS.some(function(a){return String(a.id)===String(id)}))REAL_ADS.push(fetched);
         syncAds();showAd(id,true);}
       else{adFetchState={id:String(id),status:"missing"};
