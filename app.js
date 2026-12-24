@@ -2332,27 +2332,13 @@ function pickTitle(btn){
 function hideTitleSuggest(){var b=$("sTitleSuggest");if(b)b.classList.add("hidden")}
 function fitCardImg(img){
   try{
-    var r=img.naturalWidth&&img.naturalHeight?img.naturalWidth/img.naturalHeight:0;
-    /* Boht chauri ya boht lambi picture square card mein cover se
-       zyada kat-ti hai — wo poori dikhao (contain), lekin peeche
-       usi photo ka halka blur bhar do taake dono taraf purple
-       patti na aaye aur card poora bhara lage (Ahmed 2026-12-23).
-       Aam picture cover filled hi rehti hai. */
+    /* Ahmed 2026-12-25: card par blur/black side patti khatam.
+       Card picture fixed square frame mein cover + centre — poora
+       card bhara, sharp, professional. Poori picture ad page par
+       contain mein dikhti hai, wahan kuch nahi katta. */
+    img.classList.remove("ph-contain");
     var ph=img.parentNode,bg=ph?ph.querySelector(".ph-bg"):null;
-    /* Ahmed 2026-12-24: uploaded picture ka sirf upar wala hissa aa raha
-       tha, poori picture beech se nahi aa rahi thi. Wajah: aam portrait
-       picture (3:4) square card mein cover se upar-neeche kat-ti thi.
-       Ab HAR picture poori contain, beech mein, kuch kata nahi; peeche
-       usi photo ka halka blur taake khaali patti na aaye aur card
-       bhara lage. */
-    img.classList.add("ph-contain");
-    if(ph&&!bg){
-      bg=document.createElement("img");
-      bg.className="ph-bg";bg.alt="";
-      bg.setAttribute("aria-hidden","true");
-      ph.insertBefore(bg,img);
-    }
-    if(bg)bg.src=img.currentSrc||img.src;
+    if(bg)bg.remove();
   }catch(e){}
 }
 function adCardHTML(ad){
