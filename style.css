@@ -3334,7 +3334,7 @@ button{max-width:100%}
   .ad .price-row{min-height:0}
   .ad .price{font-size:16px}
   .ad .pic-chip{font-size:9.5px;padding:2px 6px}
-  footer{padding-bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  footer{padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .page,.sheet{padding-bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
 
@@ -5689,7 +5689,7 @@ footer .foot-ic{display:grid;place-items:center;width:30px;height:30px;flex:none
 footer .foot-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 footer .foot-arrow{flex:none;color:#a78bda;font-size:19px;line-height:1;font-weight:700}
 footer .foot-base{justify-content:center;text-align:center;gap:3px 18px;
-  border-top:1px solid #ddd3f5;color:#5b5470;font-size:12.5px;padding:13px 0 4px}
+  border-top:1px solid #ddd3f5;color:#5b5470;font-size:12.5px;padding:10px 0 0}
 @media(max-width:1020px){
   footer .foot{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
