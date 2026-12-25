@@ -687,9 +687,11 @@ function renderHomeBanner(){
     img.src=b.image;img.classList.remove("hidden");poster.classList.add("has-custom");
     img.onerror=function(){img.classList.add("hidden");poster.classList.remove("has-custom")};
   }else if(img){img.classList.add("hidden");poster.classList.remove("has-custom")}
-  var t=$("posterTitle"),x=$("posterText");
-  if(t)t.innerHTML=b.title?esc(b.title):'Buy &amp; sell with <span class="poster-hl">trust,</span> right near you.';
-  if(x)x.textContent=b.text||"Pakistan marketplace — live photo & video ads, shop accounts and nearest deals first. No account needed to browse.";
+  var t=$("posterTitle"),x=$("posterText"),copy=$("posterCustomCopy");
+  var hasCustom=!!(b.enabled&&b.image);
+  if(copy){copy.hidden=!hasCustom;copy.setAttribute("aria-hidden",hasCustom?"false":"true")}
+  if(t)t.innerHTML=hasCustom?(b.title?esc(b.title):'Buy &amp; sell with <span class="poster-hl">trust,</span> right near you.'):"";
+  if(x)x.textContent=hasCustom?(b.text||"Pakistan marketplace — live photo & video ads, shop accounts and nearest deals first. No account needed to browse."):"";
 }
 function listenHomeBanner(){
   renderHomeBanner();
@@ -3020,9 +3022,10 @@ function renderCatSections(){
   var html="";
   order.forEach(function(id){
     var list=filteredAdsForCat(id);
-    /* Ahmed 2026-12-23: jis category mein ad hai us ki line zaroor
-       aaye, 1 ad ho tab bhi; bilkul khaali category ki line na aaye. */
-    if(list.length<1)return;
+    /* Ahmed 2026-12-25: 4 se kam ads wali category ki alag line
+       nahi — 1 ad + bari khaali safed patti aur wahi ad teen jagah
+       dohrana professional nahi lagta. Ads badhen to line khud aayegi. */
+    if(list.length<4)return;
     html+='<section class="block cat-sec" aria-label="'+esc(names[id])+'"><div class="sec-head"><div><h2>'+esc(names[id])+'</h2></div>'
       +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'
       +'<div class="row-wrap"><button type="button" class="row-arrow row-prev" aria-label="Previous ads" onclick="scrollAdRow(this,-1)">&#8249;</button><div class="cat-row">'+list.slice(0,14).map(adCardHTML).join("")+'</div><button type="button" class="row-arrow row-next" aria-label="More ads" onclick="scrollAdRow(this,1)">&#8250;</button></div></section>';
@@ -7793,6 +7796,26 @@ function showFavouritesScreen(){
    User ke profile par sirf tareekhen/source save hota hai;
    subscriptionActive/tick admin ya server hi de sakta hai (Rules). */
 var SUB_FREE_DAYS=30;
+/* Payment integration tayyar (Ahmed 2026-12-25): company registration
+   aur Easypaisa/JazzCash/bank merchant account milte hi yahan
+   enabled:true, merchantId aur apne server ka endpoint lagega.
+   SECRET KEY KABHI BROWSER CODE MEIN NAHI — wo sirf server par
+   rahegi, website server ko bolegi, server provider se payment
+   confirm karke subscription/tick on karega. Abhi sab band hai,
+   koi jhoota payment nahi, koi personal number nahi. */
+var PAYMENT_CONFIG={
+  enabled:false,
+  serverEndpoint:"",
+  methods:{
+    Easypaisa:{enabled:false,merchantId:""},
+    JazzCash:{enabled:false,merchantId:""},
+    Card:{enabled:false,merchantId:""}
+  }
+};
+function paymentReady(method){
+  var m=PAYMENT_CONFIG.methods[method];
+  return !!(PAYMENT_CONFIG.enabled&&PAYMENT_CONFIG.serverEndpoint&&m&&m.enabled&&m.merchantId);
+}
 function subscriptionInfo(u){
   u=u||{};
   var start=Number(u.subscriptionStartMs)||0,end=Number(u.subscriptionEndMs)||0;
@@ -7892,6 +7915,13 @@ function showSubscriptionScreen(){
   showScreen("ovLogin");setActiveNav("profile");
 }
 function subscriptionPaySoon(method){
+  if(paymentReady(method)){
+    /* Merchant account lagne ke baad asal flow yahan server se
+       shuru hoga: server order banayega, user apne account se
+       approve karega, server confirm karke subscription on karega. */
+    toast("Opening secure payment…");
+    return;
+  }
   var note=$("subPayNote");
   var msg=method+" payment is coming soon. Your first month is free — no payment is needed right now. "
     +"When online payment starts, you will approve it safely from your own "+(method==="Card"?"bank card":method+" account")+" here.";
@@ -10405,7 +10435,7 @@ function closeDeliveryChooser(){
    Ahmed ki hidayat (2026-12-16): install wala system wapas lagao,
    lekin koi tang karne wala banner nahi — sirf page ke sab se
    neeche, Founder links se bilkul upar, ek bara
-   "Install & Test App" button hai. Jo chahe dabaye.
+   "Install App" button hai. Jo chahe dabaye.
    Android Chrome par browser ka asal install prompt aata hai;
    iPhone Safari par Share -> Add to Home Screen ki hidayat aati
    hai. Browser ka apna install/permission prompt website chhupa
@@ -10434,7 +10464,7 @@ function updateInstallUI(){
   var btn=document.getElementById("installAppBtn");
   if(btn){
     if(isInstalledApp()){btn.textContent="App installed \u2713";btn.disabled=true}
-    else{btn.textContent="Install & Test App";btn.disabled=false}
+    else{btn.textContent="Install App";btn.disabled=false}
   }
   var nb=document.getElementById("footerNotifBtn");
   if(nb){
@@ -10466,7 +10496,7 @@ async function installTrustSellApp(btn){
         if(notifSupported()&&Notification.permission==="default")
           enableNotifications(document.getElementById("footerNotifBtn"));
       }else{
-        setInstallHelp("Install was cancelled. You can tap Install & Test App again any time.");
+        setInstallHelp("Install was cancelled. You can tap Install App again any time.");
       }
     }catch(e){
       setInstallHelp("Install could not start here. Open the browser menu and tap Install app or Add to Home screen.");
@@ -10475,11 +10505,19 @@ async function installTrustSellApp(btn){
     return;
   }
   if(isIOSDevice()){
-    setInstallHelp("On iPhone: tap the Share button in Safari, then tap Add to Home Screen. Trust Sell will be added like an app. Notifications work in the installed app (iOS 16.4 or newer) — open it from the home screen and tap Turn on notifications.");
-    toast("Tap Share, then Add to Home Screen");
+    /* iPhone par Apple website se direct install button nahi deta —
+       Safari se Add to Home Screen hi asal tareeqa hai. Saaf steps,
+       koi warning nahi. Chrome/in-app browser ho to pehle Safari. */
+    var ua=navigator.userAgent||"";
+    var notSafari=/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram|Line\//.test(ua);
+    setInstallHelp(notSafari
+      ? "iPhone par install ke liye ye page Safari mein kholein, phir: 1) Neeche Share button dabayein  2) Add to Home Screen chunein  3) Add dabayein. Trust Sell app ki tarah home screen par aa jayega."
+      : "iPhone par install: 1) Neeche Share button dabayein  2) Add to Home Screen chunein  3) Add dabayein. Trust Sell app ki tarah home screen par aa jayega, phir wahi se kholein.");
+    var help=document.getElementById("installHelp");
+    if(help)help.scrollIntoView({behavior:"smooth",block:"center"});
     return;
   }
-  setInstallHelp("To install: open the browser menu (three dots) and tap Install app or Add to Home screen. If you just opened the site, wait a few seconds and tap Install & Test App again.");
+  setInstallHelp("To install: open the browser menu (three dots) and tap Install app or Add to Home screen. If you just opened the site, wait a few seconds and tap Install App again.");
   toast("Open the browser menu and tap Install app");
 }
 function initInstallApp(){
@@ -10756,7 +10794,9 @@ function renderTrending(){
   var box=$("trendingSection");if(!box)return;
   if(isResultsRoute()||state.q||state.cat!=="all"){box.classList.add("hidden");box.innerHTML="";return}
   var list=trendingAds();
-  if(list.length<2){box.classList.add("hidden");box.innerHTML="";return}
+  /* Ahmed 2026-12-25: kul ads kam hon to Trending wahi ads dohrata
+     hai jo upar dikh chuke — tab section chhupa rahe. */
+  if(list.length<6||ADS.length<12){box.classList.add("hidden");box.innerHTML="";return}
   box.classList.remove("hidden");
   box.innerHTML='<div class="sec-head"><div><h2>Trending now</h2>'
     +'<p>Ads people are opening and saving most.</p></div></div>'
@@ -10949,7 +10989,15 @@ function scheduleGooglePrompt(){
       +'<button type="button" class="btn google-btn google-prompt-btn" onclick="hideGooglePrompt();signInWithGoogle(\'personal\',this)">Continue with Google</button>'
       +'<button type="button" class="google-prompt-later" onclick="dismissGooglePrompt()">Not now</button>';
     box.classList.remove("hidden");
-  },2600);
+    /* Ahmed 2026-12-25: popup cards dhak kar khada na rahe —
+       14 second mein khud band, aur user neeche scroll kare to
+       foran band. Dobara tang nahi karta. */
+    setTimeout(function(){hideGooglePrompt()},14000);
+    var onScroll=function(){
+      if(window.scrollY>520){hideGooglePrompt();window.removeEventListener("scroll",onScroll)}
+    };
+    window.addEventListener("scroll",onScroll,{passive:true});
+  },6000);
 }
 document.addEventListener("click",function(e){
   if(e.target&&e.target.id==="offerBox")closeOffer();

@@ -41,7 +41,7 @@ html.route-admin #ovAdmin{display:block}
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Trust Sell">
 <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__tsInstallPrompt=e;});</script>
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#6d28d9">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Trust Sell">
 <meta property="og:title" content="Trust Sell — Buy &amp; Sell with Trust">
@@ -72,7 +72,7 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="style.css?v=1812000042">
+<link rel="stylesheet" href="style.css?v=1812000043">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -219,10 +219,10 @@ html.route-admin #ovAdmin{display:block}
           <button type="button" class="ts-playpause" id="tsPlayPause" onclick="tsBannerTogglePlay()" aria-label="Pause banner" title="Pause">&#10074;&#10074;</button>
         </div>
         <img class="poster-custom hidden" id="posterCustom" alt="">
-        <div class="poster-copy ts-custom-copy">
+        <div class="poster-copy ts-custom-copy" id="posterCustomCopy" hidden aria-hidden="true">
           <span class="poster-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#fbbf24"/></svg></span>TRUST SELL</span>
-          <h1 id="posterTitle">Buy &amp; sell with <span class="poster-hl">trust,</span> right near you.</h1>
-          <p id="posterText">Pakistan marketplace — live photo &amp; video ads, shop accounts and nearest deals first.</p>
+          <h1 id="posterTitle"></h1>
+          <p id="posterText"></p>
         </div>
       </div>
     </div>
@@ -374,7 +374,7 @@ html.route-admin #ovAdmin{display:block}
 <footer>
   <div class="wrap">
     <div class="install-app-box">
-      <button type="button" class="install-app-btn" id="installAppBtn" onclick="installTrustSellApp(this)">Install &amp; Test App</button>
+      <button type="button" class="install-app-btn" id="installAppBtn" onclick="installTrustSellApp(this)">Install App</button>
       <button type="button" class="install-notif-btn" id="footerNotifBtn" onclick="enableNotifications(this)">Turn on notifications</button>
       <p class="install-help" id="installHelp">Faster, app-like experience. On iPhone, notifications work in the installed app.</p>
     </div>
@@ -758,5 +758,5 @@ var __a=document.getElementById("headerProfileBtn");
 if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 /* bottom Account tab: sirf user icon, photo/initial duplicate nahi */}}catch(e){}</script>
-<script src="app.js?v=1812000042"></script></body>
+<script src="app.js?v=1812000043"></script></body>
 </html>
