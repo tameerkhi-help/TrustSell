@@ -5562,3 +5562,9 @@ h1,h2,h3,.sheet-head h2,.sec-head h2,.cat-head h2,.hero h1,
 .dt-proof-btn{margin-top:8px}
 .fb-soon{margin-left:auto;background:#eef2ff;color:#3730a3;border-radius:999px;
   padding:3px 9px;font-size:11px;font-weight:800;white-space:nowrap}
+
+/* Sell category suggestion (Ahmed 2026-12-26) */
+.sell-cat-hint{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 2px;font-size:13px;color:var(--muted,#666)}
+.sell-cat-hint.hidden{display:none}
+.sell-cat-hint-btn{border:1.5px solid var(--violet,#6d28d9);color:var(--violet,#6d28d9);background:#f3efff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;min-height:36px}
+.sell-cat-hint-btn:active{transform:scale(.98)}

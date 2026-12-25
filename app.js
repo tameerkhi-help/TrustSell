@@ -2010,7 +2010,8 @@ function quickPriceFilter(max){
 }
 function clearFilter(key){
   state.filters=state.filters||emptyFilters();
-  if(key==="price"){state.filters.minPrice="";state.filters.maxPrice=""}
+  if(key==="price"){state.filters.minPrice="";state.filters.maxPrice="";
+    var mn=$("fMinPrice"),mx=$("fMaxPrice");if(mn)mn.value="";if(mx)mx.value=""}
   else if(key==="city"){state.filters.city="";state.filters.area=""}
   else if(key==="verified"||key==="livePic"||key==="video")state.filters[key]=false;
   else state.filters[key]="";
@@ -2019,6 +2020,7 @@ function clearFilter(key){
 }
 function clearAllFilters(){
   state.filters=emptyFilters();
+  var mn=$("fMinPrice"),mx=$("fMaxPrice");if(mn)mn.value="";if(mx)mx.value="";
   state.adsShown=ADS_PAGE_SIZE;
   renderAds();
 }
@@ -2027,7 +2029,7 @@ function filterPanelVisible(){
     &&(isResultsRoute()||state.cat!=="all"||!!state.q||filtersActive()||state.showFilters);
 }
 function resultsChipData(){
-  var cat=state.cat;
+  var cat=searchOutsideCat?"all":state.cat;
   if(cat==="all"&&state.q){
     var counts={},best="",bestN=0;
     ADS.forEach(function(ad){
@@ -2102,7 +2104,7 @@ function renderFilterUI(){
      board dobara ban jaye to likha hua ur jata hai. */
   var panel=$("filterPanel");if(!panel)return;
   var chipData=resultsChipData();
-  var sig=[state.cat,state.q,chipData.cat,f.brand,f.city,f.area,f.cond,f.deal,f.verified,f.livePic,f.video,state.sort].join("|");
+  var sig=[state.cat,state.q,chipData.cat,f.brand,f.minPrice,f.maxPrice,f.city,f.area,f.cond,f.deal,f.verified,f.livePic,f.video,state.sort,searchOutsideCat?1:0].join("|");
   if(sig===filterPanelSig&&panel.innerHTML)return;
   filterPanelSig=sig;
   var brands=chipData.items;
@@ -2114,7 +2116,7 @@ function renderFilterUI(){
     +'<button type="button" class="filter-close" onclick="closeFilterPanel()" aria-label="Close filters">✕</button></div>'
     +'<div class="filter-group"><label class="filter-label" for="fCat">Category</label>'
     +'<select class="inp filter-inp" id="fCat" onchange="setCat(this.value)">'
-    +CATS.map(function(c){return '<option value="'+c.id+'"'+(state.cat===c.id?" selected":"")+'>'+esc(c.name)+'</option>'}).join("")
+    +CATS.map(function(c){return '<option value="'+c.id+'"'+((searchOutsideCat?"all":state.cat)===c.id?" selected":"")+'>'+esc(c.name)+'</option>'}).join("")
     +'</select></div>'
     +(brands.length
       ?'<div class="filter-group"><span class="filter-label">'+brandTitle+'</span><div class="filter-brand-chips">'
@@ -2275,6 +2277,7 @@ function renderSellCats(){
 function pickCat(id){
   $("sCat").value=id;$("sCatSearch").value=catById(id).name;hideCatSuggest();renderSellCats();renderSellSpecs();
   var t=$("sTitle");if(t&&t.value.trim())titleSuggest(t);
+  renderSellCatHint();
 }
 function hideCatSuggest(){
   var box=$("sCatSuggest");if(box)box.classList.add("hidden");
@@ -2291,9 +2294,9 @@ var TITLE_IDEAS=[
  {k:"fridge refrigerator freezer",cat:"appliances",t:["Fridge - Good Cooling, Neat Condition","Deep Freezer - Good Condition, Working Perfect"]},
  {k:"ac air conditioner inverter split",cat:"appliances",t:["Split AC 1.5 Ton Inverter - Good Cooling","AC 1 Ton - Neat Condition, Working Perfect"]},
  {k:"sofa bed furniture dining wardrobe almari table chair",cat:"furniture",t:["Sofa Set - Neat and Clean, Good Condition","Double Bed - Solid Wood, Good Condition","Dining Table Set - Neat Condition"]},
- {k:"laptop macbook computer pc",cat:"electronics",t:["Laptop - Good Condition, Battery Backup Good","MacBook - Neat Condition, All OK","Gaming PC - Good Condition, Ready to Use"]},
+ {k:"laptop macbook computer pc",cat:"computers",t:["Laptop - Good Condition, Battery Backup Good","MacBook - Neat Condition, All OK","Gaming PC - Good Condition, Ready to Use"]},
  {k:"washing machine",cat:"appliances",t:["Washing Machine - Good Condition, Working Perfect"]},
- {k:"ps5 ps4 playstation gaming",cat:"electronics",t:["PS5 Console - Good Condition, Controller Included","PS4 Console - Neat Condition, Games Included"]},
+ {k:"ps5 ps4 playstation gaming",cat:"gaming",t:["PS5 Console - Good Condition, Controller Included","PS4 Console - Neat Condition, Games Included"]},
  {k:"flat house plot portion property rent",cat:"property",t:["Flat for Sale - Good Location","House for Sale - Neat Condition, Clear Documents","Plot for Sale - Good Location"]},
  {k:"watch smartwatch gold ring chain jewellery",cat:"watches",t:["Watch - Neat Condition","Smart Watch - Good Condition, Box Included"]},
  {k:"kurta suit shoes sneakers fashion dress",cat:"fashion",t:["Kurta - Neat Condition, Size Medium","Shoes - Good Condition"]},
@@ -2303,6 +2306,7 @@ var TITLE_IDEAS=[
  {k:"fan ceiling pedestal exhaust",cat:"appliances",t:["Ceiling Fan - Good Condition, Working Perfect","Pedestal Fan - Neat Condition, Working Perfect"]} 
 ];
 function titleSuggest(input){
+  renderSellCatHint();
   var box=$("sTitleSuggest");if(!box)return;
   var q=normText(input.value);
   if(q.length<2){box.classList.add("hidden");box.innerHTML="";return}
@@ -2339,6 +2343,62 @@ function titleSuggest(input){
     return '<button type="button" onmousedown="event.preventDefault();pickTitle(this)" data-title="'+esc(t)+'"><span>'+esc(t)+'</span><span class="kind">Title</span></button>';
   }).join("");
   box.classList.remove("hidden");
+}
+/* ===== Sell category suggestion (Ahmed 2026-12-26) =====
+   Title ya description likhte hi neeche category ka mashwara aaye:
+   "samsung" -> Mobiles, "corolla/gaari" -> Motors, "sofa" -> Furniture.
+   Tap karne se category select, zor nahi — user doosri bhi chun sakta hai. */
+var SELL_CAT_WORDS={
+ mobiles:"mobile phone samsung iphone infinix tecno vivo oppo xiaomi redmi realme smartphone pta",
+ cars:"car gaari gadi corolla civic mehran cultus alto wagon fortuner suzuki toyota honda city",
+ bikes:"bike motorcycle motorbike cg cd yamaha honda125",
+ vehicleparts:"tyre tire alloy rim spare parts",
+ property:"ghar flat house plot portion rent kiraya zameen apartment makan dukaan",
+ electronics:"tv led television camera breaker mcb inverter solar generator ups",
+ computers:"laptop macbook computer pc monitor keyboard printer",
+ gaming:"ps5 ps4 playstation xbox gaming console controller",
+ appliances:"fridge refrigerator freezer washing machine ac pankha fan ceiling pedestal geyser iron kettle oven dryer",
+ fashion:"kurta suit kapre jootay shoes sneakers dress fashion",
+ beauty:"makeup perfume cosmetics lipstick skincare beauty",
+ furniture:"sofa bed bistar furniture dining wardrobe almari table mez chair kursi",
+ homegarden:"garden plants poday lamp curtains decor",
+ jobs:"nokri naukri job vacancy employment",
+ services:"service repair plumber electrician mechanic tutor mistri",
+ animals:"bakra goat cow gai dog kutta cat billi parrot tota murgi janwar pet",
+ kids:"bachay toys khilonay baby pram kids",
+ books:"kitab book cricket bat gym dumbbell sports cycle bicycle",
+ business:"dukan shop business machinery restaurant equipment",
+ agriculture:"tractor kheti farming zameen seeds beej",
+ watches:"watch ghari smartwatch gold sona jewellery ring chain"
+};
+function suggestSellCat(){
+  var t=$("sTitle"),d=$("sDesc");
+  var text=normText(translateUrduQuery(((t?t.value:"")+" "+(d?d.value:"")).trim()));
+  if(text.length<2)return null;
+  var words=text.split(" "),best=null,bestScore=0;
+  Object.keys(SELL_CAT_WORDS).forEach(function(id){
+    var keys=SELL_CAT_WORDS[id].split(" "),score=0;
+    words.forEach(function(w){
+      if(w.length<2)return;
+      if(keys.indexOf(w)>=0)score+=3;
+      else if(wordMatch(keys,w))score+=2;
+    });
+    var cat=catById(id);
+    if(cat&&cat.alias&&words.some(function(w){return w.length>=3&&wordMatch(normText(cat.alias).split(" "),w)}))score+=1;
+    if(score>bestScore){bestScore=score;best=id}
+  });
+  return bestScore>=2?best:null;
+}
+function renderSellCatHint(){
+  var box=$("sellCatHint");if(!box)return;
+  var sel=$("sCat")?$("sCat").value:"";
+  var sug=suggestSellCat();
+  if(!sug||sug===sel){box.className="sell-cat-hint hidden";box.innerHTML="";return}
+  var cat=catById(sug);
+  box.className="sell-cat-hint";
+  box.innerHTML='<span>Suggested category:</span>'
+    +'<button type="button" class="sell-cat-hint-btn" onclick="pickCat(\''+sug+'\')">'
+    +esc(cat.name)+' — tap to select</button>';
 }
 function pickTitle(btn){
   var t=$("sTitle");if(!t||!btn)return;
@@ -2393,8 +2453,8 @@ function adCardHTML(ad){
     +'</div></div></article>';
 }
 function renderAds(){
-  renderFilterUI();
   var list=filteredAds();
+  renderFilterUI();
   $("adsTitle").textContent=state.q?('Results for "'+state.q+'"'):(state.cat==="all"?"Ads near you":catById(state.cat).name+" near you");
   $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?(state.located?"nearest first, with distance":"nearest first"):state.sort==="low"?"lowest price first":state.sort==="high"?"highest price first":state.sort==="trust"?"highest Shop Trust Score first":"newest first"):"The nearest seller is always on top.";
   if(list.some(function(a){return isFeaturedAd(a)}))
@@ -2413,7 +2473,7 @@ function renderAds(){
   if(!list.length&&!state.adsLoaded){
     $("adsSub").textContent="Loading ads\u2026";
     var sk="";for(var si=0;si<8;si++)sk+='<div class="ad skel" aria-hidden="true"><div class="ph skel-ph"></div><div class="bd"><div class="skel-line w40"></div><div class="skel-line w85"></div><div class="skel-line w60"></div></div></div>';
-    $("adsGrid").innerHTML=sk;return}
+    $("adsGrid").innerHTML=sk;renderCatSections();return}
   if(!list.length&&state.adsError&&!state.q&&state.cat==="all"){
     $("adsGrid").innerHTML='<div class="empty"><b>Ads could not load</b>Check your internet connection, then tap Retry. Saved ads will appear here automatically when available.<br><br><button class="btn primary" onclick="retryAdsConnection()">Retry</button></div>';return}
   if(!list.length){
@@ -2421,7 +2481,7 @@ function renderAds(){
     $("adsGrid").innerHTML='<div class="empty"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span>'
     +'<b>'+(filtersActive()?"No ads match these filters":state.q?('No ads yet for "'+esc(state.q)+'"'):state.cat!=="all"?('No ads yet in '+esc(catById(state.cat).name)):"No ads yet — post the first one")+'</b>'
     +(filtersActive()?"Try a wider price range, another city, or clear the filters to see every ad.":state.q&&state.cat!=="all"?"We searched all categories too and found nothing. Check the spelling, or post this item yourself — buyers will find you here.":searching?"Check the spelling, or post this item yourself — buyers will find you here.":"Post an ad with a live photo of your item — nearby buyers will chat with you here.")
-    +'<br><br>'+(filtersActive()?'<button class="btn" onclick="clearAllFilters()">Clear filters</button> ':'')+(searching?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>'+olderAdsButtonHTML();return}
+    +'<br><br>'+(filtersActive()?'<button class="btn" onclick="clearAllFilters()">Clear filters</button> ':'')+(searching?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>'+olderAdsButtonHTML();renderCatSections();return}
   $("adsGrid").innerHTML=list.slice(0,state.adsShown).map(adCardHTML).join("")
   +(list.length>ADS_PAGE_SIZE
     ?'<div class="ads-more"><p>Showing '+Math.min(state.adsShown,list.length)+' of '+list.length+(list.length===1?' ad':' ads')+'</p>'
@@ -3033,8 +3093,10 @@ function renderCatSections(){
   /* Popular categories ki alag lines (Ahmed 2026-12-19): Mobiles, Cars,
      Bikes waghaira har category ki apni line, sirf Trending nahi.
      Jis category mein ad hai us ki line aayegi, ek ad ho tab bhi. */
-  var order=["cars","mobiles","bikes","property","electronics","computers","appliances","furniture","fashion","jobs"];
-  var names={mobiles:"Mobile Phones",cars:"Motors",bikes:"Bikes",electronics:"Electronics",computers:"Computers & Laptops",jobs:"Jobs",property:"Property",furniture:"Furniture",appliances:"Home Appliances",fashion:"Fashion & Beauty"};
+  var order=["cars","mobiles","bikes"].concat(CATS.map(function(c){return c.id})
+    .filter(function(id){return id!=="all"&&["cars","mobiles","bikes"].indexOf(id)<0}));
+  var names={mobiles:"Mobile Phones",cars:"Motors",bikes:"Bikes",fashion:"Fashion & Beauty"};
+  CATS.forEach(function(c){if(!names[c.id])names[c.id]=c.name});
   var html="";
   order.forEach(function(id){
     var list=filteredAdsForCat(id);
@@ -6365,8 +6427,10 @@ async function sendOtpEmail(email,name,code){
         time:"10 minutes"}})
   });
   if(!res.ok){
-    var detail="";try{detail=(await res.text()).slice(0,120)}catch(ignore){}
-    throw new Error("OTP email could not be sent"+(detail?" — "+detail:""));
+    var detail="";try{detail=(await res.text()).slice(0,200)}catch(ignore){}
+    if(/invalid grant|reconnect|oauth/i.test(detail))
+      throw new Error("Email code service is disconnected right now. Please continue with Google, or try again later.");
+    throw new Error("OTP email could not be sent. Please try again in a few minutes, or continue with Google.");
   }
   return true;
 }
@@ -9808,7 +9872,7 @@ function setChatListHTML(html){
 function filterChats(q){state.chatSearch=String(q||"").trim().toLowerCase();_chatListHTML=null;renderChatList()}
 function renderChatList(){
   if(!state.user){setChatListHTML("");return}
-  var mine=myChats();
+  var mine=myChats().filter(function(c){return c.lastMessage||chatUnread(c)});
   if(state.chatSearch){var q=state.chatSearch;
     mine=mine.filter(function(c){var o=otherParticipant(c);
       return (o.name+" "+(c.adTitle||"")+" "+(c.lastMessage||"")).toLowerCase().indexOf(q)>=0});
@@ -9911,9 +9975,10 @@ async function openChat(adId,offerAmount,wantProof){
   var chatId=ad.id+"_"+state.user.uid+"_"+ad.sellerUid;
   var existing=myChats().filter(function(c){return c.id===chatId})[0];
   var chat=existing||{id:chatId,adId:ad.id,adTitle:ad.title,adPrice:ad.price,
+    adThumb:ad.thumb||"",dealOptions:normalizeDealOptions(ad.dealOptions),
     buyerUid:state.user.uid,sellerUid:ad.sellerUid,
     participants:[state.user.uid,ad.sellerUid],
-    participantNames:{},lastMessage:""};
+    participantNames:{},lastMessage:"",_unsaved:true};
   chat.participantNames=chat.participantNames||{};
   chat.participantNames[state.user.uid]=state.user.name;
   chat.participantNames[ad.sellerUid]=ad.seller;
@@ -9922,11 +9987,17 @@ async function openChat(adId,offerAmount,wantProof){
   chat.participantPhotos[ad.sellerUid]=sellerTrust(ad).photoURL||"";
   try{
     await ensureFirebase();
-    await fbDb.collection("chats").doc(chatId).set({
-      adId:ad.id,adTitle:ad.title,adPrice:ad.price,adThumb:ad.thumb||"",dealOptions:normalizeDealOptions(ad.dealOptions),buyerUid:chat.buyerUid,sellerUid:ad.sellerUid,
-      participants:chat.participants,participantNames:chat.participantNames,participantPhotos:chat.participantPhotos,
-      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-    },{merge:true});
+    /* Ahmed 2026-12-26: sirf Chat kholne se khaali chat list mein na
+       bane. Nayi chat ka record pehle message par banta hai; offer ya
+       video-proof request ho to message ja raha hai, record foran. */
+    if(existing||offerAmount||wantProof){
+      await fbDb.collection("chats").doc(chatId).set({
+        adId:ad.id,adTitle:ad.title,adPrice:ad.price,adThumb:ad.thumb||"",dealOptions:normalizeDealOptions(ad.dealOptions),buyerUid:chat.buyerUid,sellerUid:ad.sellerUid,
+        participants:chat.participants,participantNames:chat.participantNames,participantPhotos:chat.participantPhotos,
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+      },{merge:true});
+      chat._unsaved=false;
+    }
     openChatDoc(chat,ad);
     if(wantProof){await requestVideoProof(null)}
     if(offerAmount){
@@ -10165,14 +10236,14 @@ function openChatDoc(chat,ad){
   state.chatId=chat.id;state.chatWith=other.name;state.chatOtherUid=other.uid;
   if(currentRoute().name!=="chat"||currentRoute().param!==chat.id)
     replaceHash("#/chat/"+encodeURIComponent(chat.id));
-  if(state.user&&fbDb){
+  if(state.user&&fbDb&&!chat._unsaved){
     var photos=chat.participantPhotos||{};
     if((photos[state.user.uid]||"")!==(state.user.photoURL||"")){
       photos[state.user.uid]=state.user.photoURL||"";chat.participantPhotos=photos;
       fbDb.collection("chats").doc(chat.id).set({participantPhotos:photos},{merge:true}).catch(function(){});
     }
   }
-  markChatRead(chat);
+  if(!chat._unsaved)markChatRead(chat);
   state.chatAd=ad||ADS.filter(function(a){return String(a.id)===String(chat.adId)})[0]||null;
   $("chatTitle").textContent=other.name;
   setChatMode(false);
@@ -10220,13 +10291,23 @@ async function addChatMessage(data,lastMessage,extraUpd){
   if(otherUid&&firebase.firestore.FieldValue.increment)
     upd["unread."+otherUid]=firebase.firestore.FieldValue.increment(1);
   var chatRef=fbDb.collection("chats").doc(state.chatId);
+  var unsavedChat=!!state.currentChat._unsaved;
+  if(unsavedChat){
+    var cc=state.currentChat;
+    upd=Object.assign({adId:cc.adId,adTitle:cc.adTitle,adPrice:cc.adPrice,
+      adThumb:cc.adThumb||"",dealOptions:cc.dealOptions||[],
+      buyerUid:cc.buyerUid,sellerUid:cc.sellerUid,participants:cc.participants,
+      participantNames:cc.participantNames||{},participantPhotos:cc.participantPhotos||{}},upd);
+  }
   try{
     /* Ek hi commit: message + chat list update saath pohonchte hain,
        dusre phone par dono foran, do alag round-trips nahi. */
     var batch=fbDb.batch();
     batch.set(chatRef.collection("messages").doc(),data);
-    batch.update(chatRef,upd);
+    if(unsavedChat)batch.set(chatRef,upd,{merge:true});
+    else batch.update(chatRef,upd);
     await batch.commit();
+    if(unsavedChat)state.currentChat._unsaved=false;
   }catch(e){
     /* Rules naye violation fields na manen to message phir bhi jaye —
        flag fields hata kar dobara koshish, message kabhi na ruke. */
@@ -10524,6 +10605,8 @@ async function installTrustSellApp(btn){
     var promptEvent=deferredInstallPrompt;
     deferredInstallPrompt=null;
     window.__tsInstallPrompt=null;
+    setInstallHelp("Opening install… if nothing appears, open the browser menu and tap Install app.");
+    toast("Opening install…");
     try{
       promptEvent.prompt();
       var choice=await promptEvent.userChoice;
@@ -10534,7 +10617,8 @@ async function installTrustSellApp(btn){
         if(notifSupported()&&Notification.permission==="default")
           enableNotifications(document.getElementById("footerNotifBtn"));
       }else{
-        setInstallHelp("Install was cancelled. You can tap Install App again any time.");
+        setInstallHelp("Install was not completed. Tap Install App again, or open the browser menu and tap Install app / Add to Home screen.");
+        toast("Install not completed — tap Install App again");
       }
     }catch(e){
       setInstallHelp("Install could not start here. Open the browser menu and tap Install app or Add to Home screen.");
@@ -10925,6 +11009,7 @@ function askOffer(adId){
     +"</b>. Send your price — the seller can accept, counter or reject it in chat. "
     +"Payment stays between you and the seller; never pay in advance.";
   $("offerInput").value="";
+  $("offerInput").placeholder="e.g. "+Math.max(1,Math.round(ad.price*0.9/10)*10);
   $("offerSendBtn").textContent="Send offer";
   showFormError("offerError","");
   var quick=$("quickOffers");
@@ -10943,6 +11028,7 @@ function askCounterOffer(offerId,buyerAmount){
   $("offerBody").innerHTML="Buyer offered <b>"+rs(buyerAmount)
     +"</b>. Write the price you can accept — it will be saved in this chat.";
   $("offerInput").value="";
+  $("offerInput").placeholder="e.g. "+Math.max(1,Math.round(buyerAmount*1.1/10)*10);
   $("offerSendBtn").textContent="Send counter offer";
   showFormError("offerError","");
   var quick=$("quickOffers");if(quick)quick.innerHTML="";
@@ -10957,7 +11043,7 @@ async function submitOffer(){
   if(!offerCtx)return;
   var amount=Math.round(Number($("offerInput").value)||0);
   if(!amount||amount<1){
-    showFormError("offerError","Write your offer price in rupees, for example 40000.");
+    showFormError("offerError","Write your offer price in rupees.");
     $("offerInput").focus();return;
   }
   var btn=$("offerSendBtn");btn.disabled=true;

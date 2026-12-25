@@ -72,7 +72,7 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="style.css?v=1812000046">
+<link rel="stylesheet" href="style.css?v=1812000047">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -471,6 +471,7 @@ html.route-admin #ovAdmin{display:block}
       <div class="combo"><input class="inp" id="sTitle" autocomplete="off" placeholder="Start typing — e.g. LED, iPhone, CG 125" required maxlength="80" oninput="titleSuggest(this)" onfocus="titleSuggest(this)" onblur="setTimeout(hideTitleSuggest,180)">
       <div class="suggest hidden" id="sTitleSuggest"></div></div>
       <small class="field-hint">Ready titles appear below as you type — tap one, or write your own.</small>
+      <div id="sellCatHint" class="sell-cat-hint hidden" aria-live="polite"></div>
       <div id="sellSpecs" class="sell-specs hidden"></div>
       <div class="frow">
         <div><label class="f" for="sArea">Area / neighbourhood <span style="color:var(--muted);font-weight:600">(optional)</span></label><input class="inp" id="sArea" placeholder="e.g. Gulshan-e-Iqbal" maxlength="80"></div>
@@ -488,7 +489,7 @@ html.route-admin #ovAdmin{display:block}
       <label class="f" for="sTags">Hashtags <span style="color:var(--muted);font-weight:600">(optional)</span></label>
       <input class="inp" id="sTags" placeholder="e.g. #iPhone #PTAApproved #Karachi" maxlength="120">
       <label class="f" for="sDesc">Description <span style="color:var(--muted);font-weight:600">(optional)</span></label>
-      <textarea class="inp" id="sDesc" placeholder="Optional — condition, what's included, reason for selling…" maxlength="2000"></textarea>
+      <textarea class="inp" id="sDesc" placeholder="Optional — condition, what's included, reason for selling…" maxlength="2000" oninput="renderSellCatHint()"></textarea>
       <label class="f">Item pictures <span style="color:var(--muted);font-weight:600">(up to 10)</span></label>
       <p class="media-hint">Live camera picture gets the <b>LIVE tag</b>. Up to 10 pictures, first is cover.</p>
       <div class="upload-grid">
@@ -597,7 +598,7 @@ html.route-admin #ovAdmin{display:block}
     <h3 id="offerTitle">Make an offer</h3>
     <p id="offerBody">Send your price to the seller. It will be saved in your chat.</p>
     <label class="f" for="offerInput">Your offer (Rs)</label>
-    <input class="inp" id="offerInput" type="number" min="1" inputmode="numeric" placeholder="e.g. 40000">
+    <input class="inp" id="offerInput" type="number" min="1" inputmode="numeric" placeholder="Your price">
     <div class="quick-offers" id="quickOffers"></div>
     <div class="form-error" id="offerError" role="alert"></div>
     <div class="c-acts">
@@ -654,7 +655,7 @@ html.route-admin #ovAdmin{display:block}
     <h3 id="priceEditTitle">Change price</h3>
     <p id="priceEditBody">Enter the new price. If it is lower, buyers with a price alert will be notified and the ad gets a &ldquo;Price dropped&rdquo; badge.</p>
     <label class="f" for="priceEditInput">New price (Rs)</label>
-    <input class="inp" id="priceEditInput" type="number" min="1" inputmode="numeric" placeholder="e.g. 40000">
+    <input class="inp" id="priceEditInput" type="number" min="1" inputmode="numeric" placeholder="Your price">
     <div class="form-error" id="priceEditError" role="alert"></div>
     <div class="c-acts">
       <button class="btn" onclick="closePriceEdit()">Cancel</button>
@@ -758,5 +759,5 @@ var __a=document.getElementById("headerProfileBtn");
 if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 /* bottom Account tab: sirf user icon, photo/initial duplicate nahi */}}catch(e){}</script>
-<script src="app.js?v=1812000046"></script></body>
+<script src="app.js?v=1812000047"></script></body>
 </html>
