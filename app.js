@@ -7081,6 +7081,7 @@ function renderLogin(){
      :"")
    +'</div>'
    +'<div class="form-error" id="authError" role="alert"></div>'
+   +(creating?'<button type="button" class="btn ghost-violet auth-main-btn hidden" id="existingLoginBtn" onclick="goExistingAccountLogin()">Log in with this email</button>':"")
    +'<button class="btn primary auth-main-btn" id="authBtn" type="submit">'
    +(creating?"Send 4-digit code":"Login")+'</button>'
    +(!creating?'<button class="btn auth-sub-btn" type="button" onclick="forgotPassword(this)">Forgot password?</button>':"")
@@ -7575,6 +7576,12 @@ function runPendingAction(){
   else if(action.type==="admin")navigate("#/admin");
   else navigate("#/profile");
 }
+function goExistingAccountLogin(){
+  var email=$("lEmail")?$("lEmail").value.trim().toLowerCase():"";
+  setAuthMode("login");
+  if($("lEmail")&&email)$("lEmail").value=email;
+  if($("lPassword"))$("lPassword").focus();
+}
 async function submitAuth(e){
   e.preventDefault();
   var byPhone=state.authMode!=="create"&&state.loginIdType==="phone";
@@ -7602,21 +7609,40 @@ async function submitAuth(e){
         catch(photoErr){toast("Picture could not be read — you can add it later from your profile")}
       }
       var pending=collectPendingSignup(email,photoURL);
-      /* Email pehle se registered ho to code bhejne se pehle bata do
-         (enumeration protection on ho to ye khaali aata hai, phir
-         asal jawab account banate waqt milta hai). */
+      /* Email pehle se registered ho to OTP bhejne se pehle bata do,
+         EmailJS quota zaya na ho (Ahmed 2026-12-26).
+         Firebase email enumeration protection on ho to
+         fetchSignInMethodsForEmail khaali jawab deta hai, is liye
+         profiles mein bhi email check karte hain (profiles public
+         read hain). Check fail ho jaye to signup rokte nahi —
+         asal jawab account banate waqt bhi milta hai. */
+      btn.textContent="Checking email…";
+      var existingMethods=null,existingProfile=false;
       try{
         if(fbAuth.fetchSignInMethodsForEmail){
           var methods=await withTimeout(fbAuth.fetchSignInMethodsForEmail(email),"auth");
-          if(methods&&methods.length){
-            showFormError("authError","An account already exists with this email. Please log in"
-              +(methods.indexOf("google.com")>=0?" with Continue with Google above.":" instead."));
-            state.authBusy=false;
-            if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Send 4-digit code"}
-            return false;
-          }
+          if(methods&&methods.length)existingMethods=methods;
         }
       }catch(ignoreMethods){}
+      if(!existingMethods){
+        try{
+          var profSnap=await withTimeout(
+            fbDb.collection("profiles").where("email","==",email).limit(1).get(),"firestore");
+          existingProfile=!!(profSnap&&!profSnap.empty);
+        }catch(ignoreProfileCheck){}
+      }
+      if(existingMethods||existingProfile){
+        showFormError("authError","An account already exists with this email. Please log in"
+          +(existingMethods&&existingMethods.indexOf("google.com")>=0
+            ?" with Continue with Google above."
+            :" instead — or use Continue with Google above if you signed up with Google.")
+          +" No code was sent.");
+        var elb=$("existingLoginBtn");if(elb)elb.classList.remove("hidden");
+        state.authBusy=false;
+        if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Send 4-digit code"}
+        return false;
+      }
+      btn.textContent="Sending 4-digit code…";
       savePendingSignup(pending);
       state.authStep="otp";state.authStepEmail=email;state.authOtpSent=false;
       var otpError="";
