@@ -437,7 +437,9 @@ function shopPinButtonHTML(u,context){
     +'</small>'}
 
 var toastTimer;
-function toast(msg){var t=$("toast");msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>72)msg=msg.slice(0,69).trim()+"\u2026";t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2300)}
+var toastShownAt=0;
+function hideToast(){var t=$("toast");if(t)t.classList.remove("show");clearTimeout(toastTimer)}
+function toast(msg){var t=$("toast");toastShownAt=Date.now();msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>72)msg=msg.slice(0,69).trim()+"\u2026";t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2300)}
 function setFbStatus(msg,kind){var el=$("firebaseStatus");if(!el)return;msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>110)msg=msg.slice(0,107).trim()+"\u2026";el.textContent=msg;el.className="fb-status"+(msg?" on "+(kind||"ok"):"")}
 function showFormError(id,msg){var el=$(id);if(!el)return;
   el.textContent=msg||"";el.className="form-error"+(msg?" on":"")}
@@ -1765,13 +1767,10 @@ function filteredAds(skipFilters){
   searchOutsideCat=false;
   if(!list.length&&state.q&&state.cat!=="all"){
     var outside=collectFilteredAds(skipFilters,true);
-    if(!outside.length&&!skipFilters&&filtersActive()){
-      /* Ahmed 2026-12-26: Mobiles mein Samsung+price filter laga ho to
-         "fan" search 0 result de raha tha — purane filter/chips saaf
-         karke All categories se result lao. */
-      var unfiltered=collectFilteredAds(true,true);
-      if(unfiltered.length){state.filters=emptyFilters();outside=unfiltered}
-    }
+    /* Ahmed 2026-12-26: price/filter user ne khud lagaya ho to
+       fallback usay kabhi saaf nahi karega — Max 2,000 par Rs 3,000
+       wala ad dikhana ghalat hai. Nayi search par purane filter
+       runSearch saaf karta hai, render nahi. */
     if(outside.length){searchOutsideCat=true;return outside}
   }
   return list;
@@ -2241,12 +2240,6 @@ function renderFilterUI(){
     +'<label class="filter-toggle"><input type="checkbox" '+(f.livePic?"checked ":"")+'onchange="setFilter(\'livePic\',this.checked)"><span>Live pic ads only</span></label>'
     +'<label class="filter-toggle"><input type="checkbox" '+(f.video?"checked ":"")+'onchange="setFilter(\'video\',this.checked)"><span>Ads with video</span></label>'
     +'</div>'
-    +'<div class="filter-group"><label class="filter-label" for="fSort">Sort by</label>'
-    +'<select class="inp filter-inp" id="fSort" onchange="setSort(this.value)">'
-    +Object.keys(SORT_LABELS).map(function(k){
-        return '<option value="'+k+'"'+(state.sort===k?" selected":"")+'>'+esc(SORT_LABELS[k])+'</option>';
-      }).join("")
-    +'</select></div>'
     +'<button type="button" class="btn primary filter-show" onclick="closeFilterPanel()">Show ads</button>';
 }
 function toggleFilterPanel(e){
@@ -3395,6 +3388,7 @@ function runSearch(q){
     var exactCat=exactCategoryForQuery(q);
     if(exactCat){recordRecentSearch(q);state.cat=exactCat;state.q=q;state.showFilters=true;state.filtersCollapsed=false;syncSearchInputs(q);lastResultsKey="";navigate(resultsRoute(exactCat,q));return}
   }
+  if(normText(q)!==normText(state.q)&&filtersActive())state.filters=emptyFilters();
   state.adsShown=ADS_PAGE_SIZE;state.q=q;state.showFilters=true;state.filtersCollapsed=false;
   recordRecentSearch(q);syncSearchInputs(q);lastResultsKey="";
   navigate(resultsRoute(state.cat,q));
@@ -3999,7 +3993,10 @@ function showPage(key){navigate("#/"+key)}
 function applyRoute(){
   var hash=navHash(),prev=lastAppliedHash,intent=navIntent,dir=navDirection;
   navIntent=null;navDirection="push";
-  if(prev&&prev!==hash)saveScrollFor(prev);
+  if(prev&&prev!==hash){saveScrollFor(prev);
+    /* Purana toast agle page par na chipke; login ke saath foran
+       aaya message thodi der rehne do. */
+    if(Date.now()-toastShownAt>900)hideToast();}
   applyRouteInner();
   var nowHash=navHash(),r=currentRoute();
   if(nowHash===prev&&hash===prev){

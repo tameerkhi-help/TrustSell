@@ -5625,3 +5625,23 @@ body p,body span,body li,.step span,.banner p,.how-card p{word-spacing:.04em}
   #view-results .grid>.ad h3,#view-results .grid>.ad .price,
   #view-results .grid>.ad .card-meta{overflow-wrap:break-word}
 }
+
+/* Asal bugs fix 2026-12-26 (computer check b7e0635) */
+/* 2. Follow button lamba oval na ho, stars ek line mein */
+.dt-seller-acts .btn{border-radius:12px}
+.dt-seller-acts .shop-rate{grid-column:1/-1;margin-top:2px}
+.shop-rate{flex-wrap:nowrap}
+.shop-rate>span{flex:none;white-space:nowrap}
+.shop-rate-star{flex:none;min-width:32px;padding:4px 1px}
+.seller-hero-acts .btn{flex:none;width:auto}
+/* 3. Toast content kam dhake, tap par band ho jaye */
+.toast{pointer-events:none}
+.toast.show{pointer-events:auto;cursor:pointer}
+/* 4. Desktop par filter board khula ho to brand chips do jagah nahi;
+   single result card poori width, right khaali nahi */
+@media(min-width:1024px){
+  #adsSection.filters-on .results-brand-row{display:none}
+}
+@media(min-width:721px){
+  #view-results .grid>.ad{max-width:none}
+}
