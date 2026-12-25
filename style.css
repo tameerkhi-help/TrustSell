@@ -5568,3 +5568,50 @@ h1,h2,h3,.sheet-head h2,.sec-head h2,.cat-head h2,.hero h1,
 .sell-cat-hint.hidden{display:none}
 .sell-cat-hint-btn{border:1.5px solid var(--violet,#6d28d9);color:var(--violet,#6d28d9);background:#f3efff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;min-height:36px}
 .sell-cat-hint-btn:active{transform:scale(.98)}
+
+/* ===== Saare bugs fix (Ahmed 2026-12-26) =====
+   Kuch kharab nahi karna: banner order/colours, theme, category
+   lines, card square cover, bottom menu waisa hi. Sirf neeche wale
+   masle theek kiye hain. */
+/* 2. Search/category cards poori width stretch na hon: ek result ho
+   tab bhi card sahi size mein, photo cover-filled. */
+@media(min-width:721px){
+  #view-results .grid>.ad{max-width:300px;width:100%;justify-self:start}
+  #view-results .grid>.empty,#view-results .grid>.ads-more{grid-column:1/-1;max-width:none}
+}
+/* 3. All Ads collage poora bhare, side khaali na rahe (desktop). */
+@media(min-width:901px){
+  #view-home .cat-block .cat[data-cat="all"] .cic{
+    width:calc(100% - 14px);max-width:none}
+  #view-home .cat-block .cat[data-cat="all"] .cic img{object-fit:cover}
+}
+/* 9. Banner controls thode zyada saaf, translucent design waisa hi,
+   dots chhote barabar centre mein. */
+.ts-arrow,.ts-playpause{background:rgba(255,255,255,.92)!important;
+  color:#1c1233!important;border:1px solid rgba(28,18,51,.18)!important;
+  box-shadow:0 4px 14px rgba(28,18,51,.28)!important;opacity:1!important}
+.ts-dot{background:rgba(255,255,255,.75);box-shadow:0 1px 5px rgba(28,18,51,.35)}
+.ts-dot.active{background:#fff}
+/* 11. Category naam kata na ho: poora naam, do line mein aa jaye. */
+#view-home .cat .cname,#view-home .cats .cat .cname,.cat .cname{
+  white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;overflow-wrap:break-word;line-height:1.18}
+@media(max-width:900px){
+  #view-home .cats .cat{height:auto;min-height:92px;max-height:none}
+  #view-home .cat .cname{font-size:11px}
+}
+/* 12. Ad page sticky Call/Chat bar koi button na dhake: neeche
+   zyada jagah. */
+@media(max-width:900px){
+  #ovDetail .sheet{padding-bottom:calc(230px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+/* 7. Sell guest: Log in / Create account dono saaf. */
+.auth-sell-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+.auth-sell-choice .btn{min-height:48px}
+/* 14. Shop rating stars. */
+.shop-rate{display:flex;align-items:center;gap:2px;flex-wrap:wrap;margin-top:10px;
+  font-size:13px;font-weight:700;color:var(--muted)}
+.shop-rate>span{margin-right:6px}
+.shop-rate-star{border:0;background:none;cursor:pointer;font-size:26px;line-height:1;
+  color:#d6cdea;padding:4px 2px;min-width:36px;min-height:40px}
+.shop-rate-star:hover,.shop-rate-star:focus-visible{color:#f59e0b}

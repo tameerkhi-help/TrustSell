@@ -140,6 +140,63 @@ function sellerTrust(ad){var pr=state.sellerProfiles[ad.sellerUid];
 function shopTrustScore(ad){
   if(!ad||ad.accountType!=="shop")return -1;
   return sellerTrust(ad).score}
+/* Shop rating (Ahmed 2026-12-26): logged-in user shop ko 1-5 star
+   rating de sakta hai, ek user ki ek rating. Personal seller par
+   rating nahi, sirf shop par. Guest ko login maanga jayega. */
+function shopRateHTML(uid){
+  if(!uid||(state.user&&state.user.uid===uid))return "";
+  return '<div class="shop-rate"><span>Rate this shop</span>'
+    +[1,2,3,4,5].map(function(n){
+      return '<button type="button" class="shop-rate-star" aria-label="Rate '+n+' star'+(n>1?"s":"")+'" '
+        +'onclick="rateShop('+jsArg(uid)+','+n+',this)">★</button>';
+    }).join("")+'</div>';
+}
+async function rateShop(uid,stars,btn){
+  stars=Math.max(1,Math.min(5,Math.round(Number(stars)||0)));
+  if(!uid||!stars)return;
+  if(!state.user){
+    state.pendingAction={type:"rate-shop",sellerUid:uid};
+    toast("Log in first to rate this shop");
+    openLogin("personal","login");return;
+  }
+  if(state.user.uid===uid){toast("You cannot rate your own shop");return}
+  if(guardAccount("rate shops"))return;
+  if(btn){btn.disabled=true}
+  try{
+    await ensureFirebase();
+    var ratingRef=fbDb.collection("ratings").doc(state.user.uid+"_"+uid);
+    var profRef=fbDb.collection("profiles").doc(uid);
+    var shopRef=fbDb.collection("shops").doc(uid);
+    var result=await fbDb.runTransaction(async function(tx){
+      var ratingDoc=await tx.get(ratingRef);
+      if(ratingDoc.exists)return {already:true};
+      var profDoc=await tx.get(profRef);
+      var shopDoc=await tx.get(shopRef);
+      var base=profDoc.exists?profDoc.data():(shopDoc.exists?shopDoc.data():{});
+      var sum=(Number(base.ratingSum)||0)+stars;
+      var count=(Number(base.ratingCount)||0)+1;
+      var upd={ratingSum:sum,ratingCount:count,
+        trust:trustFromRatings(sum,count),
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+      tx.set(ratingRef,{buyerUid:state.user.uid,sellerUid:uid,stars:stars,
+        createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      if(profDoc.exists)tx.update(profRef,upd);
+      if(shopDoc.exists)tx.update(shopRef,upd);
+      return {already:false,sum:sum,count:count};
+    });
+    if(result.already){toast("You have already rated this shop");return}
+    var pr=state.sellerProfiles[uid]||{};
+    pr.ratingSum=result.sum;pr.ratingCount=result.count;
+    state.sellerProfiles[uid]=pr;
+    SHOPS.forEach(function(sh){if(sh.uid===uid){
+      sh.ratingSum=result.sum;sh.ratingCount=result.count}});
+    toast("Thanks — your rating is saved");
+    if(currentRoute().name==="seller")showSellerPage(uid);
+    else if(state.shownAdId)showAd(state.shownAdId,true);
+  }catch(err){
+    toast(fbErrorMessage(err,"firestore")||"Rating could not be saved — please try again");
+  }finally{if(btn&&document.body.contains(btn))btn.disabled=false}
+}
 /* ================= account status: suspend / lock / delete =================
    Admin profiles/{uid} par status likhta hai: "suspended" | "locked" |
    "deleted" (+ statusReason). Suspended banda ad post aur chat nahi kar
@@ -1708,6 +1765,13 @@ function filteredAds(skipFilters){
   searchOutsideCat=false;
   if(!list.length&&state.q&&state.cat!=="all"){
     var outside=collectFilteredAds(skipFilters,true);
+    if(!outside.length&&!skipFilters&&filtersActive()){
+      /* Ahmed 2026-12-26: Mobiles mein Samsung+price filter laga ho to
+         "fan" search 0 result de raha tha — purane filter/chips saaf
+         karke All categories se result lao. */
+      var unfiltered=collectFilteredAds(true,true);
+      if(unfiltered.length){state.filters=emptyFilters();outside=unfiltered}
+    }
     if(outside.length){searchOutsideCat=true;return outside}
   }
   return list;
@@ -1991,6 +2055,17 @@ function toggleFilterBrand(name){
   if(state.q&&state.cat==="all"&&normText(name)!==normText(state.q)){runSearch(name);return}
   setFilter("brand",f.brand===name?"":name);
 }
+var priceFilterTimer=null;
+function applyPriceFilterSoon(){
+  clearTimeout(priceFilterTimer);
+  priceFilterTimer=setTimeout(function(){
+    var active=document.activeElement;
+    var id=active&&(active.id==="fMinPrice"||active.id==="fMaxPrice")?active.id:"";
+    applyPriceFilter();
+    if(id){var el=$(id);if(el){el.focus();
+      try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}
+  },600);
+}
 function applyPriceFilter(){
   var minEl=$("fMinPrice"),maxEl=$("fMaxPrice");
   var min=minEl?String(minEl.value||"").replace(/[^0-9]/g,""):"";
@@ -2128,9 +2203,9 @@ function renderFilterUI(){
       :"")
     +'<div class="filter-group"><span class="filter-label">Price (Rs)</span>'
     +'<div class="filter-price-row">'
-    +'<input class="inp filter-inp" id="fMinPrice" type="number" min="0" inputmode="numeric" placeholder="Min" value="'+esc(f.minPrice)+'" onchange="applyPriceFilter()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();applyPriceFilter()}">'
+    +'<input class="inp filter-inp" id="fMinPrice" type="number" min="0" inputmode="numeric" placeholder="Min" value="'+esc(f.minPrice)+'" oninput="applyPriceFilterSoon()" onchange="applyPriceFilter()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();applyPriceFilter()}">'
     +'<span class="filter-price-sep">–</span>'
-    +'<input class="inp filter-inp" id="fMaxPrice" type="number" min="0" inputmode="numeric" placeholder="Max" value="'+esc(f.maxPrice)+'" onchange="applyPriceFilter()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();applyPriceFilter()}">'
+    +'<input class="inp filter-inp" id="fMaxPrice" type="number" min="0" inputmode="numeric" placeholder="Max" value="'+esc(f.maxPrice)+'" oninput="applyPriceFilterSoon()" onchange="applyPriceFilter()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();applyPriceFilter()}">'
     +'</div><div class="filter-quick">'
     +[["Under 10,000",10000],["Under 50,000",50000],["Under 1 Lac",100000],["Under 5 Lac",500000]].map(function(q){
         return '<button type="button" class="filter-brand'+(String(f.maxPrice)===String(q[1])&&!f.minPrice?" on":"")+'" onclick="quickPriceFilter('+q[1]+')">'+q[0]+'</button>';
@@ -3035,7 +3110,9 @@ function shareAd(adId){
   var text=adShareText(ad),title=ad.title+" | Trust Sell";
   var file=shareCardCache[ad.id];
   if(navigator.share&&file&&navigator.canShare&&navigator.canShare({files:[file]})){
-    navigator.share({title:title,text:text,files:[file]}).catch(function(err){
+    navigator.share({title:title,text:text,files:[file]}).then(function(){
+      toast("Ad shared");
+    }).catch(function(err){
       if(err&&err.name==="AbortError")return;
       shareAdTextOnly(title,text);
     });
@@ -3043,15 +3120,33 @@ function shareAd(adId){
   }
   shareAdTextOnly(title,text);
 }
+function copyShareLink(text){
+  var m=String(text||"").match(/https?:\/\/\S+/);
+  var link=m?m[0]:text;
+  function done(){toast("Link copied — paste it anywhere to share")}
+  function fallback(){
+    try{
+      var ta=document.createElement("textarea");
+      ta.value=link;ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.select();
+      document.execCommand("copy");document.body.removeChild(ta);done();
+    }catch(e){window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener")}
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(link).then(done).catch(fallback);
+  else fallback();
+}
 function shareAdTextOnly(title,text){
   if(navigator.share){
-    navigator.share({title:title,text:text}).catch(function(err){
+    navigator.share({title:title,text:text}).then(function(){
+      toast("Ad shared");
+    }).catch(function(err){
       if(err&&err.name==="AbortError")return;
-      window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
+      copyShareLink(text);
     });
     return;
   }
-  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
+  copyShareLink(text);
 }
 /* ================= sold / available =================
    Seller apni ad sold laga sakta hai; sold ad peeche jati hai, SOLD
@@ -4232,6 +4327,7 @@ function detailHTML(ad,st,deal){
        seller ko Follow nahi dikhna chahiye. */
     +(!own&&ad.sellerUid?'<div class="dt-seller-acts">'
       +(ad.accountType==="shop"?'<button type="button" class="btn ghost-violet" onclick="toggleFollowSeller('+jsArg(ad.sellerUid)+','+jsArg(st.name)+',this)">'+(isFollowingSeller(ad.sellerUid)?'✓ Following':'Follow shop')+'</button>':"")
+      +(ad.accountType==="shop"?shopRateHTML(ad.sellerUid):"")
       +'<button type="button" class="btn" onclick="openSeller('+jsArg(ad.sellerUid)+')">All ads by seller</button></div>':"")
 ;
   if(own){
@@ -4344,7 +4440,7 @@ function showAd(id,force){
   }
   countAdView(ad);
   var st=sellerTrust(ad);
-  $("dTitle").textContent=ad.title;
+  $("dTitle").textContent="Ad details";
   var deal=ad.market&&ad.price<ad.market?Math.round((1-ad.price/ad.market)*100):0;
   maybeBackfillThumb(ad);prepareShareCard(ad);
   $("detailBody").innerHTML=(ad.sold?'<div class="sold-banner">SOLD — this item has been sold. Please do not message the seller for it.</div>':"")+detailHTML(ad,st,deal);
@@ -6885,6 +6981,10 @@ function renderAuthWelcome(){
       ?"Create an account or log in first to post an ad."
       :"Buy &amp; sell with trust, right near you.")+'</p>'
    +'<p class="auth-welcome-proof"><span class="live-dot" aria-hidden="true"></span>Live photo &amp; live video proof on ads</p>'
+   +(state.pendingAction&&state.pendingAction.type==="sell"
+     ?'<div class="auth-sell-choice"><button type="button" class="btn primary" onclick="openAuthChoice(\'login\')">Log in</button>'
+      +'<button type="button" class="btn ghost-violet" onclick="openAuthChoice(\'create\')">Create account</button></div>'
+     :"")
    +googleBtnHTML("user",true)
    +facebookBtnHTML()
    +'<button type="button" class="btn auth-choice-btn" onclick="openAuthChoice(\'email\')">'
@@ -6897,7 +6997,7 @@ function renderAuthWelcome(){
    +(creating
      ?'<p class="auth-welcome-alt">Already have an account? <button type="button" class="auth-link" onclick="openAuthChoice(\'login\')">Log in</button></p>'
      :'<p class="auth-welcome-alt">New to Trust Sell? <button type="button" class="auth-link" onclick="openAuthChoice(\'create\')">Create an account</button></p>')
-   +'<button type="button" class="auth-guest" onclick="continueAsGuest()">Continue as Guest</button>'
+   +'<button type="button" class="auth-guest" onclick="continueAsGuest()">Continue as Guest (browse only)</button>'
    +'<p class="auth-terms">By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a>.</p>'
    +'</div>');
 }
@@ -10639,8 +10739,12 @@ async function installTrustSellApp(btn){
     if(help)help.scrollIntoView({behavior:"smooth",block:"center"});
     return;
   }
-  setInstallHelp("To install: open the browser menu (three dots) and tap Install app or Add to Home screen. If you just opened the site, wait a few seconds and tap Install App again.");
+  /* Browser install prompt na de to ye browser ki limit hai —
+     jhoota prompt nahi, saaf tareeqa batao (Ahmed 2026-12-26). */
+  setInstallHelp("This browser did not show an install prompt. To install: open the browser menu (three dots, top right) and choose Install app or Add to Home screen. In Chrome/Edge you can also use the install icon in the address bar.");
   toast("Open the browser menu and tap Install app");
+  var help2=document.getElementById("installHelp");
+  if(help2)help2.scrollIntoView({behavior:"smooth",block:"center"});
 }
 function initInstallApp(){
   updateInstallUI();
@@ -10992,7 +11096,9 @@ function showSellerPage(uid){
         +(isFollowingSeller(uid)?"✓ Following":"Follow shop")+'</button>':"")
     +(first&&!own&&!first.sold
       ?'<button type="button" class="btn" onclick="openChat('+jsArg(first.id)+')">Chat with seller</button>':"")
-    +'</div></div></section>'
+    +'</div>'
+    +(isShopSeller&&!own?shopRateHTML(uid):"")
+    +'</div></section>'
     +'<section class="block seller-ads"><div class="sec-head"><div><h2>Ads by '+esc(name)+'</h2>'
     +'<p>'+ads.length+(ads.length===1?" ad":" ads")+' · newest first, sold ads at the end.</p></div></div>'
     +(ads.length
