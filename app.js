@@ -3193,7 +3193,7 @@ function renderShops(){
     return '<article class="shop"><div class="ph"><img src="'+esc(s.img)+'" alt="'+esc(s.name)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
     +(hasVerifiedTick(s)?'<span class="badge">VERIFIED BY TRUST SELL</span>':'<span class="badge">SHOP</span>')+'</div>'
     +'<div class="bd"><h3>'+esc(s.name)+tickHTML(s,17)+' <span class="free-tag">SHOP</span></h3>'
-    +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+' live ads · '+(s.ratingCount>0?'Trust Score <b style="color:var(--good)">'+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b> ('+s.ratingCount+' ratings)':'<b class="new-seller">New shop</b>')+'</div>'
+    +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+' live ads · '+(s.ratingCount>0?'Shop Trust Score <b style="color:var(--good)">'+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b> ('+s.ratingCount+' ratings)':'Shop Trust Score <b class="new-seller">New shop — no ratings yet</b>')+'</div>'
     +'<div class="meta" data-follower-count="'+esc(s.uid)+'">Followers: counting\u2026</div>'
     +(locIsApprox(s)
       ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(approxAreaText(s))+'</span></span></div>'
@@ -3281,7 +3281,13 @@ function searchSuggest(input,boxId){
     var other=$(id);if(other&&other!==input&&other.value!==input.value)other.value=input.value;
   });
   if(q.length<1){box.classList.add("hidden");box.innerHTML="";
-    clearTimeout(liveSearchTimer);return}
+    clearTimeout(liveSearchTimer);
+    /* Ahmed 2026-12-25: search khaali karne par purane results chipke
+       rehte thay — ab khaali karte hi saari ads wapas aa jati hain. */
+    if(state.q){state.q="";state.adsShown=ADS_PAGE_SIZE;lastResultsKey="";
+      if(isResultsRoute())replaceHash(resultsRoute(state.cat,""));
+      renderAds()}
+    return}
   liveSearch(q.replace(/^#+/,""));
   var nq=normText(q),items=[],seen={};
   function add(label,kind,value){var k=label.toLowerCase();if(seen[k]||items.length>=8)return;seen[k]=1;items.push({label:label,kind:kind,value:value||label})}
@@ -4118,6 +4124,7 @@ function detailHTML(ad,st,deal){
     +(ad.videoURL?'<button type="button" class="dt-thumb dt-thumb-vid" data-pi="'+dtPhotos.length+'" onclick="dtShowMediaIdx('+dtPhotos.length+')" aria-label="Video"><img src="'+esc(ad.thumb||ad.img)+'" alt=""><span>\u25b6'+(ad.videoSource==="live"?" LIVE":" Video")+'</span></button>':"")
     +'</div></section>';
   else h+='</section>';
+  if(ad.videoURL)h+='<button type="button" class="btn ghost-violet dt-watch-video" onclick="dtShowMediaIdx(dtPhotos.length)">\u25b6 Watch item video</button>';
   /* details */
   h+='<section class="dt-card dt-details"><h3>Details</h3><div class="dt-table">'
     +'<div><span>Category</span><b>'+esc(catById(ad.cat).name)+'</b></div>'
@@ -4155,8 +4162,8 @@ function detailHTML(ad,st,deal){
     +'<small>'+(st.tick?"Verified by Trust Sell":"Seller on Trust Sell")
     +(member?" · Member since "+esc(member):"")
     +' · '+activeAds+(activeAds===1?" active ad":" active ads")+'</small>'
-    +(ad.accountType==="shop"&&st.count>0
-      ?'<small class="dt-trust-line">★ Shop Trust Score <b>'+st.score+'/100</b> · '+st.count+(st.count===1?" rating":" ratings")+'</small>'
+    +(ad.accountType==="shop"
+      ?'<small class="dt-trust-line">★ Shop Trust Score '+(st.count>0?'<b>'+st.score+'/100</b> · '+st.count+(st.count===1?" rating":" ratings"):'<b>New shop</b> — no ratings yet')+'</small>'
       :'')
     +'</span></button></div>'
     /* Follow sirf Shop account ko (Ahmed 2026-12-23): aam personal
@@ -4187,6 +4194,7 @@ function detailHTML(ad,st,deal){
       +'<button class="btn offer-btn" onclick="askOffer('+jsArg(ad.id)+')">Make Offer</button>'
       +'<button class="btn ghost-violet" onclick="showNumber(this,'+jsArg(ad.id)+')">Show phone number</button>'
       +'</div>'
+      +'<button class="btn ghost-violet dt-wide dt-proof-btn" onclick="requestProofFromAd('+jsArg(ad.id)+')">Request Video Proof</button>'
       +'<small class="num-note">Please chat inside Trust Sell — video proof, location and safety checks work here.</small>'
       +(ad.sellerMobile?'<small class="num-note">Number not verified yet — confirm in chat before any deal.</small>':"")
       +(delivery?'<button class="btn delivery-btn dt-wide" onclick="openDeliveryChooser(\'ad\','+jsArg(ad.id)+')">Book Delivery</button>':"");
@@ -6777,7 +6785,7 @@ async function submitSetPassword(e){
 function facebookBtnHTML(){
   return '<button type="button" class="btn auth-choice-btn fb-btn" onclick="facebookLoginSoon()">'
    +'<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1877f2"/><path fill="#fff" d="M15.6 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H10v3h2.8v7h2.8z"/></svg>'
-   +'Continue with Facebook</button>';
+   +'Continue with Facebook <small class="fb-soon">Coming soon</small></button>';
 }
 function facebookLoginSoon(){
   var msg="Facebook login is coming soon — please continue with Google or Email for now.";
@@ -6809,7 +6817,9 @@ function renderAuthWelcome(){
    '<div class="auth-welcome">'
    +'<div class="auth-welcome-brand"><span class="auth-welcome-mark"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4" stroke="#fbbf24"/></svg></span>'
    +'<b>Trust<em>Sell</em></b></div>'
-   +'<p class="auth-welcome-line">Buy &amp; sell with trust, right near you.</p>'
+   +'<p class="auth-welcome-line">'+(state.pendingAction&&state.pendingAction.type==="sell"
+      ?"Create an account or log in first to post an ad."
+      :"Buy &amp; sell with trust, right near you.")+'</p>'
    +'<p class="auth-welcome-proof"><span class="live-dot" aria-hidden="true"></span>Live photo &amp; live video proof on ads</p>'
    +googleBtnHTML("user",true)
    +facebookBtnHTML()
@@ -7390,6 +7400,7 @@ function runPendingAction(){
   if(!action){navigate("#/profile");return}
   if(action.type==="sell")openSell();
   else if(action.type==="chat")openChat(action.adId);
+  else if(action.type==="proof")openChat(action.adId,0,true);
   else if(action.type==="offer"){openAd(action.adId);setTimeout(function(){askOffer(action.adId)},350)}
   else if(action.type==="follow"){openSeller(action.uid);
     setTimeout(function(){if(isFollowingSeller(action.uid))toast("You already follow "+(action.name||"this seller"));
@@ -8385,7 +8396,6 @@ function showSellScreen(){
   if(!state.user){
     if($("sellEmailNotice"))$("sellEmailNotice").innerHTML="";
     state.pendingAction={type:"sell"};
-    toast("Create an account or log in first to post an ad");
     replaceHash("#/signup/personal");state.loginType="personal";state.authMode="create";
     renderLogin();showScreen("ovLogin");setActiveNav("sell");return;
   }
@@ -9187,6 +9197,17 @@ function renderChatTools(chat){
   }
   applyChatBlockUI();
 }
+function requestProofFromAd(adId){
+  var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
+  if(ad.sold){toast("This item is sold — please choose another ad.");return}
+  if(state.user&&ad.sellerUid===state.user.uid){toast("This is your own ad");return}
+  if(!state.user){
+    state.pendingAction={type:"proof",adId:ad.id};
+    toast("Log in first — then your video proof request will be sent in chat");
+    openLogin("personal","login");return;
+  }
+  openChat(ad.id,0,true);
+}
 async function requestVideoProof(btn){
   if(guardAccount("send messages"))return;
   if(!state.user||!state.chatId){toast("Open a chat first, then request video proof");return}
@@ -9874,7 +9895,7 @@ function initChatListTap(){
   });
 }
 initChatListTap();
-async function openChat(adId,offerAmount){
+async function openChat(adId,offerAmount,wantProof){
   var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
   if(!state.user){
     state.pendingAction={type:"chat",adId:ad.id};
@@ -9907,6 +9928,7 @@ async function openChat(adId,offerAmount){
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
     },{merge:true});
     openChatDoc(chat,ad);
+    if(wantProof){await requestVideoProof(null)}
     if(offerAmount){
       await addChatMessage({type:"offer",amount:Number(offerAmount),askingPrice:ad.price,adId:ad.id,adTitle:ad.title,
         text:"Offer: "+rs(offerAmount)+" for "+ad.title+" (asking "+rs(ad.price)+")"},
@@ -10706,7 +10728,7 @@ async function loadFollowerCounts(uids){
   if(!fbDb){todo.forEach(function(uid){
     paintFollowerCount(uid,"Followers: not available yet")});return}
   todo.forEach(function(uid){
-    fbDb.collection("follows").where("sellerUid","==",uid).get()
+    withTimeout(fbDb.collection("follows").where("sellerUid","==",uid).get(),"firestore",8000)
     .then(function(snap){
       var n=0;snap.forEach(function(doc){var d=doc.data()||{};if(d.uid)n++});
       var text=n+(n===1?" follower":" followers");
@@ -10860,8 +10882,10 @@ function showSellerPage(uid){
     +(member?" · Member since "+esc(member):"")
     +' · '+active+(active===1?" active ad":" active ads")
     +(isShopSeller?' · <span data-follower-count="'+esc(uid)+'">Followers: counting\u2026</span>':"")
-    +(isShopSeller&&((prof.ratingCount||(shop&&shop.ratingCount)||0)>0)
-      ?' · ★ Shop Trust Score <b>'+trustFromRatings(prof.ratingSum||(shop&&shop.ratingSum),prof.ratingCount||(shop&&shop.ratingCount))+'/100</b> ('+(prof.ratingCount||shop.ratingCount)+' ratings)':"")
+    +(isShopSeller
+      ?' · ★ Shop Trust Score '+(((prof.ratingCount||(shop&&shop.ratingCount)||0)>0)
+        ?'<b>'+trustFromRatings(prof.ratingSum||(shop&&shop.ratingSum),prof.ratingCount||(shop&&shop.ratingCount))+'/100</b> ('+(prof.ratingCount||shop.ratingCount)+' ratings)'
+        :'<b>New shop</b> — no ratings yet'):"")
     +'</p>'
     +shopLine
     +(own?'<p class="seller-shop-line"><b>Your '+(isShopSeller?'shop':'ads')+' total:</b> Views '
