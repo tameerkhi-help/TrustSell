@@ -5489,7 +5489,8 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .dt-stage.dt-video video{width:100%;height:auto;max-height:min(72dvh,640px);
   object-fit:contain;object-position:center;display:block;margin:0 auto}
 .dt-thumb img{object-fit:contain;object-position:center;background:#fff}
-.shop .ph img,.pf-ad img,.my-ad img{object-fit:contain;object-position:center}
+.pf-ad img,.my-ad img{object-fit:contain;object-position:center}
+.shop .ph img{object-fit:cover;object-position:center}
 @media(max-width:900px){
   .dt-stage>img#dtStageImg{width:100%;height:auto;max-height:72dvh}
   .dt-stage.dt-video video{max-height:72dvh}
@@ -5576,7 +5577,7 @@ h1,h2,h3,.sheet-head h2,.sec-head h2,.cat-head h2,.hero h1,
 /* 2. Search/category cards poori width stretch na hon: ek result ho
    tab bhi card sahi size mein, photo cover-filled. */
 @media(min-width:721px){
-  #view-results .grid>.ad{max-width:300px;width:100%;justify-self:start}
+  #view-results .grid>.ad{max-width:860px;width:100%;justify-self:start}
   #view-results .grid>.empty,#view-results .grid>.ads-more{grid-column:1/-1;max-width:none}
 }
 /* 3. All Ads collage poora bhare, side khaali na rahe (desktop). */
@@ -5615,3 +5616,12 @@ h1,h2,h3,.sheet-head h2,.sec-head h2,.cat-head h2,.hero h1,
 .shop-rate-star{border:0;background:none;cursor:pointer;font-size:26px;line-height:1;
   color:#d6cdea;padding:4px 2px;min-width:36px;min-height:40px}
 .shop-rate-star:hover,.shop-rate-star:focus-visible{color:#f59e0b}
+
+/* 2-hour check fix 2026-12-26: chipke alfaaz saaf, results card
+   text kata nahi (photo 264px + detail ko jagah). */
+body p,body span,body li,.step span,.banner p,.how-card p{word-spacing:.04em}
+@media(min-width:901px){
+  #view-results .grid>.ad>.bd{min-width:240px}
+  #view-results .grid>.ad h3,#view-results .grid>.ad .price,
+  #view-results .grid>.ad .card-meta{overflow-wrap:break-word}
+}

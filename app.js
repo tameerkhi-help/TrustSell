@@ -57,7 +57,7 @@ var SUBCATS={
 };
 /* Sirf asal seller ads/shops (Firebase) dikhte hain. */
 var ADS=[];
-var SHOPS=[];
+var SHOPS=[];var shopsLoaded=false;
 var PAGES={
  terms:{t:"Terms of Use",b:'<p class="sub">Please read these terms before using Trust Sell. By posting or responding to an ad, you agree to them.</p>'+
   '<h3>1. What Trust Sell is</h3><p>Trust Sell is an online marketplace that connects buyers and sellers in Pakistan. Posting ads and opening a shop account are free. Trust Sell is not the seller of any item listed by users.</p>'+
@@ -1122,7 +1122,7 @@ function clearMyAds(){
 }
 function listenRealShops(){
   fbDb.collection("shops").orderBy("createdAt","desc").limit(30).onSnapshot(function(snap){
-    REAL_SHOPS=[];snap.forEach(function(doc){REAL_SHOPS.push(mapRealShop(doc))});
+    REAL_SHOPS=[];snap.forEach(function(doc){REAL_SHOPS.push(mapRealShop(doc))});shopsLoaded=true;
     syncShops();renderShops();scheduleRenderAds();
     if(currentRoute().name==="ad")maybeShowRoutedAd();
   },function(err){setFbStatus(fbErrorMessage(err,"firestore"),"err")});
@@ -2123,7 +2123,7 @@ function resultsChipData(){
     }
   }
   return{cat:cat,title:FILTER_BRANDS[cat]?"Brand":"Popular",
-    items:(FILTER_BRANDS[cat]||(SUBCATS[cat]||SUBCATS.all||[])).slice(0,10)};
+    items:(FILTER_BRANDS[cat]||(SUBCATS[cat]||SUBCATS.all||[])).filter(function(b,i,arr){return arr.indexOf(b)===i}).slice(0,10)};
 }
 function renderResultsBrandChips(){
   var box=$("resultsBrandChips");if(!box)return;
@@ -3335,6 +3335,7 @@ function renderShops(){
   if(!$("shopsGrid"))return;
   SHOPS.forEach(function(sh){ensureProfile(sh.uid,{name:sh.name,photoURL:sh.photoURL||""})});
   var visibleShops=SHOPS.filter(function(sh){return isAdmin()||!sellerBlocked(sh.uid)});
+  if(!visibleShops.length&&!shopsLoaded){$("shopsGrid").innerHTML='<div class="empty" style="grid-column:1/-1"><b>Loading shops\u2026</b></div>';return}
   if(!visibleShops.length){$("shopsGrid").innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span><b>No shops yet — open the first one</b>Shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></div>';return}
   var shops=visibleShops.slice().sort(function(a,b){
     var ea=exactLatLng(a),eb=exactLatLng(b);
@@ -3392,7 +3393,7 @@ function runSearch(q){
   }
   if(state.cat==="all"){
     var exactCat=exactCategoryForQuery(q);
-    if(exactCat){recordRecentSearch(q);setCat(exactCat);return}
+    if(exactCat){recordRecentSearch(q);state.cat=exactCat;state.q=q;state.showFilters=true;state.filtersCollapsed=false;syncSearchInputs(q);lastResultsKey="";navigate(resultsRoute(exactCat,q));return}
   }
   state.adsShown=ADS_PAGE_SIZE;state.q=q;state.showFilters=true;state.filtersCollapsed=false;
   recordRecentSearch(q);syncSearchInputs(q);lastResultsKey="";
@@ -3735,7 +3736,7 @@ function syncResultsChrome(name){
     $("view-home").classList.add("hidden");$("view-page").classList.add("hidden");
     placeAdsSection(true);
   }else{
-    placeAdsSection(false);closeFilterPanel();
+    placeAdsSection(false);closeFilterPanel();state.filtersCollapsed=true;renderFilterUI();
     if(name==="home"){$("view-home").classList.remove("hidden");$("view-page").classList.add("hidden")}
   }
 }
