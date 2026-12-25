@@ -3033,15 +3033,15 @@ function renderCatSections(){
   /* Popular categories ki alag lines (Ahmed 2026-12-19): Mobiles, Cars,
      Bikes waghaira har category ki apni line, sirf Trending nahi.
      Jis category mein ad hai us ki line aayegi, ek ad ho tab bhi. */
-  var order=["mobiles","cars","property","electronics","computers","appliances","furniture","fashion","jobs"];
+  var order=["cars","mobiles","bikes","property","electronics","computers","appliances","furniture","fashion","jobs"];
   var names={mobiles:"Mobile Phones",cars:"Motors",bikes:"Bikes",electronics:"Electronics",computers:"Computers & Laptops",jobs:"Jobs",property:"Property",furniture:"Furniture",appliances:"Home Appliances",fashion:"Fashion & Beauty"};
   var html="";
   order.forEach(function(id){
     var list=filteredAdsForCat(id);
-    /* Ahmed 2026-12-25: 4 se kam ads wali category ki alag line
-       nahi — 1 ad + bari khaali safed patti aur wahi ad teen jagah
-       dohrana professional nahi lagta. Ads badhen to line khud aayegi. */
-    if(list.length<4)return;
+    /* Ahmed 2026-12-26: purana system wapas — jis category mein ad
+       hai us ki line zaroor aaye, 1 ad ho tab bhi, View all saamne.
+       Bilkul khaali category ki line na aaye. */
+    if(list.length<1)return;
     html+='<section class="block cat-sec" aria-label="'+esc(names[id])+'"><div class="sec-head"><div><h2>'+esc(names[id])+'</h2></div>'
       +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'
       +'<div class="row-wrap"><button type="button" class="row-arrow row-prev" aria-label="Previous ads" onclick="scrollAdRow(this,-1)">&#8249;</button><div class="cat-row">'+list.slice(0,14).map(adCardHTML).join("")+'</div><button type="button" class="row-arrow row-next" aria-label="More ads" onclick="scrollAdRow(this,1)">&#8250;</button></div></section>';
@@ -10832,9 +10832,7 @@ function renderTrending(){
   var box=$("trendingSection");if(!box)return;
   if(isResultsRoute()||state.q||state.cat!=="all"){box.classList.add("hidden");box.innerHTML="";return}
   var list=trendingAds();
-  /* Ahmed 2026-12-25: kul ads kam hon to Trending wahi ads dohrata
-     hai jo upar dikh chuke — tab section chhupa rahe. */
-  if(list.length<6||ADS.length<12){box.classList.add("hidden");box.innerHTML="";return}
+  if(list.length<2){box.classList.add("hidden");box.innerHTML="";return}
   box.classList.remove("hidden");
   box.innerHTML='<div class="sec-head"><div><h2>Trending now</h2>'
     +'<p>Ads people are opening and saving most.</p></div></div>'
