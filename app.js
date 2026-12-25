@@ -10699,15 +10699,27 @@ function tsStore(key,fallback){
 }
 function tsSave(key,val){try{localStorage.setItem(key,JSON.stringify(val))}catch(e){}}
 
-/* ---- Recent searches ---- */
-function recentSearches(){var r=tsStore("ts-recent-searches",[]);
+/* ---- Recent searches ----
+   Sirf isi browser aur isi user tak mehdood: guest aur har logged-in
+   account ki alag key hai, taake ek ki search doosre ko na dikhe.
+   Purani shared key "ts-recent-searches" saaf kar di jati hai, usi mein
+   test search "fan" phansa tha jo Clear/refresh par wapas aa raha tha. */
+function recentSearchKey(){
+  try{localStorage.removeItem("ts-recent-searches")}catch(e){}
+  return "ts-recent-searches:"+((state.user&&state.user.uid)?state.user.uid:"guest");
+}
+function recentSearches(){var r=tsStore(recentSearchKey(),[]);
   return Array.isArray(r)?r.filter(function(x){return typeof x==="string"&&x}):[]}
 function recordRecentSearch(q){
   q=String(q||"").trim();if(q.length<2)return;
   var r=recentSearches().filter(function(x){return x.toLowerCase()!==q.toLowerCase()});
-  r.unshift(q);tsSave("ts-recent-searches",r.slice(0,8));renderRecentSearches();
+  r.unshift(q);tsSave(recentSearchKey(),r.slice(0,8));renderRecentSearches();
 }
-function clearRecentSearches(){tsSave("ts-recent-searches",[]);renderRecentSearches()}
+function clearRecentSearches(){
+  try{localStorage.removeItem(recentSearchKey());
+      localStorage.removeItem("ts-recent-searches")}catch(e){}
+  renderRecentSearches();
+}
 function renderRecentSearches(){
   var box=$("recentSection");if(!box)return;
   var r=recentSearches();
