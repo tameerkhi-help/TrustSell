@@ -5715,3 +5715,16 @@ footer .foot-base{justify-content:center;text-align:center;gap:3px 18px;
   footer .foot-col h4{font-size:9.5px}
   footer .foot-col>button{font-size:12.5px;gap:6px}
 }
+
+/* Footer neeche gap khatam (Ahmed 2026-12-26): purani 156px wali
+   jagah © line aur bottom menu ke beech khaali gap banati thi.
+   Ab sirf utni jagah jitni menu + ubhre Sell button ko chahiye,
+   © line menu ke peeche nahi chhupegi. Computer par menu nahi,
+   wahan gap sirf 14px. */
+footer{padding-bottom:14px}
+@media(max-width:900px){
+  footer{padding-bottom:calc(110px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media(max-width:680px){
+  footer{padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
