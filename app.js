@@ -1698,13 +1698,27 @@ function countAdStat(ad,field){
 }
 function countAdView(ad){countAdStat(ad,"views")}
 function countAdContact(ad){countAdStat(ad,"contacts")}
+var searchOutsideCat=false;
 function filteredAds(skipFilters){
+  /* Ahmed 2026-12-25: category ke andar search par us category mein
+     result na mile to poori site mein dhoondo — visitor ko 0 result
+     dekh kar ye na lage ke cheez site par hai hi nahi. Upar saaf
+     likha aayega ke result doosri category se hai. */
+  var list=collectFilteredAds(skipFilters,false);
+  searchOutsideCat=false;
+  if(!list.length&&state.q&&state.cat!=="all"){
+    var outside=collectFilteredAds(skipFilters,true);
+    if(outside.length){searchOutsideCat=true;return outside}
+  }
+  return list;
+}
+function collectFilteredAds(skipFilters,ignoreCat){
   var scored=[];
   ADS.forEach(function(ad){
     /* Suspended/locked/deleted seller ki ads home/search mein nahi aati.
        Admin ko panel mein phir bhi dikhti hain (wahan alag list hai). */
     if(sellerBlocked(ad.sellerUid)&&!isAdmin())return;
-    if(state.cat!=="all"&&ad.cat!==state.cat&&!(state.cat==="cars"&&(ad.cat==="bikes"||ad.cat==="vehicleparts"))&&!adIdQuery(state.q))return;
+    if(!ignoreCat&&state.cat!=="all"&&ad.cat!==state.cat&&!(state.cat==="cars"&&(ad.cat==="bikes"||ad.cat==="vehicleparts"))&&!adIdQuery(state.q))return;
     var sc=state.q?searchScore(ad,state.q):1;
     if(state.q&&!sc)return;
     if(!skipFilters&&filtersActive()&&!filterMatch(ad))return;
@@ -2385,6 +2399,8 @@ function renderAds(){
   $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?(state.located?"nearest first, with distance":"nearest first"):state.sort==="low"?"lowest price first":state.sort==="high"?"highest price first":state.sort==="trust"?"highest Shop Trust Score first":"newest first"):"The nearest seller is always on top.";
   if(list.some(function(a){return isFeaturedAd(a)}))
     $("adsSub").textContent="Featured first · "+$("adsSub").textContent;
+  if(searchOutsideCat&&list.length)
+    $("adsSub").textContent="No results in "+catById(state.cat).name+" — showing results from all categories · "+$("adsSub").textContent;
   renderResultsHead(list);
   var bar=$("activeSearch");
   if(isResultsRoute()&&!state.q&&!filtersActive()){
@@ -2404,7 +2420,7 @@ function renderAds(){
     var searching=!!(state.q||state.cat!=="all"||filtersActive());
     $("adsGrid").innerHTML='<div class="empty"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span>'
     +'<b>'+(filtersActive()?"No ads match these filters":state.q?('No ads yet for "'+esc(state.q)+'"'):state.cat!=="all"?('No ads yet in '+esc(catById(state.cat).name)):"No ads yet — post the first one")+'</b>'
-    +(filtersActive()?"Try a wider price range, another city, or clear the filters to see every ad.":searching?"Check the spelling, or post this item yourself — buyers will find you here.":"Post an ad with a live photo of your item — nearby buyers will chat with you here.")
+    +(filtersActive()?"Try a wider price range, another city, or clear the filters to see every ad.":state.q&&state.cat!=="all"?"We searched all categories too and found nothing. Check the spelling, or post this item yourself — buyers will find you here.":searching?"Check the spelling, or post this item yourself — buyers will find you here.":"Post an ad with a live photo of your item — nearby buyers will chat with you here.")
     +'<br><br>'+(filtersActive()?'<button class="btn" onclick="clearAllFilters()">Clear filters</button> ':'')+(searching?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>'+olderAdsButtonHTML();return}
   $("adsGrid").innerHTML=list.slice(0,state.adsShown).map(adCardHTML).join("")
   +(list.length>ADS_PAGE_SIZE
@@ -3570,7 +3586,7 @@ function renderResultsHead(list){
   var eyebrow=state.q?"Search results":"Category";
   var crumb=state.q?('"'+state.q+'"'):catName;
   var meta=loading?"Loading ads…":($("adsSub")?$("adsSub").textContent:"");
-  if(state.q&&state.cat!=="all"&&!loading)meta=catName+" · "+meta;
+  if(state.q&&state.cat!=="all"&&!loading&&!searchOutsideCat)meta=catName+" · "+meta;
   if(filtersActive()&&!loading)meta+=" · "+filterCount()+(filterCount()===1?" filter":" filters")+" on";
   var set=function(id,text){var el=$(id);if(el)el.textContent=text};
   set("resultsEyebrow",eyebrow);set("resultsTitle",title);set("resultsMeta",meta);

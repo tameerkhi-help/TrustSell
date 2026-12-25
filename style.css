@@ -5544,3 +5544,15 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 @media(max-width:900px){
   .dt-stage>img#dtStageImg{width:100%;height:auto;max-height:72dvh}
 }
+
+/* Ahmed 2026-12-25: lafzon ke darmiyan space dab raha tha
+   ("realitem", "SellerLogin", "youraccount", "0results" jaisa
+   lagta tha) — headings ki negative letter-spacing space ko
+   kha jati thi. Ab har heading/button/count mein space saaf
+   dikhega, mobile aur PC dono par. Look waisa hi hai. */
+h1,h2,h3,.sheet-head h2,.sec-head h2,.cat-head h2,.hero h1,
+.banner h2,.cta h2,.page h1,#chatTitle,.empty b{
+  letter-spacing:-.01em;word-spacing:.05em}
+.ts-slide h2{letter-spacing:-.01em!important;word-spacing:.06em}
+.results-head h1,.results-head #resultsMeta,.results-count,
+#adsTitle,#adsSub,button,.btn{word-spacing:.03em}
