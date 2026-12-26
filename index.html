@@ -72,7 +72,7 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="style.css?v=1812000059">
+<link rel="stylesheet" href="style.css?v=1812000060">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -474,21 +474,21 @@ html.route-admin #ovAdmin{display:block}
       <div id="sellCatHint" class="sell-cat-hint hidden" aria-live="polite"></div>
       <div id="sellSpecs" class="sell-specs hidden"></div>
       <div class="frow">
-        <div><label class="f" for="sArea">Area / neighbourhood <span style="color:var(--muted);font-weight:600">(optional)</span></label><input class="inp" id="sArea" placeholder="e.g. Gulshan-e-Iqbal" maxlength="80"></div>
+        <div><label class="f" for="sArea">Area / neighbourhood&nbsp;<span style="color:var(--muted);font-weight:600">(optional)</span></label><input class="inp" id="sArea" placeholder="e.g. Gulshan-e-Iqbal" maxlength="80"></div>
         <div><label class="f" for="sCond">Condition</label>
           <select class="inp" id="sCond"><option>Used — like new</option><option>Used — good</option><option>Brand new</option><option>For rent</option></select></div>
       </div>
       <div id="sellPinBox" class="hidden"></div>
-      <label class="f">How will the deal happen? <span style="color:var(--muted);font-weight:600">(tick any that apply)</span></label>
+      <label class="f">How will the deal happen?&nbsp;<span style="color:var(--muted);font-weight:600">(tick any that apply)</span></label>
       <div class="deal-opts" id="dealOpts">
         <label class="deal-opt"><input type="checkbox" name="dealOpt" value="face" checked><span><b>Face-to-face deal</b><small>Meet the buyer and deal in person</small></span></label>
         <label class="deal-opt"><input type="checkbox" name="dealOpt" value="delivery"><span><b>Delivery available</b><small>You can send it by courier / rider</small></span></label>
         <label class="deal-opt"><input type="checkbox" name="dealOpt" value="pickup"><span><b>Pickup</b><small>Buyer comes and collects it</small></span></label>
       </div>
       <small class="field-hint">Tick one, two, or all three. Buyers see this on your ad. If none is ticked, Face-to-face is used.</small>
-      <label class="f" for="sTags">Hashtags <span style="color:var(--muted);font-weight:600">(optional)</span></label>
+      <label class="f" for="sTags">Hashtags&nbsp;<span style="color:var(--muted);font-weight:600">(optional)</span></label>
       <input class="inp" id="sTags" placeholder="e.g. #iPhone #PTAApproved #Karachi" maxlength="120">
-      <label class="f" for="sDesc">Description <span style="color:var(--muted);font-weight:600">(optional)</span></label>
+      <label class="f" for="sDesc">Description&nbsp;<span style="color:var(--muted);font-weight:600">(optional)</span></label>
       <textarea class="inp" id="sDesc" placeholder="Optional — condition, what's included, reason for selling…" maxlength="2000" oninput="renderSellCatHint()"></textarea>
       <label class="f">Item pictures <span style="color:var(--muted);font-weight:600">(up to 10)</span></label>
       <p class="media-hint">Live camera picture gets the <b>LIVE tag</b>. Up to 10 pictures, first is cover.</p>
@@ -509,7 +509,7 @@ html.route-admin #ovAdmin{display:block}
         </label>
       </div>
       <div class="photo-preview hidden" id="photoPreview"></div>
-      <label class="f">Item video <span style="color:var(--muted);font-weight:600">(optional, up to 12 seconds)</span></label>
+      <label class="f">Item video&nbsp;<span style="color:var(--muted);font-weight:600">(optional, up to 12 seconds)</span></label>
       <div class="upload-grid">
         <label class="upload" id="videoLiveBox" onclick="liveVideoTap(event)">
           <svg class="up-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>
@@ -759,5 +759,5 @@ var __a=document.getElementById("headerProfileBtn");
 if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 /* bottom Account tab: sirf user icon, photo/initial duplicate nahi */}}catch(e){}</script>
-<script src="app.js?v=1812000059"></script></body>
+<script src="app.js?v=1812000060"></script></body>
 </html>

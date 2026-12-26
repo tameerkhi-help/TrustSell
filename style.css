@@ -5800,3 +5800,22 @@ body h1,body h2,body h3,body h4,body label{word-spacing:.1em}
 .toast,.toast.show{pointer-events:none!important;cursor:default}
 .toast.show{animation:tsToastGone .3s ease 2s forwards}
 @keyframes tsToastGone{to{opacity:0;visibility:hidden}}
+
+
+/* ===== Chipke alfaaz baaki + toast jagah (Ahmed 2026-12-26) =====
+   Category lines/card size/banner/theme/footer/bottom menu
+   nahi chheda. */
+/* 1. Label ke (optional) hisse aur rating wali line mein pakki
+   jagah, alfaaz chipke hue na lagen. */
+label.f>span,.sup-opt,.opt-word{margin-left:.15em}
+.meta,.seller-hero p,.dist{letter-spacing:0;word-spacing:.14em}
+.shop .meta,.seller-hero-main p{line-height:1.55}
+/* 2. Toast upar ki taraf: login par Terms/Privacy line aur
+   Continue as Guest kabhi na dhake. 2 second band aur click
+   paar waisa hi hai. */
+.toast{top:calc(84px + env(safe-area-inset-top,0px))!important;
+  bottom:auto!important;transform:translate(-50%,-16px)!important}
+.toast.show{transform:translate(-50%,0)!important}
+@media(max-width:900px){
+  .toast{top:calc(154px + env(safe-area-inset-top,0px))!important}
+}

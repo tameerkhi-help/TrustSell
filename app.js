@@ -1943,7 +1943,7 @@ function renderSellSpecs(){
         input='<input class="inp" data-spec="'+f.k+'" '+(f.type==="number"?'type="number" min="0" inputmode="numeric"':'type="text" maxlength="60"')
           +' placeholder="'+esc(f.ph||"")+'" value="'+esc(val)+'" oninput="sellSpecInput(this)">';
       }
-      return '<div class="sell-spec"><label class="f">'+esc(f.label)+' <span class="opt-word">(optional)</span></label>'+input+'</div>';
+      return '<div class="sell-spec"><label class="f">'+esc(f.label)+'&nbsp;<span class="opt-word">(optional)</span></label>'+input+'</div>';
     }).join("")
     +'</div>';
 }
@@ -2254,11 +2254,9 @@ function renderFilterUI(){
 function toggleFilterPanel(e){
   if(e)e.stopPropagation();
   var panel=$("filterPanel");if(!panel)return;
-  if(!isResultsRoute()){
-    state.pendingOpenFilters=true;
-    setCat(state.cat||"all");
-    return;
-  }
+  /* Home par Filters wahin khule, All Ads page par na le jaye
+     (Ahmed 2026-12-26). Mobile drawer / computer side board
+     dono isi page par khulte hain. */
   if(window.matchMedia&&window.matchMedia("(max-width:1023px)").matches){
     var open=panel.classList.toggle("open");
     var bd=$("filterBackdrop");if(bd)bd.classList.toggle("hidden",!open);
@@ -2274,6 +2272,8 @@ function toggleFilterPanel(e){
 function closeFilterPanel(){
   var panel=$("filterPanel");
   if(panel)panel.classList.remove("open");
+  if(!(window.matchMedia&&window.matchMedia("(max-width:1023px)").matches)){
+    state.filtersCollapsed=true;state.showFilters=false;renderFilterUI();}
   var bd=$("filterBackdrop");if(bd)bd.classList.add("hidden");
   document.body.classList.remove("filter-open");
   var btn=$("filterBtn");if(btn)btn.setAttribute("aria-expanded",filterPanelVisible()?"true":"false");
@@ -3356,11 +3356,11 @@ function renderShops(){
     return '<article class="shop"><div class="ph"><img src="'+esc(s.img)+'" alt="'+esc(s.name)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
     +(hasVerifiedTick(s)?'<span class="badge">VERIFIED BY TRUST SELL</span>':'<span class="badge">SHOP</span>')+'</div>'
     +'<div class="bd"><h3>'+esc(s.name)+tickHTML(s,17)+' <span class="free-tag">SHOP</span></h3>'
-    +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+(shopAdsCount===1?' live ad':' live ads')+' · '+(s.ratingCount>0?'Shop Trust Score <b style="color:var(--good)">'+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b> ('+s.ratingCount+(s.ratingCount===1?' rating':' ratings')+')':'Shop Trust Score <b class="new-seller">New shop — no ratings yet</b>')+'</div>'
+    +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+(shopAdsCount===1?' live ad':' live ads')+' · '+(s.ratingCount>0?'Shop Trust Score <b style="color:var(--good)">'+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b>&nbsp;('+s.ratingCount+(s.ratingCount===1?' rating':' ratings')+')':'Shop Trust Score <b class="new-seller">New shop — no ratings yet</b>')+'</div>'
     +'<div class="meta" data-follower-count="'+esc(s.uid)+'">Followers: counting\u2026</div>'
     +(locIsApprox(s)
       ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(approxAreaText(s))+'</span></span></div>'
-      :'<a class="row" style="text-decoration:none" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(sLabel||"Tap Near me to see distance")+'</span> \u00b7 Tap to open in Google Maps</span></a>')
+      :'<a class="row" style="text-decoration:none" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(sLabel||"Tap Near me to see distance")+'</span>&nbsp;\u00b7 Tap to open in Google Maps</span></a>')
     +'<div class="row"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>'+esc(s.timing)+'</span></div>'
     +'<div class="acts"><button class="btn primary" onclick="openSeller('+jsArg(s.uid)+')">View shop</button>'
     +((!state.user||state.user.uid!==s.uid)?'<button class="btn ghost-violet" onclick="toggleFollowSeller('+jsArg(s.uid)+','+jsArg(s.name)+',this)">'+(isFollowingSeller(s.uid)?'✓ Following':'Follow')+'</button>':"")
@@ -5802,7 +5802,7 @@ function showContactScreen(){
     +'<form class="sup-form" onsubmit="return sendSupportMessage(event)">'
     +'<div class="frow"><div><label class="f" for="supName">Your name</label>'
     +'<input class="inp" id="supName" maxlength="60" autocomplete="name" placeholder="e.g. Ahmed Raza" value="'+esc(name)+'"></div>'
-    +'<div><label class="f" for="supMobile">Mobile number <span class="sup-opt">(optional)</span></label>'
+    +'<div><label class="f" for="supMobile">Mobile number&nbsp;<span class="sup-opt">(optional)</span></label>'
     +'<input class="inp" id="supMobile" inputmode="tel" maxlength="15" autocomplete="tel" placeholder="03XX-XXXXXXX" value="'+esc(mobile)+'"></div></div>'
     +'<label class="f" for="supTopic">Topic</label>'
     +'<select class="inp" id="supTopic"><option>General question</option><option>Problem with an ad</option>'
@@ -6239,7 +6239,7 @@ function profileFields(u){
       +'<div class="field field-wide">'+shopPinButtonHTML(u,"signup")+'</div>'
      :'<div class="field"><label class="f">Your name</label><input class="inp" id="lName" placeholder="Full name" value="'+esc(u.name||"")+'" required autocomplete="name"></div>'
       +'<div class="field"><label class="f">City</label><select class="inp" id="lCity">'+cityOptions(u.city||state.city)+'</select></div>')
-   +'<div class="field"><label class="f">Mobile number <span style="color:var(--muted);font-weight:600">(optional)</span></label>'
+   +'<div class="field"><label class="f">Mobile number&nbsp;<span style="color:var(--muted);font-weight:600">(optional)</span></label>'
    +'<input class="inp" id="lMobile" inputmode="tel" placeholder="03XX-XXXXXXX" value="'+esc(u.profileSaved?(u.mobile||""):"")+'" pattern="[0-9+\\- ]{0,15}" autocomplete="off"></div>'
    +'<div class="field">'+profilePhotoField(u)+'</div>';
 }
@@ -7192,7 +7192,7 @@ function renderSellPinBox(){
     box.classList.remove("hidden");
   }else if(state.user){
     var pin=realPin(state.shopPin,state.user.city)||realPin(state.user.pin,state.user.city);
-    box.innerHTML='<label class="f">Ad live location <span style="color:var(--muted);font-weight:600">(optional)</span></label>'
+    box.innerHTML='<label class="f">Ad live location&nbsp;<span style="color:var(--muted);font-weight:600">(optional)</span></label>'
       +'<button type="button" class="btn ghost-violet" style="width:100%;padding:14px" onclick="pinShopLocation(this)">'
       +(pin?"\u2713 Live location pinned \u2014 tap to update":"\uD83D\uDCCD Pin my live location for this ad")+'</button>'
       +'<small id="sellPinNote" style="display:block;color:var(--muted);margin-top:7px;text-align:center;line-height:1.55">'
@@ -8473,7 +8473,7 @@ function renderProfile(){
    +'<h3>Edit Profile</h3>'
    +'<label class="f" for="pfName">'+(shop?"Shop name":"Your name")+'</label>'
    +'<input class="inp" id="pfName" maxlength="60" autocomplete="name" value="'+esc(dv("name",u.name))+'">'
-   +'<label class="f" for="pfMobile">Mobile number <span style="color:var(--muted);font-weight:600">(optional — shown on your ad)</span></label>'
+   +'<label class="f" for="pfMobile">Mobile number&nbsp;<span style="color:var(--muted);font-weight:600">(optional — shown on your ad)</span></label>'
    +'<input class="inp" id="pfMobile" inputmode="tel" placeholder="03XX-XXXXXXX" autocomplete="off" value="'+esc(dv("mobile",u.mobile))+'">'
    +'<label class="f" for="pfCity">City</label>'
    +'<select class="inp" id="pfCity">'+cityOptions(dv("city",u.city))+'</select>'
@@ -11163,7 +11163,7 @@ function showSellerPage(uid){
     +(isShopSeller?' · <span data-follower-count="'+esc(uid)+'">Followers: counting\u2026</span>':"")
     +(isShopSeller
       ?' · ★ Shop Trust Score '+(((prof.ratingCount||(shop&&shop.ratingCount)||0)>0)
-        ?'<b>'+trustFromRatings(prof.ratingSum||(shop&&shop.ratingSum),prof.ratingCount||(shop&&shop.ratingCount))+'/100</b> ('+(prof.ratingCount||shop.ratingCount)+' ratings)'
+        ?'<b>'+trustFromRatings(prof.ratingSum||(shop&&shop.ratingSum),prof.ratingCount||(shop&&shop.ratingCount))+'/100</b>&nbsp;('+(prof.ratingCount||shop.ratingCount)+(((prof.ratingCount||shop.ratingCount)===1)?' rating':' ratings')+')'
         :'<b>New shop</b> — no ratings yet'):"")
     +'</p>'
     +shopLine
