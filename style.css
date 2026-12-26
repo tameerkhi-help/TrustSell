@@ -5819,3 +5819,21 @@ label.f>span,.sup-opt,.opt-word{margin-left:.15em}
 @media(max-width:900px){
   .toast{top:calc(154px + env(safe-area-inset-top,0px))!important}
 }
+
+/* ===== Saare check masle fix (Ahmed 2026-12-27) =====
+   Banner/theme/category lines/card size/footer/bottom menu
+   nahi chheda. */
+/* Lambi toast do line wrap, poori parhi jaye, upar hi rahe
+   taake login Terms/Privacy na dhake. */
+.toast{max-width:min(520px,calc(100vw - 32px))!important;width:max-content;
+  white-space:normal!important;overflow-wrap:anywhere;text-align:center;
+  line-height:1.45;height:auto}
+/* Facebook coming soon saaf dikhe, enabled jaisa na lage. */
+.fb-btn{opacity:.78}
+.fb-btn .fb-soon{font-weight:800}
+/* Install hidayat button ke bilkul neeche/paas, door right nahi. */
+.install-app-box{justify-content:center!important;text-align:center}
+.install-help{flex:1 1 100%!important;max-width:560px!important;
+  margin:4px auto 0!important;text-align:center!important}
+/* Recent searches label saaf. */
+.recent-sub{font-size:12px;font-weight:600;color:var(--muted)}

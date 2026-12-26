@@ -155,7 +155,7 @@ async function rateShop(uid,stars,btn){
   stars=Math.max(1,Math.min(5,Math.round(Number(stars)||0)));
   if(!uid||!stars)return;
   if(!state.user){
-    state.pendingAction={type:"rate-shop",sellerUid:uid};
+    state.pendingAction={type:"rate-shop",sellerUid:uid,adId:(currentRoute().name==="ad"?state.shownAdId:"")};
     toast("Log in first to rate this shop");
     openLogin("personal","login");return;
   }
@@ -439,7 +439,7 @@ function shopPinButtonHTML(u,context){
 var toastTimer;
 var toastShownAt=0;
 function hideToast(){var t=$("toast");if(t)t.classList.remove("show");clearTimeout(toastTimer)}
-function toast(msg){var t=$("toast");toastShownAt=Date.now();msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>72)msg=msg.slice(0,69).trim()+"\u2026";t.textContent=msg;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,2000)}
+function toast(msg){var t=$("toast");toastShownAt=Date.now();msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");/* Lambi toast kaato mat — do line wrap ho kar poori parhi jaye (2026-12-27) */t.textContent=msg;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,2000)}
 function setFbStatus(msg,kind){var el=$("firebaseStatus");if(!el)return;msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>110)msg=msg.slice(0,107).trim()+"\u2026";el.textContent=msg;el.className="fb-status"+(msg?" on "+(kind||"ok"):"")}
 function showFormError(id,msg){var el=$(id);if(!el)return;
   el.textContent=msg||"";el.className="form-error"+(msg?" on":"")}
@@ -1386,7 +1386,7 @@ function syncSearchInputs(value){
 }
 function resetBrowseState(){
   clearTimeout(typeof liveSearchTimer!=="undefined"?liveSearchTimer:null);
-  state.q="";state.cat="all";state.catFromSearch=false;state.filters=emptyFilters();state.showFilters=false;
+  state.q="";state.cat="all";state.catFromSearch=false;state.filters=emptyFilters();state.showFilters=false;state.sort="near";if(typeof syncSortUI==="function")syncSortUI();
   state.filtersCollapsed=false;state.pendingOpenFilters=false;state.adsShown=ADS_PAGE_SIZE;
   lastResultsKey="";syncSearchInputs("");hideSuggest();closeFilterPanel();
 }
@@ -1394,7 +1394,7 @@ function setCat(id){
   id=validCatId(id)?id:"other";
   state.adsShown=ADS_PAGE_SIZE;state.filtersCollapsed=false;state.showFilters=true;
   if(state.filters)state.filters.brand="";
-  state.cat=id;state.catFromSearch=false;state.q="";syncSearchInputs("");hideSuggest();closeFilterPanel();
+  state.cat=id;state.catFromSearch=false;state.q="";state.sort="near";syncSortUI();syncSearchInputs("");hideSuggest();closeFilterPanel();
   renderCats();lastResultsKey="";
   navigate(resultsRoute(id,""));
 }
@@ -1804,8 +1804,8 @@ function collectFilteredAds(skipFilters,ignoreCat){
       var ea=exactLatLng(a),eb=exactLatLng(b);
       if(!!ea!==!!eb)return ea?-1:1;
       if(ea&&eb)return distKm(state.lat,state.lng,ea.lat,ea.lng)-distKm(state.lat,state.lng,eb.lat,eb.lng);
-      return a.hrs-b.hrs}
-    return adDist(a)-adDist(b)});
+      return a.hrs-b.hrs||String(a.id).localeCompare(String(b.id))}
+    return adDist(a)-adDist(b)||a.hrs-b.hrs||String(a.id).localeCompare(String(b.id))});
   return scored.map(function(x){return x.ad});
 }
 function photoTagHTML(ad){
@@ -3206,7 +3206,7 @@ function renderCatSections(){
     if(list.length<1)return;
     html+='<section class="block cat-sec" aria-label="'+esc(names[id])+'"><div class="sec-head"><div><h2>'+esc(names[id])+'</h2></div>'
       +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'
-      +'<div class="row-wrap"><button type="button" class="row-arrow row-prev" aria-label="Previous ads" onclick="scrollAdRow(this,-1)">&#8249;</button><div class="cat-row">'+list.slice(0,14).map(adCardHTML).join("")+'</div><button type="button" class="row-arrow row-next" aria-label="More ads" onclick="scrollAdRow(this,1)">&#8250;</button></div></section>';
+      +'<div class="row-wrap">'+(list.length>3?'<button type="button" class="row-arrow row-prev" aria-label="Previous ads" onclick="scrollAdRow(this,-1)">&#8249;</button>':'')+'<div class="cat-row">'+list.slice(0,14).map(adCardHTML).join("")+'</div>'+(list.length>3?'<button type="button" class="row-arrow row-next" aria-label="More ads" onclick="scrollAdRow(this,1)">&#8250;</button>':'')+'</div></section>';
   });
   box.innerHTML=html;
 }
@@ -3360,7 +3360,7 @@ function renderShops(){
     +'<div class="meta" data-follower-count="'+esc(s.uid)+'">Followers: counting\u2026</div>'
     +(locIsApprox(s)
       ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(approxAreaText(s))+'</span></span></div>'
-      :'<a class="row" style="text-decoration:none" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(sLabel||"Tap Near me to see distance")+'</span>&nbsp;\u00b7 Tap to open in Google Maps</span></a>')
+      :'<a class="row" style="text-decoration:none" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(sLabel||"Turn on Near me to see distance")+'</span>&nbsp;\u00b7 Tap to open in Google Maps</span></a>')
     +'<div class="row"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>'+esc(s.timing)+'</span></div>'
     +'<div class="acts"><button class="btn primary" onclick="openSeller('+jsArg(s.uid)+')">View shop</button>'
     +((!state.user||state.user.uid!==s.uid)?'<button class="btn ghost-violet" onclick="toggleFollowSeller('+jsArg(s.uid)+','+jsArg(s.name)+',this)">'+(isFollowingSeller(s.uid)?'✓ Following':'Follow')+'</button>':"")
@@ -3401,11 +3401,9 @@ function runSearch(q){
      shuru. Khud category tap karke aaye hon to wahi category
      rehti hai (Search in Mobiles wala hisaab). */
   if(state.catFromSearch&&normText(q)!==normText(state.q)){state.cat="all";state.catFromSearch=false}
-  if(state.cat==="all"){
-    var exactCat=exactCategoryForQuery(q);
-    if(exactCat){state.cat=exactCat;state.catFromSearch=true;state.q=q;state.showFilters=true;state.filtersCollapsed=false;syncSearchInputs(q);lastResultsKey="";navigate(resultsRoute(exactCat,q));maybeRecordRecentSearch(q);return}
-  }
-  if(normText(q)!==normText(state.q)&&filtersActive())state.filters=emptyFilters();
+  var exactCat=exactCategoryForQuery(q);
+  if(exactCat&&exactCat!==state.cat){state.cat=exactCat;state.catFromSearch=true;state.q=q;state.sort="near";syncSortUI();state.filters=emptyFilters();state.showFilters=true;state.filtersCollapsed=false;syncSearchInputs(q);lastResultsKey="";navigate(resultsRoute(exactCat,q));maybeRecordRecentSearch(q);return}
+  if(normText(q)!==normText(state.q)){if(filtersActive())state.filters=emptyFilters();state.sort="near";syncSortUI()}
   state.adsShown=ADS_PAGE_SIZE;state.q=q;state.showFilters=true;state.filtersCollapsed=false;
   syncSearchInputs(q);lastResultsKey="";
   navigate(resultsRoute(state.cat,q));maybeRecordRecentSearch(q);
@@ -4062,10 +4060,10 @@ function applyRouteInner(){
   /* Browser tab ka naam har page par usi page ka — purana
      "Results for fan" ad/login par chipka nahi rahega. */
   var ROUTE_TITLES={home:"Trust Sell — Buy & Sell with Trust",login:"Log in — Trust Sell",
-    signup:"Create account — Trust Sell",sell:"Sell on Trust Sell",chats:"My Chats — Trust Sell",
+    signup:"Sign up — Trust Sell",sell:"Sell on Trust Sell",chats:"My Chats — Trust Sell",
     chat:"Chat — Trust Sell",profile:"My Account — Trust Sell","my-ads":"My Ads — Trust Sell",
     favourites:"My Favourites — Trust Sell",subscription:"Subscription — Trust Sell",
-    seller:"Seller — Trust Sell",admin:"Admin — Trust Sell",contact:"Contact — Trust Sell",
+    seller:"Shop — Trust Sell",admin:"Admin — Trust Sell",contact:"Contact — Trust Sell",
     support:"Support — Trust Sell"};
   if(ROUTE_TITLES[r.name])document.title=ROUTE_TITLES[r.name];
   else if(PAGES[r.name])document.title=PAGES[r.name].t+" — Trust Sell";
@@ -6196,13 +6194,14 @@ function cityOptions(selected){return Object.keys(CITIES).map(function(c){
   return '<option'+(c===selected?' selected':'')+'>'+c+'</option>'}).join("")}
 function openLogin(type,mode){
   state.loginType=(type==="shop")?"shop":"personal";
+  state.shopSignupContext=state.loginType==="shop";
   state.authMode=mode||"create";state.authView="welcome";
   if(pendingSignup()||accountIncomplete(state.user)){navigate("#/profile");return}
   if(state.user&&state.authMode==="login"){navigate("#/profile");return}
   navigate(state.authMode==="login"?"#/login":"#/signup/"+state.loginType);
 }
 function showLoginScreen(mode,type){
-  if(type==="shop"||type==="personal")state.loginType=type;
+  if(type==="shop"||type==="personal"){state.loginType=type;state.shopSignupContext=type==="shop"}
   state.authMode=mode;
   if(state.authView!=="email")state.authView="welcome";
   if(pendingSignup()||accountIncomplete(state.user)){renderLogin();showScreen("ovLogin");setActiveNav("profile");return}
@@ -6217,7 +6216,7 @@ function setLoginType(type){
   var typed={};
   ["lName","lAddr","lTiming","lMobile","lEmail"].forEach(function(id){if($(id))typed[id]=$(id).value});
   if($("lCity"))typed.lCity=$("lCity").value;
-  state.loginType=type;
+  state.loginType=type;state.shopSignupContext=type==="shop";
   if(currentRoute().name==="signup")replaceHash("#/signup/"+type);
   if(state.user&&state.user.profileMissing)renderCompleteProfile();else renderLogin();
   Object.keys(typed).forEach(function(id){if($(id))$(id).value=typed[id]});
@@ -6975,7 +6974,7 @@ async function submitSetPassword(e){
    pehchan sath. Facebook ka Meta app ID abhi nahi hai, is liye button
    dabane par saaf message aata hai, jhoota login nahi hota. */
 function facebookBtnHTML(){
-  return '<button type="button" class="btn auth-choice-btn fb-btn" onclick="facebookLoginSoon()">'
+  return '<button type="button" class="btn auth-choice-btn fb-btn" aria-disabled="true" title="Facebook login is coming soon" onclick="facebookLoginSoon()">'
    +'<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1877f2"/><path fill="#fff" d="M15.6 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H10v3h2.8v7h2.8z"/></svg>'
    +'Continue with Facebook <small class="fb-soon">Coming soon</small></button>';
 }
@@ -6988,7 +6987,7 @@ function openAuthChoice(kind){
   /* Aam "Create an account" hamesha Personal se shuru ho — pichli
      dafa Shop chuna tha to personal seller shop form par na jaye.
      Shop sirf "Shop account / Open your shop" se aata hai. */
-  if(kind==="create"&&state.authMode!=="create")state.loginType="personal";
+  if(kind==="create"&&state.authMode!=="create")state.loginType=state.shopSignupContext?"shop":"personal";
   if(kind==="phone"){state.authMode="login";state.loginIdType="phone"}
   else if(kind==="create"){state.authMode="create";state.loginIdType="email"}
   else if(kind==="login"){state.authMode="login";state.loginIdType="email"}
@@ -6998,18 +6997,21 @@ function openAuthChoice(kind){
 }
 function backToAuthChoices(){
   state.authView="welcome";
+  replaceHash(state.authMode==="login"?"#/login":"#/signup/"+state.loginType);
   renderLogin();showScreen("ovLogin");setActiveNav("profile");
 }
 function continueAsGuest(){
   var pa=state.pendingAction;state.pendingAction=null;
-  if(pa&&(pa.type==="ad"||pa.type==="chat"||pa.type==="offer"||pa.type==="proof")&&pa.adId){navigate("#/ad/"+encodeURIComponent(pa.adId));}
+  if(pa&&(pa.type==="ad"||pa.type==="chat"||pa.type==="offer"||pa.type==="proof"||pa.type==="follow"||pa.type==="rate-shop")&&pa.adId){navigate("#/ad/"+encodeURIComponent(pa.adId));}
   else if(pa&&pa.type==="follow"&&pa.uid){navigate("#/seller/"+encodeURIComponent(pa.uid));}
+  else if(pa&&pa.type==="rate-shop"&&pa.sellerUid){navigate("#/seller/"+encodeURIComponent(pa.sellerUid));}
   else goHome();
   toast("Browsing as guest — log in anytime to sell or chat");
 }
 function renderAuthWelcome(){
   var creating=state.authMode==="create";
-  $("loginTitle").textContent=creating?"Create your account":"Welcome to Trust Sell";
+  $("loginTitle").textContent=creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Welcome to Trust Sell";
+  document.title=creating?"Sign up — Trust Sell":"Log in — Trust Sell";
   setLoginHeadVisible(true);
   $("loginBody").innerHTML=authLayoutHTML(
    '<div class="auth-welcome">'
@@ -7086,7 +7088,8 @@ function renderLogin(){
   if(!state.user&&state.authView!=="email"){renderAuthWelcome();return}
   var creating=state.authMode==="create";
   var byPhone=!creating&&state.loginIdType==="phone";
-  $("loginTitle").textContent=creating?"Create your account":"Seller Login";setLoginHeadVisible(true);
+  $("loginTitle").textContent=creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Log in";setLoginHeadVisible(true);
+  document.title=creating?"Sign up — Trust Sell":"Log in — Trust Sell";
   $("loginBody").innerHTML=authLayoutHTML(
    '<div class="auth-switch" role="tablist">'
    +'<button type="button" class="'+(creating?"active":"")+'" onclick="setAuthMode(\'create\')">Create account</button>'
@@ -7605,9 +7608,11 @@ function runPendingAction(){
   else if(action.type==="chat")openChat(action.adId);
   else if(action.type==="proof")openChat(action.adId,0,true);
   else if(action.type==="offer"){openAd(action.adId);setTimeout(function(){askOffer(action.adId)},350)}
-  else if(action.type==="follow"){openSeller(action.uid);
+  else if(action.type==="follow"){if(action.adId)openAd(action.adId);else openSeller(action.uid);
     setTimeout(function(){if(isFollowingSeller(action.uid))toast("You already follow "+(action.name||"this seller"));
       else toggleFollowSeller(action.uid,action.name)},350)}
+  else if(action.type==="rate-shop"){if(action.adId)openAd(action.adId);else if(action.sellerUid)openSeller(action.sellerUid);
+    setTimeout(function(){toast("Now tap the stars to rate this shop")},350)}
   else if(action.type==="chats")openChats();
   else if(action.type==="my-ads")navigate("#/my-ads");
   else if(action.type==="ad")openAd(action.adId);
@@ -7749,10 +7754,13 @@ async function forgotPassword(btn){
   if(!email&&$("lPhone")&&$("lPhone").value.trim()){
     if(btn){btn.disabled=true;btn.textContent="Finding your account\u2026"}
     try{await withTimeout(ensureFirebase(),"sdk");email=await emailForPhone($("lPhone").value.trim())}
-    catch(phoneErr){showFormError("authError",String((phoneErr&&phoneErr.message)||phoneErr));
-      if(btn){btn.disabled=false;btn.textContent="Forgot password?"}return}
+    catch(phoneErr){state.loginIdType="email";renderLogin();showScreen("ovLogin");
+      showFormError("authError","We could not find an account with that number. Enter your email here, then tap Forgot password.");
+      if($("lEmail"))$("lEmail").focus();return}
   }
-  if(!email){showFormError("authError","Enter your email first, then tap Forgot password.");return}
+  if(!email){if(state.loginIdType==="phone"){state.loginIdType="email";renderLogin();showScreen("ovLogin")}
+    showFormError("authError","Enter your email first, then tap Forgot password.");
+    if($("lEmail"))$("lEmail").focus();return}
   if(btn){btn.disabled=true;btn.textContent="Sending reset email\u2026"}
   try{await withTimeout(ensureFirebase(),"sdk");
     await withTimeout(fbAuth.sendPasswordResetEmail(email),"auth");showFormError("authError","");
@@ -7857,9 +7865,10 @@ function showProfileScreen(){
   if(pendingSignup()||accountIncomplete(state.user)){
     renderLogin();showScreen("ovLogin");setActiveNav("profile");return;
   }
-  if(!state.user&&!state.authResolved){showAuthLoading("Create your account","profile");return}
+  if(!state.user&&!state.authResolved){showAuthLoading("Log in","profile");return}
   if(state.user){if(state.user.profileMissing)renderCompleteProfile();else renderProfile();return}
-  state.authMode="create";state.authView="welcome";
+  state.authMode="login";state.authView="welcome";state.shopSignupContext=false;state.loginType="personal";
+  document.title="Log in — Trust Sell";
   renderLogin();showScreen("ovLogin");setActiveNav("profile");
 }
 function favouritesHTML(noTitle){
@@ -10804,7 +10813,7 @@ async function installTrustSellApp(btn){
       ? "iPhone par install ke liye ye page Safari mein kholein, phir: 1) Neeche Share button dabayein  2) Add to Home Screen chunein  3) Add dabayein. Trust Sell app ki tarah home screen par aa jayega."
       : "iPhone par install: 1) Neeche Share button dabayein  2) Add to Home Screen chunein  3) Add dabayein. Trust Sell app ki tarah home screen par aa jayega, phir wahi se kholein.");
     var help=document.getElementById("installHelp");
-    if(help)help.scrollIntoView({behavior:"smooth",block:"center"});
+    if(help)help.scrollIntoView({behavior:"smooth",block:"nearest"});
     return;
   }
   /* Browser install prompt na de to ye browser ki limit hai —
@@ -10812,7 +10821,7 @@ async function installTrustSellApp(btn){
   setInstallHelp("This browser did not show an install prompt. To install: open the browser menu (three dots, top right) and choose Install app or Add to Home screen. In Chrome/Edge you can also use the install icon in the address bar.");
   toast("Open the browser menu and tap Install app");
   var help2=document.getElementById("installHelp");
-  if(help2)help2.scrollIntoView({behavior:"smooth",block:"center"});
+  if(help2)help2.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function initInstallApp(){
   updateInstallUI();
@@ -10906,7 +10915,7 @@ function renderRecentSearches(){
   var r=recentSearches();
   if(isResultsRoute()||!r.length||state.q){box.classList.add("hidden");box.innerHTML="";return}
   box.classList.remove("hidden");
-  box.innerHTML='<div class="recent-head"><h2>Recent searches</h2>'
+  box.innerHTML='<div class="recent-head"><h2>Recent searches <small class="recent-sub">on this device</small></h2>'
     +'<button type="button" onclick="clearRecentSearches()">Clear</button></div>'
     +'<div class="recent-chips">'+r.map(function(q){
       return '<button type="button" onclick="runSearch('+jsArg(q)+')">'
@@ -11024,7 +11033,7 @@ async function loadFollowerCounts(uids){
 async function toggleFollowSeller(uid,name,btn){
   if(!uid)return;
   if(!state.user){
-    state.pendingAction={type:"follow",uid:uid,name:name||"Seller"};
+    state.pendingAction={type:"follow",uid:uid,name:name||"Seller",adId:(currentRoute().name==="ad"?state.shownAdId:"")};
     toast("Log in first to follow — only logged-in followers are counted");
     openLogin("personal","login");return;
   }
@@ -11117,7 +11126,7 @@ function renderTrending(){
   box.classList.remove("hidden");
   box.innerHTML='<div class="sec-head"><div><h2>Trending now</h2>'
     +'<p>Ads people are opening and saving most.</p></div></div>'
-    +'<div class="row-wrap"><button type="button" class="row-arrow row-prev" aria-label="Previous ads" onclick="scrollAdRow(this,-1)">&#8249;</button><div class="trending-row">'+list.map(adCardHTML).join("")+'</div><button type="button" class="row-arrow row-next" aria-label="More ads" onclick="scrollAdRow(this,1)">&#8250;</button></div>';
+    +'<div class="row-wrap">'+(list.length>3?'<button type="button" class="row-arrow row-prev" aria-label="Previous ads" onclick="scrollAdRow(this,-1)">&#8249;</button>':'')+'<div class="trending-row">'+list.map(adCardHTML).join("")+'</div>'+(list.length>3?'<button type="button" class="row-arrow row-next" aria-label="More ads" onclick="scrollAdRow(this,1)">&#8250;</button>':'')+'</div>';
   observeCardVideos();
 }
 
@@ -11187,6 +11196,7 @@ function showSellerPage(uid){
       :'<div class="empty"><b>No live ads right now</b>'+(isShopSeller?"Follow this shop and new ads will be shown to you here.":"Check back later for new ads from this seller.")+'</div>')
     +'</section>';
   observeCardVideos();
+  document.title=name+" — "+(isShopSeller?"Shop":"Seller")+" — Trust Sell";
   loadFollowerCounts([uid]);
 }
 
