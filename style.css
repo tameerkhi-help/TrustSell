@@ -5754,34 +5754,32 @@ body,body p,body span,body li,body b,body small,body button,body a{word-spacing:
 /* 10. Icon font fallback taake nishan dabba na bane */
 .loc-chev,.cats-arrow,.sell-cats-arrow,.foot-arrow{display:inline-flex;align-items:center}
 
-/* Category card barabar size (Ahmed 2026-12-26): Electronics aur
-   Home Appliances ke naam toot kar card lambe ho rahe thay, baaki
-   chhote thay. Ab mobile par sab card ek jitne unche, naam poora
-   saaf do line tak, lafz beech se nahi tootega. Sirf yehi fix,
-   banner/category lines/baaki sab waisa hi. */
+/* Category card purana chhota size wapas (Ahmed 2026-12-26):
+   pehle wale fix mein sab card lambai mein bare (112px) ho gaye
+   thay. Ahmed ne kaha Property ke purane size jaise chhote rakho.
+   Ab sab card purani 92px height par ek barabar chhote, tasveer
+   halki si chhoti taake do line naam bhi isi height mein aa jaye:
+   Electronics ek line poora, Home Appliances saaf do line
+   "Home" / "Appliances", lafz beech se nahi tootega. Sirf yehi
+   fix, banner/category lines/baaki sab waisa hi. */
 @media(max-width:900px){
   #view-home .cats{align-items:stretch}
-  #view-home .cats .cat{
-    height:112px!important;min-height:112px!important;max-height:112px!important;
-    padding:7px 3px 5px;overflow:hidden;justify-content:flex-start}
-  #view-home .cats .cat .cname{
+  #view-home .cats .cat,#view-home .cats-all .cat{
+    height:92px!important;min-height:92px!important;max-height:92px!important;
+    padding:6px 3px 4px;overflow:hidden;justify-content:flex-start}
+  #view-home .cats .cat .cic,#view-home .cats-all .cat .cic{
+    width:50px!important;height:50px!important;margin:0 auto 3px}
+  #view-home .cats .cat .cname,#view-home .cats-all .cat .cname{
     display:block;width:100%;max-width:100%;
-    font-size:10.5px;letter-spacing:-.02em;line-height:1.18;text-align:center;
-    white-space:normal!important;overflow:visible!important;
-    text-overflow:clip!important;overflow-wrap:normal!important;
-    word-break:normal!important;hyphens:none}
-  #view-home .cats-all .cat{
-    height:112px!important;min-height:112px!important;max-height:112px!important;
-    overflow:hidden;justify-content:flex-start}
-  #view-home .cats-all .cat .cname{
-    display:block;width:100%;max-width:100%;
-    font-size:10.5px;letter-spacing:-.02em;line-height:1.18;text-align:center;
+    font-size:10px;letter-spacing:-.02em;line-height:1.15;text-align:center;
     white-space:normal!important;overflow:visible!important;
     text-overflow:clip!important;overflow-wrap:normal!important;
     word-break:normal!important;hyphens:none}
 }
 @media(max-width:380px){
   #view-home .cats .cat,#view-home .cats-all .cat{
-    height:106px!important;min-height:106px!important;max-height:106px!important}
-  #view-home .cats .cat .cname,#view-home .cats-all .cat .cname{font-size:10px}
+    height:88px!important;min-height:88px!important;max-height:88px!important}
+  #view-home .cats .cat .cic,#view-home .cats-all .cat .cic{
+    width:46px!important;height:46px!important}
+  #view-home .cats .cat .cname,#view-home .cats-all .cat .cname{font-size:9.5px}
 }
