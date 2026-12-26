@@ -439,7 +439,7 @@ function shopPinButtonHTML(u,context){
 var toastTimer;
 var toastShownAt=0;
 function hideToast(){var t=$("toast");if(t)t.classList.remove("show");clearTimeout(toastTimer)}
-function toast(msg){var t=$("toast");toastShownAt=Date.now();msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>72)msg=msg.slice(0,69).trim()+"\u2026";t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2300)}
+function toast(msg){var t=$("toast");toastShownAt=Date.now();msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>72)msg=msg.slice(0,69).trim()+"\u2026";t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2000)}
 function setFbStatus(msg,kind){var el=$("firebaseStatus");if(!el)return;msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>110)msg=msg.slice(0,107).trim()+"\u2026";el.textContent=msg;el.className="fb-status"+(msg?" on "+(kind||"ok"):"")}
 function showFormError(id,msg){var el=$(id);if(!el)return;
   el.textContent=msg||"";el.className="form-error"+(msg?" on":"")}
@@ -630,7 +630,7 @@ function promoSlotHTML(place){
     :'<a class="promo-cta" href="'+esc(p.link)+'" target="_blank" rel="noopener sponsored">'+esc(p.cta)+'</a>';
   return '<aside class="promo-slot'+(place==="detail"?" dt-promo":place==="footer"?" footer-slot":"")+'" aria-label="Advertisement">'
     +'<span class="promo-label">Advertisement</span>'
-    +(place==="admin"?"":'<button type="button" class="promo-x" aria-label="Hide this advertisement" onclick="dismissPromo()">✕</button>')
+    +(place==="admin"?"":'<button type="button" class="promo-x" aria-label="Hide this advertisement" onclick="dismissPromo()">×</button>')
     +'<div class="promo-body">'
     +(place==="footer"?'<span class="promo-mark" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#fbbf24"/></svg></span>':"")
     +'<div class="promo-copy"><b>'+esc(p.title)+'</b>'
@@ -2013,7 +2013,15 @@ function filterMatch(ad){
     var sp=adSpecs(ad);
     var brandHit=sp.brand&&normText(sp.brand)===normText(f.brand)
       ||(f.brand==="iPhone"&&normText(sp.brand)==="apple");
-    if(!brandHit&&!(searchScore(ad,f.brand)>0))return false;
+    /* Brand filter sakht hai: fuzzy searchScore "Dell" ko "sell" se
+       mila kar hp laptop dikha deta tha. Ab brand ka lafz ad ke
+       title/tags/description mein bilkul waisa hi hona chahiye. */
+    if(!brandHit){
+      var bw=normText(f.brand).split(" ").filter(Boolean);
+      var hay=" "+normText((ad.title||"")+" "+((ad.tags||[]).join(" "))+" "+(ad.desc||ad.description||""))+" ";
+      brandHit=bw.length&&bw.every(function(w){return hay.indexOf(" "+w+" ")>=0});
+    }
+    if(!brandHit)return false;
   }
   var price=Number(ad.price)||0;
   if(f.minPrice&&price<Number(f.minPrice))return false;
@@ -2094,6 +2102,7 @@ function clearFilter(key){
 }
 function clearAllFilters(){
   state.filters=emptyFilters();
+  state.sort="near";syncSortUI();
   var mn=$("fMinPrice"),mx=$("fMaxPrice");if(mn)mn.value="";if(mx)mx.value="";
   state.adsShown=ADS_PAGE_SIZE;
   renderAds();
@@ -2169,7 +2178,7 @@ function renderFilterUI(){
       chips.innerHTML='<span class="filter-chips-label">Filters:</span>'
         +items.map(function(it){
           return '<button type="button" class="filter-chip" onclick="clearFilter(\''+it[0]+'\')" '
-            +'aria-label="Remove filter '+esc(it[1])+'">'+esc(it[1])+' <span aria-hidden="true">✕</span></button>';
+            +'aria-label="Remove filter '+esc(it[1])+'">'+esc(it[1])+' <span aria-hidden="true">×</span></button>';
         }).join("")
         +'<button type="button" class="filter-chip clear" onclick="clearAllFilters()">Clear all</button>';
     }
@@ -2187,7 +2196,7 @@ function renderFilterUI(){
   panel.innerHTML=
     '<div class="filter-head"><b>Filters</b>'
     +(filtersActive()?'<button type="button" class="filter-clear" onclick="clearAllFilters()">Clear all</button>':"")
-    +'<button type="button" class="filter-close" onclick="closeFilterPanel()" aria-label="Close filters">✕</button></div>'
+    +'<button type="button" class="filter-close" onclick="closeFilterPanel()" aria-label="Close filters">×</button></div>'
     +'<div class="filter-group"><label class="filter-label" for="fCat">Category</label>'
     +'<select class="inp filter-inp" id="fCat" onchange="setCat(this.value)">'
     +CATS.map(function(c){return '<option value="'+c.id+'"'+((searchOutsideCat?"all":state.cat)===c.id?" selected":"")+'>'+esc(c.name)+'</option>'}).join("")
@@ -2511,7 +2520,7 @@ function adCardHTML(ad){
        khatam. Chip har card mein ek hi jagah, video badge
        neeche-left par hai, dono takrate nahi. */
     +(photoTagHTML(ad)?'<span class="ph-chip">'+photoTagHTML(ad)+'</span>':"")
-    +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="17" height="17" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button>'
+    +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" data-fav-id="'+esc(ad.id)+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="17" height="17" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button>'
     +'</div>'
     +'<div class="bd"><div class="price-row"><div class="price'+(rs(ad.price).length>11?' price-long':"")+'">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div></div>'
     +'<h3>'+esc(ad.title)+'</h3>'
@@ -2536,7 +2545,7 @@ function renderAds(){
        wali khaali safed patti tooti hui lagti thi, ab nahi aati. */
     bar.className="active-search";bar.innerHTML="";
   }else if(state.q||state.cat!=="all"||filtersActive()){bar.className="active-search on";
-    bar.innerHTML=(isResultsRoute()?"":'<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+((state.q||filtersActive())&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+(filtersActive()?(state.q||state.cat!=="all"?" · ":"")+'<b>'+filterCount()+(filterCount()===1?' filter':' filters')+'</b> on':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span>')+(state.q?'<button class="save-search-btn" onclick="toggleSavedSearch()">'+(isSearchSaved(state.q)?'✓ Search saved':'Save search alert')+'</button>':"")+'<button onclick="clearSearch()">✕ Show all ads</button>';
+    bar.innerHTML=(isResultsRoute()?"":'<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+((state.q||filtersActive())&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+(filtersActive()?(state.q||state.cat!=="all"?" · ":"")+'<b>'+filterCount()+(filterCount()===1?' filter':' filters')+'</b> on':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span>')+(state.q?'<button class="save-search-btn" onclick="toggleSavedSearch()">'+(isSearchSaved(state.q)?'✓ Search saved':'Save search alert')+'</button>':"")+'<button onclick="clearSearch()">× Show all ads</button>';
   }else{bar.className="active-search";bar.innerHTML=""}
   if(!list.length&&!state.adsLoaded){
     $("adsSub").textContent="Loading ads\u2026";
@@ -2581,9 +2590,12 @@ function toggleFav(id,btn){state.favs[id]=!state.favs[id];
   if(state.favs[id]&&ad&&!state.favPrices[id])state.favPrices[id]=ad.price;
   if(!state.favs[id]){delete state.favPrices[id];delete state.priceDropMarks[id]}
   saveFavs();
-  if(btn){btn.classList.toggle("on",!!state.favs[id]);
-    var svg=btn.querySelector("svg");if(svg)svg.setAttribute("fill",state.favs[id]?"currentColor":"none");
-    btn.setAttribute("aria-label",state.favs[id]?"Remove from favourites":"Save ad")}
+  /* Ek hi ad home/category/Trending mein kai jagah hai — saare
+     duplicate card ke heart ek saath sync hon. */
+  document.querySelectorAll('[data-fav-id="'+String(id).replace(/"/g,"")+'"]').forEach(function(b){
+    b.classList.toggle("on",!!state.favs[id]);
+    var svg=b.querySelector("svg");if(svg)svg.setAttribute("fill",state.favs[id]?"currentColor":"none");
+    b.setAttribute("aria-label",state.favs[id]?"Remove from favourites":"Save ad")});
   if(ad&&state.user&&fbDb&&ad.sellerUid!==state.user.uid){
     var ref=fbDb.collection("priceAlerts").doc(state.user.uid+"_"+ad.id);
     if(state.favs[id]){
@@ -3344,7 +3356,7 @@ function renderShops(){
     return '<article class="shop"><div class="ph"><img src="'+esc(s.img)+'" alt="'+esc(s.name)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
     +(hasVerifiedTick(s)?'<span class="badge">VERIFIED BY TRUST SELL</span>':'<span class="badge">SHOP</span>')+'</div>'
     +'<div class="bd"><h3>'+esc(s.name)+tickHTML(s,17)+' <span class="free-tag">SHOP</span></h3>'
-    +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+' live ads · '+(s.ratingCount>0?'Shop Trust Score <b style="color:var(--good)">'+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b> ('+s.ratingCount+' ratings)':'Shop Trust Score <b class="new-seller">New shop — no ratings yet</b>')+'</div>'
+    +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+(shopAdsCount===1?' live ad':' live ads')+' · '+(s.ratingCount>0?'Shop Trust Score <b style="color:var(--good)">'+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b> ('+s.ratingCount+(s.ratingCount===1?' rating':' ratings')+')':'Shop Trust Score <b class="new-seller">New shop — no ratings yet</b>')+'</div>'
     +'<div class="meta" data-follower-count="'+esc(s.uid)+'">Followers: counting\u2026</div>'
     +(locIsApprox(s)
       ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(approxAreaText(s))+'</span></span></div>'
@@ -3386,12 +3398,12 @@ function runSearch(q){
   }
   if(state.cat==="all"){
     var exactCat=exactCategoryForQuery(q);
-    if(exactCat){recordRecentSearch(q);state.cat=exactCat;state.q=q;state.showFilters=true;state.filtersCollapsed=false;syncSearchInputs(q);lastResultsKey="";navigate(resultsRoute(exactCat,q));return}
+    if(exactCat){state.cat=exactCat;state.q=q;state.showFilters=true;state.filtersCollapsed=false;syncSearchInputs(q);lastResultsKey="";navigate(resultsRoute(exactCat,q));maybeRecordRecentSearch(q);return}
   }
   if(normText(q)!==normText(state.q)&&filtersActive())state.filters=emptyFilters();
   state.adsShown=ADS_PAGE_SIZE;state.q=q;state.showFilters=true;state.filtersCollapsed=false;
-  recordRecentSearch(q);syncSearchInputs(q);lastResultsKey="";
-  navigate(resultsRoute(state.cat,q));
+  syncSearchInputs(q);lastResultsKey="";
+  navigate(resultsRoute(state.cat,q));maybeRecordRecentSearch(q);
 }
 function doSearch(e,form){e.preventDefault();
   var input=form?form.querySelector("input[type=search]"):null;
@@ -3996,7 +4008,8 @@ function applyRoute(){
   if(prev&&prev!==hash){saveScrollFor(prev);
     /* Purana toast agle page par na chipke; login ke saath foran
        aaya message thodi der rehne do. */
-    if(Date.now()-toastShownAt>900)hideToast();}
+    if(Date.now()-toastShownAt>400)hideToast();
+    clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,1200);}
   applyRouteInner();
   var nowHash=navHash(),r=currentRoute();
   if(nowHash===prev&&hash===prev){
@@ -4039,6 +4052,16 @@ function applyRouteInner(){
   if(r.name!=="chat"&&typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
   syncRouteChrome(r.name);
   syncResultsChrome(r.name);
+  /* Browser tab ka naam har page par usi page ka — purana
+     "Results for fan" ad/login par chipka nahi rahega. */
+  var ROUTE_TITLES={home:"Trust Sell — Buy & Sell with Trust",login:"Log in — Trust Sell",
+    signup:"Create account — Trust Sell",sell:"Sell on Trust Sell",chats:"My Chats — Trust Sell",
+    chat:"Chat — Trust Sell",profile:"My Account — Trust Sell","my-ads":"My Ads — Trust Sell",
+    favourites:"My Favourites — Trust Sell",subscription:"Subscription — Trust Sell",
+    seller:"Seller — Trust Sell",admin:"Admin — Trust Sell",contact:"Contact — Trust Sell",
+    support:"Support — Trust Sell"};
+  if(ROUTE_TITLES[r.name])document.title=ROUTE_TITLES[r.name];
+  else if(PAGES[r.name])document.title=PAGES[r.name].t+" — Trust Sell";
   if(r.name!=="admin"&&!isAdmin())stopAdminListeners();
   if(r.name!=="contact"&&r.name!=="support")stopSupportListener();
   setTimeout(updateHelpPill,0);
@@ -4094,7 +4117,9 @@ document.addEventListener("keydown",function(e){
   if($("deliveryChooser")&&$("deliveryChooser").classList.contains("open")){closeDeliveryChooser();return}
   if($("chatReportConfirm").classList.contains("open")){closeChatReport();return}
   if($("adminActionConfirm").classList.contains("open")){closeAdminAction();return}
-  if(currentRoute().name!=="home")goBack();
+  /* Escape sirf khula modal/menu band karta hai, page peeche nahi
+     le jata — bina modal Escape dabane se banda doosre page par
+     phenk diya jata tha. */
 });
 $("deleteConfirm").addEventListener("click",function(e){
   if(e.target===this)closeDeleteConfirm();
@@ -4219,16 +4244,16 @@ function dtPauseVideo(){
   if(v){try{v.pause()}catch(e){}}
 }
 function detailHTML(ad,st,deal){
+  document.title=(ad.title||"Ad")+" — Trust Sell";
   var own=state.user&&ad.sellerUid===state.user.uid;
   var delivery=normalizeDealOptions(ad.dealOptions).indexOf("delivery")>=0;
   var activeAds=ADS.filter(function(a){return a.sellerUid===ad.sellerUid&&!a.sold}).length;
   var member=st.memberMs?new Date(st.memberMs).toLocaleDateString("en-GB",{month:"short",year:"numeric"}):"";
   var related=ADS.filter(function(a){return String(a.id)!==String(ad.id)&&a.cat===ad.cat&&!sellerBlocked(a.sellerUid)})
     .sort(function(a,b){return (a.sold?1:0)-(b.sold?1:0)||a.hrs-b.hrs}).slice(0,8);
-  if(related.length<4){var seen={};related.forEach(function(a){seen[a.id]=1});
-    ADS.filter(function(a){return String(a.id)!==String(ad.id)&&!seen[a.id]&&!sellerBlocked(a.sellerUid)&&!a.sold})
-      .sort(function(a,b){return a.hrs-b.hrs}).slice(0,4-related.length)
-      .forEach(function(a){related.push(a)})}
+  /* Related ads sirf usi category ke — doosri category ke ad bharne
+     se mobile ad ke neeche fan/wallet aa jata tha. Kam hon to kam hi
+     dikhen, ghalat na dikhen. */
   var priceNote=ad.prevPrice&&ad.price<ad.prevPrice
     ?'<span class="dt-drop">↓ Price dropped · was '+rs(ad.prevPrice)+'</span>'
     :deal?'<span class="dt-drop">'+deal+'% below market ('+rs(ad.market)+')</span>':"";
@@ -4301,7 +4326,7 @@ function detailHTML(ad,st,deal){
   h+='<section class="dt-card dt-pricecard">'
     +'<div class="dt-price-top"><div class="dt-price">'+rs(ad.price)+priceNote+'</div>'
     +'<div class="dt-actions">'
-    +'<button type="button" class="dt-iconbtn fav-dt'+(state.favs[ad.id]?" on":"")+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="toggleFav('+jsArg(ad.id)+',this)"><svg width="20" height="20" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button>'
+    +'<button type="button" class="dt-iconbtn fav-dt'+(state.favs[ad.id]?" on":"")+'" data-fav-id="'+esc(ad.id)+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="toggleFav('+jsArg(ad.id)+',this)"><svg width="20" height="20" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button>'
     +'<button type="button" class="dt-iconbtn" aria-label="Share ad" onclick="shareAd('+jsArg(ad.id)+')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>'
     +'</div></div>'
     +'<h1 class="dt-title">'+esc(ad.title)+'</h1>'
@@ -4366,6 +4391,8 @@ function detailHTML(ad,st,deal){
   if(locIsApprox(ad)){
     h+='<p class="dt-locnote">'+esc(approxAreaText(ad))+'. Ask the seller in chat for the exact location. '
       +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(approxAreaText(ad))+',\'Seller area copied — exact location is not pinned yet\')">Copy area</button></p>';
+  }else if(!state.user){
+    h+='<p class="dt-locnote">'+esc(approxAreaText(ad))+'. Log in and chat with the seller for the exact location.</p>';
   }else{
     h+='<p class="dt-locnote"><a target="_blank" rel="noopener" href="'+mapsLink(ad.lat,ad.lng)+'">Seller exact location on Google Maps</a> · '
       +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(mapsLink(ad.lat,ad.lng))+',\'Location link copied — exact pin will open\')">Copy link</button></p>';
@@ -6161,7 +6188,7 @@ function showNumber(btn,id){var ad=ADS.filter(function(a){return String(a.id)===
 function cityOptions(selected){return Object.keys(CITIES).map(function(c){
   return '<option'+(c===selected?' selected':'')+'>'+c+'</option>'}).join("")}
 function openLogin(type,mode){
-  if(type)state.loginType=type;
+  state.loginType=(type==="shop")?"shop":"personal";
   state.authMode=mode||"create";state.authView="welcome";
   if(pendingSignup()||accountIncomplete(state.user)){navigate("#/profile");return}
   if(state.user&&state.authMode==="login"){navigate("#/profile");return}
@@ -6947,10 +6974,14 @@ function facebookBtnHTML(){
 }
 function facebookLoginSoon(){
   var msg="Facebook login is coming soon — please continue with Google or Email for now.";
-  showFormError("authError",msg);toast(msg);
+  showFormError("authError",msg);
 }
 function openAuthChoice(kind){
   state.authView="email";
+  /* Aam "Create an account" hamesha Personal se shuru ho — pichli
+     dafa Shop chuna tha to personal seller shop form par na jaye.
+     Shop sirf "Shop account / Open your shop" se aata hai. */
+  if(kind==="create"&&state.authMode!=="create")state.loginType="personal";
   if(kind==="phone"){state.authMode="login";state.loginIdType="phone"}
   else if(kind==="create"){state.authMode="create";state.loginIdType="email"}
   else if(kind==="login"){state.authMode="login";state.loginIdType="email"}
@@ -6963,8 +6994,9 @@ function backToAuthChoices(){
   renderLogin();showScreen("ovLogin");setActiveNav("profile");
 }
 function continueAsGuest(){
-  state.pendingAction=null;
-  goHome();
+  var pa=state.pendingAction;state.pendingAction=null;
+  if(pa&&pa.type==="ad"&&pa.adId){navigate("#/ad/"+encodeURIComponent(pa.adId));}
+  else goHome();
   toast("Browsing as guest — log in anytime to sell or chat");
 }
 function renderAuthWelcome(){
@@ -6996,7 +7028,7 @@ function renderAuthWelcome(){
      ?'<p class="auth-welcome-alt">Already have an account? <button type="button" class="auth-link" onclick="openAuthChoice(\'login\')">Log in</button></p>'
      :'<p class="auth-welcome-alt">New to Trust Sell? <button type="button" class="auth-link" onclick="openAuthChoice(\'create\')">Create an account</button></p>')
    +'<button type="button" class="auth-guest" onclick="continueAsGuest()">Continue as Guest (browse only)</button>'
-   +'<p class="auth-terms">By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a>.</p>'
+   +'<p class="auth-terms">By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a> and <a href="#" onclick="showPage(\'privacy\');return false">Privacy Policy</a>.</p>'
    +'</div>');
 }
 function setLoginIdType(t){
@@ -7083,7 +7115,7 @@ function renderLogin(){
    +'<button class="btn primary auth-main-btn" id="authBtn" type="submit">'
    +(creating?"Send 4-digit code":"Login")+'</button>'
    +(!creating?'<button class="btn auth-sub-btn" type="button" onclick="forgotPassword(this)">Forgot password?</button>':"")
-   +'<p class="auth-terms">By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a>.</p>'
+   +'<p class="auth-terms">By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a> and <a href="#" onclick="showPage(\'privacy\');return false">Privacy Policy</a>.</p>'
    +'<button type="button" class="auth-guest" onclick="backToAuthChoices()">← All login options</button>'
    +'</form>');
 }
@@ -10210,7 +10242,7 @@ function renderChatHead(chat,ad,other){
       +esc(dealLabels({dealOptions:dealOpts}).join(" · "))+'</b></div>';
     safety.innerHTML=dealLine+(dismissed?""
       :'<div class="chat-safety"><span aria-hidden="true">⚠</span><span>Never send advance payment — check the item, then pay. Admin may review chats for safety.</span>'
-      +'<button type="button" class="safety-x" onclick="dismissChatSafety()" aria-label="Hide safety message">✕</button></div>');
+      +'<button type="button" class="safety-x" onclick="dismissChatSafety()" aria-label="Hide safety message">×</button></div>');
   }
 }
 function chatMsgHTML(m,chat){
@@ -10632,13 +10664,17 @@ function openDeliveryChooser(source,adId){
   var adExact=ad?exactLatLng(ad):null;
   if(adExact){pickupLat=adExact.lat;pickupLng=adExact.lng}
   else if(ad)pickupDisplayLabel=approxAreaText(ad);
+  /* Privacy: guest ko seller ki exact location kabhi nahi — sirf
+     area. Exact pin login ke baad chat mein share hone par milta hai. */
+  var guestView=!state.user;
+  if(guestView){pickupLat=null;pickupLng=null;pickupDisplayLabel=ad?approxAreaText(ad):pickupLabel}
   var sellerLoc=chat?latestChatLocation(chat.sellerUid):null;
   if(sellerLoc&&hasCoords(sellerLoc.lat,sellerLoc.lng)){
     pickupDisplayLabel=sellerLoc.label||pickupLabel;
     pickupLat=sellerLoc.lat;pickupLng=sellerLoc.lng;
   }
   var pickup=locText(pickupDisplayLabel,pickupLat,pickupLng);
-  var pickupCopy=pickupLat!==null?locCopyText(pickupLabel,pickupLat,pickupLng):(ad?approxAreaText(ad):pickupLabel);
+  var pickupCopy=(!guestView&&pickupLat!==null)?locCopyText(pickupLabel,pickupLat,pickupLng):(ad?approxAreaText(ad):pickupLabel);
   var buyerLoc=chat?latestChatLocation(chat.buyerUid):null;
   var drop=buyerLoc?locText(buyerLoc.label||"Buyer location",buyerLoc.lat,buyerLoc.lng):"";
   var dropCopy=buyerLoc?locCopyText(buyerLoc.label||"Buyer location",buyerLoc.lat,buyerLoc.lng):"";
@@ -10838,6 +10874,15 @@ function recentSearchKey(){
 }
 function recentSearches(){var r=tsStore(recentSearchKey(),[]);
   return Array.isArray(r)?r.filter(function(x){return typeof x==="string"&&x}):[]}
+function maybeRecordRecentSearch(q){
+  /* 0-result search Recent mein save nahi hoti. Ads load ho chuke hon
+     to foran check; load na hue hon to thodi der baad ek dafa check. */
+  var check=function(){
+    if(normText(state.q)!==normText(q))return;
+    if(filteredAds().length)recordRecentSearch(q);
+  };
+  if(state.adsLoaded)check();else setTimeout(check,2500);
+}
 function recordRecentSearch(q){
   q=String(q||"").trim();if(q.length<2)return;
   var r=recentSearches().filter(function(x){return x.toLowerCase()!==q.toLowerCase()});
@@ -10870,6 +10915,10 @@ function isSearchSaved(q){
 }
 async function toggleSavedSearch(){
   var q=String(state.q||"").trim();if(!q)return;
+  if(!state.user&&!isSearchSaved(q)){
+    toast("Log in first to save a search alert");
+    openLogin("personal","login");return;
+  }
   var list=savedSearches();
   if(isSearchSaved(q)){
     list=list.filter(function(x){return x.q.toLowerCase()!==q.toLowerCase()});
@@ -11248,7 +11297,7 @@ function scheduleGooglePrompt(){
     var dismissed=Number(tsStore("ts-google-prompt-dismissed",0))||0;
     if(dismissed&&Date.now()-dismissed<3*24*3600*1000)return;
     var box=$("googlePrompt");if(!box)return;
-    box.innerHTML='<button type="button" class="google-prompt-x" onclick="dismissGooglePrompt()" aria-label="Close">✕</button>'
+    box.innerHTML='<button type="button" class="google-prompt-x" onclick="dismissGooglePrompt()" aria-label="Close">×</button>'
       +'<div class="google-prompt-head">'
       +'<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>'
       +'<span><b>Sign in to Trust Sell</b><small>Chat with sellers and post ads faster.</small></span></div>'

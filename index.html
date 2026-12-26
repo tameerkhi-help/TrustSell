@@ -72,7 +72,7 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="style.css?v=1812000055">
+<link rel="stylesheet" href="style.css?v=1812000056">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -92,7 +92,7 @@ html.route-admin #ovAdmin{display:block}
     </button>
     <button class="loc-btn" id="locBtn" onclick="toggleLocationPanel(event)" title="Choose location" aria-haspopup="true" aria-expanded="false">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2.2"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
-      <span id="locLabel">Pakistan</span><span class="loc-chev" aria-hidden="true">▾</span>
+      <span id="locLabel">Pakistan</span><span class="loc-chev" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></span>
     </button>
     <form class="hsearch" onsubmit="return doSearch(event,this)">
       <input id="hSearch" type="search" autocomplete="off" placeholder="Search cars, mobiles…" aria-label="Search" oninput="searchSuggest(this,'hSuggest')" onfocus="searchSuggest(this,'hSuggest')">
@@ -113,10 +113,10 @@ html.route-admin #ovAdmin{display:block}
   </div>
   <div class="loc-panel hidden" id="locPanel" role="dialog" aria-label="Choose location">
     <div class="wrap loc-panel-in">
-      <div class="loc-panel-head"><b id="locPanelTitle">Choose location</b><button type="button" class="loc-x" onclick="closeLocationPanel()" aria-label="Close location">✕</button></div>
+      <div class="loc-panel-head"><b id="locPanelTitle">Choose location</b><button type="button" class="loc-x" onclick="closeLocationPanel()" aria-label="Close location">×</button></div>
       <input class="loc-search" id="locSearch" type="search" placeholder="Search city or area…" aria-label="Search city or area" oninput="filterLocations(this.value)">
       <div class="loc-quick">
-        <button type="button" onclick="closeLocationPanel();useMyLocation()">◎ Use my current location</button>
+        <button type="button" onclick="closeLocationPanel();useMyLocation()">Use my current location</button>
         <button type="button" onclick="pickLocation('Pakistan','')">See all Pakistan</button>
       </div>
       <div class="loc-list" id="locList"></div>
@@ -261,7 +261,7 @@ html.route-admin #ovAdmin{display:block}
         <div class="sort-wrap">
           <button type="button" class="sort-btn" id="sortBtn" onclick="toggleSortMenu(event)" aria-haspopup="menu" aria-expanded="false">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-            <span class="sort-word">Sort:</span><b id="sortLabel">Nearest</b><span aria-hidden="true">▾</span>
+            <span class="sort-word">Sort:</span><b id="sortLabel">Nearest</b><span aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></span>
           </button>
           <div class="sort-menu hidden" id="sortMenu" role="menu" aria-label="Sort ads">
             <button type="button" role="menuitemradio" aria-checked="true" class="sort-opt active" data-sort="near" onclick="setSort('near',this)">Nearest</button>
@@ -384,8 +384,8 @@ html.route-admin #ovAdmin{display:block}
         <p class="foot-tagline">Pakistan marketplace — live-photo ads, shop accounts and verified sellers.</p>
         <div class="follow-row" aria-label="Follow Trust Sell">
           <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="Facebook (coming soon)">f</button>
-          <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="Instagram (coming soon)">◎</button>
-          <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="YouTube (coming soon)">▶</button>
+          <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="Instagram (coming soon)">IG</button>
+          <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="YouTube (coming soon)">YT</button>
           <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="X (coming soon)">X</button>
         </div>
       </div>
@@ -399,7 +399,7 @@ html.route-admin #ovAdmin{display:block}
       </div>
       <div class="foot-col">
         <h4><span class="foot-h-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3.5-3.5 5-3.5 9a3.5 3.5 0 0 0 7 0c0-1.5-.8-2.6-1.7-3.8C15.6 10 18 12 18 15a6 6 0 0 1-12 0c0-5 4.5-7 6-12Z"/></svg></span>Trending</h4>
-        <button onclick="runSearch('iPhone')"><span class="foot-ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></span><span class="foot-label">iPhone</span><span class="foot-arrow" aria-hidden="true">›</span></button>
+        <button onclick="setCat('mobiles')"><span class="foot-ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></span><span class="foot-label">iPhone</span><span class="foot-arrow" aria-hidden="true">›</span></button>
         <button onclick="runSearch('Corolla')"><span class="foot-ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v3M20 16v3M3 16l1.5-6A2 2 0 0 1 6.4 8.5h11.2A2 2 0 0 1 19.5 10L21 16M3 16h18M7 13h.01M17 13h.01"/></svg></span><span class="foot-label">Corolla</span><span class="foot-arrow" aria-hidden="true">›</span></button>
         <button onclick="runSearch('CG 125')"><span class="foot-ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h4l2.5 8M9 9 7.5 5H5M13 9l3-4h2.5"/></svg></span><span class="foot-label">CG 125</span><span class="foot-arrow" aria-hidden="true">›</span></button>
         <button onclick="runSearch('Sofa')"><span class="foot-ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM5 20v-2M19 20v-2"/></svg></span><span class="foot-label">Sofa</span><span class="foot-arrow" aria-hidden="true">›</span></button>
@@ -730,7 +730,7 @@ html.route-admin #ovAdmin{display:block}
 
 <div class="confirm-backdrop" id="deliveryChooser" role="dialog" aria-modal="true" aria-labelledby="deliveryTitle">
   <div class="confirm-box delivery-box" style="text-align:left">
-    <h3 id="deliveryTitle" style="text-align:center">Book Delivery</h3>
+    <div class="delivery-head"><h3 id="deliveryTitle">Book Delivery</h3><button type="button" class="delivery-x" onclick="closeDeliveryChooser()" aria-label="Close">×</button></div>
     <div id="deliveryBody"></div>
     <div class="c-acts" style="grid-template-columns:1fr">
       <button class="btn" onclick="closeDeliveryChooser()">Close</button>
@@ -740,12 +740,12 @@ html.route-admin #ovAdmin{display:block}
 
 <div class="img-viewer" id="imgViewer" role="dialog" aria-modal="true" aria-label="Full picture" onclick="if(event.target===this||event.target.classList.contains('img-viewer-stage'))closeImgViewer()">
   <div class="img-viewer-stage"><img id="imgViewerImg" alt="Ad picture"></div>
-  <div class="img-viewer-bar"><b id="imgViewerCap"></b><button type="button" class="img-viewer-close" id="imgViewerClose" onclick="closeImgViewer()" aria-label="Close full picture">✕</button></div>
+  <div class="img-viewer-bar"><b id="imgViewerCap"></b><button type="button" class="img-viewer-close" id="imgViewerClose" onclick="closeImgViewer()" aria-label="Close full picture">×</button></div>
 </div>
 
 <div class="help-pill" id="helpPill" hidden>
   <button type="button" class="help-pill-main" onclick="openSupport()" aria-label="Contact Trust Sell support">? Help</button>
-  <button type="button" class="help-pill-x" onclick="dismissHelpPill()" aria-label="Hide help button">✕</button>
+  <button type="button" class="help-pill-x" onclick="dismissHelpPill()" aria-label="Hide help button">×</button>
 </div>
 <div class="google-prompt hidden" id="googlePrompt" role="dialog" aria-label="Continue with Google"></div>
 <div class="toast" id="toast" role="status" onclick="hideToast()"></div>
@@ -759,5 +759,5 @@ var __a=document.getElementById("headerProfileBtn");
 if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 /* bottom Account tab: sirf user icon, photo/initial duplicate nahi */}}catch(e){}</script>
-<script src="app.js?v=1812000055"></script></body>
+<script src="app.js?v=1812000056"></script></body>
 </html>

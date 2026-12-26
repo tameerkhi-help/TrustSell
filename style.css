@@ -5728,3 +5728,28 @@ footer{padding-bottom:14px}
 @media(max-width:680px){
   footer{padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
+
+
+/* ===== 22 masle fix (Ahmed 2026-12-26) =====
+   Category lines ko haath nahi lagaya. */
+/* 7. Search/category card: ek card poori width nahi, home grid jaisa
+   size, right khaali patti nahi, card kata bhi nahi. */
+@media(min-width:721px){
+  #view-results .grid{grid-template-columns:repeat(auto-fill,minmax(202px,272px));justify-content:start}
+  #view-results #adsSection.filters-on .grid{grid-template-columns:repeat(auto-fill,minmax(202px,272px))}
+}
+/* 9. Chipke alfaaz: word spacing saaf har jagah */
+body,body p,body span,body li,body b,body small,body button,body a{word-spacing:.06em}
+.foot-tagline,.card-meta,.dt-safety,.banner p,.poster p{word-spacing:.08em}
+/* 12. Uploaded/Live pic badge kabhi na toote */
+.pic-chip{white-space:nowrap!important;flex:none!important}
+.dt-picchip .pic-chip{white-space:nowrap}
+/* 1. Book Delivery modal: upar sticky close X, modal screen se lamba nahi */
+.delivery-box{max-height:88dvh;overflow-y:auto;position:relative}
+.delivery-head{position:sticky;top:-4px;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;background:#fff;padding:6px 0 10px;z-index:2}
+.delivery-head h3{margin:0}
+.delivery-x{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:#f1ebfe;
+  color:#4c1d95;font-size:22px;line-height:1;cursor:pointer}
+/* 10. Icon font fallback taake nishan dabba na bane */
+.loc-chev,.cats-arrow,.sell-cats-arrow,.foot-arrow{display:inline-flex;align-items:center}
