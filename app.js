@@ -97,7 +97,7 @@ var PAGES={
 /* ================= state ================= */
 var REAL_ADS=[],REAL_SHOPS=[],FEATURED_ADS=[],PROMO_ADS=[],EXTRA_ADS=[]; /* EXTRA: search/category par page-by-page aayi purani ads */
 var ADS_PAGE_SIZE=20; /* main page par ek dafa mein itni ads; Show More par agle 20 */
-var state={cat:"all",q:"",sort:"near",city:"Karachi",area:"",lat:CITIES.Karachi[0],lng:CITIES.Karachi[1],located:false,
+var state={cat:"all",catFromSearch:false,q:"",sort:"near",city:"Karachi",area:"",lat:CITIES.Karachi[0],lng:CITIES.Karachi[1],located:false,
   adsShown:ADS_PAGE_SIZE,adsLoaded:false,adsError:"",adsRetryCount:0,user:null,loginType:"personal",authMode:"create",authView:"welcome",loginIdType:"email",pendingAction:null,pendingProfile:null,favs:{},
   chatWith:null,chatAd:null,chatId:null,chatOtherUid:null,chats:[],chatsOwnerUid:"",chatsLoaded:false,unsubMessages:null,unsubChats:null,pendingMsgs:[],publishBusy:false,nameBusy:false,
   photoURL:"",videoURL:"",photoFile:null,photoFiles:[],videoFile:null,photoSource:"",videoSource:"",videoDuration:0,videoBusy:false,shopPin:null,fbReady:false,fbListeners:false,
@@ -439,7 +439,7 @@ function shopPinButtonHTML(u,context){
 var toastTimer;
 var toastShownAt=0;
 function hideToast(){var t=$("toast");if(t)t.classList.remove("show");clearTimeout(toastTimer)}
-function toast(msg){var t=$("toast");toastShownAt=Date.now();msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>72)msg=msg.slice(0,69).trim()+"\u2026";t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2000)}
+function toast(msg){var t=$("toast");toastShownAt=Date.now();msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>72)msg=msg.slice(0,69).trim()+"\u2026";t.textContent=msg;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,2000)}
 function setFbStatus(msg,kind){var el=$("firebaseStatus");if(!el)return;msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>110)msg=msg.slice(0,107).trim()+"\u2026";el.textContent=msg;el.className="fb-status"+(msg?" on "+(kind||"ok"):"")}
 function showFormError(id,msg){var el=$(id);if(!el)return;
   el.textContent=msg||"";el.className="form-error"+(msg?" on":"")}
@@ -1386,7 +1386,7 @@ function syncSearchInputs(value){
 }
 function resetBrowseState(){
   clearTimeout(typeof liveSearchTimer!=="undefined"?liveSearchTimer:null);
-  state.q="";state.cat="all";state.filters=emptyFilters();state.showFilters=false;
+  state.q="";state.cat="all";state.catFromSearch=false;state.filters=emptyFilters();state.showFilters=false;
   state.filtersCollapsed=false;state.pendingOpenFilters=false;state.adsShown=ADS_PAGE_SIZE;
   lastResultsKey="";syncSearchInputs("");hideSuggest();closeFilterPanel();
 }
@@ -1394,7 +1394,7 @@ function setCat(id){
   id=validCatId(id)?id:"other";
   state.adsShown=ADS_PAGE_SIZE;state.filtersCollapsed=false;state.showFilters=true;
   if(state.filters)state.filters.brand="";
-  state.cat=id;state.q="";syncSearchInputs("");hideSuggest();closeFilterPanel();
+  state.cat=id;state.catFromSearch=false;state.q="";syncSearchInputs("");hideSuggest();closeFilterPanel();
   renderCats();lastResultsKey="";
   navigate(resultsRoute(id,""));
 }
@@ -3396,9 +3396,14 @@ function runSearch(q){
     else renderAds();
     return;
   }
+  /* Search se aayi category (watch -> Watches) agli nayi search
+     par chipki na rahe: lafz badla to category saaf All Ads se
+     shuru. Khud category tap karke aaye hon to wahi category
+     rehti hai (Search in Mobiles wala hisaab). */
+  if(state.catFromSearch&&normText(q)!==normText(state.q)){state.cat="all";state.catFromSearch=false}
   if(state.cat==="all"){
     var exactCat=exactCategoryForQuery(q);
-    if(exactCat){state.cat=exactCat;state.q=q;state.showFilters=true;state.filtersCollapsed=false;syncSearchInputs(q);lastResultsKey="";navigate(resultsRoute(exactCat,q));maybeRecordRecentSearch(q);return}
+    if(exactCat){state.cat=exactCat;state.catFromSearch=true;state.q=q;state.showFilters=true;state.filtersCollapsed=false;syncSearchInputs(q);lastResultsKey="";navigate(resultsRoute(exactCat,q));maybeRecordRecentSearch(q);return}
   }
   if(normText(q)!==normText(state.q)&&filtersActive())state.filters=emptyFilters();
   state.adsShown=ADS_PAGE_SIZE;state.q=q;state.showFilters=true;state.filtersCollapsed=false;
@@ -3411,7 +3416,7 @@ function doSearch(e,form){e.preventDefault();
   return false}
 function clearSearch(){
   clearTimeout(liveSearchTimer);
-  state.q="";state.cat="all";state.filters=emptyFilters();state.showFilters=true;
+  state.q="";state.cat="all";state.catFromSearch=false;state.filters=emptyFilters();state.showFilters=true;
   state.filtersCollapsed=false;state.adsShown=ADS_PAGE_SIZE;
   syncSearchInputs("");hideSuggest();closeFilterPanel();renderCats();lastResultsKey="";
   navigate(resultsRoute("all",""));
@@ -3427,6 +3432,7 @@ function liveSearch(q){
     var cur=((($("resultsSearch")&&$("resultsSearch").value)||($("hSearch")&&$("hSearch").value))||"").trim().replace(/^#+/,"");
     if(cur!==q)return; /* is darmiyan likha badal/clear ho gaya — purani search stale hai */
     expandAdsListener();
+    if(state.catFromSearch&&normText(q)!==normText(state.q)){state.cat="all";state.catFromSearch=false;renderCats();renderFilterUI()}
     state.adsShown=ADS_PAGE_SIZE;state.q=q;
     /* Likhte hue URL bhi wahi rakho, baghair nayi history entry banaye */
     var liveRoute=resultsRoute(state.cat,q);
@@ -3782,6 +3788,7 @@ function showResultsRoute(r){
     q=String(q||"").trim();
     if(!q){replaceHash(resultsRoute(cat,""));applyRoute();return}
   }
+  if(r.name==="category")state.catFromSearch=false;
   var key=r.name+"|"+cat+"|"+q;
   var changed=key!==lastResultsKey||state.cat!==cat||state.q!==q;
   state.cat=cat;state.q=q;state.showFilters=true;state.filtersCollapsed=false;
@@ -4009,7 +4016,7 @@ function applyRoute(){
     /* Purana toast agle page par na chipke; login ke saath foran
        aaya message thodi der rehne do. */
     if(Date.now()-toastShownAt>400)hideToast();
-    clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,1200);}
+    else{clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,Math.max(0,2000-(Date.now()-toastShownAt)))}}
   applyRouteInner();
   var nowHash=navHash(),r=currentRoute();
   if(nowHash===prev&&hash===prev){
@@ -6995,7 +7002,8 @@ function backToAuthChoices(){
 }
 function continueAsGuest(){
   var pa=state.pendingAction;state.pendingAction=null;
-  if(pa&&pa.type==="ad"&&pa.adId){navigate("#/ad/"+encodeURIComponent(pa.adId));}
+  if(pa&&(pa.type==="ad"||pa.type==="chat"||pa.type==="offer"||pa.type==="proof")&&pa.adId){navigate("#/ad/"+encodeURIComponent(pa.adId));}
+  else if(pa&&pa.type==="follow"&&pa.uid){navigate("#/seller/"+encodeURIComponent(pa.uid));}
   else goHome();
   toast("Browsing as guest — log in anytime to sell or chat");
 }

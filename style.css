@@ -5783,3 +5783,20 @@ body,body p,body span,body li,body b,body small,body button,body a{word-spacing:
     width:46px!important;height:46px!important}
   #view-home .cats .cat .cname,#view-home .cats-all .cat .cname{font-size:9.5px}
 }
+
+/* ===== Chaar masle fix (Ahmed 2026-12-26) =====
+   Category lines aur category card size ko haath nahi lagaya. */
+/* 2. Chipke alfaaz: har jagah saaf word spacing, chhote text par
+   negative letter-spacing bhi khatam taake "8 ads", "Near me",
+   "0 results", "Uploaded pic", "Report ad", "Follow shop",
+   "Phone number" juday hue na lagen. */
+body,body p,body span,body li,body b,body small,body button,body a,
+body h1,body h2,body h3,body h4,body label{word-spacing:.1em}
+#adsSub,.loc-mini,.pic-chip,.dt-report,.dt-seller-acts .btn,
+.results-meta,.auth-choice-btn,.auth-guest{letter-spacing:0;word-spacing:.12em}
+/* 3. Toast kabhi chipke na, button kabhi na dhake: tap toast ke
+   paar jata hai, aur 2 second baad khud gayab ho jata hai chahe
+   timer kisi wajah se reset ho jaye. */
+.toast,.toast.show{pointer-events:none!important;cursor:default}
+.toast.show{animation:tsToastGone .3s ease 2s forwards}
+@keyframes tsToastGone{to{opacity:0;visibility:hidden}}
