@@ -175,6 +175,10 @@ function renderChatTools(chat){
   var cam='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>';
   var flag='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>';
   var reportBtn='<button type="button" class="report-btn" onclick="askChatReport()" title="Report this chat to the admin" aria-label="Report chat">'+flag+'<span>Report</span></button>';
+  var phoneIc='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>';
+  var contactBtns=myAccountBlock()?""
+    :'<button type="button" class="num-share-btn" onclick="askShareMyNumber()" title="Send your own number in this chat">'+phoneIc+'<span>Share my number</span></button>'
+    +'<button type="button" class="voice-call-btn" onclick="askVoiceCall()" title="Voice call inside Trust Sell">'+phoneIc+'<span>Voice call</span></button>';
   var dealAd=state.chatAd||ADS.filter(function(x){return String(x.id)===String(chat&&chat.adId)})[0];
   var dealOpts=(dealAd&&dealAd.dealOptions)||(chat&&chat.dealOptions);
   var truck='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h12v11h-12zM14.5 10h4l3 3.5V17h-7"/><circle cx="6.5" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/></svg>';
@@ -184,10 +188,10 @@ function renderChatTools(chat){
     box.innerHTML='<div style="flex:1;min-width:200px">'+statusBannerHTML()+'</div>'+reportBtn;
   }else if(chatRole(chat)==="seller"){
     box.innerHTML='<button class="proof-btn" id="proofBtn" onclick="openProofRecorder()">'+cam
-      +'<span>Send Live Video Proof</span></button>'+deliveryBtn+reportBtn;
+      +'<span>Send Live Video Proof</span></button>'+contactBtns+deliveryBtn+reportBtn;
   }else{
     box.innerHTML='<button class="proof-btn" id="proofBtn" onclick="requestVideoProof(this)">'+cam
-      +'<span>Request Video Proof</span></button>'+deliveryBtn+reportBtn;
+      +'<span>Request Video Proof</span></button>'+contactBtns+deliveryBtn+reportBtn;
   }
   applyChatBlockUI();
 }
@@ -1002,10 +1006,12 @@ function renderChatHead(chat,ad,other){
     thumb='<button type="button" class="wa-ad-thumb" onclick="openAd('+jsArg(chat.adId)+')" title="View this ad" aria-label="View this ad">'
       +'<img src="'+esc(img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}"></button>';
   }
+  var callIc='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>';
   box.innerHTML='<div class="wa-who">'
     +avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:40px;height:40px;font-size:16px")
     +'<span class="wa-who-t"><b>'+esc(latest.name||other.name)+tickHTML(state.sellerProfiles[other.uid],14)+'</b>'
-    +'<small>'+sub+'</small></span></div>'+thumb;
+    +'<small>'+sub+'</small></span></div>'
+    +'<button type="button" class="wa-call-btn" onclick="askVoiceCall()" title="Voice call" aria-label="Voice call">'+callIc+'</button>'+thumb;
   var safety=$("chatSafety");
   if(safety){
     var dismissed=false;
@@ -1063,6 +1069,13 @@ function chatMsgHTML(m,chat){
         +'<span class="voice-dur">'+fmtVoiceDur(m.duration)+'</span></div>'
         +(mediaPlayable(m.voiceURL)?"":mediaFallbackHTML("voice"))
         +'<small style="display:block;margin-top:5px;opacity:.75;font-weight:700">Voice message</small>'
+        +msgTimeHTML(m,false,chat)+'</div>';
+    }else if(m.type==="shared-number"){
+      var sharedNum=String(m.number||"").replace(/[^0-9+\- ]/g,"");
+      out+='<div class="msg num-card'+(mine?' me':'')+'"><span class="num-tag">SHARED NUMBER</span>'
+        +'<b class="num-big">'+esc(sharedNum)+'</b>'
+        +'<small>'+(mine?"You shared your number in this chat":"Shared inside Trust Sell — confirm before any deal")+'</small>'
+        +'<span class="loc-acts"><button type="button" onclick="copyDeliveryText('+jsArg(sharedNum)+',\'Number copied\')">Copy number</button></span>'
         +msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="videocall"){
       out+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m,false,chat)+'</div>';
@@ -1288,6 +1301,57 @@ async function sendMsg(e){
   return false;
 }
 
+
+/* ================= number share + voice call (Ahmed 2026-12-28) =================
+   Number public nahi hai. Sirf chat mein, banda khud confirm karke
+   apna number bheje to doosre ko dikhta hai. Voice call app ke andar
+   internet call hogi (number chhupa rahega) — asal call server
+   signaling ke baad chalegi, abhi saaf "coming soon" hai, jhooti
+   call nahi dikhayi jati. */
+var sharingNumber=false;
+function askShareMyNumber(){
+  if(guardAccount("send messages"))return;
+  if(!state.user||!state.chatId||!state.currentChat){toast("Open a chat first, then share your number");return}
+  var num=normalizeMobile(state.user.mobile||"");
+  if(!num){toast("Add your mobile number in Account first, then share it here");return}
+  var other=otherParticipant(state.currentChat);
+  $("shareNumBody").innerHTML='Your number <b>'+esc(num)+'</b> will be sent in this chat to <b>'
+    +esc(other.name)+'</b>. Only share it if you are comfortable — after sharing, they can call or message you on it.';
+  var yes=$("shareNumYesBtn");yes.disabled=false;yes.textContent="Yes, share my number";
+  $("shareNumCancelBtn").disabled=false;
+  $("shareNumConfirm").classList.add("open");
+}
+function closeShareNumConfirm(){
+  if(sharingNumber)return;
+  $("shareNumConfirm").classList.remove("open");
+}
+async function confirmShareMyNumber(){
+  if(sharingNumber||!state.user)return;
+  var num=normalizeMobile(state.user.mobile||"");
+  if(!num){closeShareNumConfirm();toast("Add your mobile number in Account first");return}
+  sharingNumber=true;
+  var yes=$("shareNumYesBtn");yes.disabled=true;yes.textContent="Sharing…";
+  $("shareNumCancelBtn").disabled=true;
+  try{
+    await addChatMessage({type:"shared-number",number:num,text:"My number: "+num},"Shared my number");
+    sharingNumber=false;closeShareNumConfirm();
+    toast("Your number was shared in this chat ✓");
+  }catch(err){
+    sharingNumber=false;
+    yes.disabled=false;yes.textContent="Yes, share my number";
+    $("shareNumCancelBtn").disabled=false;
+    var message=fbErrorMessage(err,"firestore");setFbStatus(message,"err");toast(message);
+  }
+}
+function askVoiceCall(){
+  if(!state.user||!state.chatId||!state.currentChat){toast("Open a chat first, then call");return}
+  var other=otherParticipant(state.currentChat);
+  $("voiceCallBody").innerHTML='Voice call inside Trust Sell is <b>coming soon</b>. '
+    +'You will be able to call <b>'+esc(other.name)+'</b> here on the internet — your phone number stays private. '
+    +'Until then, please chat here, or share your number in this chat if you want.';
+  $("voiceCallBox").classList.add("open");
+}
+function closeVoiceCall(){$("voiceCallBox").classList.remove("open")}
 
 /* ================= delivery: location share + Book Delivery =================
    Ahmed ka asool (2026-12-16): Trust Sell sirf zariya hai. Paisay kabhi

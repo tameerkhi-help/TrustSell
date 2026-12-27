@@ -238,15 +238,11 @@ function detailHTML(ad,st,deal){
   }else{
     h+='<button class="btn primary dt-wide dt-chatbtn" onclick="openChat('+jsArg(ad.id)+')">Chat with seller</button>'
       +'<div class="dt-btnrow dt-offer-row">'
-      +'<button class="btn offer-btn" onclick="askOffer('+jsArg(ad.id)+')">Make Offer</button>'
-      +(ad.sellerMobile&&state.user
-        ?'<a class="btn ghost-violet dt-call-btn" href="tel:'+esc(String(ad.sellerMobile).replace(/[^0-9+]/g,""))+'" onclick="countAdContactById('+jsArg(ad.id)+')">Call</a>'
-        :'<button type="button" class="btn ghost-violet dt-call-btn" onclick="'+(ad.sellerMobile?"guestNumberLogin()":"toast(\\'Seller has not added a phone number — please chat here\\')")+'">Call</button>')
-      +'<button class="btn ghost-violet" onclick="showNumber(this,'+jsArg(ad.id)+')">Show phone number</button>'
+      +'<button class="btn offer-btn dt-wide" onclick="askOffer('+jsArg(ad.id)+')">Make Offer</button>'
       +'</div>'
       +'<button class="btn ghost-violet dt-wide dt-proof-btn" onclick="requestProofFromAd('+jsArg(ad.id)+')">Request Video Proof</button>'
       +'<small class="num-note">Please chat inside Trust Sell — video proof, location and safety checks work here.</small>'
-      +(ad.sellerMobile?'<small class="num-note">Number not verified yet — confirm in chat before any deal.</small>':"")
+      +'<small class="num-note">Seller number is private — it is shared only if the seller sends it in chat.</small>'
       +(delivery?'<button class="btn delivery-btn dt-wide" onclick="openDeliveryChooser(\'ad\','+jsArg(ad.id)+')">Book Delivery</button>':"");
   }
   if(!own){
@@ -277,10 +273,7 @@ function detailHTML(ad,st,deal){
   /* mobile sticky bar */
   if(!own&&!ad.sold){
     h+='<div class="dt-stickybar">'
-      +(ad.sellerMobile&&state.user
-        ?'<a class="btn ghost-violet" href="tel:'+esc(String(ad.sellerMobile).replace(/[^0-9+]/g,""))+'" onclick="countAdContactById('+jsArg(ad.id)+')">Call</a>'
-        :'<button type="button" class="btn ghost-violet" onclick="'+(ad.sellerMobile?"guestNumberLogin()":"toast(\\'Seller has not added a phone number — please chat here\\')")+'">Call</button>')
-      +'<button class="btn primary" onclick="openChat('+jsArg(ad.id)+')">Chat</button>'
+      +'<button class="btn primary dt-wide" onclick="openChat('+jsArg(ad.id)+')">Chat with seller</button>'
       +'</div>';
   }
   return h;

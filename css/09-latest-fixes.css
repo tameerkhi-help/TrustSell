@@ -960,3 +960,25 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 /* 7. Khud ad lagao hissa apni ad/shop par saaf dikhe. */
 .share-own-ad{border:2px dashed #a78bfa;background:#faf7ff}
 .share-own-ad h5{font-size:15.5px}
+
+/* ===== Number private + chat call (Ahmed 2026-12-28) ===== */
+/* Ad page par Call/Show phone nahi — sirf Chat. Chat mein apna
+   number khud confirm karke bhejna, aur voice call (coming soon). */
+.chat-tools .num-share-btn,.chat-tools .voice-call-btn{
+  display:inline-flex;align-items:center;gap:6px;min-height:38px;
+  padding:8px 13px;border-radius:999px;font-size:13px;font-weight:800;
+  background:var(--card,#fff);color:var(--violet,#7c3aed);
+  border:1.5px solid #ddd6fe;cursor:pointer;white-space:nowrap}
+.chat-tools .voice-call-btn{color:#166534;border-color:#bbf7d0}
+.wa-call-btn{flex:none;width:40px;height:40px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--soft,#f5f3ff);color:#166534;border:1.5px solid #bbf7d0;cursor:pointer}
+.msg.num-card .num-tag{display:block;font-size:10.5px;font-weight:900;
+  letter-spacing:.08em;opacity:.75}
+.msg.num-card .num-big{display:block;font-size:20px;font-weight:900;
+  letter-spacing:.02em;margin:3px 0}
+.msg.num-card small{display:block;opacity:.8;font-weight:700}
+.dt-stickybar .dt-wide{flex:1}
+@media(max-width:560px){
+  .chat-tools .num-share-btn,.chat-tools .voice-call-btn{padding:7px 10px;font-size:12px}
+}
