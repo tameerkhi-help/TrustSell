@@ -48,14 +48,14 @@ html.route-admin #ovAdmin{display:block}
 <meta property="og:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and verified sellers.">
 <meta property="og:locale" content="en_PK">
 <meta property="og:url" content="https://tameerkhi-help.github.io/TrustSell/">
-<meta property="og:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg?v=1812000083">
+<meta property="og:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg?v=1812000084">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Trust Sell — Buy and Sell with Trust">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Trust Sell — Buy &amp; Sell with Trust">
 <meta name="twitter:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and verified sellers.">
-<meta name="twitter:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg?v=1812000083">
+<meta name="twitter:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg?v=1812000084">
 
 <title>Trust Sell — Buy &amp; Sell with Trust</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -72,15 +72,15 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="css/01-base-layout.css?v=1812000083">
-<link rel="stylesheet" href="css/02-mobile-chat-cards.css?v=1812000083">
-<link rel="stylesheet" href="css/03-white-redesign.css?v=1812000083">
-<link rel="stylesheet" href="css/04-audit-home-chat.css?v=1812000083">
-<link rel="stylesheet" href="css/05-chat-banner-account.css?v=1812000083">
-<link rel="stylesheet" href="css/06-login-subscription-filters.css?v=1812000083">
-<link rel="stylesheet" href="css/07-banner-categories.css?v=1812000083">
-<link rel="stylesheet" href="css/08-theme-sheet-banners.css?v=1812000083">
-<link rel="stylesheet" href="css/09-latest-fixes.css?v=1812000083">
+<link rel="stylesheet" href="css/01-base-layout.css?v=1812000084">
+<link rel="stylesheet" href="css/02-mobile-chat-cards.css?v=1812000084">
+<link rel="stylesheet" href="css/03-white-redesign.css?v=1812000084">
+<link rel="stylesheet" href="css/04-audit-home-chat.css?v=1812000084">
+<link rel="stylesheet" href="css/05-chat-banner-account.css?v=1812000084">
+<link rel="stylesheet" href="css/06-login-subscription-filters.css?v=1812000084">
+<link rel="stylesheet" href="css/07-banner-categories.css?v=1812000084">
+<link rel="stylesheet" href="css/08-theme-sheet-banners.css?v=1812000084">
+<link rel="stylesheet" href="css/09-latest-fixes.css?v=1812000084">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -349,6 +349,7 @@ html.route-admin #ovAdmin{display:block}
 <div id="view-results" class="hidden" role="region" aria-label="Search and category results">
   <div class="wrap results-wrap">
     <nav class="results-crumb" aria-label="Breadcrumb">
+      <button type="button" class="ts-back" onclick="goBack()" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
       <button type="button" onclick="goHome()">Home</button><span aria-hidden="true">/</span><span id="resultsCrumb">Ads</span>
     </nav>
     <form class="results-search" onsubmit="return doSearch(event,this)">
@@ -372,7 +373,7 @@ html.route-admin #ovAdmin{display:block}
 
 <div id="view-page" class="hidden">
   <div class="wrap page">
-    <button class="btn ghost-violet back-btn" onclick="goHome()">← Back to home</button>
+    <button type="button" class="ts-back-row back-btn" onclick="goBack()"><span class="ts-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>Back</button>
     <div id="pageBody"></div>
   </div>
 </div>
@@ -448,7 +449,7 @@ html.route-admin #ovAdmin{display:block}
 <!-- Ad detail -->
 <div class="overlay" id="ovDetail" role="dialog" aria-modal="true">
   <div class="sheet wide">
-    <div class="sheet-head"><h2 id="dTitle">Ad</h2><button class="x" onclick="closeOv('ovDetail')" aria-label="Back">←</button></div>
+    <div class="sheet-head"><h2 id="dTitle">Ad</h2><button class="x ts-back" onclick="closeOv('ovDetail')" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div>
     <div id="detailBody"></div>
   </div>
 </div>
@@ -793,17 +794,17 @@ var __a=document.getElementById("headerProfileBtn");
 if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 /* bottom Account tab: sirf user icon, photo/initial duplicate nahi */}}catch(e){}</script>
-<script src="js/01-data-pages.js?v=1812000083"></script>
-<script src="js/02-state-firebase.js?v=1812000083"></script>
-<script src="js/03-home-render.js?v=1812000083"></script>
-<script src="js/04-filters-seller.js?v=1812000083"></script>
-<script src="js/05-location-search-routes.js?v=1812000083"></script>
-<script src="js/06-ad-detail.js?v=1812000083"></script>
-<script src="js/07-admin.js?v=1812000083"></script>
-<script src="js/08-support-reports.js?v=1812000083"></script>
-<script src="js/09-auth-account.js?v=1812000083"></script>
-<script src="js/10-profile-subscription.js?v=1812000083"></script>
-<script src="js/11-sell-media.js?v=1812000083"></script>
-<script src="js/12-chat.js?v=1812000083"></script>
-<script src="js/13-features-init.js?v=1812000083"></script></body>
+<script src="js/01-data-pages.js?v=1812000084"></script>
+<script src="js/02-state-firebase.js?v=1812000084"></script>
+<script src="js/03-home-render.js?v=1812000084"></script>
+<script src="js/04-filters-seller.js?v=1812000084"></script>
+<script src="js/05-location-search-routes.js?v=1812000084"></script>
+<script src="js/06-ad-detail.js?v=1812000084"></script>
+<script src="js/07-admin.js?v=1812000084"></script>
+<script src="js/08-support-reports.js?v=1812000084"></script>
+<script src="js/09-auth-account.js?v=1812000084"></script>
+<script src="js/10-profile-subscription.js?v=1812000084"></script>
+<script src="js/11-sell-media.js?v=1812000084"></script>
+<script src="js/12-chat.js?v=1812000084"></script>
+<script src="js/13-features-init.js?v=1812000084"></script></body>
 </html>
