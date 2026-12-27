@@ -982,3 +982,28 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 @media(max-width:560px){
   .chat-tools .num-share-btn,.chat-tools .voice-call-btn{padding:7px 10px;font-size:12px}
 }
+
+/* ===== Ad tasveer size pakka (Ahmed 2026-12-28) =====
+   Wajah: stage width:fit-content + img width:auto tha, tasveer
+   load honay se pehle frame chhota, load ke baad bara ho jata
+   tha — refresh/pull par layout hilta tha. Ab frame ki height
+   pehle se pakki hai (mobile par chhoti wali shakal jo Ahmed ne
+   pasand ki), tasveer contain mein poori dikhti hai, kuch kata
+   nahi, price sticky Chat bar ke neeche nahi chhupta. */
+.dt-layout section.dt-gallery{width:100%!important;max-width:100%!important;
+  margin-left:0!important;margin-right:0!important}
+.dt-stage,.dt-stage:not(.dt-video),.dt-stage.dt-video{
+  position:relative!important;width:100%!important;max-width:100%!important;
+  height:clamp(320px,54dvh,540px)!important;min-height:0!important;
+  max-height:none!important;aspect-ratio:auto!important;
+  margin:0 auto!important;overflow:hidden!important;
+  background:#f3f4f6!important;display:block!important}
+.dt-stage>img#dtStageImg,.dt-stage.dt-video video{
+  position:absolute!important;inset:0!important;width:100%!important;
+  height:100%!important;max-width:none!important;max-height:none!important;
+  object-fit:contain!important;object-position:center!important;
+  margin:0!important;display:block!important}
+@media(max-width:900px){
+  .dt-stage,.dt-stage:not(.dt-video),.dt-stage.dt-video{
+    height:clamp(270px,44dvh,420px)!important;border-radius:0!important}
+}
