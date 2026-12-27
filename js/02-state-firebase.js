@@ -357,7 +357,7 @@ function pointerWording(text){
 }
 var uiTextApplying=false;
 function uiTextExcluded(el){
-  return !el||!!el.closest("script,style,textarea,input,select,.ad h3,.dt-title,.dt-desc,.msg,.chat-msg,.msg-bubble,.rep-msg,.sup-msg,.logo-name,.price,.m-tick,.dt-dots,.badge-stack");
+  return !el||!!el.closest("script,style,textarea,input,select,.ad h3,.dt-title,.dt-desc,.msg,.chat-msg,.msg-bubble,.rep-msg,.sup-msg,.logo-name,.m-tick,.dt-dots");
 }
 function applyPointerWording(){
   if(!isMouseDesktop()||!document.body)return;
@@ -402,7 +402,14 @@ function normalizeUiWordSpacing(){
         var at=(a.nodeType===3?a.nodeValue:(a.textContent||"")).trim();
         var bt=(b.nodeType===3?b.nodeValue:(b.textContent||"")).trim();
         if(!at||!bt)continue;
-        if(!/[A-Za-z0-9\u2713\u2605]$/.test(at)||!/^[A-Za-z0-9]/.test(bt))continue;
+        if(!/[A-Za-z0-9.!?\u2713\u2605]$/.test(at)||!/^[A-Za-z0-9(\u25cf\u25b6]/.test(bt))continue;
+        /* Inline hisse ke saath wala space copy layer mein bhi
+           pakka rakho: aam space extraction mein gir sakta hai,
+           is liye wahi ek space non-breaking kar do. */
+        if(a.nodeType===3&&/ $/.test(a.nodeValue)&&b.nodeType===1){
+          a.nodeValue=a.nodeValue.replace(/ $/,"\u00a0");continue}
+        if(b.nodeType===3&&/^ /.test(b.nodeValue)&&a.nodeType===1){
+          b.nodeValue=b.nodeValue.replace(/^ /,"\u00a0");continue}
         if(a.nodeType===3&&/\s$/.test(a.nodeValue))continue;
         if(b.nodeType===3&&/^\s/.test(b.nodeValue))continue;
         el.insertBefore(document.createTextNode(" "),b);
@@ -414,7 +421,10 @@ function applyUiTextFixes(){applyPointerWording();normalizeUiWordSpacing();apply
 var pointerWordingTimer=null;
 function schedulePointerWording(){
   clearTimeout(pointerWordingTimer);
-  pointerWordingTimer=setTimeout(applyUiTextFixes,80);
+  pointerWordingTimer=setTimeout(applyUiTextFixes,60);
+  /* Naya page/modal render hone ke baad bhi desktop Click aur
+     chipke alfaaz pakke hon, sirf pehle render par nahi. */
+  setTimeout(applyUiTextFixes,350);
 }
 if(window.MutationObserver){
   new MutationObserver(function(muts){
@@ -429,10 +439,12 @@ if(window.MutationObserver){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",schedulePointerWording);
 else schedulePointerWording();
 window.addEventListener("resize",schedulePointerWording);
+window.addEventListener("hashchange",schedulePointerWording);
+document.addEventListener("click",function(){setTimeout(schedulePointerWording,120)},true);
 var toastTimer;
 var toastShownAt=0;
-function hideToast(){var t=$("toast");if(t)t.classList.remove("show");clearTimeout(toastTimer)}
-function toast(msg){var t=$("toast");toastShownAt=Date.now();msg=pointerWording(String(msg||"")).replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");/* Lambi toast kaato mat — do line wrap ho kar poori parhi jaye (2026-12-27) */t.textContent=msg;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,2000)}
+function hideToast(){var t=$("toast");clearTimeout(toastTimer);if(t){t.classList.remove("show");t.textContent=""}}
+function toast(msg){var t=$("toast");toastShownAt=Date.now();msg=pointerWording(String(msg||"")).replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");/* Lambi toast kaato mat — do line wrap ho kar poori parhi jaye (2026-12-27) */t.textContent=msg;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,2400)}
 function setFbStatus(msg,kind){var el=$("firebaseStatus");if(!el)return;msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>110)msg=msg.slice(0,107).trim()+"\u2026";el.textContent=msg;el.className="fb-status"+(msg?" on "+(kind||"ok"):"")}
 function showFormError(id,msg){var el=$(id);if(!el)return;
   el.textContent=pointerWording(msg||"");el.className="form-error"+(msg?" on":"")}

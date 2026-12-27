@@ -14,6 +14,16 @@ function openLogin(type,mode){
   if(state.user&&state.authMode==="login"){navigate("#/profile");return}
   navigate(state.authMode==="login"?"#/login":"#/signup/"+state.loginType);
 }
+function openShopSignup(){
+  state.loginType="shop";state.shopSignupContext=true;
+  state.authMode="create";state.authView="email";state.authStep="";
+  if(pendingSignup()||accountIncomplete(state.user)){navigate("#/profile");return}
+  navigate("#/signup/shop");
+  /* Route pehle se wahi ho to hash change nahi hota, is liye
+     shop signup form yahin se bhi seedha render kar do. */
+  setTimeout(function(){
+    if(currentRoute().name==="signup")showLoginScreen("create","shop")},0);
+}
 function showLoginScreen(mode,type){
   if(type==="shop"||type==="personal"){state.loginType=type;state.shopSignupContext=type==="shop"}
   else if(mode==="login"){state.shopSignupContext=false;state.loginType="personal"}

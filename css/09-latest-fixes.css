@@ -769,3 +769,63 @@ label.f,.badge,.pic-chip{font-weight:700!important}
 .btn,button,.btn.primary,.install-app-btn,.sell-btn{font-weight:600!important}
 h1,h2,.price,.dt-price{font-weight:800!important}
 .recent-chips{display:flex!important;flex-wrap:wrap!important;gap:8px}
+
+/* ===== 10 masle fix (Ahmed 2026-12-27) =====
+   Category lines, banner order, Deep Purple/Gold theme, category
+   card size, footer, bottom menu, All Ads 7-7 + More aur home/
+   search/category cards nahi chheda. */
+/* 3. Shop page Follow saada, gradient nahi. */
+.follow-shop-btn,.seller-hero-acts .btn.ghost-violet{
+  background-image:none!important;background-color:#fff!important;
+  color:var(--violet)!important;box-shadow:none!important;
+  border:1.5px solid #ddd3f5!important}
+/* 4. Recent search har entry ka apna ×, Clear all bhi rahe. */
+.recent-chip{display:inline-flex;align-items:stretch;overflow:hidden;
+  background:#fff;border:1.5px solid var(--line);border-radius:999px}
+.recent-chip .recent-chip-main{display:inline-flex;align-items:center;gap:7px;
+  border:0;background:transparent;color:var(--ink);font:inherit;
+  font-weight:600;padding:8px 4px 8px 13px;min-height:38px;cursor:pointer}
+.recent-chip .recent-chip-x{border:0;background:transparent;color:var(--muted);
+  font:inherit;font-size:17px;line-height:1;padding:0 11px 0 5px;
+  min-width:34px;min-height:38px;cursor:pointer}
+.recent-chip:hover{border-color:#c9b8f2}
+.recent-chip-x:hover{color:#be123c}
+/* 5. Toast waqt par poora hat jaye, page layer mein text na rahe. */
+.toast.show{animation:tsToastGone .3s ease 2.4s forwards!important}
+/* 8. Single-ad category line right khaali kam: card chaura,
+   mobile par bhi screen ke hisaab se bhara hua. */
+@media(min-width:901px){
+  .cat-row:has(>.ad:only-child){
+    grid-auto-columns:minmax(340px,460px)!important}
+  .cat-row:has(>.ad:nth-child(2):last-child){
+    grid-auto-columns:minmax(280px,360px)!important}
+}
+@media(max-width:900px){
+  .cat-row:has(>.ad:only-child){
+    grid-auto-columns:minmax(240px,88vw)!important}
+}
+/* 9. Ad page alag Call button aur sticky Call+Chat mobile/PC dono. */
+.dt-offer-row{display:grid!important;grid-template-columns:1fr 1fr 1fr;
+  gap:9px}
+.dt-offer-row .btn{display:inline-flex;align-items:center;
+  justify-content:center;text-align:center;min-height:48px}
+@media(max-width:560px){
+  .dt-offer-row{grid-template-columns:1fr 1fr}
+  .dt-offer-row .offer-btn{grid-column:1/-1}
+}
+.dt-stickybar .btn{display:inline-flex;align-items:center;
+  justify-content:center;text-align:center;text-decoration:none}
+@media(min-width:901px){
+  .dt-stickybar{display:flex!important;gap:10px;position:fixed;
+    left:50%;right:auto;bottom:24px;transform:translateX(-50%);
+    width:min(560px,calc(100vw - 48px));z-index:85;
+    background:rgba(255,255,255,.96);border:1px solid var(--line);
+    border-radius:16px;padding:10px;
+    box-shadow:0 14px 36px rgba(28,18,51,.18)}
+  .dt-stickybar .btn{flex:1;min-height:50px;font-size:15px}
+  .dt-stickybar .btn.primary{flex:1.6}
+  #ovDetail .sheet{padding-bottom:118px}
+}
+/* 10. First month free guest ko saaf, naram professional likhai. */
+.shop-first-month{margin-top:5px!important;color:var(--violet)!important;
+  font-weight:600!important}

@@ -190,7 +190,15 @@ function recordRecentSearch(q){
 }
 function clearRecentSearches(){
   try{localStorage.removeItem(recentSearchKey());
+      localStorage.removeItem("ts-recent-searches:guest");
       localStorage.removeItem("ts-recent-searches")}catch(e){}
+  renderRecentSearches();
+}
+function removeRecentSearch(q){
+  var left=recentSearches().filter(function(x){
+    return x.toLowerCase()!==String(q||"").toLowerCase()});
+  tsSave(recentSearchKey(),left);
+  try{localStorage.removeItem("ts-recent-searches:guest")}catch(e){}
   renderRecentSearches();
 }
 function renderRecentSearches(){
@@ -199,11 +207,12 @@ function renderRecentSearches(){
   if(isResultsRoute()||!r.length||state.q){box.classList.add("hidden");box.innerHTML="";return}
   box.classList.remove("hidden");
   box.innerHTML='<div class="recent-head"><h2>Recent searches <small class="recent-sub">on this device</small></h2>'
-    +'<button type="button" onclick="clearRecentSearches()">Clear</button></div>'
+    +'<button type="button" onclick="clearRecentSearches()">Clear all</button></div>'
     +'<div class="recent-chips">'+r.map(function(q){
-      return '<button type="button" onclick="runSearch('+jsArg(q)+')">'
+      return '<span class="recent-chip"><button type="button" class="recent-chip-main" onclick="runSearch('+jsArg(q)+')">'
         +'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
-        +esc(q)+'</button>'}).join("")+'</div>';
+        +'<span>'+esc(q)+'</span></button>'
+        +'<button type="button" class="recent-chip-x" aria-label="Remove recent search '+esc(q)+'" onclick="removeRecentSearch('+jsArg(q)+')">×</button></span>'}).join("")+'</div>';
 }
 
 /* ---- Saved Search alert ---- */
@@ -405,6 +414,15 @@ function renderTrending(){
   var box=$("trendingSection");if(!box)return;
   if(isResultsRoute()||state.q||state.cat!=="all"){box.classList.add("hidden");box.innerHTML="";return}
   var list=trendingAds();
+  /* Kam ads hon to wahi ad All Ads, category line aur Trending
+     teen jagah repeat hota hai. Category lines aur All Ads
+     7-7 waisay hi rahenge; Trending tab aayegi jab ads 14 se
+     zyada hon, taake repeat kam ho. */
+  var eligible=ADS.filter(function(ad){
+    return !ad.sold&&!sellerBlocked(ad.sellerUid)}).length;
+  if(eligible<=14){
+    if(state.adsLoaded){box.classList.add("hidden");box.innerHTML=""}
+    return}
   if(list.length<2){
     /* Load ke darmiyan Trending mat mitao; data aa kar dobara
        render hoga aur har reload par line wapas aayegi. */
@@ -469,7 +487,7 @@ function showSellerPage(uid){
       +' <span>(only you can see this)</span></p>':"")
     +'<div class="seller-hero-acts">'
     +(own?'<button type="button" class="btn primary" onclick="openProfile()">Your profile</button>'
-      :isShopSeller?'<button type="button" class="btn primary" onclick="toggleFollowSeller('+jsArg(uid)+','+jsArg(name)+',this)">'
+      :isShopSeller?'<button type="button" class="btn ghost-violet follow-shop-btn" onclick="toggleFollowSeller('+jsArg(uid)+','+jsArg(name)+',this)">'
         +(isFollowingSeller(uid)?"✓ Following":"Follow shop")+'</button>':"")
     +(first&&!own&&!first.sold
       ?'<button type="button" class="btn" onclick="openChat('+jsArg(first.id)+')">Chat with seller</button>':"")

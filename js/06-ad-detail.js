@@ -236,6 +236,9 @@ function detailHTML(ad,st,deal){
     h+='<button class="btn primary dt-wide dt-chatbtn" onclick="openChat('+jsArg(ad.id)+')">Chat with seller</button>'
       +'<div class="dt-btnrow dt-offer-row">'
       +'<button class="btn offer-btn" onclick="askOffer('+jsArg(ad.id)+')">Make Offer</button>'
+      +(ad.sellerMobile
+        ?'<a class="btn ghost-violet dt-call-btn" href="tel:'+esc(String(ad.sellerMobile).replace(/[^0-9+]/g,""))+'" onclick="countAdContactById('+jsArg(ad.id)+')">Call</a>'
+        :'<button type="button" class="btn ghost-violet dt-call-btn" onclick="toast(\'Seller has not added a phone number — please chat here\')">Call</button>')
       +'<button class="btn ghost-violet" onclick="showNumber(this,'+jsArg(ad.id)+')">Show phone number</button>'
       +'</div>'
       +'<button class="btn ghost-violet dt-wide dt-proof-btn" onclick="requestProofFromAd('+jsArg(ad.id)+')">Request Video Proof</button>'
@@ -276,7 +279,6 @@ function detailHTML(ad,st,deal){
       +(ad.sellerMobile
         ?'<a class="btn ghost-violet" href="tel:'+esc(String(ad.sellerMobile).replace(/[^0-9+]/g,""))+'" onclick="countAdContactById('+jsArg(ad.id)+')">Call</a>'
         :'<button type="button" class="btn ghost-violet" onclick="toast(\'Seller has not added a phone number — please chat here\')">Call</button>')
-      +'<button class="btn offer-btn" onclick="askOffer('+jsArg(ad.id)+')">Offer</button>'
       +'<button class="btn primary" onclick="openChat('+jsArg(ad.id)+')">Chat</button>'
       +'</div>';
   }
