@@ -147,7 +147,7 @@ function toggleSortMenu(e){
 function closeSortMenu(){
   var menu=$("sortMenu");if(menu)menu.classList.add("hidden");
   var btn=$("sortBtn");if(btn)btn.setAttribute("aria-expanded","false")}
-var SYNONYMS={gadi:"car",gaari:"car",gari:"car",gaddi:"car",vehicle:"car",motorbike:"bike",motorcycle:"bike",cell:"mobile",phone:"mobile",fone:"mobile",mobail:"mobile",mobil:"mobile",smartphone:"mobile",cellphone:"mobile",
+var SYNONYMS={gadi:"car",gaari:"car",gari:"car",gaddi:"car",vehicle:"car",motorbike:"bike",motorcycle:"bike",cell:"mobile",phone:"mobile",fone:"mobile",mobail:"mobile",mobil:"mobile",mobiel:"mobile",smartphone:"mobile",cellphone:"mobile",
 ghar:"property",house:"property",kiraya:"rent",kiraye:"rent",zameen:"plot",kapre:"fashion",kapray:"fashion",jootay:"shoes",joote:"shoes",ghari:"watch",sona:"gold",
 nokri:"job",naukri:"job",janwar:"animals",bakra:"goat",gai:"cow",kutta:"dog",billi:"cat",kitab:"book",dukan:"shop",dukaan:"shop",almari:"wardrobe",
 khi:"karachi",lhr:"lahore",isb:"islamabad",rwp:"rawalpindi",pindi:"rawalpindi",hyd:"hyderabad",fsd:"faisalabad",mux:"multan",pew:"peshawar",
@@ -321,7 +321,7 @@ function wordMatchScore(words,t){
     else if(t.length>=3&&w.charAt(0)===t.charAt(0)){
       var d=editDist(t,w);
       if(d===1)best=Math.max(best,5);                                 /* ek ghalti: moble */
-      else if(d===2&&t.length>=6)best=Math.max(best,4);               /* lambi lafz mein do ghalti */
+      else if(d===2&&t.length>=7)best=Math.max(best,4);               /* lambi lafz mein do ghalti; 6 harf par "mobiel" se "model" wala laptop aa jata tha */
     }
   }
   return best;

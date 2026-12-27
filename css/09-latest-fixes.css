@@ -850,3 +850,44 @@ header{padding-top:env(safe-area-inset-top,0px)}
   outline-offset:2px}
 input:focus-visible,textarea:focus-visible,select:focus-visible{
   outline:3px solid var(--violet2,#7c3aed)!important;outline-offset:1px}
+
+/* ===== Computer Muse check fix (Ahmed 2026-12-27) =====
+   Banner order/rang, category lines, theme, footer, bottom menu
+   aur All Ads 7-7 + More nahi chheda. */
+/* 4. Banner 1 aur 4 ka Browse ads button neeche se kata tha:
+   lambi heading/line copy ko dhakel kar button banner se bahar
+   kar deti thi. Heading thodi chhoti, gap kam, button hamesha
+   poora andar. Banner ki height waisi hi hai. */
+.ts-slide-copy{min-height:0}
+.ts-slide .poster-acts{flex:none}
+@media(min-width:768px){
+  .ts-b1 .ts-slide-copy,.ts-b4 .ts-slide-copy{gap:7px}
+  .ts-b1 h2,.ts-b4 h2{font-size:clamp(28px,3vw,38px)!important;line-height:1.12}
+  .ts-b1 p,.ts-b4 p{line-height:1.4}
+}
+@media(max-width:767px){
+  .ts-b1 h2,.ts-b4 h2{font-size:clamp(16px,4.8vw,20px)!important;line-height:1.12}
+}
+/* 5. Card location ek hi line: lambi location 2 line mein nahi
+   jayegi, poora naam title par rehta hai. */
+.ad .meta-loc{display:flex!important;align-items:center!important;
+  flex-wrap:nowrap!important;white-space:nowrap!important;
+  overflow:hidden!important;min-height:1.35em!important;min-width:0}
+.ad .meta-loc svg{flex:none}
+.ad .meta-loc .loc-txt{flex:1 1 auto;min-width:0;
+  white-space:nowrap!important;overflow:hidden!important;
+  text-overflow:ellipsis!important}
+.ad .meta-loc .loc-dist{flex:none;white-space:nowrap!important}
+/* 6. Category line ke card Ads near you jitne: ek/do ad wali
+   line ke card bhi bare nahi, har line ek hi size. Lines rehti
+   hain, sirf card chauraai barabar ki hai. */
+@media(min-width:901px){
+  .cat-row,.cat-row:has(>.ad:only-child),
+  .cat-row:has(>.ad:nth-child(2):last-child){
+    grid-auto-columns:calc((100% - 72px)/7)!important}
+}
+@media(max-width:680px){
+  .cat-row,.cat-row:has(>.ad:only-child),
+  .cat-row:has(>.ad:nth-child(2):last-child){
+    grid-auto-columns:calc((100% - 11px)/2)!important;gap:11px}
+}

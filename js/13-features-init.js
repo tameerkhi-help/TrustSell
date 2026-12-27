@@ -198,7 +198,10 @@ function removeRecentSearch(q){
   var left=recentSearches().filter(function(x){
     return x.toLowerCase()!==String(q||"").toLowerCase()});
   tsSave(recentSearchKey(),left);
-  try{localStorage.removeItem("ts-recent-searches:guest")}catch(e){}
+  /* Guest ki key bhi yahi hai — usay delete kiya to bachi hui
+     saari recent bhi hat jati theen (computer check 2026-12-27).
+     Guest wali purani key sirf logged-in user ke liye saaf karo. */
+  if(state.user&&state.user.uid){try{localStorage.removeItem("ts-recent-searches:guest")}catch(e){}}
   renderRecentSearches();
 }
 function renderRecentSearches(){
@@ -465,7 +468,8 @@ function showSellerPage(uid){
   var isShopSeller=!!shop||(first&&first.accountType==="shop");
   var shopLine="";
   if(shop){
-    shopLine='<p class="seller-shop-line"><b>'+esc(shop.name)+'</b> · '+esc(shop.addr||shop.area||shop.city)
+    /* Guest ko street-level address nahi, sirf area (Ahmed 2026-12-27). */
+    shopLine='<p class="seller-shop-line"><b>'+esc(shop.name)+'</b> · '+esc(state.user?(shop.addr||shop.area||shop.city):locLabel({area:shop.area,city:shop.city}))
       +(shop.timing?" · "+esc(shop.timing):"")+'</p>';
     if(state.user&&!locIsApprox(shop)){
       var ex=exactLatLng(shop);
