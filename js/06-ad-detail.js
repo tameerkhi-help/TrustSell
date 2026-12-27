@@ -249,11 +249,9 @@ function detailHTML(ad,st,deal){
   if(!own){
     h+='<div class="dt-links">'
       +'<button type="button" onclick="togglePriceAlert('+jsArg(ad.id)+',this)">'+(state.priceAlerts[String(ad.id)]?"✓ Price alert on":"Price-drop alert")+'</button>'
-      +'<button type="button" onclick="shareAd('+jsArg(ad.id)+')">Share</button>'
       +'<button type="button" class="dt-report" onclick="askReportAd('+jsArg(ad.id)+')">Report ad</button></div>';
-  }else{
-    h+='<div class="dt-links"><button type="button" onclick="shareAd('+jsArg(ad.id)+')">Share</button></div>';
   }
+  h+=shareBoxHTML("ad",ad.id,own);
   if(locIsApprox(ad)){
     h+='<p class="dt-locnote">'+esc(approxAreaText(ad))+'. Ask the seller in chat for the exact location. '
       +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(approxAreaText(ad))+',\'Seller area copied — exact location is not pinned yet\')">Copy area</button></p>';

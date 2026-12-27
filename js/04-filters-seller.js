@@ -1188,6 +1188,213 @@ function shareAdTextOnly(title,text){
   }
   copyShareLink(text);
 }
+/* ================= share poster system (Ahmed 2026-12-27) =================
+   Seller apna ad/shop khud share kare, automatic marketing ho.
+   Poster browser mein canvas se banta hai (server nahi hai):
+   tasveer + title + price + area + Trust Sell Deep Purple/Gold.
+   Download bhi hota hai, phone support kare to share bhi. */
+var SHARE_PLATFORMS=[
+ ["whatsapp","WhatsApp",'<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm4.9 12.6c-.2.6-1.2 1.1-1.7 1.2-.4 0-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/>'],
+ ["facebook","Facebook",'<path d="M14 8h2.5V4.5H14A4.5 4.5 0 0 0 9.5 9v2H7v3.5h2.5V21H13v-6.5h2.6l.5-3.5H13V9c0-.6.4-1 1-1Z"/>'],
+ ["instagram","Instagram",'<path d="M12 8.8A3.2 3.2 0 1 0 12 15.2 3.2 3.2 0 0 0 12 8.8Zm0-2.1a5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 0 1 0-10.6Zm6.9-.3a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0ZM12 4.2c2.5 0 2.8 0 3.8.1 2.6.1 3.8 1.3 3.9 3.9 0 1 .1 1.3.1 3.8s0 2.8-.1 3.8c-.1 2.6-1.3 3.8-3.9 3.9-1 .1-1.3.1-3.8.1s-2.8 0-3.8-.1c-2.6-.1-3.8-1.3-3.9-3.9C4.2 14.8 4.2 14.5 4.2 12s0-2.8.1-3.8c.1-2.6 1.3-3.8 3.9-3.9 1-.1 1.3-.1 3.8-.1ZM12 2.5c-2.6 0-2.9 0-3.9.1C4.9 2.7 2.7 4.9 2.6 8.1 2.5 9.1 2.5 9.4 2.5 12s0 2.9.1 3.9c.1 3.2 2.3 5.4 5.5 5.5 1 .1 1.3.1 3.9.1s2.9 0 3.9-.1c3.2-.1 5.4-2.3 5.5-5.5.1-1 .1-1.3.1-3.9s0-2.9-.1-3.9C21.3 4.9 19.1 2.7 15.9 2.6c-1-.1-1.3-.1-3.9-.1Z"/>'],
+ ["tiktok","TikTok",'<path d="M16.6 3c.4 2.3 1.9 3.8 4.4 4v3c-1.7 0-3.2-.5-4.4-1.4v6.6c0 3.6-2.4 5.8-5.6 5.8A5.5 5.5 0 0 1 5.5 15.5c0-3.2 2.7-5.7 6.1-5.4v3.1c-1.6-.3-3 .8-3 2.3 0 1.4 1.1 2.5 2.5 2.5 1.5 0 2.5-1.1 2.5-2.9V3h3Z"/>'],
+ ["youtube","YouTube",'<path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.8 12 4.8 12 4.8s-5.9 0-7.6.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.4 7.6.4 7.6.4s5.9 0 7.6-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8ZM10 15.2V8.8L15.5 12 10 15.2Z"/>']
+];
+function sharePlatformIcon(path){
+  return '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+path+'</svg>';
+}
+function shareBoxHTML(kind,id,own){
+  var label=kind==="shop"?"Share your shop":"Share this ad";
+  var note=own
+    ?(kind==="shop"
+      ?"Share your shop link and poster on WhatsApp, Facebook, Instagram, TikTok or YouTube — customers will come straight to your shop here."
+      :"Share your ad link and poster on WhatsApp, Facebook, Instagram, TikTok or YouTube — customers will come straight to this ad here.")
+    :"Share this "+(kind==="shop"?"shop":"ad")+" with friends — the link opens straight here on Trust Sell.";
+  var fn=kind==="shop"?"shareShop":"shareAd";
+  var cp=kind==="shop"?"copyShopLink":"copyAdLink";
+  var dl=kind==="shop"?"downloadShopPoster":"downloadAdPoster";
+  var plats=SHARE_PLATFORMS.map(function(pl){
+    return '<button type="button" class="share-plat sp-'+pl[0]+'" onclick="shareToPlatform('+jsArg(kind)+','+jsArg(id)+','+jsArg(pl[0])+',this)" aria-label="Share on '+pl[1]+'">'
+      +'<span class="sp-ic">'+sharePlatformIcon(pl[2])+'</span><span>'+pl[1]+'</span></button>';
+  }).join("");
+  return '<section class="share-box"><h4>'+label+'</h4><p>'+note+'</p>'
+    +'<div class="share-plats">'+plats+'</div>'
+    +'<p class="share-hint">WhatsApp and Facebook open straight away. Instagram, TikTok and YouTube do not allow direct posting from a website — your poster will download and the link will copy, then post the poster there and paste the link in the caption.</p>'
+    +'<div class="share-btns">'
+    +'<button type="button" class="btn ghost-violet" onclick="'+cp+'('+jsArg(id)+')">Copy link</button>'
+    +'<button type="button" class="btn primary" onclick="'+dl+'('+jsArg(id)+',this)">Download poster</button>'
+    +'<button type="button" class="btn ghost-violet" onclick="'+fn+'('+jsArg(id)+')">More share options</button>'
+    +'</div>'
+    +(own?'<div class="share-own-ad"><h5>Run your own ad</h5>'
+      +'<p>Download your poster, then post it or run it as an ad yourself on TikTok, Facebook, Instagram or YouTube. Paste your Trust Sell link in the caption — anyone who taps it lands straight on your '+(kind==="shop"?"shop":"ad")+' here and can chat with you. You pay the platform yourself, only if you choose to run a paid ad.</p>'
+      +'<button type="button" class="btn primary" onclick="'+dl+'('+jsArg(id)+',this)">Download poster for my ad</button></div>':"")
+    +'</section>';
+}
+function shareTargetInfo(kind,id){
+  if(kind==="shop"){
+    var s=shopShareInfo(id);
+    return {title:s.name+" | Trust Sell",text:shopShareText(id),url:shopShareURL(id),
+      poster:{title:s.name,priceText:s.ads.length?(s.ads.length+(s.ads.length===1?" live ad":" live ads")):"",
+        area:s.area,img:s.img,sold:false},file:"trust-sell-shop-poster.jpg"};
+  }
+  var ad=findAdById(id);if(!ad)return null;
+  return {title:ad.title+" | Trust Sell",text:adShareText(ad),url:adShareURL(ad),
+    poster:{title:ad.title,priceText:rs(ad.price),area:locLabel(ad),img:ad.img,sold:ad.sold},
+    file:"trust-sell-ad-poster.jpg"};
+}
+function shareToPlatform(kind,id,platform,btn){
+  var info=shareTargetInfo(kind,id);if(!info)return;
+  if(platform==="whatsapp"){
+    window.open("https://wa.me/?text="+encodeURIComponent(info.text),"_blank","noopener");return;
+  }
+  if(platform==="facebook"){
+    window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(info.url),"_blank","noopener");return;
+  }
+  /* Instagram/TikTok/YouTube: website se seedha post nahi hota.
+     Phone par share sheet se poster usi app mein ja sakta hai;
+     warna poster download + link copy, saaf hidayat ke saath. */
+  var label=platform==="instagram"?"Instagram":platform==="tiktok"?"TikTok":"YouTube";
+  if(btn)btn.disabled=true;
+  makePoster(info.poster,function(canvas){
+    function finish(blob){
+      if(btn)btn.disabled=false;
+      if(!blob){copyShareLink(info.url);toast("Link copied — paste it on "+label);return}
+      var file=null;
+      try{file=new File([blob],info.file,{type:"image/jpeg"})}catch(e){}
+      if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+        navigator.share({title:info.title,text:info.text,files:[file]})
+          .then(function(){toast("Choose "+label+" to post your poster")})
+          .catch(function(err){
+            if(err&&err.name==="AbortError")return;
+            downloadBlob(blob,info.file);copyShareLink(info.url);
+            toast("Poster downloaded and link copied — post it on "+label+" and paste the link in the caption");
+          });
+      }else{
+        downloadBlob(blob,info.file);copyShareLink(info.url);
+        toast("Poster downloaded and link copied — post it on "+label+" and paste the link in the caption");
+      }
+    }
+    if(canvas.toBlob)canvas.toBlob(finish,"image/jpeg",0.9);
+    else{copyShareLink(info.url);if(btn)btn.disabled=false}
+  });
+}
+function findAdById(adId){return ADS.filter(function(a){return String(a.id)===String(adId)})[0]||null}
+function shareAdWhatsApp(adId){var ad=findAdById(adId);if(!ad)return;
+  window.open("https://wa.me/?text="+encodeURIComponent(adShareText(ad)),"_blank","noopener")}
+function shareAdFacebook(adId){var ad=findAdById(adId);if(!ad)return;
+  window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(adShareURL(ad)),"_blank","noopener")}
+function copyAdLink(adId){var ad=findAdById(adId);if(!ad)return;copyShareLink(adShareURL(ad))}
+function shopShareURL(uid){return location.origin+location.pathname+"#/seller/"+encodeURIComponent(uid)}
+function shopShareInfo(uid){
+  var shop=SHOPS.filter(function(s){return s.uid===uid})[0]||null;
+  var ads=ADS.filter(function(a){return a.sellerUid===uid&&!a.sold});
+  var first=ads[0]||null;
+  var prof=state.sellerProfiles[uid]||{};
+  var name=prof.name||(shop&&shop.name)||(first&&first.seller)||"Trust Sell shop";
+  var area=shop?locLabel({area:shop.area,city:shop.city}):(first?locLabel(first):"Pakistan");
+  return {uid:uid,shop:shop,ads:ads,first:first,name:name,area:area,
+    img:(shop&&shop.photoURL)||prof.photoURL||(first&&first.img)||""};
+}
+function shopShareText(uid){
+  var s=shopShareInfo(uid);
+  return s.name+" — shop on Trust Sell\n"+s.area
+    +(s.ads.length?"\n"+s.ads.length+(s.ads.length===1?" live ad":" live ads"):"")
+    +"\nView this shop on Trust Sell:\n"+shopShareURL(uid);
+}
+function shareShop(uid){
+  var s=shopShareInfo(uid),text=shopShareText(uid),title=s.name+" | Trust Sell";
+  shareAdTextOnly(title,text);
+}
+function shareShopWhatsApp(uid){
+  window.open("https://wa.me/?text="+encodeURIComponent(shopShareText(uid)),"_blank","noopener")}
+function shareShopFacebook(uid){
+  window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(shopShareURL(uid)),"_blank","noopener")}
+function copyShopLink(uid){copyShareLink(shopShareURL(uid))}
+function drawPoster(canvas,opts){
+  var W=1080,H=1350;canvas.width=W;canvas.height=H;
+  var ctx=canvas.getContext("2d");
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
+  var grad=ctx.createLinearGradient(0,0,W,0);
+  grad.addColorStop(0,"#3b0764");grad.addColorStop(1,"#6d28d9");
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,170);
+  ctx.fillStyle="#f5c542";ctx.fillRect(0,170,W,10);
+  ctx.fillStyle="#ffffff";ctx.textBaseline="middle";
+  ctx.font="800 62px 'Plus Jakarta Sans',Arial,sans-serif";
+  ctx.fillText("Trust Sell",56,72);
+  ctx.font="600 32px 'Plus Jakarta Sans',Arial,sans-serif";
+  ctx.globalAlpha=.9;ctx.fillText("Buy · Sell · Trust — Pakistan marketplace",58,128);ctx.globalAlpha=1;
+  var py=180,ph=720;
+  ctx.fillStyle="#f3f0ff";ctx.fillRect(0,py,W,ph);
+  if(opts.imgEl){
+    var scale=Math.max(W/opts.imgEl.naturalWidth,ph/opts.imgEl.naturalHeight);
+    var dw=opts.imgEl.naturalWidth*scale,dh=opts.imgEl.naturalHeight*scale;
+    ctx.save();ctx.beginPath();ctx.rect(0,py,W,ph);ctx.clip();
+    ctx.drawImage(opts.imgEl,(W-dw)/2,py+(ph-dh)/2,dw,dh);ctx.restore();
+  }else{
+    ctx.fillStyle="#6d28d9";ctx.font="800 120px 'Plus Jakarta Sans',Arial,sans-serif";
+    ctx.textAlign="center";ctx.fillText("TS",W/2,py+ph/2);ctx.textAlign="left";
+  }
+  if(opts.sold){
+    ctx.fillStyle="rgba(17,17,17,.72)";ctx.fillRect(0,py+ph-96,W,96);
+    ctx.fillStyle="#ffffff";ctx.font="800 52px 'Plus Jakarta Sans',Arial,sans-serif";
+    ctx.fillText("SOLD",56,py+ph-46);
+  }
+  ctx.fillStyle="#1e1b2e";ctx.font="800 56px 'Plus Jakarta Sans',Arial,sans-serif";
+  var lines=wrapCanvasText(ctx,opts.title,W-112,2);
+  for(var i=0;i<lines.length;i++)ctx.fillText(lines[i],56,985+i*68);
+  var y=985+lines.length*68;
+  if(opts.priceText){
+    ctx.fillStyle="#6d28d9";ctx.font="800 66px 'Plus Jakarta Sans',Arial,sans-serif";
+    ctx.fillText(opts.priceText,56,y+40);y+=110;
+  }
+  ctx.fillStyle="#6b7280";ctx.font="600 38px 'Plus Jakarta Sans',Arial,sans-serif";
+  ctx.fillText(opts.area||"Pakistan",56,y+30);
+  ctx.fillStyle="#9ca3af";ctx.font="600 30px 'Plus Jakarta Sans',Arial,sans-serif";
+  ctx.fillText("Open the link to chat with the seller on Trust Sell",56,H-52);
+  return canvas;
+}
+function makePoster(opts,done){
+  var canvas=document.createElement("canvas");
+  if(!opts.img){drawPoster(canvas,opts);done(canvas);return}
+  var img=new Image();
+  img.onload=function(){opts.imgEl=img;drawPoster(canvas,opts);done(canvas)};
+  img.onerror=function(){opts.imgEl=null;drawPoster(canvas,opts);done(canvas)};
+  img.src=opts.img;
+}
+function savePoster(canvas,name,btn){
+  function finish(blob){
+    if(!blob){toast("Poster could not be made — please try again");if(btn)btn.disabled=false;return}
+    var file=null;
+    try{file=new File([blob],name,{type:"image/jpeg"})}catch(e){}
+    if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file]}).then(function(){toast("Poster shared")})
+        .catch(function(err){if(err&&err.name==="AbortError")return;downloadBlob(blob,name)});
+    }else downloadBlob(blob,name);
+    if(btn)btn.disabled=false;
+  }
+  if(canvas.toBlob)canvas.toBlob(finish,"image/jpeg",0.9);
+  else toast("Poster is not supported in this browser");
+}
+function downloadBlob(blob,name){
+  var url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},4000);
+  toast("Poster downloaded — share it anywhere, customers will come to Trust Sell");
+}
+function downloadAdPoster(adId,btn){
+  var ad=findAdById(adId);if(!ad)return;
+  if(btn)btn.disabled=true;
+  makePoster({title:ad.title,priceText:rs(ad.price),area:locLabel(ad),img:ad.img,sold:ad.sold},
+    function(canvas){savePoster(canvas,"trust-sell-ad-poster.jpg",btn)});
+}
+function downloadShopPoster(uid,btn){
+  var s=shopShareInfo(uid);
+  if(btn)btn.disabled=true;
+  makePoster({title:s.name,priceText:s.ads.length?(s.ads.length+(s.ads.length===1?" live ad":" live ads")):"",
+    area:s.area,img:s.img,sold:false},
+    function(canvas){savePoster(canvas,"trust-sell-shop-poster.jpg",btn)});
+}
 /* ================= sold / available =================
    Seller apni ad sold laga sakta hai; sold ad peeche jati hai, SOLD
    nishan lagta hai aur chat band ho jata hai. Wahi owner-update rasta

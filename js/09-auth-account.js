@@ -1091,7 +1091,7 @@ async function compressImageToDataURL(file,maxChars){
     var e=new Error("Picture could not be read");e.code="trustsell/photo-read";throw e}
   var iw=bmp.width||bmp.naturalWidth,ih=bmp.height||bmp.naturalHeight;
   if(!iw||!ih){var e2=new Error("Picture could not be read");e2.code="trustsell/photo-read";throw e2}
-  /* Pehli koshish: max 800px, JPEG quality 0.65. Agar phir bhi bari ho to
+  /* Pehli koshish: max 1080px, WebP/JPEG quality 0.72. Agar phir bhi bari ho to
      quality/size thora thora kam karke 200KB se neeche lao. */
   /* POORI picture, crop bilkul nahi (Ahmed 2026-12-18 22:28): pehle
      4:3 centre-crop se portrait LED ki picture mein sirf deewar reh gayi
@@ -1108,7 +1108,16 @@ async function compressImageToDataURL(file,maxChars){
     ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
     ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
-    var dataURL=canvas.toDataURL("image/jpeg",quality);
+    /* WebP pehle (halki tasveer, tez load); browser support na kare
+       to toDataURL PNG deta hai, tab JPEG fallback. Dono mein se
+       chhoti wali rakho taake Firestore jagah bhi bache. */
+    var jpegURL=canvas.toDataURL("image/jpeg",quality);
+    var dataURL=jpegURL;
+    try{
+      var webpURL=canvas.toDataURL("image/webp",quality);
+      if(webpURL.indexOf("data:image/webp")===0&&webpURL.length<jpegURL.length)
+        dataURL=webpURL;
+    }catch(e){/* purana browser — JPEG hi chalega */}
     best=dataURL;
     if(dataURL.length<=(maxChars||MAX_PHOTO_DATAURL))break;
   }

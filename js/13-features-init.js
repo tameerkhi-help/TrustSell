@@ -503,6 +503,7 @@ function showSellerPage(uid){
       ?'<button type="button" class="btn" onclick="openChat('+jsArg(first.id)+')">Chat with seller</button>':"")
     +'</div>'
     +(isShopSeller&&!own?shopRateHTML(uid):"")
+    +shareBoxHTML("shop",uid,own)
     +'</div></section>'
     +'<section class="block seller-ads"><div class="sec-head"><div><h2>Ads by '+esc(name)+'</h2>'
     +'<p>'+ads.length+(ads.length===1?" ad":" ads")+' · newest first, sold ads at the end.</p></div></div>'
