@@ -445,7 +445,17 @@ var toastTimer;
 var toastShownAt=0;
 function hideToast(){var t=$("toast");clearTimeout(toastTimer);if(t){t.classList.remove("show");t.textContent=""}}
 function toast(msg){var t=$("toast");toastShownAt=Date.now();msg=pointerWording(String(msg||"")).replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");/* Lambi toast kaato mat — do line wrap ho kar poori parhi jaye (2026-12-27) */t.textContent=msg;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,2400)}
-function setFbStatus(msg,kind){var el=$("firebaseStatus");if(!el)return;msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>110)msg=msg.slice(0,107).trim()+"\u2026";el.textContent=msg;el.className="fb-status"+(msg?" on "+(kind||"ok"):"")}
+var fbStatusTimer=null;
+function setFbStatus(msg,kind){var el=$("firebaseStatus");if(!el)return;msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");
+  /* already-exists internet ka masla nahi: peeche wala save pehle se
+     save tha. Pink box mein ye kabhi na dikhe (Ahmed 2026-12-28). */
+  if(/already-exists|already saved/i.test(msg))msg="";
+  if(msg.length>110)msg=msg.slice(0,107).trim()+"\u2026";el.textContent=msg;el.className="fb-status"+(msg?" on "+(kind||"ok"):"");
+  /* Purana error box chipka na rahe: 9 second baad khud saaf ho jaye,
+     refresh par majboor na ho banda. */
+  if(fbStatusTimer)clearTimeout(fbStatusTimer);
+  if(msg)fbStatusTimer=setTimeout(function(){fbStatusTimer=null;
+    var e2=$("firebaseStatus");if(e2&&e2.textContent===msg){e2.textContent="";e2.className="fb-status"}},9000)}
 function showFormError(id,msg){var el=$(id);if(!el)return;
   el.textContent=pointerWording(msg||"");el.className="form-error"+(msg?" on":"")}
 function withTimeout(promise,step,ms){
@@ -507,11 +517,29 @@ function fbErrorMessage(err,service){
   if(code==="auth/network-request-failed")return "Check your internet connection — the request did not reach Firebase.";
   if(code==="permission-denied"||code==="firestore/permission-denied")
     return "This is not allowed \u2014 for chats, only the buyer and seller in that chat can read or send messages. (code: permission-denied)";
-  if(service==="firestore"&&(code==="unavailable"||code==="failed-precondition"||code==="not-found"||code==="firestore/unavailable"))
+  if(service==="firestore"&&(code==="unavailable"||code==="firestore/unavailable"))
     return "The service is not responding right now. You are logged in; do not create the account again. Please tap Save profile again in a little while. ("+code+")";
   if(service==="photo"||code==="trustsell/photo-read")
     return "Picture was not saved. Please choose another JPG/PNG picture and try again.";
-  return "Something went wrong. Please check your internet and try again."+(code?" ("+code+")":"");
+  /* already-exists: jo cheez save karne gaye wo pehle se save hai —
+     internet ka masla bilkul nahi, dobara karne ki zaroorat nahi. */
+  if(code==="already-exists"||code==="firestore/already-exists")
+    return "This was already saved \u2014 no need to do it again.";
+  if(code==="not-found"||code==="firestore/not-found")
+    return "This item could not be found \u2014 it may have been removed.";
+  if(code==="aborted"||code==="cancelled"||code==="deadline-exceeded")
+    return "This took too long and was stopped. Please try again in a moment.";
+  if(code==="resource-exhausted"||code==="quota-exceeded")
+    return "The daily limit is used up. Please try again later.";
+  if(code==="unauthenticated")
+    return "Please log in again to continue.";
+  if(code==="unavailable"||code==="internal"||code==="unknown"||code==="data-loss"||code==="unimplemented")
+    return "Something went wrong on our side. Please try again in a moment.";
+  if(code==="invalid-argument"||code==="out-of-range"||code==="failed-precondition")
+    return "This could not be saved as written. Please check the details and try again.";
+  /* Baaki har error ko internet mat kaho — asal wajah code mein hai,
+     banda ka net theek ho to jhoota message bharosa tor-ta hai. */
+  return "Something went wrong on our side. Please try again in a moment."+(code?" ("+code+")":"");
 }
 function tsMillis(v){if(!v)return Date.now();if(typeof v.toMillis==="function")return v.toMillis();
   if(v.seconds)return v.seconds*1000;var n=Number(v);return isNaN(n)?Date.now():n}
@@ -1127,18 +1155,29 @@ function clearMyAds(){
   if(state.unsubMyAds){state.unsubMyAds();state.unsubMyAds=null}
   state.myAds=[];state.myAdsLoaded=false;state.myAdsOwnerUid="";
 }
+var shopsRetryCount=0;
 function listenRealShops(){
   fbDb.collection("shops").orderBy("createdAt","desc").limit(30).onSnapshot(function(snap){
+    shopsRetryCount=0;
     REAL_SHOPS=[];snap.forEach(function(doc){REAL_SHOPS.push(mapRealShop(doc))});shopsLoaded=true;
     syncShops();renderShops();scheduleRenderAds();
     if(currentRoute().name==="ad")maybeShowRoutedAd();
-  },function(err){setFbStatus(fbErrorMessage(err,"firestore"),"err")});
+  },function(err){
+    /* Peeche wala listener fail ho to ads wali screen par pink box
+       mat lagao — chup chaap dobara koshish karo. Ads/shops screen
+       par pehle se hain to banda ko tang karne ki zaroorat nahi. */
+    try{console.error("[TrustSell] shops",err&&err.code)}catch(e){}
+    if(shopsRetryCount<3){shopsRetryCount++;
+      setTimeout(function(){if(fbDb)listenRealShops()},3000*shopsRetryCount)}
+  });
 }
 var fbPersistenceReady=null,fbPersistenceDone=false;
 function startFbListeners(){
   if(state.fbListeners)return;
   state.fbListeners=true;
   fbAuth.onAuthStateChanged(function(user){handleAuthState(user).catch(function(err){
+    /* already-exists = profile pehle se bana hai, ye error nahi hai. */
+    if(err&&(err.code==="already-exists"||err.code==="firestore/already-exists"))return;
     setFbStatus(fbErrorMessage(err,"firestore"),"err")})});
   /* Google redirect se wapas aaye hon to result yahin milta hai;
      profile banana/panel kholna handleAuthState khud kar deta hai. */
