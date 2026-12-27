@@ -733,6 +733,8 @@ function myAdsListHTML(snap){
         +(adEditedLabel(a)?'<small class="edited-mini">'+esc(adEditedLabel(a))+'</small>':"")+'</div>'
         +'<div class="pf-ad-acts">'
         +'<button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View</button>'
+        +'<button class="btn primary" onclick="downloadAdPoster('+jsArg(a.id)+',this)">Run your own ad — poster</button>'
+        +'<button class="btn ghost-violet" onclick="copyAdLink('+jsArg(a.id)+')">Copy my link</button>'
         +'<button class="btn ghost-violet" onclick="askAdEdit('+jsArg(a.id)+')">Edit ad</button>'
         +'<button class="btn ghost-violet" onclick="askPriceEdit('+jsArg(a.id)+')">Change price</button>'
         +'<button class="btn ghost-violet" onclick="askDealEdit('+jsArg(a.id)+')">Deal options</button>'

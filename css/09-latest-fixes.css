@@ -1026,16 +1026,16 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   border:0!important;background:transparent!important;padding:0!important;
   display:grid!important;place-items:center!important;cursor:pointer}
 .dt-dot::before{content:""!important;width:6px!important;height:6px!important;
-  border-radius:999px!important;background:rgba(255,255,255,.92)!important;
-  box-shadow:0 1px 5px rgba(28,18,51,.45)!important;transition:width .18s ease}
-.dt-dot.on::before{width:17px!important;height:6px!important;
-  background:var(--violet,#6d28d9)!important}
+  border-radius:50%!important;background:rgba(255,255,255,.55)!important;
+  box-shadow:0 1px 4px rgba(28,18,51,.5)!important;transition:all .18s ease}
+.dt-dot.on::before{width:7px!important;height:7px!important;
+  background:#fff!important;box-shadow:0 1px 5px rgba(28,18,51,.65)!important}
 .dt-dot-vid::before{width:14px!important;height:14px!important;
   border-radius:50%!important;background:var(--gold,#f5c542)!important}
 .dt-dot-vid.on::before{width:14px!important;height:14px!important;
-  background:var(--violet,#6d28d9)!important}
+  background:var(--gold,#f5c542)!important;box-shadow:0 0 0 2px #fff,0 1px 5px rgba(28,18,51,.5)!important}
 .dt-dot-vid span{font-size:6px!important;line-height:1!important;color:#3b0764!important}
-.dt-dot-vid.on span{color:#fff!important}
+.dt-dot-vid.on span{color:#3b0764!important}
 .dt-video .dt-dots{bottom:46px!important}
 /* Picture count: camera icon ke saath chhota saaf badge, dayein neeche. */
 .dt-count{position:absolute!important;right:10px!important;bottom:10px!important;

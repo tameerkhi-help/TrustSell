@@ -1220,6 +1220,9 @@ function sharePlatformIcon(path){
   return '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+path+'</svg>';
 }
 function shareBoxHTML(kind,id,own){
+  /* Ahmed 2026-12-28: bara share box sirf apni ad/shop par.
+     Doosre ki ad par sirf upar chhota share icon rahega. */
+  if(!own)return "";
   var label=kind==="shop"?(own?"Share your shop":"Share this shop"):(own?"Share your ad":"Share this ad");
   var note=own
     ?(kind==="shop"
@@ -1309,7 +1312,8 @@ function shareToPlatform(kind,id,platform,btn){
     else finish(null);
   });
 }
-function findAdById(adId){return ADS.filter(function(a){return String(a.id)===String(adId)})[0]||null}
+function findAdById(adId){return ADS.filter(function(a){return String(a.id)===String(adId)})[0]
+  ||(state.myAds||[]).filter(function(a){return String(a.id)===String(adId)})[0]||null}
 function shareAdWhatsApp(adId){var ad=findAdById(adId);if(!ad)return;
   window.open("https://wa.me/?text="+encodeURIComponent(adShareText(ad)),"_blank","noopener")}
 function shareAdFacebook(adId){var ad=findAdById(adId);if(!ad)return;
