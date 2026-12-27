@@ -120,12 +120,12 @@ function syncSearchInputs(value){
 function resetBrowseState(){
   clearTimeout(typeof liveSearchTimer!=="undefined"?liveSearchTimer:null);
   state.q="";state.cat="all";state.catFromSearch=false;state.filters=emptyFilters();state.showFilters=false;state.sort="near";if(typeof syncSortUI==="function")syncSortUI();
-  state.filtersCollapsed=false;state.pendingOpenFilters=false;state.adsShown=ADS_PAGE_SIZE;
+  state.filtersCollapsed=false;state.pendingOpenFilters=false;state.adsShown=ADS_PAGE_SIZE;state.allAdsMore=false;
   lastResultsKey="";syncSearchInputs("");hideSuggest();closeFilterPanel();
 }
 function setCat(id){
   id=validCatId(id)?id:"other";
-  state.adsShown=ADS_PAGE_SIZE;state.filtersCollapsed=false;state.showFilters=true;
+  state.adsShown=ADS_PAGE_SIZE;state.allAdsMore=false;state.filtersCollapsed=false;state.showFilters=true;
   if(state.filters)state.filters.brand="";
   state.cat=id;state.catFromSearch=false;state.q="";state.sort="near";syncSortUI();syncSearchInputs("");hideSuggest();closeFilterPanel();
   renderCats();lastResultsKey="";

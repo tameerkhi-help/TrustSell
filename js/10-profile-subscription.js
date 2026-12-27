@@ -845,7 +845,7 @@ function showSubscriptionScreen(){
       +'</div>';
   }else{
     statusCard='<div class="sub-status">'
-      +'<span class="sub-status-tag free">FIRST MONTH FREE</span>'
+      +'<span class="sub-status-tag free">First month free</span>'
       +'<h3>Start free — no payment needed</h3>'
       +'<p>Every shop gets the first month free. Start today, see the benefit first, and pay only from the next month.</p>'
       +'<button type="button" class="btn primary sub-wide" id="subFreeBtn" onclick="startFreeMonth(this)">Start my free month</button>'

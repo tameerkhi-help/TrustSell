@@ -650,7 +650,7 @@ function tsBannerStep(d){tsBannerShow(tsBannerIdx+d)}
 function tsBannerTogglePlay(){
   tsBannerUserPaused=!tsBannerUserPaused;
   var b=$("tsPlayPause");if(!b)return;
-  b.innerHTML=tsBannerUserPaused?"&#9654;":"&#10074;&#10074;";
+  b.innerHTML=tsBannerUserPaused?'<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11-7.2c.6-.4.6-1.4 0-1.8l-11-7.2C7.9 3.5 7 4 7 4.8Z"/></svg>':'<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>';
   b.setAttribute("aria-label",tsBannerUserPaused?"Play banner":"Pause banner");
   b.title=tsBannerUserPaused?"Play":"Pause";
   b.classList.toggle("paused",tsBannerUserPaused);

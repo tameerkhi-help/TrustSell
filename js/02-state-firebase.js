@@ -365,8 +365,8 @@ function applyPointerWording(){
     nodes.push(node);
   }
   nodes.forEach(function(n){n.nodeValue=pointerWording(n.nodeValue)});
-  document.querySelectorAll("[title],[aria-label]").forEach(function(el){
-    ["title","aria-label"].forEach(function(a){
+  document.querySelectorAll("[title],[aria-label],[placeholder]").forEach(function(el){
+    ["title","aria-label","placeholder"].forEach(function(a){
       var v=el.getAttribute(a);
       if(v&&/\b[Tt]ap\b/.test(v))el.setAttribute(a,pointerWording(v));
     });

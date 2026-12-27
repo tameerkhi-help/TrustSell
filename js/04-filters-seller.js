@@ -587,19 +587,31 @@ function renderAds(){
     +'<b>'+(filtersActive()?"No ads match these filters":state.q?('No ads yet for "'+esc(state.q)+'"'):state.cat!=="all"?('No ads yet in '+esc(catById(state.cat).name)):"No ads yet — post the first one")+'</b>'
     +(filtersActive()?"Try a wider price range, another city, or clear the filters to see every ad.":state.q&&state.cat!=="all"?"We searched all categories too and found nothing. Check the spelling, or post this item yourself — buyers will find you here.":searching?"Check the spelling, or post this item yourself — buyers will find you here.":"Post an ad with a live photo of your item — nearby buyers will chat with you here.")
     +'<br><br>'+(filtersActive()?'<button class="btn" onclick="clearAllFilters()">Clear filters</button> ':'')+(searching?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>'+olderAdsButtonHTML();renderCatSections();return}
-  $("adsGrid").innerHTML=list.slice(0,state.adsShown).map(adCardHTML).join("")
-  +(list.length>ADS_PAGE_SIZE
-    ?'<div class="ads-more"><p>Showing '+Math.min(state.adsShown,list.length)+' of '+list.length+(list.length===1?' ad':' ads')+'</p>'
-      +(list.length>state.adsShown
-        ?'<button class="btn ghost-violet" onclick="showMoreAds()">Show more ads</button>'
+  /* All Ads (home, computer): ek line mein 7 ad, 2 line = 14 ad,
+     neeche More button, More par aur mix ad (Ahmed 2026-12-27).
+     Neeche category wali linein waisi hi rehti hain. Mobile par
+     jaisa tha waisa hi, search/category page bhi waisa hi. */
+  var homeAll=!isResultsRoute()&&state.cat==="all"&&!state.q&&!filtersActive();
+  var desktopAll=homeAll&&window.innerWidth>=901;
+  var shown=desktopAll&&!state.allAdsMore?Math.min(state.adsShown,14):state.adsShown;
+  $("adsGrid").innerHTML=list.slice(0,shown).map(adCardHTML).join("")
+  +(list.length>shown||(desktopAll&&list.length>14)
+    ?'<div class="ads-more"><p>Showing '+Math.min(shown,list.length)+' of '+list.length+(list.length===1?' ad':' ads')+'</p>'
+      +(list.length>shown
+        ?'<button class="btn ghost-violet" onclick="showMoreAds()">'+(desktopAll?"More":"Show more ads")+'</button>'
         :'<p class="ads-more-end">You have seen all '+list.length+(list.length===1?' ad':' ads')+'</p>')
       +'</div>'
     :"")
-  +(list.length<=state.adsShown?olderAdsButtonHTML():"");
+  +(list.length<=shown?olderAdsButtonHTML():"");
   renderCatSections();
   observeCardVideos();
 }
-function showMoreAds(){state.adsShown+=ADS_PAGE_SIZE;expandAdsListener();
+function showMoreAds(){
+  var homeAll=!isResultsRoute()&&state.cat==="all"&&!state.q&&!filtersActive();
+  if(homeAll&&window.innerWidth>=901){state.allAdsMore=true;
+    state.adsShown=Math.max(state.adsShown,14)+14}
+  else state.adsShown+=ADS_PAGE_SIZE;
+  expandAdsListener();
   if(state.adsShown>=filteredAds().length&&!olderAdsDone)searchOlderAds(2);
   renderAds()}
 /* Ad card par seller ka naam/avatar/Trust Score/New seller NAHI
