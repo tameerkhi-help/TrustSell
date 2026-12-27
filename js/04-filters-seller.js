@@ -593,12 +593,15 @@ function renderAds(){
      jaisa tha waisa hi, search/category page bhi waisa hi. */
   var homeAll=!isResultsRoute()&&state.cat==="all"&&!state.q&&!filtersActive();
   var desktopAll=homeAll&&window.innerWidth>=901;
-  var shown=desktopAll&&!state.allAdsMore?Math.min(state.adsShown,14):state.adsShown;
+  /* Ahmed 2026-12-28: computer 7-7 ki 2 line kul 14, mobile
+     shuru mein sirf 10, phir More dabane par aur aayen. */
+  var homeFirst=desktopAll?14:10;
+  var shown=homeAll&&!state.allAdsMore?Math.min(state.adsShown,homeFirst):state.adsShown;
   $("adsGrid").innerHTML=list.slice(0,shown).map(adCardHTML).join("")
-  +(list.length>shown||(desktopAll&&list.length>14)
+  +(list.length>shown||(homeAll&&state.allAdsMore&&list.length>homeFirst)
     ?'<div class="ads-more"><p>Showing '+Math.min(shown,list.length)+' of '+list.length+(list.length===1?' ad':' ads')+'</p>'
       +(list.length>shown
-        ?'<button class="btn ghost-violet" onclick="showMoreAds()">'+(desktopAll?"More":"Show more ads")+'</button>'
+        ?'<button class="btn ghost-violet" onclick="showMoreAds()">More</button>'
         :'<p class="ads-more-end">You have seen all '+list.length+(list.length===1?' ad':' ads')+'</p>')
       +'</div>'
     :"")
@@ -609,8 +612,9 @@ function renderAds(){
 }
 function showMoreAds(){
   var homeAll=!isResultsRoute()&&state.cat==="all"&&!state.q&&!filtersActive();
-  if(homeAll&&window.innerWidth>=901){state.allAdsMore=true;
-    state.adsShown=Math.max(state.adsShown,14)+14}
+  if(homeAll){var step=window.innerWidth>=901?14:10;
+    state.adsShown=(state.allAdsMore?state.adsShown:step)+step;
+    state.allAdsMore=true}
   else state.adsShown+=ADS_PAGE_SIZE;
   expandAdsListener();
   if(state.adsShown>=filteredAds().length&&!olderAdsDone)searchOlderAds(2);
@@ -1216,7 +1220,7 @@ function sharePlatformIcon(path){
   return '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+path+'</svg>';
 }
 function shareBoxHTML(kind,id,own){
-  var label=kind==="shop"?"Share your shop":"Share this ad";
+  var label=kind==="shop"?(own?"Share your shop":"Share this shop"):(own?"Share your ad":"Share this ad");
   var note=own
     ?(kind==="shop"
       ?"Share your shop link and poster on WhatsApp, Facebook, Instagram, TikTok or YouTube — customers will come straight to your shop here."
@@ -1235,12 +1239,32 @@ function shareBoxHTML(kind,id,own){
     +'<div class="share-btns">'
     +'<button type="button" class="btn ghost-violet" onclick="'+cp+'('+jsArg(id)+')">Copy link</button>'
     +'<button type="button" class="btn primary" onclick="'+dl+'('+jsArg(id)+',this)">Download poster</button>'
-    +'<button type="button" class="btn ghost-violet" onclick="'+fn+'('+jsArg(id)+')">More share options</button>'
+    +'<button type="button" class="btn ghost-violet" aria-expanded="false" onclick="toggleMoreShare(this)">More share options</button>'
+    +'</div>'
+    +'<div class="share-more hidden">'
+    +'<button type="button" class="btn ghost-violet" onclick="shareMoreGo('+jsArg(kind)+','+jsArg(id)+',\'whatsapp\')">WhatsApp</button>'
+    +'<button type="button" class="btn ghost-violet" onclick="shareMoreGo('+jsArg(kind)+','+jsArg(id)+',\'facebook\')">Facebook</button>'
+    +'<button type="button" class="btn ghost-violet" onclick="shareMoreGo('+jsArg(kind)+','+jsArg(id)+',\'email\')">Email</button>'
+    +'<button type="button" class="btn ghost-violet" onclick="shareMoreGo('+jsArg(kind)+','+jsArg(id)+',\'copy\')">Copy link</button>'
     +'</div>'
     +(own?'<div class="share-own-ad"><h5>Run your own ad</h5>'
       +'<p>Download your poster, then post it or run it as an ad yourself on TikTok, Facebook, Instagram or YouTube. Paste your Trust Sell link in the caption — anyone who taps it lands straight on your '+(kind==="shop"?"shop":"ad")+' here and can chat with you. You pay the platform yourself, only if you choose to run a paid ad.</p>'
-      +'<button type="button" class="btn primary" onclick="'+dl+'('+jsArg(id)+',this)">Download poster for my ad</button></div>':"")
+      +'<div class="share-btns"><button type="button" class="btn primary" onclick="'+dl+'('+jsArg(id)+',this)">Download poster for my ad</button>'
+      +'<button type="button" class="btn ghost-violet" onclick="'+cp+'('+jsArg(id)+')">Copy my link</button></div></div>':"")
     +'</section>';
+}
+function toggleMoreShare(btn){
+  var box=btn.closest(".share-box"),more=box?box.querySelector(".share-more"):null;
+  if(!more)return;
+  var open=more.classList.toggle("hidden")===false;
+  btn.setAttribute("aria-expanded",open?"true":"false");
+}
+function shareMoreGo(kind,id,where){
+  var info=shareTargetInfo(kind,id);if(!info)return;
+  if(where==="whatsapp")window.open("https://wa.me/?text="+encodeURIComponent(info.text),"_blank","noopener");
+  else if(where==="facebook")window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(info.url),"_blank","noopener");
+  else if(where==="email")window.location.href="mailto:?subject="+encodeURIComponent(info.title)+"&body="+encodeURIComponent(info.text);
+  else copyShareLink(info.url);
 }
 function shareTargetInfo(kind,id){
   if(kind==="shop"){

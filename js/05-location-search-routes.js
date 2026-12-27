@@ -191,9 +191,9 @@ function runSearch(q){
      rehti hai (Search in Mobiles wala hisaab). */
   if(state.catFromSearch&&normText(q)!==normText(state.q)){state.cat="all";state.catFromSearch=false}
   var exactCat=exactCategoryForQuery(q);
-  if(exactCat&&exactCat!==state.cat){state.cat=exactCat;state.catFromSearch=true;state.q=q;state.sort="near";syncSortUI();state.filters=emptyFilters();state.showFilters=true;state.filtersCollapsed=false;syncSearchInputs(q);lastResultsKey="";navigate(resultsRoute(exactCat,q));maybeRecordRecentSearch(q);return}
+  if(exactCat&&exactCat!==state.cat){state.cat=exactCat;state.catFromSearch=true;state.q=q;state.sort="near";syncSortUI();state.filters=emptyFilters();state.showFilters=true;state.filtersCollapsed=true;syncSearchInputs(q);lastResultsKey="";navigate(resultsRoute(exactCat,q));maybeRecordRecentSearch(q);return}
   if(normText(q)!==normText(state.q)){if(filtersActive())state.filters=emptyFilters();state.sort="near";syncSortUI()}
-  state.adsShown=ADS_PAGE_SIZE;state.q=q;state.showFilters=true;state.filtersCollapsed=false;
+  state.adsShown=ADS_PAGE_SIZE;state.q=q;state.showFilters=true;state.filtersCollapsed=true;
   syncSearchInputs(q);lastResultsKey="";
   navigate(resultsRoute(state.cat,q));maybeRecordRecentSearch(q);
 }
@@ -204,7 +204,7 @@ function doSearch(e,form){e.preventDefault();
 function clearSearch(){
   clearTimeout(liveSearchTimer);
   state.q="";state.cat="all";state.catFromSearch=false;state.filters=emptyFilters();state.showFilters=true;
-  state.filtersCollapsed=false;state.adsShown=ADS_PAGE_SIZE;
+  state.filtersCollapsed=true;state.adsShown=ADS_PAGE_SIZE;
   syncSearchInputs("");hideSuggest();closeFilterPanel();renderCats();lastResultsKey="";
   navigate(resultsRoute("all",""));
 }
@@ -587,7 +587,7 @@ function showResultsRoute(r){
   if(r.name==="category")state.catFromSearch=false;
   var key=r.name+"|"+cat+"|"+q;
   var changed=key!==lastResultsKey||state.cat!==cat||state.q!==q;
-  state.cat=cat;state.q=q;state.showFilters=true;state.filtersCollapsed=false;
+  state.cat=cat;state.q=q;state.showFilters=true;state.filtersCollapsed=true;
   syncSearchInputs(q);hideSuggest();
   if(changed){
     lastResultsKey=key;state.adsShown=ADS_PAGE_SIZE;

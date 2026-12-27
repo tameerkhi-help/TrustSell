@@ -119,6 +119,8 @@ function detailHTML(ad,st,deal){
      dikhen, ghalat na dikhen. */
   var priceNote=ad.prevPrice&&ad.price<ad.prevPrice
     ?'<span class="dt-drop">↓ Price dropped · was '+rs(ad.prevPrice)+'</span>'
+    :state.priceDropMarks[ad.id]
+    ?'<span class="dt-drop">↓ Price dropped</span>'
     :deal?'<span class="dt-drop">'+deal+'% below market ('+rs(ad.market)+')</span>':"";
   var h="";
   h+='<div class="dt-layout"><div class="dt-main">';

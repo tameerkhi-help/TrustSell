@@ -942,3 +942,21 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   html{scroll-padding-bottom:130px}
   .dt-pricecard{scroll-margin-bottom:130px}
 }
+
+/* ===== 7 masle fix (Ahmed 2026-12-28) ===== */
+/* 1. All Ads computer: har haal mein ek line 7 ad. */
+@media(min-width:901px){
+  #view-home #adsGrid{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:12px}
+}
+/* 2. More share options: dabane par saaf options khulen. */
+.share-more{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.share-more.hidden{display:none}
+.share-more .btn{flex:1 1 110px;min-height:44px}
+/* 4. Price dropped ad detail par saaf alag line. */
+.dt-drop-row{display:block;margin:10px 0 6px}
+.dt-drop{display:inline-block;font-size:13.5px;font-weight:800;
+  color:#166534;background:#dcfce7;border:1px solid #86efac;
+  padding:6px 12px;border-radius:999px}
+/* 7. Khud ad lagao hissa apni ad/shop par saaf dikhe. */
+.share-own-ad{border:2px dashed #a78bfa;background:#faf7ff}
+.share-own-ad h5{font-size:15.5px}
