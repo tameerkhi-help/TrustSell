@@ -1007,3 +1007,78 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   .dt-stage,.dt-stage:not(.dt-video),.dt-stage.dt-video{
     height:clamp(270px,44dvh,420px)!important;border-radius:0!important}
 }
+
+/* ===== Ad page professional tasveer (Ahmed 2026-12-28) =====
+   Competitor copy nahi: apni Deep Purple/Gold pehchan, saaf frame,
+   chhote barabar dots, camera count badge, chhote button/badge.
+   Category lines, banner, theme, footer, bottom menu, cards,
+   login aur chat nahi chheda. */
+.dt-gallery{background:#f6f4fa!important}
+.dt-stage,.dt-stage:not(.dt-video){
+  background:linear-gradient(180deg,#faf9fc,#efecf6)!important}
+.dt-stage.dt-video{background:#17122a!important}
+/* Dots: chhote, barabar, beech mein; gold dot aakhri video wala. */
+.dt-dots{left:50%!important;right:auto!important;bottom:10px!important;
+  transform:translateX(-50%)!important;display:flex!important;
+  align-items:center!important;gap:2px!important;z-index:4!important;
+  max-width:calc(100% - 150px)!important;pointer-events:auto!important}
+.dt-dot{width:15px!important;height:22px!important;flex:none!important;
+  border:0!important;background:transparent!important;padding:0!important;
+  display:grid!important;place-items:center!important;cursor:pointer}
+.dt-dot::before{content:""!important;width:6px!important;height:6px!important;
+  border-radius:999px!important;background:rgba(255,255,255,.92)!important;
+  box-shadow:0 1px 5px rgba(28,18,51,.45)!important;transition:width .18s ease}
+.dt-dot.on::before{width:17px!important;height:6px!important;
+  background:var(--violet,#6d28d9)!important}
+.dt-dot-vid::before{width:14px!important;height:14px!important;
+  border-radius:50%!important;background:var(--gold,#f5c542)!important}
+.dt-dot-vid.on::before{width:14px!important;height:14px!important;
+  background:var(--violet,#6d28d9)!important}
+.dt-dot-vid span{font-size:6px!important;line-height:1!important;color:#3b0764!important}
+.dt-dot-vid.on span{color:#fff!important}
+.dt-video .dt-dots{bottom:46px!important}
+/* Picture count: camera icon ke saath chhota saaf badge, dayein neeche. */
+.dt-count{position:absolute!important;right:10px!important;bottom:10px!important;
+  top:auto!important;z-index:4!important;display:inline-flex!important;
+  align-items:center!important;gap:5px!important;min-height:26px!important;
+  padding:4px 9px!important;border-radius:999px!important;
+  background:rgba(255,255,255,.95)!important;color:#2e1065!important;
+  font-size:12px!important;font-weight:800!important;line-height:1!important;
+  box-shadow:0 3px 12px rgba(28,18,51,.22)!important;pointer-events:none}
+.dt-count svg{flex:none}
+.dt-video .dt-count{bottom:46px!important}
+/* Live pic badge chhota professional, bayein neeche. */
+.dt-picchip{left:10px!important;bottom:10px!important;z-index:4!important}
+.dt-picchip .pic-chip{font-size:10px!important;font-weight:800!important;
+  padding:4px 8px!important;border-radius:999px!important;line-height:1.2!important;
+  background:rgba(255,255,255,.95)!important;box-shadow:0 3px 12px rgba(28,18,51,.18)!important}
+.dt-picchip .pic-chip.is-live{color:#047857!important}
+/* Teer chhote saaf gol button. */
+.dt-arrow{width:36px!important;height:36px!important;font-size:22px!important;
+  background:rgba(255,255,255,.94)!important;color:#2e1065!important;
+  box-shadow:0 3px 12px rgba(28,18,51,.22)!important;z-index:4!important}
+/* Heart/share: bare gole nahi, chhote saaf professional. */
+.dt-actions{gap:7px!important;align-items:center!important}
+.dt-iconbtn{width:36px!important;height:36px!important;min-width:36px!important;
+  border-radius:50%!important;background:#fff!important;
+  border:1px solid #e6def8!important;color:#4c1d95!important;
+  display:inline-grid!important;place-items:center!important;
+  box-shadow:0 2px 8px rgba(46,16,101,.08)!important;padding:0!important}
+.dt-iconbtn svg{width:18px!important;height:18px!important}
+.dt-iconbtn:hover{background:#f5f0ff!important}
+.dt-iconbtn.fav-dt.on{color:#e11d48!important;background:#fff1f2!important;
+  border-color:#fecdd3!important}
+/* Price dropped: bara button nahi, chhota saaf badge. */
+.dt-drop-row{display:block!important;margin:7px 0 5px!important}
+.dt-drop{display:inline-flex!important;align-items:center!important;
+  font-size:11.5px!important;font-weight:800!important;line-height:1.25!important;
+  color:#166534!important;background:#e9f9ef!important;
+  border:1px solid #b7e4c7!important;padding:3px 9px!important;
+  border-radius:999px!important;max-width:100%!important}
+@media(max-width:560px){
+  .dt-dots{max-width:calc(100% - 132px)!important;gap:1px!important}
+  .dt-dot{width:13px!important}
+  .dt-count{right:8px!important;bottom:8px!important}
+  .dt-picchip{left:8px!important;bottom:8px!important}
+  .dt-arrow{width:34px!important;height:34px!important}
+}

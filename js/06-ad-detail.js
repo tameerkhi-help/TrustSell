@@ -79,7 +79,7 @@ function dtShowMediaIdx(i){
     var v=vid.querySelector("video");
     if(v){if(isVideo)dtPlayVideo(v);else{try{v.pause()}catch(e){}}}
   }
-  var c=$("dtCount");if(c)c.textContent=(dtMediaIdx+1)+"/"+total;
+  var cts=document.querySelectorAll(".dt-count-txt");for(var ci=0;ci<cts.length;ci++)cts[ci].textContent=(dtMediaIdx+1)+"/"+total;
   var dots=document.querySelectorAll(".dt-dot[data-mi]");
   for(var d=0;d<dots.length;d++){
     var on=Number(dots[d].getAttribute("data-mi"))===dtMediaIdx;
@@ -105,6 +105,19 @@ function dtTouchEnd(ev){
 function dtPauseVideo(){
   var vid=$("dtMainVideo"),v=vid?vid.querySelector("video"):null;
   if(v){try{v.pause()}catch(e){}}
+}
+function dtCountBadge(id,cur,total){
+  return '<span class="dt-count"'+(id?' id="'+id+'"':'')+' aria-label="Picture '+cur+' of '+total+'">'
+    +'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>'
+    +'<span class="dt-count-txt">'+cur+'/'+total+'</span></span>';
+}
+function dtDotsHTML(total,active){
+  var h='<span class="dt-dots" role="tablist" aria-label="Pictures and video">';
+  for(var i=0;i<dtPhotos.length;i++)
+    h+='<button type="button" class="dt-dot'+(i===active?" on":"")+'" data-mi="'+i+'" role="tab" aria-current="'+(i===active)+'" aria-label="Picture '+(i+1)+' of '+total+'" onclick="event.stopPropagation();dtShowMediaIdx('+i+')"></button>';
+  if(dtHasVideo)
+    h+='<button type="button" class="dt-dot dt-dot-vid'+(active===dtPhotos.length?" on":"")+'" data-mi="'+dtPhotos.length+'" role="tab" aria-current="'+(active===dtPhotos.length)+'" aria-label="Video, last of '+total+'" onclick="event.stopPropagation();dtShowMediaIdx('+dtPhotos.length+')"><span aria-hidden="true">\u25b6</span></button>';
+  return h+'</span>';
 }
 function detailHTML(ad,st,deal){
   document.title=(ad.title||"Ad")+" — Trust Sell";
@@ -135,14 +148,9 @@ function detailHTML(ad,st,deal){
     +(dtTotal>1
       ?'<button type="button" class="dt-arrow dt-prev" aria-label="Previous" onclick="dtNavPhoto(-1,event)">\u2039</button>'
        +'<button type="button" class="dt-arrow dt-next" aria-label="Next" onclick="dtNavPhoto(1,event)">\u203a</button>'
-       +'<span class="dt-count" id="dtCount">1/'+dtTotal+'</span>'
-       +'<span class="dt-dots" role="tablist" aria-label="Pictures and video">'
-       +dtPhotos.map(function(_,i){
-          return '<button type="button" class="dt-dot'+(i===0?" on":"")+'" data-mi="'+i+'" role="tab" aria-current="'+(i===0)+'" aria-label="Picture '+(i+1)+' of '+dtTotal+'" onclick="event.stopPropagation();dtShowMediaIdx('+i+')"></button>';
-        }).join("")
-       +(dtHasVideo?'<button type="button" class="dt-dot dt-dot-vid" data-mi="'+dtPhotos.length+'" role="tab" aria-current="false" aria-label="Video, last of '+dtTotal+'" onclick="event.stopPropagation();dtShowMediaIdx('+dtPhotos.length+')"><span aria-hidden="true">\u25b6</span></button>':"")
-       +'</span>'
       :"")
+    +dtCountBadge("dtCount",1,dtTotal)
+    +dtDotsHTML(dtTotal,0)
     +'<span class="dt-picchip">'+photoTagHTML(ad)+'</span></div>';
   if(ad.videoURL){
     h+='<div class="dt-stage dt-video hidden" id="dtMainVideo" ontouchstart="dtTouchStart(event)" ontouchend="dtTouchEnd(event)">'
@@ -152,14 +160,9 @@ function detailHTML(ad,st,deal){
       +'<span class="dt-vidtag">'+(ad.videoSource==="live"?"\u25cf Seller LIVE video":"Item video")+'</span>'
       +(dtTotal>1
         ?'<button type="button" class="dt-arrow dt-prev" aria-label="Previous" onclick="dtNavPhoto(-1,event)">\u2039</button>'
-         +'<span class="dt-count" id="dtCountVid">'+dtTotal+'/'+dtTotal+'</span>'
-         +'<span class="dt-dots" role="tablist" aria-label="Pictures and video">'
-         +dtPhotos.map(function(_,i){
-            return '<button type="button" class="dt-dot" data-mi="'+i+'" role="tab" aria-current="false" aria-label="Picture '+(i+1)+' of '+dtTotal+'" onclick="event.stopPropagation();dtShowMediaIdx('+i+')"></button>';
-          }).join("")
-         +'<button type="button" class="dt-dot dt-dot-vid on" data-mi="'+dtPhotos.length+'" role="tab" aria-current="true" aria-label="Video, last of '+dtTotal+'" onclick="event.stopPropagation();dtShowMediaIdx('+dtPhotos.length+')"><span aria-hidden="true">\u25b6</span></button>'
-         +'</span>'
         :"")
+      +dtCountBadge("dtCountVid",dtTotal,dtTotal)
+      +dtDotsHTML(dtTotal,dtPhotos.length)
       +'</div>';
   }
   if(dtPhotos.length>1||ad.videoURL)h+='<div class="dt-thumbs">'
