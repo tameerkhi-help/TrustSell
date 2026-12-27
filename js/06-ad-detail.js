@@ -187,11 +187,12 @@ function detailHTML(ad,st,deal){
   h+='</div><aside class="dt-side">';
   /* price card */
   h+='<section class="dt-card dt-pricecard">'
-    +'<div class="dt-price-top"><div class="dt-price">'+rs(ad.price)+priceNote+'</div>'
+    +'<div class="dt-price-top"><div class="dt-price">'+rs(ad.price)+'</div>'
     +'<div class="dt-actions">'
     +'<button type="button" class="dt-iconbtn fav-dt'+(state.favs[ad.id]?" on":"")+'" data-fav-id="'+esc(ad.id)+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="toggleFav('+jsArg(ad.id)+',this)"><svg width="20" height="20" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button>'
     +'<button type="button" class="dt-iconbtn" aria-label="Share ad" onclick="shareAd('+jsArg(ad.id)+')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>'
     +'</div></div>'
+    +(priceNote?'<div class="dt-drop-row">'+priceNote+'</div>':"")
     +'<h1 class="dt-title">'+esc(ad.title)+'</h1>'
     +'<div class="dt-loc">'+pinSvg()+'<span>'+esc(locLabel(ad))
     +(distLabelFor(ad,"ad")?' · '+esc(distLabelFor(ad,"ad")):"")

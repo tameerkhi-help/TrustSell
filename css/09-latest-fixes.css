@@ -933,3 +933,12 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 .ad.skel .skel-ph{aspect-ratio:1/1;height:auto;width:100%}
 .ad.skel .bd{padding:10px 12px 12px}
 @media(prefers-reduced-motion:reduce){.skel-ph{animation:none}}
+
+/* Share/og fix (Ahmed 2026-12-27): Price dropped apni line par,
+   price ke saath chipak kar bottom menu ke peeche na chhupe. */
+.dt-drop-row{margin:8px 0 4px}
+.dt-drop{display:inline-block}
+@media(max-width:900px){
+  html{scroll-padding-bottom:130px}
+  .dt-pricecard{scroll-margin-bottom:130px}
+}

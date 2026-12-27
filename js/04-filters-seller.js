@@ -1115,7 +1115,7 @@ function prepareShareCard(ad){
       ctx.font="600 30px 'Plus Jakarta Sans',Arial,sans-serif";
       ctx.globalAlpha=.88;ctx.fillText("Buy · Sell · Trust",58,118);ctx.globalAlpha=1;
       /* Ad ki picture, cover crop */
-      var px=0,py=150,pw=W,ph=760;
+      var px=0,py=150,pw=W,ph=680;
       var scale=Math.max(pw/img.naturalWidth,ph/img.naturalHeight);
       var dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
       ctx.save();ctx.beginPath();ctx.rect(px,py,pw,ph);ctx.clip();
@@ -1130,13 +1130,25 @@ function prepareShareCard(ad){
       /* Title, price, location */
       ctx.fillStyle="#1e1b2e";ctx.font="800 54px 'Plus Jakarta Sans',Arial,sans-serif";
       var lines=wrapCanvasText(ctx,ad.title,W-112,2);
-      for(var i=0;i<lines.length;i++)ctx.fillText(lines[i],56,990+i*66);
+      for(var i=0;i<lines.length;i++)ctx.fillText(lines[i],56,910+i*66);
       ctx.fillStyle="#6d28d9";ctx.font="800 64px 'Plus Jakarta Sans',Arial,sans-serif";
-      ctx.fillText(rs(ad.price),56,990+lines.length*66+52);
+      ctx.fillText(rs(ad.price),56,910+lines.length*66+52);
       ctx.fillStyle="#6b7280";ctx.font="600 36px 'Plus Jakarta Sans',Arial,sans-serif";
-      ctx.fillText(locLabel(ad),56,990+lines.length*66+122);
-      ctx.fillStyle="#9ca3af";ctx.font="600 30px 'Plus Jakarta Sans',Arial,sans-serif";
-      ctx.fillText("Pakistan marketplace — buy and sell with trust",56,H-52);
+      ctx.fillText(locLabel(ad),56,910+lines.length*66+122);
+      var bandY=H-140;
+      var bgrad=ctx.createLinearGradient(0,0,W,0);
+      bgrad.addColorStop(0,"#3b0764");bgrad.addColorStop(1,"#6d28d9");
+      ctx.fillStyle=bgrad;ctx.fillRect(0,bandY,W,140);
+      ctx.fillStyle="#f5c542";ctx.fillRect(0,bandY,W,8);
+      ctx.fillStyle="#f5c542";ctx.font="800 34px 'Plus Jakarta Sans',Arial,sans-serif";
+      ctx.fillText("View on Trust Sell:",56,bandY+42);
+      var linkText=adShareURL(ad).replace(/^https?:\/\//,"");
+      var linkSize=44;
+      ctx.font="800 "+linkSize+"px 'Plus Jakarta Sans',Arial,sans-serif";
+      while(linkSize>24&&ctx.measureText(linkText).width>W-112){
+        linkSize-=2;ctx.font="800 "+linkSize+"px 'Plus Jakarta Sans',Arial,sans-serif";
+      }
+      ctx.fillStyle="#ffffff";ctx.fillText(linkText,56,bandY+98);
       canvas.toBlob(function(blob){
         if(blob)shareCardCache[ad.id]=new File([blob],"trust-sell-ad.jpg",{type:"image/jpeg"});
       },"image/jpeg",0.88);
@@ -1160,10 +1172,10 @@ function shareAd(adId){
   }
   shareAdTextOnly(title,text);
 }
-function copyShareLink(text){
+function copyShareLink(text,silent){
   var m=String(text||"").match(/https?:\/\/\S+/);
   var link=m?m[0]:text;
-  function done(){toast("Link copied — paste it anywhere to share")}
+  function done(){if(!silent)toast("Link copied — paste it anywhere to share")}
   function fallback(){
     try{
       var ta=document.createElement("textarea");
@@ -1219,7 +1231,7 @@ function shareBoxHTML(kind,id,own){
   }).join("");
   return '<section class="share-box"><h4>'+label+'</h4><p>'+note+'</p>'
     +'<div class="share-plats">'+plats+'</div>'
-    +'<p class="share-hint">WhatsApp and Facebook open straight away. Instagram, TikTok and YouTube do not allow direct posting from a website — your poster will download and the link will copy, then post the poster there and paste the link in the caption.</p>'
+    +'<p class="share-hint">WhatsApp and Facebook open straight away. Instagram, TikTok and YouTube buttons open that app/site straight away — your poster downloads and the link copies at the same time, then post the poster there and paste the link in the caption.</p>'
     +'<div class="share-btns">'
     +'<button type="button" class="btn ghost-violet" onclick="'+cp+'('+jsArg(id)+')">Copy link</button>'
     +'<button type="button" class="btn primary" onclick="'+dl+'('+jsArg(id)+',this)">Download poster</button>'
@@ -1235,11 +1247,11 @@ function shareTargetInfo(kind,id){
     var s=shopShareInfo(id);
     return {title:s.name+" | Trust Sell",text:shopShareText(id),url:shopShareURL(id),
       poster:{title:s.name,priceText:s.ads.length?(s.ads.length+(s.ads.length===1?" live ad":" live ads")):"",
-        area:s.area,img:s.img,sold:false},file:"trust-sell-shop-poster.jpg"};
+        area:s.area,img:s.img,sold:false,url:shopShareURL(id)},file:"trust-sell-shop-poster.jpg"};
   }
   var ad=findAdById(id);if(!ad)return null;
   return {title:ad.title+" | Trust Sell",text:adShareText(ad),url:adShareURL(ad),
-    poster:{title:ad.title,priceText:rs(ad.price),area:locLabel(ad),img:ad.img,sold:ad.sold},
+    poster:{title:ad.title,priceText:rs(ad.price),area:locLabel(ad),img:ad.img,sold:ad.sold,url:adShareURL(ad)},
     file:"trust-sell-ad-poster.jpg"};
 }
 function shareToPlatform(kind,id,platform,btn){
@@ -1250,32 +1262,27 @@ function shareToPlatform(kind,id,platform,btn){
   if(platform==="facebook"){
     window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(info.url),"_blank","noopener");return;
   }
-  /* Instagram/TikTok/YouTube: website se seedha post nahi hota.
-     Phone par share sheet se poster usi app mein ja sakta hai;
-     warna poster download + link copy, saaf hidayat ke saath. */
+  /* Instagram/TikTok/YouTube: button dabate hi wo app/site seedha
+     khule (Ahmed 2026-12-27 — sirf poster options khulna theek
+     nahi tha). Saath poster download + link copy ho jata hai,
+     wahan poster post karke caption mein link paste karna hai.
+     window.open click ke foran baad hai taake popup blocker na
+     roke; poster banana baad mein hota hai. */
   var label=platform==="instagram"?"Instagram":platform==="tiktok"?"TikTok":"YouTube";
+  var openUrl=platform==="instagram"?"https://www.instagram.com/"
+    :platform==="tiktok"?"https://www.tiktok.com/upload"
+    :"https://www.youtube.com/upload";
+  window.open(openUrl,"_blank","noopener");
+  copyShareLink(info.url,true);
   if(btn)btn.disabled=true;
   makePoster(info.poster,function(canvas){
     function finish(blob){
       if(btn)btn.disabled=false;
-      if(!blob){copyShareLink(info.url);toast("Link copied — paste it on "+label);return}
-      var file=null;
-      try{file=new File([blob],info.file,{type:"image/jpeg"})}catch(e){}
-      if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-        navigator.share({title:info.title,text:info.text,files:[file]})
-          .then(function(){toast("Choose "+label+" to post your poster")})
-          .catch(function(err){
-            if(err&&err.name==="AbortError")return;
-            downloadBlob(blob,info.file);copyShareLink(info.url);
-            toast("Poster downloaded and link copied — post it on "+label+" and paste the link in the caption");
-          });
-      }else{
-        downloadBlob(blob,info.file);copyShareLink(info.url);
-        toast("Poster downloaded and link copied — post it on "+label+" and paste the link in the caption");
-      }
+      if(blob)downloadBlob(blob,info.file);
+      toast(label+" opened — poster downloaded and link copied, post the poster there and paste the link in the caption");
     }
     if(canvas.toBlob)canvas.toBlob(finish,"image/jpeg",0.9);
-    else{copyShareLink(info.url);if(btn)btn.disabled=false}
+    else finish(null);
   });
 }
 function findAdById(adId){return ADS.filter(function(a){return String(a.id)===String(adId)})[0]||null}
@@ -1323,7 +1330,7 @@ function drawPoster(canvas,opts){
   ctx.fillText("Trust Sell",56,72);
   ctx.font="600 32px 'Plus Jakarta Sans',Arial,sans-serif";
   ctx.globalAlpha=.9;ctx.fillText("Buy · Sell · Trust — Pakistan marketplace",58,128);ctx.globalAlpha=1;
-  var py=180,ph=720;
+  var py=180,ph=640;
   ctx.fillStyle="#f3f0ff";ctx.fillRect(0,py,W,ph);
   if(opts.imgEl){
     var scale=Math.max(W/opts.imgEl.naturalWidth,ph/opts.imgEl.naturalHeight);
@@ -1341,16 +1348,30 @@ function drawPoster(canvas,opts){
   }
   ctx.fillStyle="#1e1b2e";ctx.font="800 56px 'Plus Jakarta Sans',Arial,sans-serif";
   var lines=wrapCanvasText(ctx,opts.title,W-112,2);
-  for(var i=0;i<lines.length;i++)ctx.fillText(lines[i],56,985+i*68);
-  var y=985+lines.length*68;
+  for(var i=0;i<lines.length;i++)ctx.fillText(lines[i],56,905+i*68);
+  var y=905+lines.length*68;
   if(opts.priceText){
     ctx.fillStyle="#6d28d9";ctx.font="800 66px 'Plus Jakarta Sans',Arial,sans-serif";
     ctx.fillText(opts.priceText,56,y+40);y+=110;
   }
   ctx.fillStyle="#6b7280";ctx.font="600 38px 'Plus Jakarta Sans',Arial,sans-serif";
   ctx.fillText(opts.area||"Pakistan",56,y+30);
-  ctx.fillStyle="#9ca3af";ctx.font="600 30px 'Plus Jakarta Sans',Arial,sans-serif";
-  ctx.fillText("Open the link to chat with the seller on Trust Sell",56,H-52);
+  /* Neeche bara link band — poster dekh kar hi pata chale kahan
+     jana hai, link alag se na bhi mile to poster kaam kare. */
+  var bandY=H-140;
+  var bgrad=ctx.createLinearGradient(0,0,W,0);
+  bgrad.addColorStop(0,"#3b0764");bgrad.addColorStop(1,"#6d28d9");
+  ctx.fillStyle=bgrad;ctx.fillRect(0,bandY,W,140);
+  ctx.fillStyle="#f5c542";ctx.fillRect(0,bandY,W,8);
+  ctx.fillStyle="#f5c542";ctx.font="800 34px 'Plus Jakarta Sans',Arial,sans-serif";
+  ctx.fillText("View on Trust Sell:",56,bandY+42);
+  var linkText=String(opts.url||"tameerkhi-help.github.io/TrustSell").replace(/^https?:\/\//,"");
+  var linkSize=44;
+  ctx.font="800 "+linkSize+"px 'Plus Jakarta Sans',Arial,sans-serif";
+  while(linkSize>24&&ctx.measureText(linkText).width>W-112){
+    linkSize-=2;ctx.font="800 "+linkSize+"px 'Plus Jakarta Sans',Arial,sans-serif";
+  }
+  ctx.fillStyle="#ffffff";ctx.fillText(linkText,56,bandY+98);
   return canvas;
 }
 function makePoster(opts,done){
@@ -1385,14 +1406,14 @@ function downloadBlob(blob,name){
 function downloadAdPoster(adId,btn){
   var ad=findAdById(adId);if(!ad)return;
   if(btn)btn.disabled=true;
-  makePoster({title:ad.title,priceText:rs(ad.price),area:locLabel(ad),img:ad.img,sold:ad.sold},
+  makePoster({title:ad.title,priceText:rs(ad.price),area:locLabel(ad),img:ad.img,sold:ad.sold,url:adShareURL(ad)},
     function(canvas){savePoster(canvas,"trust-sell-ad-poster.jpg",btn)});
 }
 function downloadShopPoster(uid,btn){
   var s=shopShareInfo(uid);
   if(btn)btn.disabled=true;
   makePoster({title:s.name,priceText:s.ads.length?(s.ads.length+(s.ads.length===1?" live ad":" live ads")):"",
-    area:s.area,img:s.img,sold:false},
+    area:s.area,img:s.img,sold:false,url:shopShareURL(uid)},
     function(canvas){savePoster(canvas,"trust-sell-shop-poster.jpg",btn)});
 }
 /* ================= sold / available =================
