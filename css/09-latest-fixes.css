@@ -1187,3 +1187,30 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   #ovSell .sheet-head .x{display:grid!important}
   #view-page .back-btn{display:inline-flex!important}
 }
+
+/* ===== Sab masle fix (Ahmed 2026-12-28, computer check) =====
+   Category lines, banner, theme, footer, bottom menu, cards,
+   login aur chat nahi chheda. */
+/* 1. Make Offer tang pill tha: Call hatne ke baad offer row mein
+   akela button 3 hisso wale grid ke ek hisse mein phansa tha,
+   alfaaz do line mein toot jate thay. Ab Chat aur Make Offer
+   dono poori chaudi, barabar, alfaaz ek hi line mein. */
+.dt-offer-row{grid-template-columns:1fr!important}
+.dt-offer-row .offer-btn{grid-column:1/-1;width:100%}
+.dt-chatbtn,.dt-offer-row .offer-btn,.dt-proof-btn,.delivery-btn{
+  white-space:nowrap!important;min-height:50px}
+/* 3. Ad pehli load par sticky Chat bar tasveer ke neeche wale
+   dots/count/badge dhak deta tha. Frame ki height screen ke
+   hisaab se cap hai, tasveer contain mein poori dikhti hai aur
+   dots/count/badge pehli load par hi saaf nazar aate hain. */
+@media(min-width:901px){
+  .dt-stage:not(.dt-video),.dt-stage.dt-video{
+    max-height:min(540px,calc(100dvh - 250px))!important}
+}
+@media(max-width:900px){
+  .dt-stage:not(.dt-video),.dt-stage.dt-video{
+    max-height:calc(100dvh - 330px)!important;min-height:220px!important}
+}
+/* 2. Back par category title sticky header ke neeche aadha na
+   dhake: title ke upar saaf jagah pakki. */
+.results-head,.results-crumb{scroll-margin-top:110px}

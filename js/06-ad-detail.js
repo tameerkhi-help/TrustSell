@@ -175,14 +175,14 @@ function detailHTML(ad,st,deal){
   if(ad.videoURL)h+='<button type="button" class="btn ghost-violet dt-watch-video" onclick="dtShowMediaIdx(dtPhotos.length)">\u25b6 Watch item video</button>';
   /* details */
   h+='<section class="dt-card dt-details"><h3>Details</h3><div class="dt-table">'
-    +'<div><span>Category</span><b>'+esc(catById(ad.cat).name)+'</b></div>'
-    +'<div><span>Condition</span><b>'+esc(ad.cond||"Used")+'</b></div>'
-    +specPairs(ad).map(function(p){return '<div><span>'+esc(p[0])+'</span><b>'+esc(p[1])+'</b></div>'}).join("")
-    +'<div><span>Location</span><b>'+esc(locLabel(ad))+'</b></div>'
-    +'<div><span>Deal</span><b>'+esc(dealLabels(ad).join(" · "))+'</b></div>'
-    +'<div><span>Posted</span><b>'+esc(dtPosted(ad))+'</b></div>'
+    +'<div><span>Category</span> <b>'+esc(catById(ad.cat).name)+'</b></div>'
+    +'<div><span>Condition</span> <b>'+esc(ad.cond||"Used")+'</b></div>'
+    +specPairs(ad).map(function(p){return '<div><span>'+esc(p[0])+'</span> <b>'+esc(p[1])+'</b></div>'}).join("")
+    +'<div><span>Location</span> <b>'+esc(locLabel(ad))+'</b></div>'
+    +'<div><span>Deal</span> <b>'+esc(dealLabels(ad).join(" · "))+'</b></div>'
+    +'<div><span>Posted</span> <b>'+esc(dtPosted(ad))+'</b></div>'
     +(adEditedLabel(ad)?'<div><span>Edited</span><b>'+esc(adEditedLabel(ad).replace(/^Edited · /,""))+'</b></div>':"")
-    +'<div><span>Ad ID</span><b>'+esc(adNumericId(ad))+'</b></div>'
+    +'<div><span>Ad ID</span> <b>'+esc(adNumericId(ad))+'</b></div>'
     +'</div></section>';
   /* description */
   h+='<section class="dt-card dt-desc"><h3>Description</h3><p>'+esc(ad.desc||"No description added by the seller. Ask in chat for full details.")+'</p>'
@@ -255,10 +255,10 @@ function detailHTML(ad,st,deal){
   }
   h+=shareBoxHTML("ad",ad.id,own);
   if(locIsApprox(ad)){
-    h+='<p class="dt-locnote">'+esc(approxAreaText(ad))+'. Ask the seller in chat for the exact location. '
+    h+='<p class="dt-locnote">'+esc(areaNoteText(ad))+' '
       +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(approxAreaText(ad))+',\'Seller area copied — exact location is not pinned yet\')">Copy area</button></p>';
   }else if(!state.user){
-    h+='<p class="dt-locnote">'+esc(approxAreaText(ad))+'. Log in and chat with the seller for the exact location.</p>';
+    h+='<p class="dt-locnote">'+esc(areaNoteText(ad))+'</p>';
   }else{
     h+='<p class="dt-locnote"><a target="_blank" rel="noopener" href="'+mapsLink(ad.lat,ad.lng)+'">Seller exact location on Google Maps</a> · '
       +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(mapsLink(ad.lat,ad.lng))+',\'Location link copied — exact pin will open\')">Copy link</button></p>';

@@ -234,6 +234,11 @@ function adDist(ad){
 function approxAreaText(o){
   var city=(o&&o.city)||state.city||"Karachi";
   return "Area: "+locLabel({area:o&&o.area,city:city})+" (exact location not pinned yet)"}
+/* Personal ad aur shop, dono par area note ki ek hi professional
+   wording (Ahmed 2026-12-28) — pehle dono jagah alag likha tha. */
+function areaNoteText(o){
+  var city=(o&&o.city)||state.city||"Karachi";
+  return "Area only: "+locLabel({area:o&&o.area,city:city})+" — exact location is shared in chat."}
 /* Login instant dikhe: aakhri signed-in profile ka halka cache (password/
    token kabhi nahi). App khulte hi header/profile cache se render hota
    hai; Firebase auth peeche confirm karta hai, logout/no-user par cache

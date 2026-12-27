@@ -148,8 +148,8 @@ function renderShops(){
     +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+(shopAdsCount===1?' live ad':' live ads')+' · '+(s.ratingCount>0?'Shop Trust Score <b style="color:var(--good)">'+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b>&nbsp;('+s.ratingCount+(s.ratingCount===1?' rating':' ratings')+')':'Shop Trust Score <b class="new-seller">New shop — no ratings yet</b>')+'</div>'
     +'<div class="meta" data-follower-count="'+esc(s.uid)+'">Followers: counting\u2026</div>'
     +(locIsApprox(s)||!state.user
-      ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(state.user?s.addr:locLabel({area:s.area,city:s.city}))+'</b><br><span class="dist">'+esc(approxAreaText(s))+'</span></span></div>'
-      :'<a class="row" style="text-decoration:none" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(sLabel||"Turn on Near me to see distance")+'</span>&nbsp;\u00b7 Tap to open in Google Maps</span></a>')
+      ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(state.user?s.addr:locLabel({area:s.area,city:s.city}))+'</b><br><span class="dist">'+esc(areaNoteText(s))+'</span></span></div>'
+      :'<a class="row" style="text-decoration:none" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(sLabel||"Turn on Near me to see distance")+'</span>&nbsp;\u00b7 '+pressWord(true)+' to open in Google Maps</span></a>')
     +'<div class="row"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>'+esc(s.timing)+'</span></div>'
     +'<div class="acts"><button class="btn primary" onclick="openSeller('+jsArg(s.uid)+')">View shop</button>'
     +((!state.user||state.user.uid!==s.uid)?'<button class="btn ghost-violet" onclick="toggleFollowSeller('+jsArg(s.uid)+','+jsArg(s.name)+',this)">'+(isFollowingSeller(s.uid)?'✓ Following':'Follow')+'</button>':"")
@@ -802,8 +802,14 @@ function goBack(){
   if(navPos>0)navGo(-1);
   else goBackTo("#/","back");
 }
+function pressWord(cap){
+  var desk=window.matchMedia&&window.matchMedia("(pointer:fine)").matches;
+  return desk?(cap?"Click":"click"):(cap?"Tap":"tap")}
 function renderPage(key){if(key==="safedeal")key="delivery";var p=PAGES[key];if(!p)return;
-  $("pageBody").innerHTML="<h1>"+p.t+"</h1>"+p.b;
+  var body=p.b;
+  /* Desktop par Tap ki jagah Click (Delivery/Privacy/Contact pages) */
+  if(pressWord(true)==="Click")body=body.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click");
+  $("pageBody").innerHTML="<h1>"+p.t+"</h1>"+body;
   $("view-home").classList.add("hidden");$("view-page").classList.remove("hidden")}
 function showPage(key){navigate("#/"+key)}
 function applyRoute(){
@@ -838,6 +844,11 @@ function applyRoute(){
     return;
   }
   var target=(restore&&typeof scrollMem[nowHash]==="number")?scrollMem[nowHash]:0;
+  /* Ad se back aane par category page beech se khulta tha aur sticky
+     header title aadha dhak deta tha (computer check 2026-12-28).
+     Upar ke hisse mein hon to page bilkul upar se khule, title poora
+     dikhe; gehri jagah par wahi purani jagah wapas milegi. */
+  if(restore&&target>0&&target<280&&(isResultsRoute()||r.name==="home"))target=0;
   if(!restore)scrollMem[nowHash]=0;
   instantScrollTo(target);
   /* Async render/image se height badle to ek dafa phir wahi jagah —
