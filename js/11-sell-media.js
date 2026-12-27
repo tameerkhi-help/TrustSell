@@ -63,6 +63,15 @@ function previewFile(input,kind,source){
     handleVideoSelection(vf,source);input.value="";return;
   }
   if(kind!=="photo")return;
+  /* Computer par capture kaam nahi karta, file chooser se purani
+     gallery picture aa sakti hai — usay LIVE tag kabhi na mile.
+     Desktop live picture sirf andar wale camera se aati hai
+     (livePhotoTap). Ye hifazati rok hai agar file kisi aur
+     tareeqe se yahan aa jaye. */
+  if(source==="live"&&!isMobileCamera()){
+    source="upload";
+    toast("Gallery picture added without LIVE tag — on computer, use Live picture to open the camera");
+  }
   state.photoFiles=state.photoFiles||[];
   var room=MAX_AD_PHOTOS-state.photoFiles.length;
   if(room<=0){toast("Maximum 10 pictures — remove one to add another");input.value="";return}
@@ -173,6 +182,70 @@ function liveVideoTap(ev){
   if(isMobileCamera())return; /* label khud capture input khol dega */
   if(ev)ev.preventDefault();
   openVideoRecorder();
+}
+/* Live picture: mobile par capture input seedha camera kholta hai.
+   Computer par capture kaam nahi karta aur file chooser se purani
+   gallery picture par bhi LIVE tag lag sakta tha — is liye computer
+   par yahin page ke andar camera khulta hai, bilkul live video ki
+   tarah. Gallery picture ko LIVE tag kabhi nahi milta. */
+var recMode="video";
+function livePhotoTap(ev){
+  if(isMobileCamera())return; /* label khud capture input khol dega */
+  if(ev)ev.preventDefault();
+  openPhotoCamera();
+}
+async function openPhotoCamera(){
+  state.photoFiles=state.photoFiles||[];
+  if(state.photoFiles.length>=MAX_AD_PHOTOS){
+    toast("Maximum 10 pictures — remove one to add another");return}
+  if(recOpening)return;
+  var panel=$("recPanel");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    var noCam="Camera is not available in this browser, so a live picture cannot be taken here. "
+      +"Choose a gallery picture instead (no LIVE tag on that), or open Trust Sell on your phone for a live picture.";
+    showFormError("sellError",noCam);toast(noCam);return;
+  }
+  closeVideoRecorder();
+  recMode="photo";
+  if(panel)panel.classList.remove("hidden");
+  var status=$("recStatus");if(status)status.textContent="Opening camera… tap Allow if asked.";
+  recOpening=true;
+  try{
+    recStream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false});
+  }catch(err){
+    closeVideoRecorder();
+    var denied="Camera permission was not given, so a live picture could not be taken. "
+      +"Allow the camera in your browser site settings and tap Live picture again, "
+      +"or choose a gallery picture (no LIVE tag on that).";
+    showFormError("sellError",denied);toast(denied);
+    return;
+  }finally{recOpening=false}
+  var preview=$("recPreview");
+  if(preview){preview.srcObject=recStream;(function(){var pp=preview.play();if(pp&&pp.catch)pp.catch(function(){})})()}
+  if(status)status.textContent="Show the item to the camera, then tap Capture live picture.";
+  var startBtn=$("recStartBtn"),stopBtn=$("recStopBtn"),photoBtn=$("recPhotoBtn");
+  if(startBtn)startBtn.classList.add("hidden");
+  if(stopBtn)stopBtn.classList.add("hidden");
+  if(photoBtn)photoBtn.classList.remove("hidden");
+  if(panel)panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function captureLivePhoto(){
+  var preview=$("recPreview");
+  if(!recStream||!preview||!preview.videoWidth)return;
+  state.photoFiles=state.photoFiles||[];
+  if(state.photoFiles.length>=MAX_AD_PHOTOS){
+    toast("Maximum 10 pictures — remove one to add another");closeVideoRecorder();return}
+  var canvas=document.createElement("canvas");
+  canvas.width=preview.videoWidth;canvas.height=preview.videoHeight;
+  canvas.getContext("2d").drawImage(preview,0,0,canvas.width,canvas.height);
+  canvas.toBlob(function(blob){
+    if(!blob){toast("Live picture could not be taken — please try again");return}
+    state.photoFiles.push({file:blob,url:URL.createObjectURL(blob),source:"live"});
+    renderSellPhotos();
+    toast("Live picture added ✓ with the LIVE tag — "+state.photoFiles.length+"/10");
+    closeVideoRecorder();
+  },"image/jpeg",0.9);
 }
 function markVideoTiles(){
   var live=$("videoLiveBox"),up=$("videoUploadBox");
@@ -379,6 +452,7 @@ async function openVideoRecorder(){
       +"or choose a video from the gallery (no LIVE tag on that). Large videos are compressed in the browser before saving.";
     setVideoNote(esc(noCam));showFormError("sellError",noCam);return;
   }
+  recMode="video";
   if(panel)panel.classList.remove("hidden");
   var status=$("recStatus");if(status)status.textContent="Opening camera… tap Allow if asked.";
   recOpening=true;
@@ -400,9 +474,10 @@ async function openVideoRecorder(){
   var preview=$("recPreview");
   if(preview){preview.srcObject=recStream;(function(){var pp=preview.play();if(pp&&pp.catch)pp.catch(function(){})})()}
   if(status)status.textContent="Show the item to the camera, then tap Record. Stop whenever you like — 2, 3, 5 or up to 12 seconds.";
-  var startBtn=$("recStartBtn"),stopBtn=$("recStopBtn");
+  var startBtn=$("recStartBtn"),stopBtn=$("recStopBtn"),photoBtn=$("recPhotoBtn");
   if(startBtn)startBtn.classList.remove("hidden");
   if(stopBtn)stopBtn.classList.add("hidden");
+  if(photoBtn)photoBtn.classList.add("hidden");
   if(panel)panel.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function startVideoRecording(){
@@ -485,6 +560,8 @@ function closeVideoRecorder(){
   if(recStream){recStream.getTracks().forEach(function(t){t.stop()});recStream=null}
   var preview=$("recPreview");if(preview)preview.srcObject=null;
   var panel=$("recPanel");if(panel){panel.classList.add("hidden");panel.classList.remove("recording")}
+  var photoBtn=$("recPhotoBtn");if(photoBtn)photoBtn.classList.add("hidden");
+  recMode="video";
   var timer=$("recTimer"),bar=$("recProgress");
   if(timer)timer.textContent="0:00";
   if(bar)bar.style.width="0";

@@ -399,7 +399,13 @@ function trendingAds(){
   var views=tsStore("ts-ad-views",{});
   return ADS.filter(function(ad){return !ad.sold&&!sellerBlocked(ad.sellerUid)})
     .map(function(ad){
-      var score=(Number(views[String(ad.id)])||0)*10
+      /* Asal ranking shared Firestore counts se hai (ad.views /
+         ad.contacts — har device ke visitor ka count wahan jama
+         hota hai), taake Trending poori website ke liye ek jaisi
+         ho. Is device ke apne views sirf chhota sa ishara hain. */
+      var score=(Number(ad.views)||0)*10
+        +(Number(ad.contacts)||0)*15
+        +(Number(views[String(ad.id)])||0)*2
         +(state.favs[ad.id]?25:0)
         +(isFeaturedAd(ad)?30:0)
         +(ad.prevPrice&&ad.price<ad.prevPrice?20:0)

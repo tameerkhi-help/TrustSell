@@ -10,32 +10,32 @@
      naya URL = nayi file. Cache-first sirf in versioned files par.
    - Naya service worker aate hi purane saare cache saaf ho jate
      hain (activate) aur skipWaiting se foran lag jata hai. */
-var CACHE_NAME = "trustsell-v1812000070";
+var CACHE_NAME = "trustsell-v1812000071";
 var CORE_FILES = [
   "./",
   "./index.html",
-  "./css/01-base-layout.css?v=1812000070",
-  "./css/02-mobile-chat-cards.css?v=1812000070",
-  "./css/03-white-redesign.css?v=1812000070",
-  "./css/04-audit-home-chat.css?v=1812000070",
-  "./css/05-chat-banner-account.css?v=1812000070",
-  "./css/06-login-subscription-filters.css?v=1812000070",
-  "./css/07-banner-categories.css?v=1812000070",
-  "./css/08-theme-sheet-banners.css?v=1812000070",
-  "./css/09-latest-fixes.css?v=1812000070",
-  "./js/01-data-pages.js?v=1812000070",
-  "./js/02-state-firebase.js?v=1812000070",
-  "./js/03-home-render.js?v=1812000070",
-  "./js/04-filters-seller.js?v=1812000070",
-  "./js/05-location-search-routes.js?v=1812000070",
-  "./js/06-ad-detail.js?v=1812000070",
-  "./js/07-admin.js?v=1812000070",
-  "./js/08-support-reports.js?v=1812000070",
-  "./js/09-auth-account.js?v=1812000070",
-  "./js/10-profile-subscription.js?v=1812000070",
-  "./js/11-sell-media.js?v=1812000070",
-  "./js/12-chat.js?v=1812000070",
-  "./js/13-features-init.js?v=1812000070",
+  "./css/01-base-layout.css?v=1812000071",
+  "./css/02-mobile-chat-cards.css?v=1812000071",
+  "./css/03-white-redesign.css?v=1812000071",
+  "./css/04-audit-home-chat.css?v=1812000071",
+  "./css/05-chat-banner-account.css?v=1812000071",
+  "./css/06-login-subscription-filters.css?v=1812000071",
+  "./css/07-banner-categories.css?v=1812000071",
+  "./css/08-theme-sheet-banners.css?v=1812000071",
+  "./css/09-latest-fixes.css?v=1812000071",
+  "./js/01-data-pages.js?v=1812000071",
+  "./js/02-state-firebase.js?v=1812000071",
+  "./js/03-home-render.js?v=1812000071",
+  "./js/04-filters-seller.js?v=1812000071",
+  "./js/05-location-search-routes.js?v=1812000071",
+  "./js/06-ad-detail.js?v=1812000071",
+  "./js/07-admin.js?v=1812000071",
+  "./js/08-support-reports.js?v=1812000071",
+  "./js/09-auth-account.js?v=1812000071",
+  "./js/10-profile-subscription.js?v=1812000071",
+  "./js/11-sell-media.js?v=1812000071",
+  "./js/12-chat.js?v=1812000071",
+  "./js/13-features-init.js?v=1812000071",
   "./img/favicon.svg",
   "./manifest.json",
   "./img/icon-192.svg",
@@ -58,7 +58,10 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (names) {
       return Promise.all(names.map(function (name) {
-        return name === CACHE_NAME ? null : caches.delete(name);
+        /* Sirf TrustSell ke purane cache saaf karo — isi origin par
+           doosri site ke cache delete nahi honay chahiye. */
+        return (name !== CACHE_NAME && name.indexOf("trustsell-") === 0)
+          ? caches.delete(name) : null;
       }));
     }).then(function () { return self.clients.claim(); })
   );
@@ -80,10 +83,18 @@ self.addEventListener("fetch", function (event) {
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req,{cache:"no-store"}).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE_NAME).then(function (cache) {
-          cache.put("./index.html", copy);
-        });
+        /* Sirf kamyab home page hi home cache mein save ho. Koi
+           missing/ghalat page (404) ya doosra path index.html ke
+           naam se cache ho jaye to offline home kharab ho jata hai. */
+        var scopePath = new URL(self.registration.scope).pathname;
+        var isHome = url.pathname === scopePath
+          || url.pathname === scopePath + "index.html";
+        if (res && res.ok && isHome) {
+          var copy = res.clone();
+          caches.open(CACHE_NAME).then(function (cache) {
+            cache.put("./index.html", copy);
+          });
+        }
         return res;
       }).catch(function () {
         return caches.match("./index.html").then(function (cached) {
