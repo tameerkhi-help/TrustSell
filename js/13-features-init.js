@@ -391,14 +391,18 @@ function trendingAds(){
         +Math.max(0,24-Math.min(24,ad.hrs||24));
       return{ad:ad,score:score};
     })
-    .sort(function(a,b){return b.score-a.score||a.ad.hrs-b.ad.hrs})
+    .sort(function(a,b){return b.score-a.score||stableAdTie(a.ad,b.ad)})
     .slice(0,14).map(function(x){return x.ad});
 }
 function renderTrending(){
   var box=$("trendingSection");if(!box)return;
   if(isResultsRoute()||state.q||state.cat!=="all"){box.classList.add("hidden");box.innerHTML="";return}
   var list=trendingAds();
-  if(list.length<2){box.classList.add("hidden");box.innerHTML="";return}
+  if(list.length<2){
+    /* Load ke darmiyan Trending mat mitao; data aa kar dobara
+       render hoga aur har reload par line wapas aayegi. */
+    if(state.adsLoaded){box.classList.add("hidden");box.innerHTML=""}
+    return}
   box.classList.remove("hidden");
   box.innerHTML='<div class="sec-head"><div><h2>Trending now</h2>'
     +'<p>Ads people are opening and saving most.</p></div></div>'

@@ -578,15 +578,15 @@ function renderAds(){
   if(!list.length&&!state.adsLoaded){
     $("adsSub").textContent="Loading ads\u2026";
     var sk="";for(var si=0;si<8;si++)sk+='<div class="ad skel" aria-hidden="true"><div class="ph skel-ph"></div><div class="bd"><div class="skel-line w40"></div><div class="skel-line w85"></div><div class="skel-line w60"></div></div></div>';
-    $("adsGrid").innerHTML=sk;renderCatSections();return}
+    $("adsGrid").innerHTML=sk;renderCatSections();renderTrending();return}
   if(!list.length&&state.adsError&&!state.q&&state.cat==="all"){
-    $("adsGrid").innerHTML='<div class="empty"><b>Ads could not load</b>Check your internet connection, then tap Retry. Saved ads will appear here automatically when available.<br><br><button class="btn primary" onclick="retryAdsConnection()">Retry</button></div>';return}
+    $("adsGrid").innerHTML='<div class="empty"><b>Ads could not load</b>Check your internet connection, then tap Retry. Saved ads will appear here automatically when available.<br><br><button class="btn primary" onclick="retryAdsConnection()">Retry</button></div>';renderCatSections();renderTrending();return}
   if(!list.length){
     var searching=!!(state.q||state.cat!=="all"||filtersActive());
     $("adsGrid").innerHTML='<div class="empty"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span>'
     +'<b>'+(filtersActive()?"No ads match these filters":state.q?('No ads yet for "'+esc(state.q)+'"'):state.cat!=="all"?('No ads yet in '+esc(catById(state.cat).name)):"No ads yet — post the first one")+'</b>'
     +(filtersActive()?"Try a wider price range, another city, or clear the filters to see every ad.":state.q&&state.cat!=="all"?"We searched all categories too and found nothing. Check the spelling, or post this item yourself — buyers will find you here.":searching?"Check the spelling, or post this item yourself — buyers will find you here.":"Post an ad with a live photo of your item — nearby buyers will chat with you here.")
-    +'<br><br>'+(filtersActive()?'<button class="btn" onclick="clearAllFilters()">Clear filters</button> ':'')+(searching?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>'+olderAdsButtonHTML();renderCatSections();return}
+    +'<br><br>'+(filtersActive()?'<button class="btn" onclick="clearAllFilters()">Clear filters</button> ':'')+(searching?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>'+olderAdsButtonHTML();renderCatSections();renderTrending();return}
   /* All Ads (home, computer): ek line mein 7 ad, 2 line = 14 ad,
      neeche More button, More par aur mix ad (Ahmed 2026-12-27).
      Neeche category wali linein waisi hi rehti hain. Mobile par
@@ -604,6 +604,7 @@ function renderAds(){
     :"")
   +(list.length<=shown?olderAdsButtonHTML():"");
   renderCatSections();
+  renderTrending();
   observeCardVideos();
 }
 function showMoreAds(){
@@ -1229,7 +1230,11 @@ async function toggleSold(adId,btn){
 function scrollAdRow(btn,dir){var w=btn&&btn.parentElement;if(!w)return;var r=w.querySelector(".cat-row,.trending-row");if(r)r.scrollBy({left:dir*r.clientWidth*0.85,behavior:"smooth"})}
 function renderCatSections(){
   var box=$("catSections");if(!box)return;
-  if(isResultsRoute()||state.q||state.cat!=="all"||filtersActive()||!ADS.length){box.innerHTML="";return}
+  if(isResultsRoute()||state.q||state.cat!=="all"||filtersActive()){box.innerHTML="";return}
+  /* Ads abhi load ho rahe hon to purani category lines mat mitao —
+     ek reload par lines gayab hone ki wajah yahi thi. Asal data
+     aa jaye to neeche wali render khud taza lines bana degi. */
+  if(!ADS.length){if(state.adsLoaded)box.innerHTML="";return}
   /* Popular categories ki alag lines (Ahmed 2026-12-19): Mobiles, Cars,
      Bikes waghaira har category ki apni line, sirf Trending nahi.
      Jis category mein ad hai us ki line aayegi, ek ad ho tab bhi. */
@@ -1248,9 +1253,10 @@ function renderCatSections(){
       +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'
       +'<div class="row-wrap">'+(list.length>3?'<button type="button" class="row-arrow row-prev" aria-label="Previous ads" onclick="scrollAdRow(this,-1)">&#8249;</button>':'')+'<div class="cat-row">'+list.slice(0,14).map(adCardHTML).join("")+'</div>'+(list.length>3?'<button type="button" class="row-arrow row-next" aria-label="More ads" onclick="scrollAdRow(this,1)">&#8250;</button>':'')+'</div></section>';
   });
-  box.innerHTML=html;
+  if(html||state.adsLoaded)box.innerHTML=html;
 }
 function filteredAdsForCat(id){
-  var keep=state.cat;state.cat=id;
-  var list=filteredAds(true);state.cat=keep;return list;
+  var keep=state.cat,keepOutside=searchOutsideCat;
+  try{state.cat=id;return filteredAds(true)}
+  finally{state.cat=keep;searchOutsideCat=keepOutside}
 }

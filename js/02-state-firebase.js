@@ -355,35 +355,80 @@ function pointerWording(text){
   return String(text).replace(/\bTapping\b/g,"Clicking").replace(/\btapping\b/g,"clicking")
     .replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click");
 }
+var uiTextApplying=false;
+function uiTextExcluded(el){
+  return !el||!!el.closest("script,style,textarea,input,select,.ad h3,.dt-title,.dt-desc,.msg,.chat-msg,.msg-bubble,.rep-msg,.sup-msg,.logo-name,.price,.m-tick,.dt-dots,.badge-stack");
+}
 function applyPointerWording(){
   if(!isMouseDesktop()||!document.body)return;
   var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false),node,nodes=[];
   while(node=walker.nextNode()){
     if(!/\b[Tt]ap\b|\b[Tt]apping\b/.test(node.nodeValue))continue;
-    var el=node.parentElement;
-    if(!el||el.closest("script,style,textarea,.ad h3,.dt-title,.dt-desc,.chat-msg,.msg-bubble"))continue;
+    if(uiTextExcluded(node.parentElement))continue;
     nodes.push(node);
   }
   nodes.forEach(function(n){n.nodeValue=pointerWording(n.nodeValue)});
   document.querySelectorAll("[title],[aria-label],[placeholder]").forEach(function(el){
+    if(uiTextExcluded(el))return;
     ["title","aria-label","placeholder"].forEach(function(a){
       var v=el.getAttribute(a);
-      if(v&&/\b[Tt]ap\b/.test(v))el.setAttribute(a,pointerWording(v));
+      if(v&&/\b[Tt]ap\b|\b[Tt]apping\b/.test(v))el.setAttribute(a,pointerWording(v));
     });
   });
 }
+/* Chipke alfaaz pakke taur par alag (Ahmed 2026-12-27): button ke
+   andar ka text span mein rakho taake word-spacing flex item par
+   bhi lage, aur icon/label ya do inline hisso ke darmiyan copy /
+   screen-reader layer mein bhi asal space ho. User ki ad/chat
+   text aur TrustSell logo ko haath nahi lagta. */
+function normalizeUiWordSpacing(){
+  if(!document.body||uiTextApplying)return;
+  uiTextApplying=true;
+  try{
+    document.querySelectorAll("button,.btn,a,h1,h2,h3,h4,p,li,label,small").forEach(function(el){
+      if(uiTextExcluded(el))return;
+      Array.prototype.slice.call(el.childNodes).forEach(function(n){
+        if(n.nodeType!==3||!/\S\s+\S/.test(n.nodeValue))return;
+        var span=document.createElement("span");
+        span.className="ts-word-space";
+        span.textContent=n.nodeValue;
+        el.replaceChild(span,n);
+      });
+    });
+    document.querySelectorAll("button,.btn,a,h1,h2,h3,h4,p,li,label,small,div,section,span,b,strong").forEach(function(el){
+      if(uiTextExcluded(el))return;
+      var kids=Array.prototype.slice.call(el.childNodes);
+      for(var i=0;i<kids.length-1;i++){
+        var a=kids[i],b=kids[i+1];
+        var at=a.nodeType===3?a.nodeValue:(a.textContent||"");
+        var bt=b.nodeType===3?b.nodeValue:(b.textContent||"");
+        if(!/[A-Za-z0-9\u2713\u2605]$/.test(at.trim())||!/^[A-Za-z0-9]/.test(bt.trim()))continue;
+        if(a.nodeType===1&&b.nodeType===1)el.insertBefore(document.createTextNode(" "),b);
+        else if(a.nodeType===1&&b.nodeType===3&&!/^\s/.test(b.nodeValue))b.nodeValue=" "+b.nodeValue;
+        else if(a.nodeType===3&&b.nodeType===1&&!/\s$/.test(a.nodeValue))a.nodeValue=a.nodeValue+" ";
+      }
+    });
+  }finally{uiTextApplying=false}
+}
+function applyUiTextFixes(){applyPointerWording();normalizeUiWordSpacing();applyPointerWording()}
 var pointerWordingTimer=null;
 function schedulePointerWording(){
   clearTimeout(pointerWordingTimer);
-  pointerWordingTimer=setTimeout(applyPointerWording,120);
+  pointerWordingTimer=setTimeout(applyUiTextFixes,80);
 }
 if(window.MutationObserver){
   new MutationObserver(function(muts){
+    if(uiTextApplying)return;
     for(var i=0;i<muts.length;i++){
-      if(muts[i].type==="childList"&&muts[i].addedNodes.length){schedulePointerWording();return}
+      if(muts[i].type==="childList"||muts[i].type==="characterData"||muts[i].type==="attributes"){
+        schedulePointerWording();return}
     }
-  }).observe(document.documentElement,{childList:true,subtree:true});
+  }).observe(document.documentElement,{childList:true,characterData:true,attributes:true,
+    attributeFilter:["title","aria-label","placeholder"],subtree:true});
 }
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",schedulePointerWording);
+else schedulePointerWording();
+window.addEventListener("resize",schedulePointerWording);
 var toastTimer;
 var toastShownAt=0;
 function hideToast(){var t=$("toast");if(t)t.classList.remove("show");clearTimeout(toastTimer)}

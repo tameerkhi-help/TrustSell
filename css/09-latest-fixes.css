@@ -548,3 +548,137 @@ input::placeholder,textarea::placeholder{
 body small{font-size:12px}
 .btn,button{font-weight:700}
 h1,h2,h3{font-weight:800}
+
+/* ===== 12 masle fix (Ahmed 2026-12-27) =====
+   Category lines, banner order, Deep Purple/Gold theme, category
+   card size, footer look, bottom menu aur All Ads 7-7 + More
+   nahi chheda. Sirf neeche wale masle theek kiye hain. */
+/* 1. Chipke alfaaz har jagah saaf: negative letter-spacing khatam,
+   word-spacing pakki. Logo ka TrustSell naam waisa hi rahega. */
+body,body p,body span,body li,body b,body small,body button,body a,
+body h1,body h2,body h3,body h4,body label,body input,body textarea{
+  letter-spacing:0!important;word-spacing:.12em}
+.ts-word-space{letter-spacing:0!important;word-spacing:.16em!important}
+button,.btn,.auth-choice-btn,.google-btn,.fb-btn,.filter-brand,
+.results-count,#resultsTitle,#resultsMeta,#adsTitle,#adsSub{
+  letter-spacing:0!important;word-spacing:.16em!important}
+.logo-name,.logo-name span{letter-spacing:-.02em!important;word-spacing:0!important}
+input::placeholder,textarea::placeholder{letter-spacing:0!important;word-spacing:.12em!important}
+
+/* 5. Login/signup computer par poori width ke hisaab se, beech
+   mein tang column aur dono taraf khaali jagah nahi. */
+@media(min-width:901px){
+  #ovLogin .sheet:has(.auth-layout){
+    width:min(1520px,100%)!important;max-width:1520px!important;
+    padding-left:clamp(20px,2.5vw,40px);padding-right:clamp(20px,2.5vw,40px)}
+  #loginBody:has(.auth-layout){width:100%;max-width:none}
+  .auth-layout{width:100%;max-width:none;
+    grid-template-columns:minmax(360px,440px) minmax(0,1fr)}
+  .auth-main{width:100%;max-width:none;padding:36px clamp(30px,4vw,56px) 40px}
+}
+@media(min-width:901px) and (max-width:1100px){
+  .auth-layout{grid-template-columns:320px minmax(0,1fr)}
+  .auth-main{padding:30px 30px 34px}
+}
+
+/* 6. Install button, notifications button aur hidayat sab centre
+   mein ek ke neeche ek — footer right par kuch nahi. */
+footer .install-app-box{
+  display:grid!important;grid-template-columns:minmax(0,1fr);
+  justify-items:center!important;align-items:center!important;
+  gap:10px;text-align:center!important;width:100%}
+footer .install-app-btn,footer .install-notif-btn{
+  width:min(560px,100%)!important;max-width:560px!important;margin:0 auto!important}
+footer .install-help{
+  order:3;width:min(560px,100%)!important;max-width:560px!important;
+  margin:2px auto 0!important;text-align:center!important}
+
+/* 7. Secondary button saada rang; gradient sirf logo, banner aur
+   main/primary button par rahe. */
+.btn:not(.primary),.btn.ghost-violet,.auth-choice-btn,.google-btn,
+.install-notif-btn,.filter-brand.on,.promote-days button.on,
+.auth-steps li.active span,.cat.active .cic,.sell-cat.active .cic,
+.bottom-nav button.active .nav-ic,.chat-send-btn,.voice-play,
+.chat-tools .proof-btn,.admin-filters button.active{
+  background-image:none!important;box-shadow:none!important}
+.btn.ghost-violet,.auth-choice-btn,.google-btn,.install-notif-btn{
+  background-color:#fff!important}
+.filter-brand.on,.promote-days button.on,.auth-steps li.active span,
+.cat.active .cic,.sell-cat.active .cic,.bottom-nav button.active .nav-ic,
+.chat-send-btn,.voice-play,.chat-tools .proof-btn,
+.admin-filters button.active{background-color:#4c1d95!important;color:#fff!important}
+.cat.active .cic.has-photo{background-color:#fff!important;color:inherit!important}
+
+/* 8. Bold kam: card title, button aur footer heading halke;
+   bold sirf asal heading aur price par. */
+.ad h3{font-weight:600!important}
+.btn,button{font-weight:600!important}
+.btn.primary,.install-app-btn,.sell-btn{font-weight:700!important}
+footer .foot-col h4{font-weight:700!important}
+footer .foot-col>button{font-weight:500!important}
+.cat .cname{font-weight:600!important}
+.cat.active .cname{font-weight:700!important}
+h1,h2,h3,.price,.dt-price{font-weight:800!important}
+label.f,.badge,.pic-chip{font-weight:700!important}
+
+/* 9. All Ads tile baaki category cards jitna hi ek size,
+   double-width nahi. Desktop par 12 cards ek line mein. */
+@media(min-width:901px){
+  #view-home .cat-block .cat[data-cat="all"]{
+    grid-column:auto!important;background:#fff;border-color:var(--line)}
+  #view-home .cat-block .cat[data-cat="all"].active{
+    background:var(--soft);border-color:var(--violet)}
+  #view-home .cat-block .cat[data-cat="all"] .cic{
+    width:clamp(62px,4.4vw,68px)!important;max-width:none!important}
+  #view-home .cat-block .cat[data-cat="all"] .cic img{object-fit:cover!important}
+}
+@media(min-width:901px) and (max-width:1179px){
+  #view-home .cat-block .cats .cat-desktop-main[data-desktop-index="7"]{
+    display:flex!important}
+  #view-home .cat-block .cats .cat-desktop-main[data-desktop-index="8"],
+  #view-home .cat-block .cats .cat-desktop-main[data-desktop-index="9"],
+  #view-home .cat-block .cats .cat-desktop-main[data-desktop-index="10"],
+  #view-home .cat-block .cats .cat-desktop-main[data-desktop-index="11"]{
+    display:none!important}
+}
+
+/* 10. Fashion sar kata nahi; portrait ad photo poori dikhe aur
+   side ki grey patti kam se kam ho. */
+#view-home .cat-block .cat[data-cat="fashion"] .cic img{
+  object-fit:cover!important;object-position:50% 14%!important;
+  transform:scale(1.04)!important}
+.dt-gallery{background:#fff!important}
+.dt-stage:not(.dt-video){
+  width:fit-content!important;max-width:100%!important;
+  margin-left:auto!important;margin-right:auto!important;
+  background:#f8f7fc!important}
+.dt-stage>img#dtStageImg{
+  width:auto!important;height:auto!important;max-width:100%!important;
+  max-height:min(72dvh,640px)!important;object-fit:contain!important;
+  object-position:center!important;margin:0 auto!important}
+@media(max-width:900px){
+  .dt-stage:not(.dt-video){width:fit-content!important;max-width:100%!important}
+  .dt-stage>img#dtStageImg{width:auto!important;max-width:100%!important;max-height:72dvh!important}
+}
+
+/* 11. Ek hi result ho to card poori screen jitna lamba nahi. */
+@media(min-width:901px){
+  #view-results .grid:has(>.ad:only-of-type)>.ad{
+    width:min(920px,100%)!important;max-width:920px!important}
+  #view-results .grid:has(>.ad:only-of-type)>.ad>.ph{
+    flex-basis:300px!important;width:300px!important}
+}
+
+/* 12. Terms/Privacy aur baaki info pages: line parhne ke hisaab
+   se chhoti, saaf spacing. */
+#view-page .page{width:100%;max-width:900px!important;margin:0 auto}
+#pageBody{max-width:76ch;margin:0 auto}
+#pageBody h1{line-height:1.2;margin-bottom:14px}
+#pageBody h3{margin:30px 0 9px;line-height:1.35}
+#pageBody p,#pageBody li{font-size:16px;line-height:1.78}
+#pageBody p{margin:0 0 14px}
+#pageBody ul{margin:8px 0 18px;padding-left:22px}
+#pageBody li{margin:0 0 8px}
+@media(max-width:680px){
+  #pageBody p,#pageBody li{font-size:15.5px;line-height:1.72}
+}

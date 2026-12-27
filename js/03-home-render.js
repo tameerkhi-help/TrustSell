@@ -87,11 +87,11 @@ function renderCats(){
      Chuni hui category bari list se bahar ho to wo bhi row mein dikhe. */
   var mainIds=["all"].concat(MAIN_CATS);
   if(mainIds.indexOf(state.cat)<0)mainIds.splice(1,0,state.cat);
-  /* Desktop collapsed row CATS ki pehli 11 categories hai (All Ads +
-     Mobiles se Fashion tak), expanded mein wahi order aage badhta hai.
+  /* Desktop collapsed row CATS ki pehli 12 categories hai (All Ads
+     bhi baaki cards jitna ek hi size), expanded mein wahi order.
      Mobile wali asal row alag rakhi hai taake mobile layout bilkul
      waisa hi rahe; CSS screen ke hisaab se ek hi set dikhata hai. */
-  var desktopIds=CATS.slice(0,11).map(function(c){return c.id});
+  var desktopIds=CATS.slice(0,12).map(function(c){return c.id});
   $("cats").innerHTML=mainIds.map(function(id){return catBtn(catById(id),false,"cat-mobile-main")}).join("")
     +desktopIds.map(function(id,i){return catBtn(catById(id),false,"cat-desktop-main",i)}).join("");
   $("catsAll").innerHTML=CATS.map(function(c){return catBtn(c,true)}).join("");
@@ -420,9 +420,22 @@ function promoRotationKey(ad){
 /* Promotion ki doori wali patti: chhoti patti = zyada qareeb.
    Asal pin ho to asal doori, pin na ho to area/shehar ka naam —
    jhooti doori kabhi nahi banate. */
+function adTimeKey(ad){return Number(ad&&ad.createdMs)||0}
+function stableAdTie(a,b){
+  return adTimeKey(b)-adTimeKey(a)||(a.hrs||0)-(b.hrs||0)
+    ||String(a.id).localeCompare(String(b.id));
+}
+function stableOwnPin(ad){
+  return typeof ownExactLatLng==="function"?ownExactLatLng(ad):null;
+}
+function stableDistBucket(ad){
+  var pin=stableOwnPin(ad);
+  var km=distKm(state.lat,state.lng,pin?pin.lat:ad.lat,pin?pin.lng:ad.lng);
+  return Math.floor((isFinite(km)?km:9999)/0.5);
+}
 function promoTier(ad){
   if(state.located){
-    var ex=exactLatLng(ad);
+    var ex=stableOwnPin(ad);
     if(ex){
       var km=distKm(state.lat,state.lng,ex.lat,ex.lng);
       if(km<=2)return 0;
@@ -452,15 +465,16 @@ function comparePromoAds(x,y){
   /* Ek hi patti mein asal doori, phir rotation (har refresh par
      dusra upar), phir naya ad pehle */
   if(state.located){
-    var ex=exactLatLng(x.ad),ey=exactLatLng(y.ad);
+    var ex=stableOwnPin(x.ad),ey=stableOwnPin(y.ad);
+    if(!!ex!==!!ey)return ex?-1:1;
     if(ex&&ey){
-      var dd=distKm(state.lat,state.lng,ex.lat,ex.lng)-distKm(state.lat,state.lng,ey.lat,ey.lng);
-      if(Math.abs(dd)>0.5)return dd;
+      var dd=stableDistBucket(x.ad)-stableDistBucket(y.ad);
+      if(dd)return dd;
     }
   }
   var rk=promoRotationKey(x.ad)-promoRotationKey(y.ad);
   if(rk)return rk;
-  return x.ad.hrs-y.ad.hrs;
+  return stableAdTie(x.ad,y.ad);
 }
 function statDayKey(){
   var d=new Date();
@@ -527,18 +541,21 @@ function collectFilteredAds(skipFilters,ignoreCat){
     if(xf&&yf)return comparePromoAds(x,y);
     if(state.q&&y.score!==x.score)return y.score-x.score;   /* best match first */
     var a=x.ad,b=y.ad;
-    if(state.sort==="low")return a.price-b.price||a.hrs-b.hrs||String(a.id).localeCompare(String(b.id));
-    if(state.sort==="high")return b.price-a.price||a.hrs-b.hrs||String(a.id).localeCompare(String(b.id));
-    if(state.sort==="trust")return shopTrustScore(b)-shopTrustScore(a)||adDist(a)-adDist(b)||a.hrs-b.hrs||String(a.id).localeCompare(String(b.id));
-    if(state.sort==="new")return a.hrs-b.hrs||String(a.id).localeCompare(String(b.id));
+    if(state.sort==="low")return a.price-b.price||stableAdTie(a,b);
+    if(state.sort==="high")return b.price-a.price||stableAdTie(a,b);
+    if(state.sort==="trust")return shopTrustScore(b)-shopTrustScore(a)||stableDistBucket(a)-stableDistBucket(b)||stableAdTie(a,b);
+    if(state.sort==="new")return stableAdTie(a,b);
     /* GPS on ho to asal pin wali ads pehle, exact doori ki tartib mein;
        bina pin wali us ke baad (centre se jhooti doori ki tartib nahi). */
     if(state.located){
-      var ea=exactLatLng(a),eb=exactLatLng(b);
+      var ea=stableOwnPin(a),eb=stableOwnPin(b);
       if(!!ea!==!!eb)return ea?-1:1;
-      if(ea&&eb)return distKm(state.lat,state.lng,ea.lat,ea.lng)-distKm(state.lat,state.lng,eb.lat,eb.lng)||a.hrs-b.hrs||String(a.id).localeCompare(String(b.id));
-      return a.hrs-b.hrs||String(a.id).localeCompare(String(b.id))}
-    return adDist(a)-adDist(b)||a.hrs-b.hrs||String(a.id).localeCompare(String(b.id))});
+      if(ea&&eb)return stableDistBucket(a)-stableDistBucket(b)||stableAdTie(a,b);
+      return stableAdTie(a,b)}
+    /* Reload par order pakka: GPS ki chhoti harkat aur seller
+       profile pin dair se aana tartib nahi badlega. Doori aadha
+       kilometre ki patti mein, phir asal created time aur id. */
+    return stableDistBucket(a)-stableDistBucket(b)||stableAdTie(a,b)});
   return scored.map(function(x){return x.ad});
 }
 function photoTagHTML(ad){

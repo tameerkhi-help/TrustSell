@@ -789,7 +789,8 @@ if(window.visualViewport){window.visualViewport.addEventListener("resize",stabil
 function goHome(){
   if(currentRoute().name==="home"){
     var hadBrowse=!!state.q||state.cat!=="all"||filtersActive();
-    if(hadBrowse){resetBrowseState();renderCats();renderAds();renderRecentSearches();renderTrending()}
+    if(hadBrowse)resetBrowseState();
+    renderCats();renderAds();renderRecentSearches();renderTrending();
     showScreen(null);$("view-page").classList.add("hidden");$("view-home").classList.remove("hidden");
     setActiveNav("home");scrollMem[navHash()]=0;window.scrollTo({top:0,behavior:"smooth"});return;
   }
@@ -873,7 +874,7 @@ function applyRouteInner(){
     showScreen(null);$("view-page").classList.add("hidden");$("view-home").classList.remove("hidden");
     document.title="Trust Sell — Buy & Sell with Trust";
     setActiveNav("home");
-    if(hadBrowse){renderCats();renderAds();renderRecentSearches();renderTrending()}
+    renderCats();renderAds();renderRecentSearches();renderTrending();
     return;
   }
   if(r.name==="search"||r.name==="category"){showResultsRoute(r);return}
