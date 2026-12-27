@@ -1082,3 +1082,37 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   .dt-picchip{left:8px!important;bottom:8px!important}
   .dt-arrow{width:34px!important;height:34px!important}
 }
+
+/* ===== Camera/ad frame ek size (Ahmed 2026-12-28) =====
+   Ad page, live camera guide, gallery crop aur sell preview sab
+   4:3. Purani lambi tasveer bhi frame bhar kar centre se dikhegi,
+   side safed patti nahi. Card square cover rule waisa hi hai,
+   dots white chhote aur camera count waisay hi hain. */
+.dt-stage:not(.dt-video){
+  aspect-ratio:4/3!important;height:auto!important;
+  min-height:0!important;max-height:none!important}
+.dt-stage:not(.dt-video)>img#dtStageImg{
+  object-fit:cover!important;object-position:center!important}
+@media(max-width:900px){
+  .dt-stage:not(.dt-video){
+    aspect-ratio:4/3!important;height:auto!important;max-height:none!important}
+}
+/* Sell preview mein wahi frame jo ad page par aayega. */
+.sell-photo{aspect-ratio:4/3!important}
+.sell-photo img{object-fit:cover!important;object-position:center!important}
+/* Live picture camera: stage khud ad frame hai, guide lakeer saaf. */
+.rec-panel.photo-mode .rec-clock,.rec-panel.photo-mode .rec-bar{display:none!important}
+.rec-panel.photo-mode .rec-stage{
+  aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:#000}
+.rec-panel.photo-mode #recPreview{
+  width:100%!important;height:100%!important;max-height:none!important;
+  object-fit:cover!important;object-position:center!important;border-radius:12px}
+.rec-frame-guide{
+  position:absolute;inset:10px;z-index:3;pointer-events:none;
+  border:2px dashed rgba(255,255,255,.92);border-radius:10px;
+  box-shadow:0 0 0 999px rgba(10,6,24,.18),inset 0 0 0 1px rgba(46,16,101,.35)}
+.rec-frame-guide span{
+  position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+  max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:rgba(10,6,24,.72);color:#fff;font-size:11.5px;font-weight:800;
+  line-height:1.2;padding:5px 10px;border-radius:999px}

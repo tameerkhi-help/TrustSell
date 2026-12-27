@@ -1084,7 +1084,8 @@ function loadImageBitmap(file){
     img.src=url;
   });
 }
-async function compressImageToDataURL(file,maxChars){
+var AD_PHOTO_RATIO=4/3; /* ad frame: camera, gallery crop aur ad page teeno isi size par */
+async function compressImageToDataURL(file,maxChars,frameRatio){
   var bmp;
   try{bmp=await loadImageBitmap(file)}
   catch(err){if(err&&err.code)throw err;
@@ -1093,21 +1094,26 @@ async function compressImageToDataURL(file,maxChars){
   if(!iw||!ih){var e2=new Error("Picture could not be read");e2.code="trustsell/photo-read";throw e2}
   /* Pehli koshish: max 1080px, WebP/JPEG quality 0.72. Agar phir bhi bari ho to
      quality/size thora thora kam karke 200KB se neeche lao. */
-  /* POORI picture, crop bilkul nahi (Ahmed 2026-12-18 22:28): pehle
-     4:3 centre-crop se portrait LED ki picture mein sirf deewar reh gayi
-     thi. Ab asal shakl barkarar — portrait lambi, landscape chauri —
-     sirf size/quality kam hota hai, hissa koi nahi kat-ta. */
+  /* Ad picture (frameRatio diya jaye to) automatic 4:3 frame mein
+     centre-crop hoti hai — Ahmed 2026-12-28: safed patti khatam,
+     camera/gallery/ad page ek hi size. Banner jaisi doosri picture
+     par ratio nahi diya jata, wo poori rehti hai. */
+  var sx=0,sy=0,sw=iw,sh=ih;
+  if(frameRatio&&frameRatio>0){
+    if(iw/ih>frameRatio){sw=Math.round(ih*frameRatio);sx=Math.round((iw-sw)/2)}
+    else{sh=Math.round(iw/frameRatio);sy=Math.round((ih-sh)/2)}
+  }
   var attempts=[[1080,0.72],[960,0.68],[880,0.64],[800,0.6],[720,0.54],[640,0.48],[560,0.42],[480,0.36],[420,0.3]];
   var best="";
   for(var i=0;i<attempts.length;i++){
     var maxDim=attempts[i][0],quality=attempts[i][1];
-    var scale=Math.min(1,maxDim/Math.max(iw,ih));
+    var scale=Math.min(1,maxDim/Math.max(sw,sh));
     var canvas=document.createElement("canvas");
-    canvas.width=Math.max(1,Math.round(iw*scale));canvas.height=Math.max(1,Math.round(ih*scale));
+    canvas.width=Math.max(1,Math.round(sw*scale));canvas.height=Math.max(1,Math.round(sh*scale));
     var ctx=canvas.getContext("2d");
     ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
-    ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
+    ctx.drawImage(bmp,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
     /* WebP pehle (halki tasveer, tez load); browser support na kare
        to toDataURL PNG deta hai, tab JPEG fallback. Dono mein se
        chhoti wali rakho taake Firestore jagah bhi bache. */

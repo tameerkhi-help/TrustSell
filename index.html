@@ -48,14 +48,14 @@ html.route-admin #ovAdmin{display:block}
 <meta property="og:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and verified sellers.">
 <meta property="og:locale" content="en_PK">
 <meta property="og:url" content="https://tameerkhi-help.github.io/TrustSell/">
-<meta property="og:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg?v=1812000081">
+<meta property="og:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg?v=1812000082">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Trust Sell — Buy and Sell with Trust">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Trust Sell — Buy &amp; Sell with Trust">
 <meta name="twitter:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and verified sellers.">
-<meta name="twitter:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg?v=1812000081">
+<meta name="twitter:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg?v=1812000082">
 
 <title>Trust Sell — Buy &amp; Sell with Trust</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -72,15 +72,15 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="css/01-base-layout.css?v=1812000081">
-<link rel="stylesheet" href="css/02-mobile-chat-cards.css?v=1812000081">
-<link rel="stylesheet" href="css/03-white-redesign.css?v=1812000081">
-<link rel="stylesheet" href="css/04-audit-home-chat.css?v=1812000081">
-<link rel="stylesheet" href="css/05-chat-banner-account.css?v=1812000081">
-<link rel="stylesheet" href="css/06-login-subscription-filters.css?v=1812000081">
-<link rel="stylesheet" href="css/07-banner-categories.css?v=1812000081">
-<link rel="stylesheet" href="css/08-theme-sheet-banners.css?v=1812000081">
-<link rel="stylesheet" href="css/09-latest-fixes.css?v=1812000081">
+<link rel="stylesheet" href="css/01-base-layout.css?v=1812000082">
+<link rel="stylesheet" href="css/02-mobile-chat-cards.css?v=1812000082">
+<link rel="stylesheet" href="css/03-white-redesign.css?v=1812000082">
+<link rel="stylesheet" href="css/04-audit-home-chat.css?v=1812000082">
+<link rel="stylesheet" href="css/05-chat-banner-account.css?v=1812000082">
+<link rel="stylesheet" href="css/06-login-subscription-filters.css?v=1812000082">
+<link rel="stylesheet" href="css/07-banner-categories.css?v=1812000082">
+<link rel="stylesheet" href="css/08-theme-sheet-banners.css?v=1812000082">
+<link rel="stylesheet" href="css/09-latest-fixes.css?v=1812000082">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -499,12 +499,12 @@ html.route-admin #ovAdmin{display:block}
       <label class="f" for="sDesc">Description&nbsp;<span style="color:var(--muted);font-weight:600">(optional)</span></label>
       <textarea class="inp" id="sDesc" placeholder="Optional — condition, what's included, reason for selling…" maxlength="2000" oninput="renderSellCatHint()"></textarea>
       <label class="f">Item pictures <span style="color:var(--muted);font-weight:600">(up to 10)</span></label>
-      <p class="media-hint">Live camera picture gets the <b>LIVE tag</b>. Up to 10 pictures, first is cover.</p>
+      <p class="media-hint">Live camera opens in the <b>ad picture frame</b> automatically and gets the <b>LIVE tag</b>. Gallery pictures are fitted to the same frame. Up to 10 pictures, first is cover.</p>
       <div class="upload-grid">
         <label class="upload" id="photoLiveBox" onclick="livePhotoTap(event)">
           <svg class="up-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
           <span>Live picture</span>
-          <small>Camera now</small>
+          <small>Ad frame camera</small>
           <span class="opt-tag">✓ LIVE tag</span>
           <input type="file" id="sPhotoLive" accept="image/*" capture="environment" hidden onchange="previewFile(this,'photo','live')">
         </label>
@@ -537,6 +537,7 @@ html.route-admin #ovAdmin{display:block}
       <div id="videoPreview"></div>
       <div id="recPanel" class="rec-panel hidden">
         <div class="rec-stage"><video id="recPreview" autoplay muted playsinline></video>
+        <div id="recFrameGuide" class="rec-frame-guide hidden" aria-hidden="true"><span>Keep the item inside this frame</span></div>
         <div class="rec-clock" aria-hidden="true"><i class="rec-dot"></i><span id="recTimer">0:00</span><small>/ 0:12</small></div></div>
         <div class="rec-bar"><div class="rec-progress"><i id="recProgress"></i></div></div>
         <p class="rec-status" id="recStatus">Opening camera…</p>
@@ -792,17 +793,17 @@ var __a=document.getElementById("headerProfileBtn");
 if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 /* bottom Account tab: sirf user icon, photo/initial duplicate nahi */}}catch(e){}</script>
-<script src="js/01-data-pages.js?v=1812000081"></script>
-<script src="js/02-state-firebase.js?v=1812000081"></script>
-<script src="js/03-home-render.js?v=1812000081"></script>
-<script src="js/04-filters-seller.js?v=1812000081"></script>
-<script src="js/05-location-search-routes.js?v=1812000081"></script>
-<script src="js/06-ad-detail.js?v=1812000081"></script>
-<script src="js/07-admin.js?v=1812000081"></script>
-<script src="js/08-support-reports.js?v=1812000081"></script>
-<script src="js/09-auth-account.js?v=1812000081"></script>
-<script src="js/10-profile-subscription.js?v=1812000081"></script>
-<script src="js/11-sell-media.js?v=1812000081"></script>
-<script src="js/12-chat.js?v=1812000081"></script>
-<script src="js/13-features-init.js?v=1812000081"></script></body>
+<script src="js/01-data-pages.js?v=1812000082"></script>
+<script src="js/02-state-firebase.js?v=1812000082"></script>
+<script src="js/03-home-render.js?v=1812000082"></script>
+<script src="js/04-filters-seller.js?v=1812000082"></script>
+<script src="js/05-location-search-routes.js?v=1812000082"></script>
+<script src="js/06-ad-detail.js?v=1812000082"></script>
+<script src="js/07-admin.js?v=1812000082"></script>
+<script src="js/08-support-reports.js?v=1812000082"></script>
+<script src="js/09-auth-account.js?v=1812000082"></script>
+<script src="js/10-profile-subscription.js?v=1812000082"></script>
+<script src="js/11-sell-media.js?v=1812000082"></script>
+<script src="js/12-chat.js?v=1812000082"></script>
+<script src="js/13-features-init.js?v=1812000082"></script></body>
 </html>

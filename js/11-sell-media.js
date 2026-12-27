@@ -27,6 +27,32 @@ function showSellScreen(){
   showScreen("ovSell");setActiveNav("sell");
 }
 var MAX_AD_PHOTOS=10;
+/* Ad frame ka ek hi size: camera guide, gallery crop, preview aur
+   ad page sab 4:3. Banda ko size chunna nahi padta. */
+function adFrameCropRect(iw,ih){
+  var ratio=(typeof AD_PHOTO_RATIO!=="undefined"&&AD_PHOTO_RATIO)||4/3;
+  if(iw/ih>ratio){var sw=Math.round(ih*ratio);return{x:Math.round((iw-sw)/2),y:0,w:sw,h:ih}}
+  var sh=Math.round(iw/ratio);return{x:0,y:Math.round((ih-sh)/2),w:iw,h:sh};
+}
+async function cropAdPhotoFile(file){
+  var bmp=await loadImageBitmap(file);
+  try{
+    var iw=bmp.width||bmp.naturalWidth,ih=bmp.height||bmp.naturalHeight;
+    if(!iw||!ih)throw new Error("Picture could not be read");
+    var r=adFrameCropRect(iw,ih);
+    var scale=Math.min(1,1600/r.w);
+    var canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(r.w*scale));
+    canvas.height=Math.max(1,Math.round(r.h*scale));
+    var ctx=canvas.getContext("2d");
+    ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+    ctx.drawImage(bmp,r.x,r.y,r.w,r.h,0,0,canvas.width,canvas.height);
+    var blob=await new Promise(function(resolve){canvas.toBlob(resolve,"image/jpeg",0.92)});
+    if(!blob)throw new Error("Picture could not be fitted to the ad frame");
+    return blob;
+  }finally{if(bmp&&bmp.close)bmp.close()}
+}
 function renderSellPhotos(){
   var list=state.photoFiles||[];
   state.photoFile=list.length?list[0].file:null;
@@ -54,7 +80,7 @@ function removeSellPhoto(i){
   if(list[i]&&list[i].url.indexOf("blob:")===0)URL.revokeObjectURL(list[i].url);
   list.splice(i,1);renderSellPhotos();
 }
-function previewFile(input,kind,source){
+async function previewFile(input,kind,source){
   var files=input.files?Array.prototype.slice.call(input.files):[];
   if(!files.length)return;
   if(kind==="video"){
@@ -76,12 +102,21 @@ function previewFile(input,kind,source){
   var room=MAX_AD_PHOTOS-state.photoFiles.length;
   if(room<=0){toast("Maximum 10 pictures — remove one to add another");input.value="";return}
   var added=0,skipped=0;
-  files.slice(0,room).forEach(function(f){
-    if(f.type&&f.type.indexOf("image/")!==0){skipped++;return}
-    if(f.size>10*1024*1024){skipped++;return}
-    state.photoFiles.push({file:f,url:URL.createObjectURL(f),source:(source==="live"?"live":"upload")});
-    added++;
-  });
+  var chosen=files.slice(0,room);
+  if(chosen.length)toast("Fitting picture"+(chosen.length>1?"s":"")+" to the ad frame\u2026");
+  for(var fi=0;fi<chosen.length;fi++){
+    var f=chosen[fi];
+    if(f.type&&f.type.indexOf("image/")!==0){skipped++;continue}
+    if(f.size>10*1024*1024){skipped++;continue}
+    try{
+      /* Gallery/live-native picture bhi automatic ad frame (4:3)
+         centre-crop: preview mein wahi dikhega jo ad page par aayega,
+         side safed patti nahi. */
+      var fitted=await cropAdPhotoFile(f);
+      state.photoFiles.push({file:fitted,url:URL.createObjectURL(fitted),source:(source==="live"?"live":"upload")});
+      added++;
+    }catch(cropErr){skipped++}
+  }
   if(files.length>room)skipped+=files.length-room;
   renderSellPhotos();
   if(added)toast(added+(added===1?" picture":" pictures")+" added — "+state.photoFiles.length+"/10");
@@ -183,14 +218,16 @@ function liveVideoTap(ev){
   if(ev)ev.preventDefault();
   openVideoRecorder();
 }
-/* Live picture: mobile par capture input seedha camera kholta hai.
-   Computer par capture kaam nahi karta aur file chooser se purani
-   gallery picture par bhi LIVE tag lag sakta tha — is liye computer
-   par yahin page ke andar camera khulta hai, bilkul live video ki
-   tarah. Gallery picture ko LIVE tag kabhi nahi milta. */
+/* Live picture: mobile aur computer dono par yahin page ke andar
+   camera khulta hai, ad frame (4:3) guide ke saath — Ahmed
+   2026-12-28: camera khulte hi wahi size automatic aaye jo ad
+   page par set hai, banda size na chune. Phone ke asal camera app
+   par website guide nahi laga sakti, is liye wo raasta sirf tab
+   hai jab browser mein andar wala camera hi na ho; wahan bhi
+   picture preview par automatic frame-crop ho jati hai.
+   Gallery picture ko LIVE tag kabhi nahi milta. */
 var recMode="video";
 function livePhotoTap(ev){
-  if(isMobileCamera())return; /* label khud capture input khol dega */
   if(ev)ev.preventDefault();
   openPhotoCamera();
 }
@@ -201,18 +238,23 @@ async function openPhotoCamera(){
   if(recOpening)return;
   var panel=$("recPanel");
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    /* Andar wala camera is browser mein hai hi nahi: phone ka asal
+       camera kholo, picture aate hi automatic frame-crop ho jayegi. */
+    var liveInput=$("sPhotoLive");
+    if(isMobileCamera()&&liveInput){liveInput.click();return}
     var noCam="Camera is not available in this browser, so a live picture cannot be taken here. "
       +"Choose a gallery picture instead (no LIVE tag on that), or open Trust Sell on your phone for a live picture.";
     showFormError("sellError",noCam);toast(noCam);return;
   }
   closeVideoRecorder();
   recMode="photo";
-  if(panel)panel.classList.remove("hidden");
-  var status=$("recStatus");if(status)status.textContent="Opening camera… tap Allow if asked.";
+  if(panel){panel.classList.remove("hidden");panel.classList.add("photo-mode")}
+  var guide=$("recFrameGuide");if(guide)guide.classList.remove("hidden");
+  var status=$("recStatus");if(status)status.textContent="Opening camera in the ad frame… tap Allow if asked.";
   recOpening=true;
   try{
     recStream=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false});
+      video:{facingMode:{ideal:"environment"},aspectRatio:{ideal:4/3},width:{ideal:1920},height:{ideal:1440}},audio:false});
   }catch(err){
     closeVideoRecorder();
     var denied="Camera permission was not given, so a live picture could not be taken. "
@@ -223,7 +265,7 @@ async function openPhotoCamera(){
   }finally{recOpening=false}
   var preview=$("recPreview");
   if(preview){preview.srcObject=recStream;(function(){var pp=preview.play();if(pp&&pp.catch)pp.catch(function(){})})()}
-  if(status)status.textContent="Show the item to the camera, then tap Capture live picture.";
+  if(status)status.textContent="Keep the item inside the frame, then tap Capture live picture. The picture saves in this exact ad frame size.";
   var startBtn=$("recStartBtn"),stopBtn=$("recStopBtn"),photoBtn=$("recPhotoBtn");
   if(startBtn)startBtn.classList.add("hidden");
   if(stopBtn)stopBtn.classList.add("hidden");
@@ -236,9 +278,14 @@ function captureLivePhoto(){
   state.photoFiles=state.photoFiles||[];
   if(state.photoFiles.length>=MAX_AD_PHOTOS){
     toast("Maximum 10 pictures — remove one to add another");closeVideoRecorder();return}
+  /* Guide wala hissa hi capture ho: stream chahe lamba/chauda ho,
+     beech se 4:3 ad frame kat kar save hota hai. */
+  var r=adFrameCropRect(preview.videoWidth,preview.videoHeight);
+  var scale=Math.min(1,1600/r.w);
   var canvas=document.createElement("canvas");
-  canvas.width=preview.videoWidth;canvas.height=preview.videoHeight;
-  canvas.getContext("2d").drawImage(preview,0,0,canvas.width,canvas.height);
+  canvas.width=Math.max(1,Math.round(r.w*scale));
+  canvas.height=Math.max(1,Math.round(r.h*scale));
+  canvas.getContext("2d").drawImage(preview,r.x,r.y,r.w,r.h,0,0,canvas.width,canvas.height);
   canvas.toBlob(function(blob){
     if(!blob){toast("Live picture could not be taken — please try again");return}
     state.photoFiles.push({file:blob,url:URL.createObjectURL(blob),source:"live"});
@@ -453,7 +500,8 @@ async function openVideoRecorder(){
     setVideoNote(esc(noCam));showFormError("sellError",noCam);return;
   }
   recMode="video";
-  if(panel)panel.classList.remove("hidden");
+  if(panel){panel.classList.remove("hidden");panel.classList.remove("photo-mode")}
+  var guide=$("recFrameGuide");if(guide)guide.classList.add("hidden");
   var status=$("recStatus");if(status)status.textContent="Opening camera… tap Allow if asked.";
   recOpening=true;
   try{
@@ -559,7 +607,8 @@ function closeVideoRecorder(){
   recRecorder=null;
   if(recStream){recStream.getTracks().forEach(function(t){t.stop()});recStream=null}
   var preview=$("recPreview");if(preview)preview.srcObject=null;
-  var panel=$("recPanel");if(panel){panel.classList.add("hidden");panel.classList.remove("recording")}
+  var panel=$("recPanel");if(panel){panel.classList.add("hidden");panel.classList.remove("recording");panel.classList.remove("photo-mode")}
+  var guide=$("recFrameGuide");if(guide)guide.classList.add("hidden");
   var photoBtn=$("recPhotoBtn");if(photoBtn)photoBtn.classList.add("hidden");
   recMode="video";
   var timer=$("recTimer"),bar=$("recProgress");
@@ -621,7 +670,7 @@ async function publishAd(e){
     var photoURLs=[];
     for(var pi=0;pi<photoList.length;pi++){
       btn.textContent="Compressing picture "+(pi+1)+"/"+photoList.length+"\u2026";
-      photoURLs.push(await withTimeout(compressImageToDataURL(photoList[pi].file,perPicCap),"photo"));
+      photoURLs.push(await withTimeout(compressImageToDataURL(photoList[pi].file,perPicCap,AD_PHOTO_RATIO),"photo"));
     }
     var photoURL=photoURLs[0]||"";
     var thumbURL=photoList.length?await makeThumbDataURL(photoList[0].file):"";
