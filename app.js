@@ -436,10 +436,49 @@ function shopPinButtonHTML(u,context){
       :"Stand at your shop and tap this button \u2014 customers will see your exact shop pin and distance. Without it, only your area/city shows, never a fake pin.")
     +'</small>'}
 
+/* Desktop par mouse hai to "Click", mobile par "Tap" (Ahmed
+   2026-12-27). User ki apni ad/chat text nahi badalti. */
+function isMouseDesktop(){
+  try{return window.matchMedia("(hover:hover) and (pointer:fine)").matches&&window.innerWidth>=901}catch(e){return false}
+}
+function pointerWording(text){
+  if(!isMouseDesktop())return text;
+  return String(text).replace(/\bTapping\b/g,"Clicking").replace(/\btapping\b/g,"clicking")
+    .replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click");
+}
+function applyPointerWording(){
+  if(!isMouseDesktop()||!document.body)return;
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false),node,nodes=[];
+  while(node=walker.nextNode()){
+    if(!/\b[Tt]ap\b|\b[Tt]apping\b/.test(node.nodeValue))continue;
+    var el=node.parentElement;
+    if(!el||el.closest("script,style,textarea,.ad h3,.dt-title,.dt-desc,.chat-msg,.msg-bubble"))continue;
+    nodes.push(node);
+  }
+  nodes.forEach(function(n){n.nodeValue=pointerWording(n.nodeValue)});
+  document.querySelectorAll("[title],[aria-label]").forEach(function(el){
+    ["title","aria-label"].forEach(function(a){
+      var v=el.getAttribute(a);
+      if(v&&/\b[Tt]ap\b/.test(v))el.setAttribute(a,pointerWording(v));
+    });
+  });
+}
+var pointerWordingTimer=null;
+function schedulePointerWording(){
+  clearTimeout(pointerWordingTimer);
+  pointerWordingTimer=setTimeout(applyPointerWording,120);
+}
+if(window.MutationObserver){
+  new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      if(muts[i].type==="childList"&&muts[i].addedNodes.length){schedulePointerWording();return}
+    }
+  }).observe(document.documentElement,{childList:true,subtree:true});
+}
 var toastTimer;
 var toastShownAt=0;
 function hideToast(){var t=$("toast");if(t)t.classList.remove("show");clearTimeout(toastTimer)}
-function toast(msg){var t=$("toast");toastShownAt=Date.now();msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");/* Lambi toast kaato mat — do line wrap ho kar poori parhi jaye (2026-12-27) */t.textContent=msg;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,2000)}
+function toast(msg){var t=$("toast");toastShownAt=Date.now();msg=pointerWording(String(msg||"")).replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");/* Lambi toast kaato mat — do line wrap ho kar poori parhi jaye (2026-12-27) */t.textContent=msg;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,2000)}
 function setFbStatus(msg,kind){var el=$("firebaseStatus");if(!el)return;msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>110)msg=msg.slice(0,107).trim()+"\u2026";el.textContent=msg;el.className="fb-status"+(msg?" on "+(kind||"ok"):"")}
 function showFormError(id,msg){var el=$(id);if(!el)return;
   el.textContent=msg||"";el.className="form-error"+(msg?" on":"")}
@@ -1655,12 +1694,12 @@ function searchScore(ad,q){
    company registration ke baad aayega — abhi koi jhoota payment
    nahi. Promotion khatam ho to ad khud asal jagah wapas. */
 var PROMO_SLOT_LIMIT=20;
+/* Rotation seed din ke hisaab se pakka: reload par Ads near you
+   ki tartib nahi badlegi, agle din bari badal jayegi taake sab
+   promotion ads ko mauqa mile (Ahmed 2026-12-27). */
 var promoSeed=(function(){
-  try{
-    var v=sessionStorage.getItem("ts-promo-seed");
-    if(!v){v=String(Math.floor(Math.random()*1000000000));sessionStorage.setItem("ts-promo-seed",v)}
-    return v;
-  }catch(e){return String(Math.floor(Math.random()*1000000000))}
+  var d=new Date();
+  return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
 })();
 function isPromoActive(ad,now){
   return !!(ad&&!ad.sold&&Number(ad.promoUntilMs)>(now||Date.now()));
@@ -1794,16 +1833,16 @@ function collectFilteredAds(skipFilters,ignoreCat){
     if(xf&&yf)return comparePromoAds(x,y);
     if(state.q&&y.score!==x.score)return y.score-x.score;   /* best match first */
     var a=x.ad,b=y.ad;
-    if(state.sort==="low")return a.price-b.price;
-    if(state.sort==="high")return b.price-a.price;
-    if(state.sort==="trust")return shopTrustScore(b)-shopTrustScore(a)||adDist(a)-adDist(b);
-    if(state.sort==="new")return a.hrs-b.hrs;
+    if(state.sort==="low")return a.price-b.price||a.hrs-b.hrs||String(a.id).localeCompare(String(b.id));
+    if(state.sort==="high")return b.price-a.price||a.hrs-b.hrs||String(a.id).localeCompare(String(b.id));
+    if(state.sort==="trust")return shopTrustScore(b)-shopTrustScore(a)||adDist(a)-adDist(b)||a.hrs-b.hrs||String(a.id).localeCompare(String(b.id));
+    if(state.sort==="new")return a.hrs-b.hrs||String(a.id).localeCompare(String(b.id));
     /* GPS on ho to asal pin wali ads pehle, exact doori ki tartib mein;
        bina pin wali us ke baad (centre se jhooti doori ki tartib nahi). */
     if(state.located){
       var ea=exactLatLng(a),eb=exactLatLng(b);
       if(!!ea!==!!eb)return ea?-1:1;
-      if(ea&&eb)return distKm(state.lat,state.lng,ea.lat,ea.lng)-distKm(state.lat,state.lng,eb.lat,eb.lng);
+      if(ea&&eb)return distKm(state.lat,state.lng,ea.lat,ea.lng)-distKm(state.lat,state.lng,eb.lat,eb.lng)||a.hrs-b.hrs||String(a.id).localeCompare(String(b.id));
       return a.hrs-b.hrs||String(a.id).localeCompare(String(b.id))}
     return adDist(a)-adDist(b)||a.hrs-b.hrs||String(a.id).localeCompare(String(b.id))});
   return scored.map(function(x){return x.ad});
@@ -2525,7 +2564,7 @@ function adCardHTML(ad){
     +'<div class="bd"><div class="price-row"><div class="price'+(rs(ad.price).length>11?' price-long':"")+'">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div></div>'
     +'<h3>'+esc(ad.title)+'</h3>'
     +(cardDetailText(ad)?'<div class="card-detail">'+esc(cardDetailText(ad))+'</div>':'<div class="card-detail card-cond">'+esc(ad.cond||"Used")+'</div>')
-    +'<div class="card-meta"><div class="meta meta-loc" title="'+esc(locLabel(ad))+'">'+pinSvg()+'<span class="loc-txt">'+esc(locLabel(ad))+'</span>'+(cardDistText(ad)?'<span class="loc-dist">\u00b7 '+esc(cardDistText(ad))+'</span>':"")+'</div>'
+    +'<div class="card-meta"><div class="meta meta-loc" title="'+esc(locLabel(ad))+'">'+pinSvg()+'<span class="loc-txt">'+esc(locLabel(ad))+'</span>'+(cardDistText(ad)?'<span class="loc-dist"> \u00b7 '+esc(cardDistText(ad))+'</span>':"")+'</div>'
     +(cardTimeText(ad)?'<div class="meta-time">'+esc(cardTimeText(ad))+'</div>':"")
     +'</div></div></article>';
 }
@@ -3431,6 +3470,8 @@ function liveSearch(q){
     if(cur!==q)return; /* is darmiyan likha badal/clear ho gaya — purani search stale hai */
     expandAdsListener();
     if(state.catFromSearch&&normText(q)!==normText(state.q)){state.cat="all";state.catFromSearch=false;renderCats();renderFilterUI()}
+    var exactCat=exactCategoryForQuery(q);
+    if(exactCat&&exactCat!==state.cat){state.cat=exactCat;state.catFromSearch=true;renderCats();renderFilterUI()}
     state.adsShown=ADS_PAGE_SIZE;state.q=q;
     /* Likhte hue URL bhi wahi rakho, baghair nayi history entry banaye */
     var liveRoute=resultsRoute(state.cat,q);
@@ -3457,6 +3498,12 @@ function searchSuggest(input,boxId){
       renderAds()}
     return}
   liveSearch(q.replace(/^#+/,""));
+  /* Heading likhte hi nayi search ka ho — purani category chipki na rahe */
+  if(isResultsRoute()){var rt=$("resultsTitle"),re=$("resultsEyebrow"),rc=$("resultsCrumb");
+    if(rt)rt.textContent='Results for "'+q.replace(/^#+/,"")+'"';
+    if(re)re.textContent="Search results";
+    if(rc)rc.textContent='"'+q.replace(/^#+/,"")+'"';
+    document.title='Results for "'+q.replace(/^#+/,"")+'" — Trust Sell'}
   var nq=normText(q),items=[],seen={};
   function add(label,kind,value){var k=label.toLowerCase();if(seen[k]||items.length>=8)return;seen[k]=1;items.push({label:label,kind:kind,value:value||label})}
   function fuzzyHit(text){
@@ -6202,6 +6249,7 @@ function openLogin(type,mode){
 }
 function showLoginScreen(mode,type){
   if(type==="shop"||type==="personal"){state.loginType=type;state.shopSignupContext=type==="shop"}
+  else if(mode==="login"){state.shopSignupContext=false;state.loginType="personal"}
   state.authMode=mode;
   if(state.authView!=="email")state.authView="welcome";
   if(pendingSignup()||accountIncomplete(state.user)){renderLogin();showScreen("ovLogin");setActiveNav("profile");return}
@@ -6210,6 +6258,7 @@ function showLoginScreen(mode,type){
 }
 function setAuthMode(mode){
   if(pendingSignup()||accountIncomplete(state.user)){renderLogin();return}
+  if(mode==="login"){state.shopSignupContext=false;state.loginType="personal"}
   state.authMode=mode;state.authStep="";state.authView="email";
   replaceHash(mode==="login"?"#/login":"#/signup/"+state.loginType);renderLogin()}
 function setLoginType(type){
@@ -6224,8 +6273,8 @@ function setLoginType(type){
 function accountTypeTabs(){
   var t=state.loginType;
   return '<div class="tabs">'
-   +'<button type="button" class="tab'+(t==="personal"?" active":"")+'" onclick="setLoginType(\'personal\')"><b>Personal Account</b><small>For selling your own items.</small></button>'
-   +'<button type="button" class="tab'+(t==="shop"?" active":"")+'" onclick="setLoginType(\'shop\')"><b>Shop Account</b><small>Shop page and map location for your shop.</small></button>'
+   +'<button type="button" class="tab'+(t==="personal"?" active":"")+'" onclick="setLoginType(\'personal\')"><b>Personal Account</b> <small>For selling your own items.</small></button>'
+   +'<button type="button" class="tab'+(t==="shop"?" active":"")+'" onclick="setLoginType(\'shop\')"><b>Shop Account</b> <small>Shop page and map location for your shop.</small></button>'
    +'</div>';
 }
 function profileFields(u){
@@ -6980,13 +7029,14 @@ function facebookBtnHTML(){
 }
 function facebookLoginSoon(){
   var msg="Facebook login is coming soon — please continue with Google or Email for now.";
-  showFormError("authError",msg);
+  showFormError("authError",msg);toast(msg);
 }
 function openAuthChoice(kind){
   state.authView="email";
   /* Aam "Create an account" hamesha Personal se shuru ho — pichli
      dafa Shop chuna tha to personal seller shop form par na jaye.
      Shop sirf "Shop account / Open your shop" se aata hai. */
+  if(kind==="login"){state.shopSignupContext=false;state.loginType="personal"}
   if(kind==="create"&&state.authMode!=="create")state.loginType=state.shopSignupContext?"shop":"personal";
   if(kind==="phone"){state.authMode="login";state.loginIdType="phone"}
   else if(kind==="create"){state.authMode="create";state.loginIdType="email"}
@@ -8008,7 +8058,7 @@ async function saveProfileEdit(){
 function myAdsListHTML(snap){
   var myAds=snap.myAds;
   if(!myAds.length)return snap.loading
-    ?'<div class="pf-empty"><b>Loading your ads…</b><span>One second — your ads are on the way.</span></div>'
+    ?'<div class="pf-empty"><b>Loading your ads…</b> <span>One second — your ads are on the way.</span></div>'
     :'<div class="pf-empty"><b>No ads yet</b><span>Your first ad posts with a live photo.</span>'
      +'<button class="btn primary" onclick="openSell()">Post an ad</button></div>';
   return '<div class="pf-ads">'+myAds.map(function(a){
@@ -10258,7 +10308,7 @@ function renderChatHead(chat,ad,other){
     var dealLine='<div class="chat-deal-line"><span>Deal:</span><b>'
       +esc(dealLabels({dealOptions:dealOpts}).join(" · "))+'</b></div>';
     safety.innerHTML=dealLine+(dismissed?""
-      :'<div class="chat-safety"><span aria-hidden="true">⚠</span><span>Never send advance payment — check the item, then pay. Admin may review chats for safety.</span>'
+      :'<div class="chat-safety"><span aria-hidden="true">⚠</span> <span>Never send advance payment — check the item, then pay. Admin may review chats for safety.</span>'
       +'<button type="button" class="safety-x" onclick="dismissChatSafety()" aria-label="Hide safety message">×</button></div>');
   }
 }
@@ -10774,7 +10824,7 @@ function updateInstallUI(){
 }
 function setInstallHelp(text){
   var el=document.getElementById("installHelp");
-  if(el)el.textContent=text;
+  if(el){el.textContent=text;el.classList.add("install-help-show")}
 }
 async function installTrustSellApp(btn){
   if(isInstalledApp()){toast("Trust Sell is already installed on this phone");updateInstallUI();return}
@@ -10813,7 +10863,7 @@ async function installTrustSellApp(btn){
       ? "iPhone par install ke liye ye page Safari mein kholein, phir: 1) Neeche Share button dabayein  2) Add to Home Screen chunein  3) Add dabayein. Trust Sell app ki tarah home screen par aa jayega."
       : "iPhone par install: 1) Neeche Share button dabayein  2) Add to Home Screen chunein  3) Add dabayein. Trust Sell app ki tarah home screen par aa jayega, phir wahi se kholein.");
     var help=document.getElementById("installHelp");
-    if(help)help.scrollIntoView({behavior:"smooth",block:"nearest"});
+    if(help)help.scrollIntoView({behavior:"smooth",block:"center"});
     return;
   }
   /* Browser install prompt na de to ye browser ki limit hai —
@@ -10821,7 +10871,7 @@ async function installTrustSellApp(btn){
   setInstallHelp("This browser did not show an install prompt. To install: open the browser menu (three dots, top right) and choose Install app or Add to Home screen. In Chrome/Edge you can also use the install icon in the address bar.");
   toast("Open the browser menu and tap Install app");
   var help2=document.getElementById("installHelp");
-  if(help2)help2.scrollIntoView({behavior:"smooth",block:"nearest"});
+  if(help2)help2.scrollIntoView({behavior:"smooth",block:"center"});
 }
 function initInstallApp(){
   updateInstallUI();

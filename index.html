@@ -72,7 +72,7 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="style.css?v=1812000061">
+<link rel="stylesheet" href="style.css?v=1812000062">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -261,7 +261,7 @@ html.route-admin #ovAdmin{display:block}
         <div class="sort-wrap">
           <button type="button" class="sort-btn" id="sortBtn" onclick="toggleSortMenu(event)" aria-haspopup="menu" aria-expanded="false">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-            <span class="sort-word">Sort:</span><b id="sortLabel">Nearest</b><span aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></span>
+            <span class="sort-word">Sort:</span> <b id="sortLabel">Nearest</b><span aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></span>
           </button>
           <div class="sort-menu hidden" id="sortMenu" role="menu" aria-label="Sort ads">
             <button type="button" role="menuitemradio" aria-checked="true" class="sort-opt active" data-sort="near" onclick="setSort('near',this)">Nearest</button>
@@ -549,7 +549,7 @@ html.route-admin #ovAdmin{display:block}
 <div class="overlay" id="ovAdmin" role="dialog" aria-modal="true">
   <div class="sheet wide">
     <div class="sheet-head"><h2>Admin Panel</h2><button class="x" onclick="closeOv('ovAdmin')" aria-label="Back">←</button></div>
-    <div id="adminBody"><div class="admin-loading" role="status" aria-live="polite"><div class="admin-spin" aria-hidden="true"></div><b>Opening admin panel…</b><span>Checking your account and loading live data. No refresh needed.</span><div class="admin-skel" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
+    <div id="adminBody"><div class="admin-loading" role="status" aria-live="polite"><div class="admin-spin" aria-hidden="true"></div><b>Opening admin panel…</b> <span>Checking your account and loading live data. No refresh needed.</span><div class="admin-skel" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
   </div>
 </div>
 
@@ -759,5 +759,5 @@ var __a=document.getElementById("headerProfileBtn");
 if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 /* bottom Account tab: sirf user icon, photo/initial duplicate nahi */}}catch(e){}</script>
-<script src="app.js?v=1812000061"></script></body>
+<script src="app.js?v=1812000062"></script></body>
 </html>

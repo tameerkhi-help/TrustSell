@@ -5837,3 +5837,35 @@ label.f>span,.sup-opt,.opt-word{margin-left:.15em}
   margin:4px auto 0!important;text-align:center!important}
 /* Recent searches label saaf. */
 .recent-sub{font-size:12px;font-weight:600;color:var(--muted)}
+
+/* ===== Install/Facebook/toast pakka fix (Ahmed 2026-12-27) =====
+   Banner/theme/category lines/card size/footer/bottom menu
+   nahi chheda. */
+/* 1. Install hidayat button ke bilkul neeche centre, door
+   right chhoti text nahi. Dabane par saaf box ban jati hai. */
+footer .install-app-box{display:flex!important;flex-wrap:wrap;
+  justify-content:center!important;align-items:center!important;
+  text-align:center!important}
+footer .install-help{order:3;flex:0 0 100%!important;
+  width:min(560px,100%)!important;max-width:560px!important;
+  margin:8px auto 0!important;text-align:center!important;
+  font-size:12.5px!important;line-height:1.55!important}
+footer .install-help.install-help-show{background:#f3efff;
+  border:1px solid #ddd3f5;border-radius:14px;
+  padding:10px 14px;color:#3b1470!important;font-weight:600}
+/* 2. Facebook Coming soon halka/disabled saaf, click par
+   message phir bhi aata hai. */
+.fb-btn{opacity:.55!important;filter:grayscale(.45);
+  background:#f4f4f6!important;color:#6b7280!important;
+  cursor:not-allowed!important;box-shadow:none!important}
+.fb-btn .fb-soon{background:#e5e7eb!important;color:#4b5563!important;
+  font-weight:800}
+/* 7. Har toast ek hi jagah upar centre — price-drop bhi.
+   Login Terms/Privacy kabhi na dhake. */
+.toast{position:fixed!important;left:50%!important;right:auto!important;
+  top:calc(84px + env(safe-area-inset-top,0px))!important;
+  bottom:auto!important;transform:translate(-50%,-16px)!important}
+.toast.show{transform:translate(-50%,0)!important}
+@media(max-width:900px){
+  .toast{top:calc(154px + env(safe-area-inset-top,0px))!important}
+}
