@@ -75,7 +75,7 @@ var CAT_PHOTO={all:"img/allads.svg",mobiles:"img/mobiles.svg",cars:"img/cars.svg
 var MAIN_CATS=["mobiles","cars","property","electronics","appliances","furniture","fashion","jobs"];
 function catBtn(c,full,extraClass,desktopIndex){
   var pic=CAT_PHOTO[c.id];
-  var inner=pic?'<img src="'+pic+'" alt="" loading="eager" decoding="async" width="128" height="128" onerror="this.remove()">'
+  var inner=pic?'<img src="'+esc(pic)+'" alt="" loading="eager" decoding="async" width="128" height="128" onerror="this.remove()">'
     :'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg>';
   /* Naam hamesha chhota poora (Appliances/Fashion/Pets...) — kata hua
      "Home Applia..." kabhi nahi. Neeche ads ki ginti NAHI (Ahmed
@@ -384,9 +384,9 @@ function searchScore(ad,q){
    promotion ads har refresh par bari bari upar aate hain
    (rotation), taake 300 promotion hon tab bhi sab ko mauqa mile.
    Ek category + shehar mein ek waqt mein had hai, slot full ho to
-   naya promotion nahi milta. Pehle mahina free test hai, paisa
-   company registration ke baad aayega — abhi koi jhoota payment
-   nahi. Promotion khatam ho to ad khud asal jagah wapas. */
+   naya promotion nahi milta. Free test khatam (Ahmed
+   2026-12-27) — promotion sirf payment milne par chalega,
+   abhi coming soon hai. */
 var PROMO_SLOT_LIMIT=20;
 /* Rotation seed din ke hisaab se pakka: reload par Ads near you
    ki tartib nahi badlegi, agle din bari badal jayegi taake sab
@@ -395,8 +395,12 @@ var promoSeed=(function(){
   var d=new Date();
   return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
 })();
+/* Promotion abhi band hai (Ahmed 2026-12-27): free test khatam,
+   promotion sirf payment milne par chalega. Payment live honay
+   tak koi ad promoUntilMs se Featured/upar nahi hoga — sirf
+   admin ki Featured (adminRank) chalti rahegi. */
 function isPromoActive(ad,now){
-  return !!(ad&&!ad.sold&&Number(ad.promoUntilMs)>(now||Date.now()));
+  return false;
 }
 function isFeaturedAd(ad){
   return !!(ad&&!ad.sold&&(typeof ad.adminRank==="number"||isPromoActive(ad)));

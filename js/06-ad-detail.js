@@ -229,7 +229,7 @@ function detailHTML(ad,st,deal){
       +(isPromoActive(ad)?' · ★ Featured until '+esc(promoUntilText(ad))+' ('+promoDaysLeft(ad)+(promoDaysLeft(ad)===1?' day':' days')+' left)':"")
       +'</p>'
       +(!ad.sold?'<button class="btn primary dt-wide" onclick="askPromoteAd('+jsArg(ad.id)+')">'
-        +(isPromoActive(ad)?'Extend promotion':'Promote this ad — free test')+'</button>':"");
+        +'Promote this ad — coming soon</button>':"");
   }else if(ad.sold){
     h+='<button class="btn dt-wide" disabled>Sold — no longer available</button>';
   }else{

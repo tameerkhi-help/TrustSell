@@ -1169,7 +1169,7 @@ function startFbListeners(){
   });
   listenRealAds();listenPromo();listenHomeBanner();
   /* Chat ko pehle raasta mile: shops/featured thodi dair baad, home ads foran */
-  setTimeout(function(){listenRealShops();listenFeaturedAds();listenPromoAds()},1200);
+  setTimeout(function(){listenRealShops();listenFeaturedAds()},1200); /* listenPromoAds band: promotion payment ke baad (Ahmed 2026-12-27) */
 }
 function initFirebase(){
   if(state.fbReady)return true;

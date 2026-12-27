@@ -738,7 +738,7 @@ function myAdsListHTML(snap){
         +'<button class="btn ghost-violet" onclick="askDealEdit('+jsArg(a.id)+')">Deal options</button>'
         +'<button class="btn ghost-violet" onclick="toggleSold('+jsArg(a.id)+',this)">'+(a.sold?"Mark Available":"Mark Sold")+'</button>'
         +(!a.sold?'<button class="btn primary" onclick="askPromoteAd('+jsArg(a.id)+')">'
-          +(isPromoActive(a)?'Extend promotion':'Promote — free test')+'</button>':"")
+          +'Promote — coming soon</button>':"")
         +'<button class="btn danger" onclick="askDeleteAd('+jsArg(a.id)+')">Delete</button>'
         +'</div></div>'}).join("")+'</div>';
 }

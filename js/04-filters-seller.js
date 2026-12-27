@@ -972,7 +972,10 @@ async function saveAdEdit(){
 }
 
 /* ===== Promotion: seller apni ad upar kare (Ahmed 2026-12-24) =====
-   3 / 7 / 30 din, pehle mahina free test. Ek category + shehar
+   Free test khatam (Ahmed 2026-12-27): promotion sirf payment
+   milne par chalega, abhi button par coming soon hai aur koi
+   promotion start nahi hota. Neeche wala 3 / 7 / 30 din ka
+   system payment live honay par istemal hoga. Ek category + shehar
    mein ek waqt mein PROMO_SLOT_LIMIT se zyada promotion nahi —
    slot full ho to saaf message, paisa/waqt zaya nahi. Slot ki
    ginti database se hoti hai (sirf is phone ki list se nahi),
@@ -985,20 +988,8 @@ function countAdContactById(id){
   if(ad)countAdContact(ad);
 }
 function askPromoteAd(adId){
-  var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
-  if(!state.user||ad.sellerUid!==state.user.uid){toast("Only the seller can promote this ad");return}
-  if(guardAccount("promote ads"))return;
-  if(ad.sold){toast("This ad is sold — promotion is only for live ads");return}
-  promoteAdId=String(ad.id);promoteDays=7;
-  $("promoteTitle").textContent="Promote — "+ad.title;
-  $("promoteBody").innerHTML="Your ad will come <b>on top</b> on the home page, in search and in "
-    +esc(catById(ad.cat).name)+", with a <b>★ Featured</b> tag. Buyers near you see it first — "
-    +"the closer the buyer, the higher your ad. <b>Free test</b> right now; paid promotion starts "
-    +"after company registration.<br><br>So far: <b>"+esc(adStatsText(ad))+"</b>"
-    +(isPromoActive(ad)?"<br>Promotion is already on until <b>"+esc(promoUntilText(ad))+"</b> — new days will be added after that date.":"");
-  syncPromoteDays();
-  showFormError("promoteError","");
-  $("promoteBox").classList.add("open");
+  /* Payment live honay tak promotion band hai (Ahmed 2026-12-27) */
+  toast("Promotion coming soon — it will start when payment is live");
 }
 function syncPromoteDays(){
   [3,7,30].forEach(function(d){
@@ -1009,6 +1000,9 @@ function syncPromoteDays(){
 function setPromoteDays(d){promoteDays=d;syncPromoteDays()}
 function closePromoteAd(){$("promoteBox").classList.remove("open");promoteAdId=""}
 async function savePromoteAd(){
+  /* Payment live honay tak promotion start nahi hota */
+  toast("Promotion coming soon — it will start when payment is live");
+  closePromoteAd();return;
   if(promoteBusy)return;
   if(guardAccount("promote ads")){closePromoteAd();return}
   var ad=ADS.filter(function(a){return String(a.id)===promoteAdId})[0];
@@ -1061,7 +1055,7 @@ async function savePromoteAd(){
   }catch(err){
     showFormError("promoteError","Promotion was not started: "+fbErrorMessage(err,"firestore"));
   }finally{
-    promoteBusy=false;btn.disabled=false;btn.textContent="Start promotion — free test";
+    promoteBusy=false;btn.disabled=false;btn.textContent="Promotion — coming soon";
   }
 }
 /* ================= share ad =================

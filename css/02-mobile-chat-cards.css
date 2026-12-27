@@ -25,7 +25,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .sec-head p{font-size:14px;line-height:1.55}
   .inp{font-size:16px}
   .photo-pick-btn{flex-wrap:wrap}
-  .photo-pick .pick-cta{margin-left:71px}
+  .photo-pick .pick-cta{margin-left:auto}
   .banner{margin-top:30px}
   .cta{padding:30px 20px}
 }

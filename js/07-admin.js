@@ -936,7 +936,7 @@ function adminOrderHTML(a,pos){
     +'<button class="btn ghost-violet"'+dis+' aria-label="Move up" onclick="adminMoveAd('+jsArg(a.id)+',\'up\')">↑ Up</button>'
     +'<button class="btn ghost-violet"'+dis+' aria-label="Move down" onclick="adminMoveAd('+jsArg(a.id)+',\'down\')">↓ Down</button>'
     +'<span class="admin-pos-wrap"><input class="admin-pos-input" data-pos-id="'+esc(a.id)+'" type="number" min="1" inputmode="numeric"'
-    +' placeholder="No." value="'+(pos||"")+'" aria-label="Featured position number for '+esc(a.title)+'"'
+    +' placeholder="No." value="'+esc(pos||"")+'" aria-label="Featured position number for '+esc(a.title)+'"'
     +' onkeydown="if(event.key===\'Enter\'){event.preventDefault();adminSetAdPosition(this.nextElementSibling,'+jsArg(a.id)+')}">'
     +'<button class="btn ghost-violet"'+dis+' onclick="adminSetAdPosition(this,'+jsArg(a.id)+')">Set position</button></span>'
     +(pos?'<button class="btn"'+dis+' onclick="adminMoveAd('+jsArg(a.id)+',\'remove\')">Remove from top</button>':"")

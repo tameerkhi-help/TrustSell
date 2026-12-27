@@ -42,7 +42,7 @@ function renderSellPhotos(){
     +' Pictures are compressed to fit free storage.</small></div>'
     +'<div class="sell-photos">'
     +list.map(function(x,i){
-      return '<div class="sell-photo"><img src="'+x.url+'" alt="Picture '+(i+1)+'">'
+      return '<div class="sell-photo"><img src="'+esc(x.url)+'" alt="Picture '+(i+1)+'">'
         +(i===0?'<span class="sell-photo-cover">Cover</span>':"")
         +'<span class="sell-photo-src'+(x.source==="live"?" live":"")+'">'+(x.source==="live"?"\u25cf Live":"Uploaded")+'</span>'
         +'<button type="button" class="sell-photo-x" aria-label="Remove picture '+(i+1)+'" onclick="removeSellPhoto('+i+')">\u00d7</button></div>';
@@ -192,7 +192,7 @@ function attachVideo(blob,source,duration,note){
    +'<div style="text-align:left;margin-bottom:8px">'
    +(source==="live"?'<span class="media-tag">● LIVE VIDEO</span>':'<span class="media-tag grey">▶ Video</span>')
    +'</div>'
-   +'<video src="'+state.videoURL+'" controls playsinline onerror="mediaPlayError(this)"></video>'
+   +'<video src="'+esc(state.videoURL)+'" controls playsinline onerror="mediaPlayError(this)"></video>'
    +'<small>'+esc(note||"Video added ✓ — it will save with your ad; buyers can watch it below the ad picture.")+'</small>'
    +'<div class="video-actions">'
    +'<label class="btn ghost-violet video-act" for="sVideoLive" onclick="liveVideoTap(event)">Record live video again</label>'
