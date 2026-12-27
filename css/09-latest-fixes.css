@@ -1116,3 +1116,50 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   background:rgba(10,6,24,.72);color:#fff;font-size:11.5px;font-weight:800;
   line-height:1.2;padding:5px 10px;border-radius:999px}
+
+/* ===== Ad tasveer frame poora bhara, zoom kam (Ahmed 2026-12-28) =====
+   Wajah: gallery ke gird halki patti thi aur 4:3 frame mein lambi
+   tasveer cover se zyada zoom ho kar kat jati thi, phir bhi side
+   khaali lagti thi. Ab gallery full-bleed hai, tasveer poori
+   contain mein dikhti hai (kat ti nahi) aur side wali jagah usi
+   tasveer ke dhundlay rang se bhari hoti hai — safed patti nahi.
+   Card square cover, dots white chhote, camera count waisay hi. */
+.dt-layout section.dt-gallery{padding:0!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;
+  background:#17122a!important;overflow:hidden!important}
+.dt-stage:not(.dt-video){background:#17122a!important}
+.dt-stage .dt-stage-bg{display:block!important;position:absolute!important;
+  inset:-24px!important;width:calc(100% + 48px)!important;
+  height:calc(100% + 48px)!important;max-width:none!important;
+  object-fit:cover!important;object-position:center!important;
+  filter:blur(22px) brightness(.82) saturate(1.05)!important;z-index:0!important}
+.dt-stage:not(.dt-video)>img#dtStageImg{object-fit:contain!important;
+  object-position:center!important;z-index:1!important}
+.dt-stage .dt-soldtag,.dt-stage .dt-arrow{z-index:4!important}
+@media(max-width:900px){
+  .dt-layout section.dt-gallery{width:calc(100% + 24px)!important;
+    max-width:none!important;margin-left:-12px!important;
+    margin-right:-12px!important}
+}
+/* Live/Uploaded badge: chhota gehra professional chip, count jaisa. */
+.dt-picchip .pic-chip{font-size:10px!important;font-weight:700!important;
+  letter-spacing:.02em!important;padding:4px 8px!important;
+  background:rgba(23,18,42,.62)!important;color:#fff!important;
+  box-shadow:none!important;backdrop-filter:blur(4px)}
+.dt-picchip .pic-chip.is-live{color:#6ee7b7!important}
+/* Details/price frame: real website jaisa saaf, gol shakal kam,
+   barabar line aur jagah, likhai professional. */
+.dt-card{border:1px solid #e8e3f4!important;border-radius:12px!important;
+  box-shadow:0 1px 3px rgba(46,16,101,.05)!important;padding:16px!important}
+.dt-card h3{font-size:15px!important;font-weight:700!important;
+  letter-spacing:0!important;margin:0 0 6px!important;color:#1f1633!important}
+.dt-table>div{padding:10px 0!important;border-bottom:1px solid #efeaf8!important;
+  font-size:13.5px!important;gap:16px!important}
+.dt-table>div:last-child{border-bottom:0!important;padding-bottom:2px!important}
+.dt-table span{color:#6b6480!important;font-weight:500!important}
+.dt-table b{color:#1f1633!important;font-weight:600!important;text-align:right!important}
+.dt-desc p{font-size:14px!important;line-height:1.55!important;color:#332b4a!important}
+.dt-safety{font-size:12.5px!important;line-height:1.5!important;color:#6b6480!important}
+@media(max-width:900px){
+  .dt-card{border-radius:10px!important;padding:14px!important}
+}

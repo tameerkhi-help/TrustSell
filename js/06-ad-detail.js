@@ -179,7 +179,7 @@ function detailHTML(ad,st,deal){
     +'<div><span>Condition</span><b>'+esc(ad.cond||"Used")+'</b></div>'
     +specPairs(ad).map(function(p){return '<div><span>'+esc(p[0])+'</span><b>'+esc(p[1])+'</b></div>'}).join("")
     +'<div><span>Location</span><b>'+esc(locLabel(ad))+'</b></div>'
-    +'<div><span>Deal options</span><b>'+esc(dealLabels(ad).join(" · "))+'</b></div>'
+    +'<div><span>Deal</span><b>'+esc(dealLabels(ad).join(" · "))+'</b></div>'
     +'<div><span>Posted</span><b>'+esc(dtPosted(ad))+'</b></div>'
     +(adEditedLabel(ad)?'<div><span>Edited</span><b>'+esc(adEditedLabel(ad).replace(/^Edited · /,""))+'</b></div>':"")
     +'<div><span>Ad ID</span><b>'+esc(adNumericId(ad))+'</b></div>'
@@ -188,7 +188,7 @@ function detailHTML(ad,st,deal){
   h+='<section class="dt-card dt-desc"><h3>Description</h3><p>'+esc(ad.desc||"No description added by the seller. Ask in chat for full details.")+'</p>'
     +(delivery?'<p class="dt-delivery-note"><b>Delivery available.</b> Same city by rider, another city by courier — arranged by the seller through any service they choose. Payment stays between buyer, seller and rider/courier — Trust Sell only connects you.</p>':"")
     +'</section>';
-  h+='<p class="dt-safety">Stay safe: inspect the item before paying and never send advance payment. Trust Sell never takes or holds money.</p>';
+  h+='<p class="dt-safety">Inspect the item before paying. Never send advance payment — Trust Sell does not hold buyer or seller money.</p>';
   h+='</div><aside class="dt-side">';
   /* price card */
   h+='<section class="dt-card dt-pricecard">'
