@@ -1,0 +1,925 @@
+/* Trust Sell — css/03-white-redesign.css
+   White professional redesign, purple identity, categories, home, ad detail, footer.
+   Load order 03 of 9: baad wali file pehle wali ko override karti hai,
+   tartib mat badlo. Purani style.css lines 1090-2010 yahan hain. */
+/* ===== White professional redesign (Ahmed 2026-12-18, OLX-level, own identity) =====
+   White/light dominant, violet/coral sirf accents. Bara search, location
+   panel, saaf cards, koi purple hero clutter nahi. */
+:root{--bg:#ffffff;--line:#e3e3e3;--muted:#5f6368;--ink:#202124;--soft:#f3f0ff;--shadow:0 2px 10px rgba(32,33,36,.08)}
+body{background:#fff}
+.wrap{max-width:1280px}
+header{background:#fff;border-bottom:1px solid #e3e3e3;box-shadow:0 1px 6px rgba(32,33,36,.06)}
+.hbar{gap:14px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.logo-mark{width:42px;height:42px;border-radius:11px;box-shadow:none}
+.logo-name{font-size:26px;color:#202124}
+.loc-btn{background:#fff;border:1.5px solid #c9c9c9;border-radius:8px;padding:10px 12px;font-size:15px;min-height:48px;min-width:150px;justify-content:flex-start}
+.loc-btn #locLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
+.loc-chev{margin-left:auto;color:#5f6368;font-size:13px}
+.hsearch{flex:1 1 420px;background:#fff;border:2px solid #202124;border-radius:8px;padding:0 4px 0 16px;min-height:52px;gap:4px}
+.hsearch input{font-size:16px}
+.hsearch>button[type=submit]{background:#202124;border-radius:6px;padding:12px 20px;font-size:15px;min-height:42px}
+.hsearch .mic-btn{width:40px;height:40px;background:#f3f0ff}
+.btn.primary{background:var(--violet);box-shadow:none;border-radius:8px}
+.btn{border-radius:8px}
+.sell-btn{border-radius:999px!important;padding:11px 22px;font-size:15px}
+.desk-nav{background:none;border:0;font-weight:800;font-size:15px;padding:10px 4px;position:relative}
+/* location panel */
+.loc-panel{border-top:1px solid #e3e3e3;background:#fff;box-shadow:0 14px 30px rgba(32,33,36,.14);max-height:min(70dvh,560px);overflow:auto}
+.loc-panel-in{padding-top:14px;padding-bottom:16px}
+.loc-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.loc-panel-head b{font-size:17px}
+.loc-x{background:none;border:0;font-size:17px;width:40px;height:40px}
+.loc-search{width:100%;border:1.5px solid #c9c9c9;border-radius:8px;padding:12px 14px;font-size:15px;outline:none}
+.loc-search:focus{border-color:var(--violet)}
+.loc-quick{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+.loc-quick button{border:1.5px solid var(--violet);color:var(--violet);background:#fff;border-radius:999px;padding:9px 15px;font-weight:800;font-size:13.5px;min-height:42px}
+.loc-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 18px;margin-top:8px}
+.loc-item{display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:none;border:0;border-bottom:1px solid #f0f0f0;padding:11px 4px;text-align:left;font-size:15px;font-weight:700;min-height:44px}
+.loc-item small{color:var(--muted);font-size:11.5px;font-weight:700;white-space:nowrap}
+.loc-item:hover{color:var(--violet)}
+.loc-area{font-weight:600;font-size:14px;padding-left:16px}
+.loc-all{color:var(--violet)}
+/* sections / categories */
+section.block{padding:26px 0 4px}
+section.block.cat-block{padding:14px 0 0}
+.sec-head h2{font-size:22px}
+.sec-head p{font-size:13.5px}
+.cat-head h2{font-size:18px}
+.cats{border-bottom:1px solid #eee;padding-bottom:12px}
+.cat .cic{background:#f6f6f6!important;color:#202124!important;width:56px;height:56px}
+.cat.active .cic{background:var(--violet)!important;color:#fff!important;box-shadow:none}
+.cat.active .cname{color:var(--violet)}
+.chip{border-radius:999px}
+/* cards: full picture front, saaf */
+.grid{gap:14px}
+.ad{border:1px solid #e0e0e0;border-radius:10px;box-shadow:none}
+.ad:hover{box-shadow:0 6px 20px rgba(32,33,36,.13)}
+.grid>.ad>.ph{height:210px;background:#f6f6f6}
+.ad .bd{padding:12px 13px 13px;gap:4px}
+.ad .price{font-size:19px;font-weight:800;color:#202124}
+.ad h3{font-size:15px;font-weight:600;min-height:2.6em}
+.ad .meta{font-size:12.5px;color:#5f6368}
+/* shops/banner/how/cta lower compact white */
+.shop{border-radius:10px;box-shadow:none;border-color:#e0e0e0}
+.banner.safe{background:#fffdf5;border:1px solid #ead9a8;border-radius:12px;padding:20px}
+.banner h2{font-size:20px}
+.how-card{border-radius:12px;padding:18px;box-shadow:none}
+.how-card .ic{width:44px;height:44px;border-radius:12px;background:var(--violet)}
+.cta{background:#f3f0ff;color:#202124;border-radius:14px;padding:26px 22px}
+.cta p{color:#5f6368}
+.cta .btn{background:var(--violet);color:#fff}
+/* footer light professional columns */
+footer{background:#f7f7f7;color:#3c4043;border-top:1px solid #e3e3e3;margin-top:36px}
+.foot{grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;gap:24px;padding-top:30px}
+.foot h4{color:#202124;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+.foot button,.foot a{color:#3c4043}
+.foot button:hover{color:var(--violet)}
+.foot-base{border-top:1px solid #e3e3e3;color:#5f6368}
+.follow-row{display:flex;gap:9px;margin-top:14px}
+.follow-row button{width:38px;height:38px;border:1.5px solid #202124;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;padding:0;color:#202124;background:#fff}
+.install-app-box{border-bottom:1px solid #e3e3e3}
+@media(max-width:1020px){.grid>.ad>.ph{height:190px}.loc-list{grid-template-columns:repeat(3,minmax(0,1fr))}.foot{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){
+  .hsearch{display:flex;order:5;flex:1 1 100%;min-height:50px}
+  .desk-nav{display:none}
+  .loc-btn{min-width:0}
+}
+@media(max-width:700px){.sell-btn{display:none}.login-btn{display:none}}
+@media(max-width:560px){
+  .hbar{gap:8px;padding-top:9px;padding-bottom:10px}
+  .logo-mark{width:38px;height:38px}.logo-name{font-size:21px}
+  .loc-btn{padding:8px 10px;min-height:44px;font-size:14px}
+  .loc-btn #locLabel{max-width:92px}
+  .hsearch{min-height:48px;padding-left:12px}
+  .hsearch input{font-size:15px}
+  .hsearch>button[type=submit]{padding:10px 14px}
+  .grid{gap:10px}
+  .grid>.ad>.ph{height:152px}
+  .ad .price{font-size:16.5px}
+  .ad h3{font-size:13.5px}
+  .loc-list{grid-template-columns:1fr 1fr}
+  .foot{grid-template-columns:1fr 1fr;gap:18px}
+  section.block{padding:20px 0 2px}
+}
+@media(max-width:380px){.grid>.ad>.ph{height:140px}.loc-btn #locLabel{max-width:70px}}
+
+/* ===== Purple VIP identity restored (Ahmed 2026-12-18 01:01) =====
+   Ahmed: purple design professional/VIP tha, poora look change nahi karna tha.
+   Balance: saaf white/lavender base + rich purple header/hero band + purple
+   accents. Clean structure barkarar: bara search, location selector, saaf
+   cards full picture, categories, footer. Purana clutter (pills/blocks) nahi. */
+:root{--bg:#faf9fe;--line:#e7e1f5;--muted:#6b6480;--ink:#1c1233;--soft:#efe9fd;--shadow:0 10px 30px rgba(76,29,149,.12)}
+body{background:var(--bg)}
+header{background:linear-gradient(120deg,#3b0764 0%,#5b21b6 42%,#7c3aed 78%,#9333ea 100%);border-bottom:0;box-shadow:0 10px 28px rgba(59,7,100,.35)}
+.logo-name{color:#fff}
+.logo-name span{background:linear-gradient(90deg,#fda4af,#fb7185);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo-sub{color:#ddd6fe}
+.logo-mark{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.loc-btn{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4);color:#fff;border-radius:12px}
+.loc-btn svg{stroke:#fda4af}
+.loc-chev{color:#ddd6fe}
+.hsearch{background:#fff;border:0;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.hsearch>button[type=submit]{background:var(--grad);border-radius:9px;color:#fff}
+.desk-nav{color:#fff}
+.btn.login-btn{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45)}
+.sell-btn{background:linear-gradient(120deg,#f43f5e,#fb7185)!important;color:#fff!important;box-shadow:0 10px 22px rgba(244,63,94,.4)}
+.icon-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}
+.icon-btn.has-photo{border-color:#fda4af}
+/* categories + sections purple accents, saaf */
+.cat .cic{background:var(--soft)!important;color:var(--violet)!important}
+.cat.active .cic{background:var(--grad)!important;color:#fff!important;box-shadow:0 8px 18px rgba(147,51,234,.35)}
+.sec-head h2,.cat-head h2{color:var(--ink)}
+.chip.active{background:var(--violet);color:#fff;border-color:var(--violet)}
+/* cards premium saaf */
+.ad{border-color:var(--line);border-radius:14px;background:#fff}
+.ad:hover{box-shadow:0 14px 32px rgba(76,29,149,.16);border-color:#c4b5fd}
+.ad .price{color:#4c1d95}
+.shop{border-color:var(--line);border-radius:14px;background:#fff}
+.banner.safe{background:linear-gradient(120deg,#4c1d95,#6d28d9 60%,#7c3aed);border:0;color:#fff;border-radius:18px;box-shadow:0 16px 36px rgba(76,29,149,.28)}
+.banner.safe h2,.banner.safe p,.banner.safe .step span{color:#fff}
+.banner.safe p{color:#e9e2ff}
+.banner.safe .soon{background:rgba(255,255,255,.16);color:#fda4af}
+.banner.safe .step{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.how-card{background:#fff;border:1px solid var(--line);border-radius:16px}
+.how-card .ic{background:var(--grad)}
+.cta{background:linear-gradient(120deg,#3b0764,#6d28d9 60%,#9333ea);color:#fff;border-radius:18px;box-shadow:0 16px 36px rgba(76,29,149,.3)}
+.cta p{color:#e9e2ff}
+.cta .btn{background:#fff;color:#5b21b6}
+/* footer deep purple VIP */
+footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-top:0}
+.foot h4{color:#fff}
+.foot button,.foot a{color:#ddd6fe}
+.foot button:hover,.foot a:hover{color:#fda4af}
+.foot-base{border-top:1px solid rgba(255,255,255,.16);color:#c4b5fd}
+.follow-row button{border-color:rgba(255,255,255,.5);color:#fff;background:rgba(255,255,255,.1)}
+.install-app-box{border-bottom:1px solid rgba(255,255,255,.16)}
+
+/* ===== Whole picture, no crop/stretch (Ahmed 2026-12-18 01:02) =====
+   Guitar/laptop card picture kat ti thi (cover). Ab poori picture contain,
+   peeche usi picture ka blurred soft fill, card heights barabar. Detail aur
+   full-screen viewer bhi poori picture, smooth professional transition. */
+.grid>.ad>.ph{background:linear-gradient(160deg,#efe9fd,#f7f5fd);isolation:isolate}
+.grid>.ad>.ph>img.ph-main{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;z-index:1}
+.grid>.ad>.ph>video.card-video{object-fit:contain;z-index:2}
+.grid>.ad>.ph .badge,.grid>.ad>.ph .fav,.grid>.ad>.ph .sold-tag{z-index:3}
+.ad{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.ad:active{transform:scale(.985)}
+.shop .ph{background:linear-gradient(160deg,#efe9fd,#f7f5fd)}
+.shop .ph img{object-fit:contain}
+.pf-ad img,.my-ad img{object-fit:contain;background:var(--soft)}
+@keyframes tsFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes tsFadeIn{from{opacity:0}to{opacity:1}}
+/* full-screen viewer smooth */
+.img-viewer{opacity:0;transition:opacity .22s ease}
+.img-viewer.open{opacity:1}
+.img-viewer-stage img{animation:tsZoomIn .26s ease both}
+@keyframes tsZoomIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.ad,.img-viewer,.img-viewer-stage img{animation:none;transition:none}}
+
+/* ===== Category purana nice system restored (Ahmed 2026-12-18 01:03) =====
+   Colourful chhote gol icon, ek line scroll, Sab dekhein = poori list. */
+.cats{border-bottom:0;padding-bottom:6px}
+.cat .cic{width:54px;height:54px;background:var(--tint,var(--soft))!important;color:var(--tintc,var(--violet))!important;box-shadow:inset 0 0 0 1px rgba(28,18,51,.05)}
+.cat.active .cic{background:var(--grad)!important;color:#fff!important;box-shadow:0 10px 20px rgba(147,51,234,.35)}
+.cat-all-btn{background:var(--soft);border-radius:999px;padding:8px 14px}
+.cats-all{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 10px 12px;margin-top:8px;box-shadow:var(--shadow)}
+@media(max-width:430px){.cat .cic{width:52px;height:52px}}
+.photo-preview .pic-chip{margin-top:10px}
+
+/* card picture box bhi 4:3 — nayi picture poori frame bharegi, purani contain */
+.grid>.ad>.ph{aspect-ratio:4/3;height:auto}
+@media(min-width:901px){
+  body.chat-open .bottom-nav{display:none!important}
+  body.chat-open header{display:none!important}
+  #ovChat .sheet.chat-sheet{width:min(860px,100%);padding-bottom:0!important}
+  #ovChat .chat-tools{flex-wrap:wrap;padding:8px 14px 2px}
+  #ovChat .chat-send{margin:8px 14px 14px}
+  .help-pill{bottom:18px}
+  body.chat-open .help-pill{display:none!important}
+}
+
+/* ===== Professional picture treatment (Ahmed 2026-12-18 01:09) =====
+   No blurred fill anywhere. Cards: fixed 4:3 frame. New ads are captured
+   in 4:3, so they fill the frame fully and clearly (centre crop, no
+   distortion). Old portrait/very-wide pictures: whole picture on clean
+   white, so nothing is cut and nothing looks blurred.
+   Detail: whole picture on clean white, no blur bars. */
+.grid>.ad>.ph{background:#fff}
+.grid>.ad>.ph>img.ph-main{object-fit:cover;object-position:center;background:#fff}
+.grid>.ad>.ph>img.ph-main.ph-contain{object-fit:contain;background:#fff}
+.grid>.ad>.ph>video.card-video{object-fit:cover;background:#fff}
+.shop .ph{background:#fff}
+.shop .ph img{object-fit:cover}
+.pf-ad img,.my-ad img{object-fit:cover;background:#fff}
+
+/* ===== Header hover + mobile professional compact (Ahmed 2026-12-18 01:10) =====
+   Desktop Chats hover turned violet on the purple header and faded away.
+   All header hovers now stay bright and clearly visible. */
+@media(hover:hover){
+  header .desk-nav:hover,header .desk-nav:focus-visible{color:#fff;background:rgba(255,255,255,.18);border-radius:10px}
+  header .loc-btn:hover,header .btn.login-btn:hover,header .icon-btn:hover{background:rgba(255,255,255,.26);color:#fff;border-color:rgba(255,255,255,.7)}
+  header .sell-btn:hover{filter:brightness(1.08);color:#fff!important}
+  header .logo:hover .logo-name{color:#fff}
+  header .hsearch>button[type=submit]:hover{filter:brightness(1.1)}
+}
+/* Mobile home: compact, no zoomed blocks, no overlap */
+@media(max-width:680px){
+  .wrap{padding-left:14px;padding-right:14px}
+  .hbar{gap:7px;padding-top:8px;padding-bottom:9px}
+  .logo{gap:7px}.logo-mark{width:36px;height:36px;border-radius:10px}.logo-name{font-size:19px}
+  .loc-btn{padding:7px 9px;min-height:40px;font-size:13px;border-radius:10px}
+  .loc-btn #locLabel{max-width:76px}
+  .icon-btn{width:40px;height:40px}
+  .hsearch{min-height:46px;border-radius:11px;padding-left:12px}
+  .hsearch input{font-size:14.5px}
+  .hsearch>button[type=submit]{padding:9px 13px;font-size:13px;min-height:36px}
+  .hsearch .mic-btn{width:36px;height:36px;flex:none}
+  section.block{padding:16px 0 2px}
+  section.block.cat-block{padding-top:10px}
+  .cat-head h2,.sec-head h2{font-size:17px}
+  .sec-head p{font-size:12.5px}
+  .cats{gap:2px;padding-bottom:8px}
+  .cat{flex-basis:60px;font-size:10.5px;gap:5px}
+  .cat .cic{width:47px;height:47px}
+  .cat-all-btn{padding:7px 11px;font-size:12.5px}
+  .grid{gap:10px}
+  .ad{border-radius:12px}
+  .ad .bd{padding:9px 10px 10px;gap:3px}
+  .ad .price{font-size:15px}
+  .ad h3{font-size:12.5px;line-height:1.35;min-height:2.7em}
+  .ad .meta{font-size:11px}
+  .banner.safe{padding:16px;border-radius:15px}
+  .banner h2{font-size:17px}
+  .cta{padding:18px 16px;border-radius:15px}
+}
+@media(max-width:380px){
+  .wrap{padding-left:11px;padding-right:11px}
+  .logo-name{font-size:17.5px}.logo-mark{width:33px;height:33px}
+  .loc-btn #locLabel{max-width:58px}
+  .grid{gap:8px}
+  .cat{flex-basis:56px}.cat .cic{width:44px;height:44px}
+}
+
+/* ===== Mobile ground-truth compact (Ahmed screenshots 2026-12-18 01:10) =====
+   Price was truncating (Rs 5...) because the Live pic chip ate the row.
+   Price now never truncates; chip is tiny. Hero slim, nearest bar one
+   line, sort chips scroll with full labels, Help pill small, nav compact. */
+@media(max-width:680px){
+  .price-row{gap:5px;flex-wrap:nowrap}
+  .price-row .price{flex:none;white-space:nowrap;overflow:visible;text-overflow:clip;font-size:14.5px;letter-spacing:-.02em}
+  .pic-chip{font-size:8.5px;padding:2.5px 5px;letter-spacing:0}
+  .ad .bd{padding:8px 9px 9px;gap:2px}
+  .ad h3{font-size:12.5px;min-height:2.55em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .fav{width:30px;height:30px;top:6px;right:6px}
+  .badge{font-size:9px;padding:3px 6px}
+  .help-pill{right:8px;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));opacity:.96}
+  .help-pill-main{padding:5px 2px 5px 9px;font-size:11px;min-height:30px}
+  .help-pill-x{padding:5px 8px 5px 3px;min-height:30px;font-size:10px}
+  .bottom-nav{width:calc(100% - 14px);padding:5px 5px 6px;bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .bottom-nav .nav-ic{width:34px;height:34px}
+  .bottom-nav .sell-fab{width:46px;height:46px;margin-top:-19px;border-width:3px}
+  .bottom-nav button{font-size:9.5px;gap:2px}
+}
+@media(max-width:380px){
+  .price-row .price{font-size:13.5px}
+  .pic-chip{font-size:8px;padding:2px 4px}
+}
+
+/* ===== Compact ads toolbar: Near me + Sort menu (2026-12-18) =====
+   Bara Use-my-location block aur chips row khatam. Chrome khud
+   Allow/Block poochta hai; yahan sirf chhota Near me button aur
+   ek Sort button hai jo chhota menu kholta hai. */
+.ads-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.loc-mini{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 13px;
+  border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--violet);
+  font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer}
+.loc-mini:hover{border-color:var(--violet);background:#f5f0ff}
+.loc-mini.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.sort-wrap{position:relative;margin-left:auto}
+.sort-btn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 13px;
+  border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);
+  font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer}
+.sort-btn b{color:var(--violet);font-weight:800}
+.sort-btn:hover{border-color:var(--violet)}
+.sort-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:210px;
+  background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 36px rgba(46,16,101,.18);
+  padding:6px;display:flex;flex-direction:column}
+.sort-menu.hidden{display:none}
+.sort-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  padding:10px 12px;border:0;border-radius:9px;background:transparent;color:var(--ink);
+  font-weight:700;font-size:13.5px;text-align:left;cursor:pointer;min-height:40px}
+.sort-opt:hover{background:#f5f0ff}
+.sort-opt.active{color:var(--violet);background:#f5f0ff}
+.sort-opt.active::after{content:"✓";font-weight:800}
+@media(max-width:640px){
+  .ads-toolbar{margin-bottom:10px}
+  .loc-mini,.sort-btn{min-height:36px;padding:6px 11px;font-size:12.5px}
+  .sort-menu{min-width:200px}
+}
+
+/* ===== Ad detail professional layout (Ahmed 2026-12-18 01:18) =====
+   OLX se behtar, copy nahi: purple VIP pehchan, bara gallery left,
+   sticky price+seller card right, saaf details table, related ads.
+   Mobile: picture, price/title, seller, details, sticky Chat/Call bar. */
+#ovDetail .sheet{width:min(1180px,100%);padding-top:14px}
+#ovDetail .sheet-head{margin-bottom:12px}
+#ovDetail .sheet-head h2{font-size:17px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.dt-main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.dt-side{display:flex;flex-direction:column;gap:16px;position:sticky;top:14px;min-width:0}
+.dt-gallery{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 14px 34px rgba(76,29,149,.10)}
+.dt-stage{position:relative;border-radius:13px;overflow:hidden;background:#fff;aspect-ratio:4/3;display:grid;place-items:center;cursor:zoom-in}
+.dt-stage.hidden{display:none}
+.dt-stage>img{width:100%;height:100%;object-fit:contain;background:#fff;display:block}
+.dt-stage.dt-video{cursor:default;background:#14101f}
+.dt-stage.dt-video video{width:100%;height:100%;object-fit:contain;display:block}
+.dt-soldtag{position:absolute;left:12px;top:12px;background:#dc2626;color:#fff;font-weight:900;font-size:13px;letter-spacing:.06em;padding:6px 12px;border-radius:8px}
+.dt-vidtag{position:absolute;left:12px;top:12px;background:rgba(220,38,38,.94);color:#fff;font-weight:800;font-size:11.5px;padding:6px 11px;border-radius:999px;pointer-events:none}
+.dt-thumbs{display:flex;gap:9px;align-items:center;margin-top:11px}
+.dt-thumb{width:76px;height:56px;flex:none;border:2px solid var(--line);border-radius:10px;overflow:hidden;padding:0;background:#fff;cursor:pointer;position:relative}
+.dt-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.dt-thumb.on{border-color:var(--violet);box-shadow:0 0 0 2px rgba(147,51,234,.25)}
+.dt-thumb-vid span{position:absolute;inset:auto 0 0 0;background:rgba(20,10,40,.78);color:#fff;font-size:10px;font-weight:800;padding:3px 0;text-align:center}
+.dt-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 28px rgba(76,29,149,.07)}
+.dt-card h3{margin:0 0 12px;font-size:17px;letter-spacing:-.01em}
+.dt-table{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+.dt-table>div{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #f0ebfa;font-size:14px}
+.dt-table span{color:var(--muted)}
+.dt-table b{text-align:right}
+.dt-desc p{margin:0;color:var(--muted);line-height:1.7;white-space:pre-line}
+.dt-delivery-note{margin-top:13px!important;padding:11px 13px;background:#f5f0ff;border-radius:11px;font-size:13.5px}
+.dt-safety{margin:0;font-size:12.5px;color:var(--muted);line-height:1.55;padding:0 4px}
+.dt-price{font-size:32px;font-weight:900;letter-spacing:-.03em;color:var(--violet);display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.dt-drop{font-size:12.5px;font-weight:800;color:var(--good);background:#e9f9f0;padding:4px 9px;border-radius:999px;letter-spacing:0}
+.dt-title{margin:7px 0 8px;font-size:20px;line-height:1.32;letter-spacing:-.01em}
+.dt-loc{display:flex;gap:6px;align-items:flex-start;color:var(--muted);font-size:13.5px;line-height:1.5}
+.dt-loc svg{flex:none;margin-top:2px}
+.dt-seller-head{display:flex;gap:12px;align-items:center}
+.dt-seller-id{display:flex;flex-direction:column;gap:1px;min-width:0}
+.dt-seller-id b{display:flex;gap:5px;align-items:center;font-size:16.5px}
+.dt-seller-id small{color:var(--muted);font-size:12.5px}
+.dt-trust-line{color:var(--muted);font-size:12.5px}
+.dt-trust-line b{color:var(--good)}
+.dt-trust-line .new-seller{color:var(--violet)}
+.dt-wide{width:100%;margin-top:12px;min-height:50px;font-size:15.5px}
+.dt-chatbtn{font-size:16px}
+.dt-btnrow{display:flex;gap:9px;margin-top:9px}
+.dt-btnrow .btn{flex:1;min-height:48px}
+.dt-seller .num-note{display:block;margin-top:8px}
+.dt-links{display:flex;gap:4px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #f0ebfa}
+.dt-links button{background:none;border:0;color:var(--violet);font-weight:800;font-size:13px;padding:7px 9px;border-radius:8px;cursor:pointer;min-height:36px}
+.dt-links button:hover{background:#f5f0ff}
+.dt-links .dt-report{color:var(--warn);margin-left:auto}
+.dt-locnote{margin:11px 0 0;font-size:13px;color:var(--muted);line-height:1.55}
+.dt-locnote a{color:var(--violet);font-weight:800}
+.dt-inline{background:none;border:0;color:var(--violet);font-weight:800;font-size:13px;padding:2px;cursor:pointer}
+.dt-adid{margin:10px 0 0;font-size:11.5px;color:#a79fc0;letter-spacing:.02em}
+.dt-own{margin-top:14px;border:1.5px solid var(--line);border-radius:13px;overflow:hidden}
+.dt-own summary{padding:13px 15px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.dt-own summary::-webkit-details-marker{display:none}
+.dt-own summary::after{content:"▾";color:var(--violet)}
+.dt-own[open] summary::after{content:"▴"}
+.dt-own-body{display:flex;flex-direction:column;gap:9px;padding:0 13px 13px}
+.dt-own-body .btn{width:100%;min-height:46px}
+.dt-related{margin-top:24px}
+.dt-related-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.dt-related-head h3{margin:0;font-size:19px;letter-spacing:-.01em}
+.dt-related-head button{background:#f5f0ff;border:0;color:var(--violet);font-weight:800;font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:38px}
+.dt-related-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(205px,235px);gap:14px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.dt-stickybar{display:none}
+@media(max-width:900px){
+  #ovDetail .sheet{padding:10px 12px calc(190px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .dt-layout{display:flex;flex-direction:column;gap:13px}
+  .dt-main,.dt-side{display:contents}
+  .dt-gallery{order:1;padding:8px;border-radius:15px}
+  .dt-pricecard{order:2}
+  .dt-seller{order:3}
+  .dt-details{order:4}
+  .dt-desc{order:5}
+  .dt-safety{order:6}
+  .dt-card{padding:15px;border-radius:15px}
+  .dt-price{font-size:26px}
+  .dt-title{font-size:18px}
+  .dt-table{grid-template-columns:1fr}
+  .dt-thumb{width:64px;height:48px}
+  .dt-related-row{grid-auto-columns:minmax(158px,172px);gap:10px}
+  .dt-stickybar{display:flex;gap:9px;position:fixed;left:10px;right:10px;z-index:85;
+    bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border:1px solid var(--line);
+    border-radius:16px;padding:9px;box-shadow:0 14px 36px rgba(46,16,101,.22)}
+  .dt-stickybar .btn{flex:1;min-height:50px;font-size:15px}
+  .dt-stickybar .btn.primary{flex:1.6}
+}
+
+/* ===== Desktop chats WhatsApp-Web style, better (Ahmed 2026-12-18 01:19) =====
+   Upar wala header/search desktop par gayab nahi hoga. Left chat list +
+   right conversation side by side, search chats, selected highlight,
+   empty right state logo ke saath. Mobile: list -> chat, back + home. */
+.chat-layout{display:flex;flex-direction:column;height:100%;min-height:0}
+.chat-left{display:flex;flex-direction:column;min-height:0;flex:1;background:var(--card)}
+.chat-right{display:flex;flex-direction:column;min-height:0;flex:1;min-width:0}
+.chat-left-head{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;
+  padding-top:calc(8px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);background:var(--card)}
+.chat-left-head h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;flex:1}
+.chat-home-btn{width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:var(--violet);
+  display:grid;place-items:center;cursor:pointer;flex:none}
+.chat-home-btn:hover{background:#e9e2ff}
+.chat-search{flex:none;display:flex;align-items:center;gap:8px;margin:10px 12px 4px;padding:0 13px;
+  min-height:44px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);color:var(--muted)}
+.chat-search input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:14.5px;color:var(--ink)}
+.chat-empty-pane{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;text-align:center;padding:30px;color:var(--muted)}
+.chat-empty-pane.hidden{display:none}
+.chat-empty-pane b{font-size:21px;color:var(--ink);letter-spacing:-.01em}
+.chat-empty-pane p{margin:0;max-width:420px;line-height:1.65;font-size:14.5px}
+#ovChat .chat-item.selected{background:#f1eaff;box-shadow:inset 3px 0 0 var(--violet)}
+#ovChat .chat-item.selected:hover{background:#e9e2ff}
+@media(max-width:900px){
+  body.chat-listmode .chat-right{display:none}
+  body.chat-single .chat-left{display:none}
+  body.chat-single .chat-right{display:flex}
+}
+@media(min-width:901px){
+  /* header/search hamesha dikhe: chat us ke neeche khulta hai */
+  body.chat-open header{display:block!important;z-index:95}
+  #ovChat.open{top:77px}
+  #ovChat .sheet.chat-sheet{width:min(1280px,100%);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  .chat-layout{flex-direction:row}
+  .chat-left{flex:0 0 380px;border-right:1px solid var(--line)}
+  .chat-left-head{padding-top:12px}
+  .chat-left-head .wa-back{display:none}
+  .chat-right .wa-back{display:none}
+  body.chat-listmode .chat-right .wa-top{display:none}
+  .chat-right{background:var(--bg)}
+}
+.sell-cats{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sell-cats::-webkit-scrollbar{display:none}
+.sell-cat{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:72px;padding:10px 8px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-size:11.5px;font-weight:800;color:var(--ink);cursor:pointer}
+.sell-cat .cic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--tintc)}
+.sell-cat.active{border-color:var(--violet);background:#f5f0ff;box-shadow:0 6px 16px rgba(124,58,237,.18)}
+.sell-cat.active .cic{background:var(--grad);color:#fff}
+.loc-city small,.loc-back small{color:var(--violet)}
+.loc-back{color:var(--violet)}
+.loc-empty{padding:16px 4px;color:var(--muted);font-weight:700}
+@media(max-width:680px){
+  .loc-list{grid-template-columns:1fr}
+}
+/* Ad detail: stage picture ke apne size par — portrait guitar poora
+   lamba dikhe, landscape poora chaura. Fixed 4/3 zoom khatam. */
+.dt-stage{aspect-ratio:auto;min-height:0}
+.dt-stage>img{width:auto;height:auto;max-width:100%;max-height:min(72dvh,640px);object-fit:contain;margin:0 auto}
+.dt-stage.dt-video{aspect-ratio:16/9}
+.dt-thumb img{object-fit:contain;background:#fff}
+.viol-warn{border-color:#fda4af;background:#fff1f2;color:#9f1239}
+.viol-sec{border-color:#fecdd3}
+.viol-card{border-color:#fda4af;background:#fff7f8}
+.rep-msg.viol-msg{border:1.5px solid #f43f5e;background:#fff1f2}
+
+/* ===== Advertisement slot (Ahmed 2026-12-18 01:33) ===== */
+.promo-slot{position:relative;background:linear-gradient(120deg,#f5f0ff,#fff1f2);border:1.5px dashed #c4b5fd;
+  border-radius:16px;padding:16px 18px;margin:22px 0}
+.promo-label{position:absolute;top:-9px;left:14px;background:#fff;color:var(--muted);font-size:10px;
+  font-weight:900;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.promo-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;
+  background:rgba(255,255,255,.85);color:var(--muted);font-weight:900;cursor:pointer}
+.promo-body{display:flex;gap:16px;align-items:center}
+.promo-copy{flex:1;min-width:0}
+.promo-copy b{font-size:17px;letter-spacing:-.01em;color:#3b0764}
+.promo-copy p{margin:5px 0 12px;color:var(--muted);font-size:13.5px;line-height:1.55}
+.promo-cta{display:inline-flex;align-items:center;min-height:42px;padding:10px 20px;border:0;border-radius:999px;
+  background:var(--grad);color:#fff;font-weight:900;font-size:14px;cursor:pointer;text-decoration:none}
+.promo-img{width:150px;height:96px;object-fit:cover;border-radius:12px;flex:none}
+.dt-promo{margin:0}
+@media(max-width:900px){.dt-promo{order:7}}
+@media(max-width:560px){
+  .promo-slot{padding:14px 15px;margin:16px 0}
+  .promo-copy b{font-size:15.5px}
+  .promo-img{width:96px;height:76px}
+}
+.promo-form{display:grid;gap:12px;max-width:640px}
+.promo-field{display:grid;gap:5px;font-size:13px;font-weight:800;color:var(--ink)}
+.promo-field input,.promo-field textarea{border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;
+  font:inherit;font-weight:600;color:var(--ink);background:#fff;width:100%;box-sizing:border-box}
+.promo-check{display:flex;gap:9px;align-items:center;font-weight:800;font-size:14px;cursor:pointer}
+.promo-check input{width:20px;height:20px;accent-color:var(--violet)}
+.promo-acts{display:flex;gap:9px;flex-wrap:wrap}
+.promo-preview .promo-slot{margin:0}
+.dt-adid b{color:var(--violet);letter-spacing:.04em}
+
+/* ===== Hero EXACT first professional version (Ahmed screenshot 2026-12-18 01:38) =====
+   Purple full-width band, left copy + search pill, right teen overlapping
+   tilted photo cards (Cars bara left, Mobiles top-right, Bikes bottom-right),
+   neeche 5 white feature cards. Pictures poori (contain), overlap sirf
+   kinaron par — koi picture dusri ko nahi chhupati. */
+.hero{padding-bottom:26px}
+@media(max-width:900px){
+  .hero{padding-bottom:22px}
+}
+
+
+/* ===== Ad slot brand-only + Sell categories all visible (Ahmed 2026-12-18 01:41) ===== */
+#sellForm .sell-cats-wrap{grid-column:1/-1;position:relative;min-width:0}
+#sellForm .sell-cats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;overflow:visible;padding:10px 0 4px}
+#sellForm .sell-cat{min-width:0;width:100%;padding:10px 4px}
+#sellForm .sell-cat span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sellForm .sell-cat.active{border-color:var(--violet);background:#f5f0ff;color:var(--violet);box-shadow:0 0 0 2px rgba(124,58,237,.35),0 6px 16px rgba(124,58,237,.18)}
+.sell-cats-arrow{display:none}
+@media(max-width:900px){
+  #sellForm .sell-cats{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  #sellForm .sell-cats{display:flex;overflow-x:auto;overflow-y:hidden;padding:10px 34px 8px 2px;
+    scrollbar-width:thin;-webkit-overflow-scrolling:touch;
+    -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent 100%);
+    mask-image:linear-gradient(90deg,#000 88%,transparent 100%)}
+  #sellForm .sell-cats::-webkit-scrollbar{display:block;height:4px}
+  #sellForm .sell-cats::-webkit-scrollbar-thumb{background:#c4b5fd;border-radius:999px}
+  #sellForm .sell-cat{flex:0 0 auto;min-width:72px;width:auto;padding:10px 8px}
+  .sell-cats-arrow{display:grid;place-items:center;position:absolute;right:0;top:50%;transform:translateY(-50%);
+    width:28px;height:44px;border-radius:999px;background:linear-gradient(90deg,rgba(255,255,255,.55),#fff);
+    color:var(--violet);font-size:26px;font-weight:900;line-height:1;pointer-events:none;
+    box-shadow:-8px 0 14px rgba(255,255,255,.9)}
+}
+@media(max-width:680px){
+  .hero{padding-bottom:12px}
+  .hero h1{font-size:22px;line-height:1.12;margin:0}
+  .hero p,.hero-search{display:none}
+  .cat-block{padding-top:14px}
+  .cat{flex:0 0 74px}
+  .cat .cname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .help-pill{right:8px;bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));opacity:.94}
+  .help-pill-main{padding:4px 2px 4px 9px;font-size:10.5px;min-height:28px}
+  .help-pill-x{padding:4px 8px 4px 3px;min-height:28px;font-size:9.5px}
+}
+
+/* ===== Compact professional footer (Ahmed screenshot 2026-12-18 02:06) =====
+   Mobile footer huge dark purple, sparse, giant spacing tha. Ab chhota type,
+   tight spacing, mobile 2-column links, chhote social icon, compact Install,
+   copyright/delivery chhoti line. Saare links waisay hi kaam karte hain. */
+footer{margin-top:28px}
+.install-app-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:18px 0 14px;text-align:center}
+.install-app-btn{width:auto;max-width:none;min-height:44px;margin:0;padding:10px 22px;font-size:14.5px;box-shadow:0 8px 20px rgba(147,51,234,.32)}
+.install-notif-btn{width:auto;max-width:none;min-height:44px;margin:0;padding:9px 18px;font-size:13.5px}
+.install-help{flex:1 1 100%;max-width:520px;margin:0 auto;font-size:11.5px;line-height:1.45;color:#c4b5fd}
+.foot{grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,.9fr) minmax(0,.9fr);gap:22px;padding-top:22px;padding-bottom:18px}
+.foot .logo-name{font-size:20px}
+.foot p{font-size:12.5px;line-height:1.5;margin:6px 0 0;max-width:280px;color:#c4b5fd}
+.follow-row{gap:7px;margin-top:10px}
+.follow-row button{display:grid;place-items:center;width:30px;height:30px;min-height:30px;padding:0;font-size:12.5px;border-width:1px}
+.foot h4{font-size:12px;letter-spacing:.06em;margin:0 0 8px}
+.foot button,.foot a{font-size:13px;line-height:1.35;padding:4px 0;min-height:28px}
+.follow-row button{min-height:30px;padding:0}
+.foot-base{padding:12px 0;font-size:11.5px;gap:4px 16px}
+@media(min-width:901px){footer{padding-bottom:18px}}
+@media(max-width:1020px){.foot{grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,1fr));gap:18px}}
+@media(max-width:680px){
+  footer{margin-top:22px;padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .install-app-box{gap:8px;padding:14px 0 12px}
+  .install-app-btn,.install-notif-btn{flex:1 1 140px;min-height:42px;padding:9px 12px;font-size:13px}
+  .install-help{font-size:11px}
+  .foot{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 14px;padding-top:16px;padding-bottom:12px}
+  .foot>div:first-child{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;column-gap:14px;row-gap:4px}
+  .foot>div:first-child p{flex:1 1 180px;margin:0}
+  .foot .follow-row{margin-top:2px}
+  .foot h4{font-size:11.5px;margin-bottom:6px}
+  .foot button,.foot a{font-size:12.5px;padding:3px 0;min-height:26px}
+  .follow-row button{width:28px;height:28px;min-height:28px;padding:0;font-size:12px}
+  .foot-base{flex-direction:column;gap:3px;padding:10px 0;font-size:11px;line-height:1.45}
+}
+
+/* ===== Mobile home polish (Ahmed screenshot 2026-12-18 03:51) =====
+   Card picture narrow strip + huge white sides, Price-dropped banner
+   huge/clipped by heart, Help pill covering Live pic/title, category
+   row cut with no hint. Hero heading/purple VIP/clean cards unchanged.
+   Card frame fills (cover, centre) — detail page still whole picture. */
+.grid>.ad>.ph{aspect-ratio:4/3;height:auto;background:linear-gradient(160deg,#efe9fd,#f7f5fd)}
+.grid>.ad>.ph>img.ph-main{object-fit:cover;object-position:center 42%;background:transparent}
+.grid>.ad>.ph>img.ph-main.ph-contain{object-fit:contain;background:transparent}
+.grid>.ad>.ph>video.card-video{object-fit:cover;object-position:center 42%}
+/* price-drop / fav-drop: small pill, never under the heart, never wraps */
+.badge.price-drop-tag,.badge.fav-drop-tag{top:8px;bottom:auto;left:8px;right:auto;max-width:calc(100% - 52px);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;font-weight:800;
+  padding:4px 8px;line-height:1.25;background:#0a7a55;box-shadow:0 3px 10px rgba(10,122,85,.35)}
+.badge.fav-drop-tag{background:#047857}
+/* category row: right fade + arrow hint so half-cut icon reads as scroll */
+.cats-wrap{position:relative}
+.cats{-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,#000 90%,transparent 100%);padding-right:30px}
+.cats-arrow{position:absolute;right:-2px;top:50%;transform:translateY(-62%);width:26px;height:44px;
+  display:grid;place-items:center;border-radius:999px;pointer-events:none;z-index:2;
+  background:linear-gradient(90deg,rgba(250,249,254,.35),var(--bg) 55%);color:var(--violet);
+  font-size:24px;font-weight:900;line-height:1}
+@media(min-width:901px){.cats{-webkit-mask-image:none;mask-image:none;padding-right:2px}.cats-arrow{display:none}}
+@media(max-width:680px){
+  .cat{flex:0 0 66px}
+  .cat .cic{width:50px;height:50px}
+  .badge.price-drop-tag,.badge.fav-drop-tag{font-size:9.5px;padding:3.5px 7px;max-width:calc(100% - 46px)}
+  /* Help: tiny round ? only on mobile, tucked above nav, covers almost nothing */
+  .help-pill{right:10px;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));opacity:.97}
+  .help-pill-main{padding:0 2px 0 10px;font-size:0;min-height:32px}
+  .help-pill-main::before{content:"?";font-size:15px;font-weight:900;color:var(--violet)}
+  .help-pill-x{padding:0 9px 0 2px;min-height:32px;font-size:9px}
+  .hsearch input{font-size:14px}
+}
+
+/* ===== Card picture whole again, no crop (Ahmed 2026-12-18 03:53) =====
+   Ahmed: "pehle theek tha picture poori aa rahi thi" — cover crop revert.
+   Card par poori picture contain, kuch kata nahi. Peeche harsh white ki
+   jagah soft lavender tint, taake portrait picture ke side khaali na lagein.
+   Frame 4:3 reasonable height — card zyada lamba nahi, strip kam ajeeb.
+   Price pill / Help ? / search / category fixes upar waisay hi barkarar. */
+.grid>.ad>.ph{aspect-ratio:4/3;height:auto;background:linear-gradient(160deg,#efe9fd,#f7f5fd)}
+.grid>.ad>.ph>img.ph-main,.grid>.ad>.ph>img.ph-main.ph-contain{object-fit:contain;object-position:center;background:transparent}
+.grid>.ad>.ph>video.card-video{object-fit:contain;object-position:center;background:transparent}
+
+/* ===== Categories asal picture + chat input alignment (Ahmed 2026-12-18 22:01-22:04) =====
+   Categories: gol purple VIP circle barkarar (hamari pehchan, OLX copy nahi),
+   andar asal cheez ki picture poora circle bhare, naam poora kata nahi,
+   ginti neeche. Home row: All Ads + 8 bari, baaki See all. */
+.cat .cic{overflow:hidden;padding:0;box-shadow:inset 0 0 0 1.5px rgba(109,40,217,.16),0 4px 10px rgba(76,29,149,.08)}
+.cat .cic.has-photo{background:#fff!important}
+.cat .cic img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.cat.active .cic{box-shadow:0 0 0 3px var(--violet),0 10px 20px rgba(147,51,234,.35)}
+.cat.active .cic.has-photo{background:#fff!important;color:inherit}
+.cat .cname{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;font-size:11px}
+.cat .ccount{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-top:1px;line-height:1.15}
+@media(max-width:680px){
+  .cat{flex:0 0 68px}
+  .cat .cic{width:52px;height:52px}
+  .cats-all .cat{flex:none;width:100%}
+}
+/* Chat board: input row gol bottom nav ke bilkul upar perfect baithe.
+   Pehle sheet padding 118px + input margin 10px = nav top se ~62px gap,
+   input hawa mein floating tha. Ab kul 76+8=84px: nav top (~66px) se
+   ~18px gap, Sell fab ke ubhre hisse (~14px) se bhi saaf, overlap nahi. */
+@media(max-width:900px){
+  #ovChat .sheet.chat-sheet{padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #ovChat .chat-send{margin-bottom:8px}
+}
+
+/* ===== Professional polish + 10 pictures (Ahmed 2026-12-18 22:23) =====
+   OLX/Daraz quality bar, copy nahi: purple VIP, full-width detail frame,
+   price/title/location saaf, heart/share, compact details, sticky
+   Call+Chat dono, home card poori picture soft bg par, chat welcome
+   chhota aur input nav ke perfect upar. Categories/hero/location/
+   deal-confirm-removed barkarar. */
+/* --- home cards --- */
+.ad>.ph,.grid>.ad>.ph{position:relative;width:100%;aspect-ratio:1/1;height:auto;flex:0 0 auto;overflow:hidden;
+  background:linear-gradient(160deg,#efe9fd,#f7f5fd)}
+.ad>.ph>img.ph-main,.grid>.ad>.ph>img.ph-main{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:contain;object-position:center;background:transparent;display:block}
+.ad>.ph>video.card-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
+.ad .bd{padding:11px 12px 13px;gap:4px}
+.ad h3{font-size:14px;min-height:0}
+.ad .price{font-size:17px;color:var(--violet)}
+.card-meta{margin-top:auto;padding-top:3px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.ad .meta-loc{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-size:12px;line-height:1.35}
+.ad .meta-loc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* --- ad detail --- */
+.dt-layout{width:100%}
+.dt-gallery{padding:0;overflow:hidden}
+.dt-stage{width:100%;aspect-ratio:4/3;max-height:min(62dvh,640px);background:linear-gradient(160deg,#efe9fd,#f7f5fd)}
+.dt-stage>img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;margin:0}
+.dt-thumbs{padding:9px 10px 10px;margin-top:0;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.dt-thumb{width:64px;height:50px}
+.dt-price-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dt-actions{display:flex;gap:8px;flex:none}
+.dt-iconbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--soft);
+  color:var(--violet);display:grid;place-items:center;cursor:pointer;padding:0}
+.dt-iconbtn:hover{background:#e9e2ff}
+.dt-iconbtn.fav-dt.on{color:var(--coral);background:#fff1f2;border-color:#fecdd3}
+.dt-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border-radius:50%;
+  border:0;background:rgba(255,255,255,.94);color:var(--violet);font-size:26px;font-weight:900;line-height:1;
+  display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(46,16,101,.20);padding:0 0 3px}
+.dt-prev{left:10px}.dt-next{right:10px}
+.dt-count{position:absolute;right:10px;bottom:10px;z-index:3;background:rgba(28,18,51,.82);color:#fff;
+  font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;pointer-events:none}
+.dt-dots{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;display:flex;gap:5px;pointer-events:none}
+.dt-dot{width:7px;height:7px;border-radius:50%;background:rgba(28,18,51,.28)}
+.dt-dot.on{background:var(--violet);width:18px;border-radius:999px}
+@media(max-width:900px){
+  #ovDetail .sheet{padding:10px 12px calc(192px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .dt-layout{display:flex;flex-direction:column;gap:12px;width:100%}
+  .dt-main,.dt-side{display:contents}
+  .dt-layout section,.dt-layout aside,.dt-safety,.dt-promo{width:100%;max-width:100%;align-self:stretch;
+    box-sizing:border-box;margin-left:0;margin-right:0}
+  .dt-gallery{order:1;border-radius:16px;padding:0}
+  .dt-pricecard{order:2}.dt-seller{order:3}.dt-details{order:4}.dt-desc{order:5}.dt-safety{order:6}.dt-promo{order:7}
+  .dt-card{padding:15px;border-radius:16px}
+  .dt-stage{aspect-ratio:4/3;max-height:54dvh}
+  .dt-price{font-size:25px}
+  .dt-title{font-size:17.5px;margin:5px 0 6px}
+  .dt-table>div{padding:8px 0;font-size:13.5px}
+  .dt-desc p{line-height:1.6}
+  .dt-stickybar{bottom:calc(108px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    left:12px;right:12px;padding:8px;border-radius:16px}
+  .dt-stickybar .btn{min-height:50px}
+  .dt-stickybar .btn.primary{flex:1.5}
+}
+/* --- sell: up to 10 pictures --- */
+.photo-preview{background:transparent;overflow:visible}
+.sell-photos-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:2px 0 9px}
+.sell-photos-head b{font-size:14px}
+.sell-photos-head small{color:var(--muted);font-size:12px;font-weight:600}
+.sell-photos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sell-photo{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--soft);
+  border:1px solid var(--line)}
+.sell-photo img{width:100%;height:100%;max-height:none;object-fit:cover;display:block;background:var(--soft)}
+.sell-photo-cover{position:absolute;left:5px;bottom:5px;background:var(--grad);color:#fff;font-size:9.5px;
+  font-weight:900;padding:3px 7px;border-radius:999px}
+.sell-photo-src{position:absolute;left:5px;top:5px;background:rgba(28,18,51,.78);color:#fff;font-size:9px;
+  font-weight:800;padding:3px 6px;border-radius:999px}
+.sell-photo-src.live{background:#e11d48}
+.sell-photo-x{position:absolute;right:5px;top:5px;width:26px;height:26px;border-radius:50%;border:0;
+  background:rgba(255,255,255,.95);color:#be123c;font-size:16px;font-weight:900;line-height:1;cursor:pointer;padding:0}
+@media(max-width:560px){.sell-photos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* --- chat: welcome chhota, input nav ke perfect upar --- */
+.chat-empty{max-width:340px;padding:18px 16px;font-size:13.5px;line-height:1.55;border-radius:18px}
+.chat-empty b{font-size:17px;margin-bottom:4px}
+.chat-empty-logo{width:52px;height:52px;border-radius:16px;margin:0 auto 10px}
+.chat-empty-logo svg{width:28px;height:28px}
+@media(max-width:900px){
+  /* nav top screen bottom se ~82px, Sell fab ~107px tak ubhra hai.
+     Sheet padding 104 + input margin 0 = input bottom edge 104px:
+     fab ko chhoota hai, side gap sirf ~22px, hawa mein floating nahi. */
+  #ovChat .sheet.chat-sheet{padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #ovChat .chat-send{margin:4px 10px 0}
+  #ovChat .chat-tools{padding:4px 10px 0}
+}
+
+/* ===== Ad detail alag page (Ahmed 2026-12-18 22:28) =====
+   OLX/Daraz quality bar, copy nahi: mobile par upar wala purple
+   header/search gayab, sirf back arrow + title, phir full-width
+   gallery, neeche price/title. Picture POORI — frame picture ki
+   asal shakl ke hisaab se (portrait lamba, landscape chaura),
+   crop/zoom bilkul nahi. Desktop par header barkarar. */
+.dt-stage{aspect-ratio:auto;max-height:none;min-height:220px}
+.dt-stage>img{width:auto;height:auto;max-width:100%;max-height:min(72dvh,640px);
+  object-fit:contain;object-position:center;margin:0 auto}
+.dt-picchip{position:absolute;left:10px;bottom:10px;z-index:3}
+.dt-picchip .pic-chip{background:rgba(255,255,255,.94);box-shadow:0 4px 14px rgba(46,16,101,.16)}
+@media(max-width:900px){
+  body.detail-open header{display:none!important}
+  #ovDetail .sheet{padding:0 12px calc(192px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #ovDetail .sheet-head{margin:0 -12px;padding:10px 12px 8px;background:#fff;
+    position:sticky;top:0;z-index:40;border-bottom:1px solid var(--line)}
+  #ovDetail .sheet-head h2{font-size:16px}
+  .dt-gallery{margin:0 -12px;border:0;border-radius:0;box-shadow:none}
+  .dt-stage{border-radius:0;min-height:0}
+  .dt-stage>img{width:100%;height:auto;max-height:72dvh}
+  .dt-thumbs{padding:9px 12px 4px;background:#fff}
+}
+
+/* Location picker tap fix (Ahmed 2026-12-18): bare tap target, panel sab se upar */
+.loc-panel{position:relative;z-index:70}
+.loc-item{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(109,40,217,.12);width:100%}
+.loc-item:active{background:#f5f0ff;color:var(--violet)}
+
+
+/* ===== Chat welcome/input + detail picture side strips (Ahmed 2026-12-18 22:45) =====
+   1) Welcome card phir bara lag raha tha aur input gol nav se door
+      floating tha. Card pakka chhota (specific selector), input ka
+      neeche wala kinara nav pill top (~71px) se ~21px aur Sell fab
+      top (~84px) se ~8px upar: sheet padding 88 + send margin 4 = 92.
+   2) Ad picture ke side safed patti: gallery width:100% + margin -12
+      se kinara reh jata tha, aur lambi picture max-height par rukne
+      se side khaali safed dikhti thi. Ab gallery calc(100% + 24px)
+      edge-to-edge hai, peeche usi picture ka halka blurred rang hai,
+      picture poori contain — safed patti nahi, crop nahi. */
+#ovChat .chat-box .chat-empty{width:min(300px,86%);max-width:300px;margin:auto;
+  padding:14px 16px;font-size:13px;line-height:1.5;border-radius:16px}
+#ovChat .chat-box .chat-empty b{font-size:16px;margin-bottom:3px}
+#ovChat .chat-box .chat-empty-logo{width:44px;height:44px;border-radius:14px;margin:0 auto 8px}
+#ovChat .chat-box .chat-empty-logo svg{width:24px;height:24px}
+@media(max-width:900px){
+  #ovChat .sheet.chat-sheet{padding-bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #ovChat .chat-send{margin:4px 10px 0}
+  #ovChat .chat-tools{padding:4px 10px 0}
+}
+.dt-gallery{background:linear-gradient(160deg,#e9e1fc,#f4f0fd)}
+.dt-stage{position:relative;overflow:hidden;isolation:isolate;
+  background:linear-gradient(160deg,#e3d8fb,#efe9fd 55%,#f7f2ff)}
+.dt-stage-bg{position:absolute;inset:-28px;width:calc(100% + 56px);height:calc(100% + 56px);
+  max-width:none;max-height:none;object-fit:cover;filter:blur(24px) saturate(1.2);
+  opacity:.5;z-index:0;pointer-events:none;margin:0}
+.dt-stage>img#dtStageImg{position:relative;z-index:1;background:transparent}
+.dt-stage .dt-arrow,.dt-stage .dt-count,.dt-stage .dt-dots,.dt-stage .dt-soldtag{z-index:3}
+@media(max-width:900px){
+  .dt-layout section.dt-gallery{width:calc(100% + 24px);max-width:none;margin:0 -12px;
+    border:0;border-radius:0;box-shadow:none}
+  .dt-stage{width:100%;border-radius:0}
+  .dt-stage>img#dtStageImg{width:100%;height:auto;max-height:72dvh;object-fit:contain}
+}
+
+/* ===== Ad detail order (Ahmed 2026-12-18 22:48) =====
+   Mobile tartib: picture, price/title, Details, Description,
+   phir seller Chat/Show phone card. Description ki likhai dark
+   (muted halki thi). Sticky Call+Chat bar pehle bottom 108px par
+   bahut upar floating tha; ab 90px — Sell fab top (~84px) se ~6px
+   aur nav pill top (~71px) se ~19px upar, nav ke qareeb perfect,
+   overlap nahi. Sheet bottom padding usi hisab se 192 -> 176. */
+.dt-desc p{color:var(--ink);font-weight:500}
+.dt-desc .dt-delivery-note{color:var(--ink)}
+@media(max-width:900px){
+  .dt-gallery{order:1}
+  .dt-pricecard{order:2}
+  .dt-details{order:3}
+  .dt-desc{order:4}
+  .dt-seller{order:5}
+  .dt-safety{order:6}
+  .dt-promo{order:7}
+  .dt-stickybar{bottom:calc(90px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #ovDetail .sheet{padding:0 12px calc(176px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+
+/* ===== Card picture uniform size (Ahmed 2026-12-18 22:50) =====
+   OLX screenshot jaisa professional: har ad card ka picture frame
+   ek hi size (square 1/1), picture frame ko poora bharti hai —
+   centre crop SIRF card par, side par lavender patti nahi.
+   Ad detail par picture POORI (contain) barkarar hai, wahan koi
+   crop nahi. Nayi live/gallery picture bhi card par isi frame
+   mein aayegi; save asal shakl mein hoti hai taake detail poori
+   dikhe. Sell preview pehle hi square cover hai. */
+.ad>.ph,.grid>.ad>.ph{aspect-ratio:1/1;height:auto;background:#e9e1fc}
+.ad>.ph>img.ph-main,.grid>.ad>.ph>img.ph-main,.ad>.ph>img.ph-main.ph-contain,.grid>.ad>.ph>img.ph-main.ph-contain{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center;background:transparent;display:block}
+.ad>.ph>video.card-video,.grid>.ad>.ph>video.card-video{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center;background:#1c1233}
+
+/* ===== Chat input board nav ke bilkul upar (Ahmed 2026-12-18 23:00) =====
+   Screenshot mein message row gol nav se bahut upar floating thi, beech
+   mein bara khaali gap tha. Wajah: sheet padding-bottom + chat-layout
+   height:100% ka double hisaab column ko chhota kar deta tha.
+   Ab sheet padding 0, layout flex:1 (height:auto), aur neeche ki
+   clearance sirf ek jagah: chat-layout padding-bottom 84px.
+   Arithmetic (mobile <=680px nav): nav bottom 8 + height ~61 =
+   pill top screen bottom se ~69px; Sell fab top ~83px.
+   Input bottom edge 84px = fab se ~1px, pill se ~15px upar —
+   bilkul nav ke upar, overlap nahi, floating gap nahi.
+   Welcome card bhi aur chhota. Desktop unchanged. */
+#ovChat .chat-box .chat-empty{width:min(280px,84%);max-width:280px;padding:12px 14px;font-size:12.5px}
+#ovChat .chat-box .chat-empty-logo{width:40px;height:40px;border-radius:13px;margin-bottom:7px}
+@media(max-width:900px){
+  #ovChat .sheet.chat-sheet{padding-bottom:0}
+  #ovChat .chat-layout{height:auto;flex:1 1 auto;min-height:0;
+    padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #ovChat .chat-send{margin:4px 10px 0}
+  #ovChat .chat-tools{padding:4px 10px 0}
+}
+
+/* ===== Chat board pakka nav ke upar + har size responsive (Ahmed 2026-12-19 00:35) =====
+   Chat input ab flex height par nirbhar nahi: mobile par fixed hai,
+   gol nav ke bilkul upar (nav pill top ~69-71px, Sell fab top ~83px;
+   input bottom edge 86px = fab se ~3px, pill se ~15px upar — na zyada
+   upar, na overlap). Tools row us ke bilkul upar fixed, messages ke
+   neeche utni jagah chhodi hai taake aakhri message chhupe nahi.
+   Saath hi har screen size: chhota phone, bara phone, tablet, laptop,
+   bari PC screen — layout khud adjust hota hai, side scroll nahi. */
+:root{--nav-clear:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+html,body{overflow-x:clip;max-width:100%}
+img,video,iframe{max-width:100%}
+.wrap{padding-left:clamp(12px,3vw,24px);padding-right:clamp(12px,3vw,24px)}
+.hbar{flex-wrap:wrap}
+.hsearch{flex:1 1 min(420px,100%);min-width:0}
+.sheet{width:min(880px,100%)}
+#ovSell .sheet{width:min(760px,100%)}
+@media(max-width:900px){
+  #ovChat .sheet.chat-sheet{padding-bottom:0;height:100%;height:100dvh}
+  #ovChat .chat-layout{height:auto;flex:1 1 auto;min-height:0;padding-bottom:0}
+  #ovChat .chat-box{padding-bottom:196px}
+  #ovChat .chat-list{padding-bottom:calc(var(--nav-clear) + 10px)}
+  #ovChat .chat-tools{position:fixed;left:0;right:0;z-index:85;
+    bottom:calc(var(--nav-clear) + 56px);padding:4px 10px 2px;margin:0;
+    max-width:780px;margin-left:auto;margin-right:auto}
+  #ovChat .chat-send{position:fixed;left:10px;right:10px;z-index:86;
+    bottom:var(--nav-clear);margin:0 auto;max-width:760px}
+  #proofPanel,#ovChat .voice-rec{position:relative;z-index:84}
+}
+@media(min-width:901px){
+  #ovChat .chat-tools,#ovChat .chat-send{position:static}
+  #ovChat .chat-box{padding-bottom:14px}
+  .chat-left{flex:0 0 clamp(300px,32vw,380px)}
+  #ovChat .sheet.chat-sheet{width:min(1280px,100%)}
+  .dt-layout{grid-template-columns:minmax(0,1fr) clamp(320px,30vw,360px)}
+}
+@media(min-width:1600px){.wrap{max-width:1400px}}
+@media(max-width:1020px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}}
+@media(max-width:430px){.grid{gap:9px}.wrap{padding-left:12px;padding-right:12px}}
+@media(max-width:360px){
+  .grid{gap:7px}
+  .bottom-nav .nav-ic{width:32px;height:32px}
+  .bottom-nav .sell-fab{width:44px;height:44px;margin-top:-18px}
+  #ovChat .chat-loc-btn,#ovChat .chat-mic-btn,#ovChat .chat-send-btn{width:42px;height:42px}
+  #ovChat .chat-send input{min-height:42px;font-size:16px;padding:9px 12px}
+  #ovChat .chat-tools{bottom:calc(var(--nav-clear) + 50px)}
+  #ovChat .chat-box{padding-bottom:184px}
+  .sell-photos{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-height:500px) and (max-width:900px){
+  .wa-top{padding-top:4px;padding-bottom:4px}
+  #ovChat .chat-box{padding-bottom:186px}
+}
+

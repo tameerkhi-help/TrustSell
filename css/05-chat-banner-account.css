@@ -1,0 +1,818 @@
+/* Trust Sell — css/05-chat-banner-account.css
+   Chat final system, home poster banner, ad slot, admin PC, account page, cards.
+   Load order 05 of 9: baad wali file pehle wali ko override karti hai,
+   tartib mat badlo. Purani style.css lines 2729-3542 yahan hain. */
+/* ===== Chat final system (moved from index.html inline, same rules) ===== */
+/* ===== CHAT REBUILD FROM SCRATCH (Ahmed 2026-12-19 02:10) =====
+   Purani saari chat layers ke upar ek hi saaf system:
+   - Single chat: gol menu chhupa, input screen ke BILKUL neeche PIN
+     (fixed bottom), tools us ke foran upar, messages beech mein scroll.
+   - Flex height / 100dvh par koi bharosa nahi: fixed pin ki jagah
+     sirf screen ke neeche se naapi jati hai, khaali jagah ban hi
+     nahi sakti. Keyboard khule to JS --chat-vb se pin keyboard ke
+     upar aa jata hai (visualViewport naap).
+   - List mode: sirf list + gol menu. Desktop: two-pane, static. */
+#ovChat .chat-box{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;max-height:none!important;outline:0!important}
+#ovChat .chat-right,#ovChat .chat-layout{border:0!important;box-shadow:none!important;outline:0!important}
+@media(max-width:900px){
+  body.chat-open.chat-single .bottom-nav{display:none!important}
+  body.chat-open.chat-single header{display:none!important}
+  #ovChat.open{position:fixed!important;top:0!important;left:0!important;
+    right:0!important;bottom:0!important;height:auto!important;z-index:80!important}
+  #ovChat .sheet.chat-sheet{position:absolute!important;inset:0!important;
+    width:100%!important;height:auto!important;max-height:none!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+    display:block!important}
+  #ovChat .chat-layout{position:absolute!important;inset:0!important;
+    display:block!important;height:auto!important;padding:0!important;margin:0!important}
+  body.chat-listmode #ovChat .chat-right{display:none!important}
+  body.chat-single #ovChat .chat-left{display:none!important}
+  body.chat-single #ovChat .chat-right{position:absolute!important;inset:0!important;
+    display:flex!important;flex-direction:column!important;
+    height:auto!important;padding:0!important;margin:0!important}
+  body.chat-listmode #ovChat .chat-left{position:absolute!important;inset:0!important;
+    display:flex!important;flex-direction:column!important;height:auto!important}
+  #ovChat .hidden{display:none!important}
+  #ovChat .chat-empty-pane{display:none!important}
+  #ovChat .chat-box{flex:1 1 auto!important;min-height:0!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+    padding:14px 12px 132px!important;margin:0!important}
+  #ovChat .chat-list{flex:1 1 auto!important;min-height:0!important;
+    overflow-y:auto!important;padding-bottom:104px!important}
+  #ovChat .chat-tools{position:fixed!important;left:0!important;right:0!important;
+    z-index:86!important;flex:none!important;margin:0!important;
+    padding:4px 10px 2px!important;
+    bottom:calc(var(--chat-vb,0px) + 62px + env(safe-area-inset-bottom,0px))!important}
+  #ovChat .chat-send{position:fixed!important;left:10px!important;right:10px!important;
+    z-index:87!important;flex:none!important;margin:0!important;
+    bottom:calc(var(--chat-vb,0px) + 8px + env(safe-area-inset-bottom,0px))!important}
+  #proofPanel:not(:empty),#ovChat .voice-rec.on{position:fixed!important;
+    left:10px!important;right:10px!important;z-index:88!important;margin:0!important;
+    bottom:calc(var(--chat-vb,0px) + 112px + env(safe-area-inset-bottom,0px))!important}
+  #proofPanel:empty,#ovChat .voice-rec:not(.on){display:none!important}
+  #ovChat .chat-item{transition:none!important;transform:none!important}
+}
+@media(min-width:901px){
+  #ovChat .chat-send,#ovChat .chat-tools{position:static!important}
+  #ovChat .chat-box{padding-bottom:14px!important}
+}
+
+/* ===== 2026-12-19: chat WhatsApp jaisa size + read rang + tick (Ahmed) =====
+   PC par chat tang column mein tha (1280px hadd, dono taraf safed khaali).
+   Ab har LCD/PC size par poori chauraai: left list clamp se khud set,
+   right conversation bachi hui saari jagah. Mobile wala system
+   (input neeche pin, nav hidden) bilkul nahi chheda. */
+@media(min-width:901px){
+  #ovChat.open{left:0!important;right:0!important;width:100%!important}
+  #ovChat .sheet.chat-sheet{width:100%!important;max-width:none!important;
+    margin:0!important;border-left:0!important;border-right:0!important}
+  #ovChat .chat-layout{flex-direction:row!important;width:100%!important}
+  #ovChat .chat-left{flex:0 0 clamp(320px,30vw,460px)!important;min-width:0!important;
+    border-right:1px solid var(--line)!important}
+  #ovChat .chat-right{flex:1 1 auto!important;min-width:0!important}
+  #ovChat .chat-box{padding-left:clamp(18px,5vw,72px)!important;
+    padding-right:clamp(18px,5vw,72px)!important}
+  #ovChat .msg{max-width:min(680px,68%)!important}
+  #ovChat .chat-tools,#ovChat .chat-send{margin-left:clamp(18px,5vw,72px)!important;
+    margin-right:clamp(18px,5vw,72px)!important}
+}
+/* Chuni hui / parhi hui chat ka rang refresh ke baad bhi rahe;
+   unread par gulabi rang + laal ginti wala nishan saaf dikhe. */
+#ovChat .chat-item.selected{background:#ede9fe!important;
+  box-shadow:inset 4px 0 0 var(--violet),0 6px 20px rgba(76,29,149,.10)!important}
+#ovChat .chat-item.selected:hover{background:#e6defc!important}
+#ovChat .chat-item.has-unread{background:#fff1f2!important;border-color:#fda4af!important}
+#ovChat .chat-item.has-unread .ci-time{color:#e11d48!important}
+#ovChat .chat-item.has-unread .ci-top b{font-weight:900}
+#ovChat .ci-unread{background:#e11d48!important;color:#fff!important}
+/* Message tick: do tick halke, parha gaya to neelay (WhatsApp jaisa) */
+#ovChat .m-tick{font-size:11px;font-weight:900;letter-spacing:-2px;
+  color:rgba(255,255,255,.75);vertical-align:-1px}
+#ovChat .m-tick.read{color:#7dd3fc}
+
+/* ===== Home poster banner (Ahmed 2026-12-19, Mercari-style colourful,
+   apna version): poora chaura poster, half par bara likha, baaki
+   colourful product collage. Mobile par bhi perfect size. ===== */
+.hero{background:#fff!important;padding:14px 0 4px!important;border-bottom:0!important}
+.poster{position:relative;display:grid;grid-template-columns:minmax(0,52%) minmax(0,48%);
+  border-radius:22px;overflow:hidden;min-height:300px;color:#fff;
+  background:linear-gradient(115deg,#4c1d95 0%,#6d28d9 46%,#9333ea 72%,#db2777 130%);
+  box-shadow:0 18px 44px rgba(76,29,149,.28)}
+.poster::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(420px 240px at 12% 0%,rgba(255,255,255,.22),transparent 60%),
+  radial-gradient(380px 260px at 88% 110%,rgba(250,204,21,.28),transparent 62%)}
+.poster-copy{position:relative;z-index:2;padding:34px 8px 30px 38px;display:flex;
+  flex-direction:column;justify-content:center;gap:12px;min-width:0}
+.poster-brand{font-weight:900;letter-spacing:.34em;font-size:15px}
+.poster h1{color:#fff!important;font-size:clamp(30px,4.2vw,52px)!important;line-height:1.04!important;
+  margin:0!important;font-weight:900;letter-spacing:-.02em}
+.poster-hl{background:#facc15;color:#3b0764;padding:0 .18em;border-radius:8px;
+  box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.poster-copy p{color:rgba(255,255,255,.92)!important;margin:0!important;font-size:15.5px;line-height:1.5;max-width:46ch}
+.poster-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.poster-sell{background:#fff;color:#5b21b6;border:0;border-radius:999px;padding:12px 22px;
+  font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.poster-sell:hover{background:#facc15;color:#3b0764}
+.poster-browse{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.65);
+  border-radius:999px;padding:11px 20px;font-weight:800;font-size:15px;cursor:pointer}
+.poster-browse:hover{background:rgba(255,255,255,.28)}
+.poster-points{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;font-weight:700;color:rgba(255,255,255,.95)}
+.poster-collage{position:relative;z-index:1;display:grid;gap:10px;padding:18px 18px 18px 26px;
+  grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:1fr 1fr;
+  clip-path:polygon(7% 0,100% 0,100% 100%,0 100%)}
+.poster .pc{position:relative;border:0;padding:0;border-radius:16px;overflow:hidden;cursor:pointer;
+  background:#fff;min-height:0;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.poster .pc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.poster .pc span{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.94);color:#3b0764;
+  font-size:11.5px;font-weight:900;padding:4px 10px;border-radius:999px}
+.poster .pc:hover img{transform:scale(1.05)}
+.poster .pc img{transition:transform .25s ease}
+.pc-a{grid-row:span 2}
+.poster-custom{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.poster.has-custom .poster-collage{visibility:hidden}
+.poster.has-custom::before{z-index:1;background:linear-gradient(90deg,rgba(59,7,100,.88) 0%,rgba(76,29,149,.72) 46%,rgba(76,29,149,.08) 78%)}
+@media(max-width:760px){
+  .hero{padding:10px 0 2px!important}
+  .poster{grid-template-columns:minmax(0,1fr);min-height:0;border-radius:18px}
+  .poster-copy{padding:22px 20px 14px;gap:9px}
+  .poster-brand{font-size:12px}
+  .poster h1{font-size:clamp(26px,7.4vw,34px)!important}
+  .poster-copy p{font-size:13.5px}
+  .poster-points{display:none}
+  .poster-sell,.poster-browse{padding:10px 18px;font-size:14px}
+  .poster-collage{clip-path:none;padding:4px 14px 16px;gap:8px;
+    grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:86px 86px}
+  .poster .pc{border-radius:12px}
+  .poster .pc span{font-size:10px;padding:3px 8px;left:6px;bottom:6px}
+  .poster.has-custom{min-height:300px}
+  .poster.has-custom .poster-collage{display:none}
+  .poster.has-custom::before{background:linear-gradient(180deg,rgba(59,7,100,.86),rgba(76,29,149,.35) 75%,rgba(76,29,149,.12))}
+}
+
+/* ===== Banner v2 + naya TS logo (Ahmed 2026-12-19) =====
+   Banner chauraai/oonchaai kam, zyada premium: gehra indigo-teal,
+   saaf 3-tile collage, bara headline. Copy nahi, apna version.
+   Logo: TS ligature (T + golden S ribbon + teal tag dot),
+   purana shield-check hata diya - trademark masla na ho. */
+.logo-mark{background:linear-gradient(135deg,#4c1d95,#6d28d9 58%,#0f766e)!important;
+  box-shadow:0 8px 18px rgba(76,29,149,.30)!important}
+.logo-mark svg{display:block}
+.foot-logo{display:flex;align-items:center;gap:10px}
+.foot-mark{width:38px!important;height:38px!important;border-radius:11px!important}
+.foot-mark svg{width:24px;height:24px}
+.chat-empty-logo{background:linear-gradient(135deg,#4c1d95,#6d28d9 58%,#0f766e)!important}
+.chat-empty-logo svg{width:62%!important;height:62%!important}
+.hero{padding:12px 0 2px!important}
+.poster{max-width:1120px;margin:0 auto;min-height:262px;border-radius:24px;
+  grid-template-columns:minmax(0,54%) minmax(0,46%);
+  background:linear-gradient(112deg,#1e1b4b 0%,#4c1d95 42%,#6d28d9 68%,#0f766e 125%);
+  box-shadow:0 16px 38px rgba(30,27,75,.30)}
+.poster::before{background:
+  radial-gradient(460px 260px at 8% -10%,rgba(45,212,191,.30),transparent 60%),
+  radial-gradient(420px 280px at 96% 115%,rgba(251,191,36,.30),transparent 62%),
+  radial-gradient(300px 200px at 55% 0%,rgba(255,255,255,.14),transparent 60%)}
+.poster-copy{padding:30px 6px 28px 36px;gap:11px}
+.poster-brand{display:inline-flex;align-items:center;gap:9px;font-size:13px;letter-spacing:.30em}
+.poster-mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35)}
+.poster-mark svg{width:21px;height:21px}
+.poster h1{font-size:clamp(29px,3.6vw,44px)!important}
+.poster-hl{background:#fbbf24;color:#1e1b4b}
+.poster-copy p{font-size:14.5px;max-width:44ch}
+.poster-sell{color:#4c1d95}
+.poster-sell:hover{background:#fbbf24;color:#1e1b4b}
+.poster-collage{grid-template-columns:1.35fr 1fr;grid-template-rows:1fr 1fr;
+  gap:10px;padding:16px 16px 16px 34px;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%)}
+.poster .pc{border-radius:15px;border:2px solid rgba(255,255,255,.55)}
+.poster .pc span{color:#1e1b4b}
+.pc-a{grid-row:span 2}
+.pc-d,.pc-e,.pc-f{display:none}
+@media(max-width:900px){
+  .poster{min-height:238px}
+  .poster-copy{padding:26px 4px 24px 26px}
+  .poster-collage{padding:14px 14px 14px 28px}
+}
+@media(max-width:760px){
+  .hero{padding:10px 0 2px!important}
+  .poster{grid-template-columns:minmax(0,1fr);min-height:0;border-radius:20px}
+  .poster-copy{padding:20px 18px 12px;gap:9px}
+  .poster-brand{font-size:11px}
+  .poster-mark{width:26px;height:26px;border-radius:8px}
+  .poster-mark svg{width:18px;height:18px}
+  .poster h1{font-size:clamp(25px,7vw,32px)!important}
+  .poster-copy p{font-size:13px}
+  .poster-collage{clip-path:none;padding:4px 12px 14px;gap:8px;
+    grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:78px}
+  .pc-a{grid-row:auto}
+  .pc-d{display:none}
+  .poster .pc{border-radius:12px}
+  .poster.has-custom{min-height:262px}
+}
+
+/* ===== Banner v3 + shield logo wapas + ek theme (Ahmed 2026-12-19) =====
+   Banner: chauraai pehle wali (poori wrap), lambai kam. Mercari jaisa
+   attractive lekin copy nahi, apna version: gehra violet, sunehra
+   highlight, rang-biranga collage. TS logo hata kar pehle jaisa shield,
+   lekin alag original: double-line shield, sunehra check, tag nuqta.
+   Theme har jagah ek: violet #6d28d9, gehra #4c1d95, sunehra sirf
+   highlight, teal/indigo stray rang khatam. Chat/card nahi chheda. */
+:root{--violet:#6d28d9;--violet2:#7c3aed;--deep:#4c1d95;--gold:#fbbf24;
+  --ink:#171321;--muted:#667085;--line:#e5e7eb;--soft:#f4f1fb;
+  --grad:linear-gradient(120deg,#4c1d95,#6d28d9 58%,#9333ea)}
+::selection{background:#ddd6fe;color:#3b0764}
+.logo-mark,.foot-mark,.chat-empty-logo{
+  background:linear-gradient(135deg,#4c1d95,#6d28d9 58%,#9333ea)!important;
+  box-shadow:0 6px 16px rgba(76,29,149,.28)!important}
+.logo-mark svg,.foot-mark svg{display:block}
+.poster-mark{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4)}
+.hero{padding:12px 0 2px!important}
+.poster{max-width:none;margin:0;min-height:214px;border-radius:22px;
+  grid-template-columns:minmax(0,50%) minmax(0,50%);
+  background:linear-gradient(102deg,#3b0764 0%,#4c1d95 34%,#6d28d9 62%,#9333ea 100%);
+  box-shadow:0 16px 38px rgba(76,29,149,.30)}
+.poster::before{background:
+  radial-gradient(440px 220px at 6% -20%,rgba(251,191,36,.32),transparent 60%),
+  radial-gradient(400px 240px at 96% 120%,rgba(255,255,255,.20),transparent 62%),
+  radial-gradient(280px 180px at 52% 0%,rgba(255,255,255,.14),transparent 60%)}
+.poster-copy{padding:22px 8px 20px 34px;gap:9px}
+.poster-brand{font-size:12.5px;letter-spacing:.30em}
+.poster h1{font-size:clamp(28px,3.4vw,42px)!important;line-height:1.05!important}
+.poster-hl{background:var(--gold);color:#3b0764}
+.poster-copy p{font-size:14px;max-width:44ch}
+.poster-sell{color:#4c1d95;padding:11px 20px}
+.poster-sell:hover{background:var(--gold);color:#3b0764}
+.poster-browse{padding:10px 18px}
+.poster-points{font-size:12.5px}
+.poster-collage{grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:1fr 1fr;
+  gap:9px;padding:14px 14px 14px 30px;
+  clip-path:polygon(8% 0,100% 0,100% 100%,0 100%)}
+.pc-a{grid-row:span 2}
+.pc-d,.pc-e,.pc-f{display:block}
+.poster .pc{border-radius:14px;border:2px solid rgba(255,255,255,.55)}
+.poster .pc span{color:#4c1d95}
+.poster.has-custom{min-height:214px}
+@media(max-width:900px){
+  .poster{min-height:198px}
+  .poster-copy{padding:20px 4px 18px 26px}
+  .poster-collage{padding:12px 12px 12px 26px}
+}
+@media(max-width:760px){
+  .hero{padding:10px 0 2px!important}
+  .poster{grid-template-columns:minmax(0,1fr);min-height:0;border-radius:20px}
+  .poster-copy{padding:18px 18px 10px;gap:8px}
+  .poster-brand{font-size:11px}
+  .poster h1{font-size:clamp(24px,6.8vw,30px)!important}
+  .poster-copy p{font-size:12.5px}
+  .poster-points{display:none}
+  .poster-sell,.poster-browse{padding:9px 16px;font-size:13.5px}
+  .poster-collage{clip-path:none;padding:4px 12px 12px;gap:8px;
+    grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:82px}
+  .pc-a{grid-row:auto}
+  .pc-d,.pc-e,.pc-f{display:none}
+  .poster .pc{border-radius:12px}
+  .poster.has-custom{min-height:230px}
+}
+
+/* ===== Footer company advertisement banner (Ahmed 2026-12-19) =====
+   Footer/about se thoda upar, poori chauraai, lambai chhoti lekin
+   bohat chhota nahi. Shuru mein apna advertisement, baad mein company
+   monthly banner admin Ad Slot se change hoga. Theme ek: violet+sunehra. */
+.footer-promo{margin-top:30px}
+.footer-slot{border:0;border-radius:20px;margin:0;overflow:hidden;color:#fff;
+  padding:36px 30px 24px;min-height:140px;display:flex;align-items:center;
+  background:linear-gradient(102deg,#3b0764 0%,#4c1d95 38%,#6d28d9 70%,#9333ea 100%);
+  box-shadow:0 16px 38px rgba(76,29,149,.28)}
+.footer-slot::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(380px 200px at 4% -30%,rgba(251,191,36,.34),transparent 60%),
+  radial-gradient(420px 220px at 98% 130%,rgba(255,255,255,.20),transparent 62%)}
+.footer-slot .promo-label{top:12px;left:30px;background:rgba(255,255,255,.16);
+  color:rgba(255,255,255,.92);border-color:rgba(255,255,255,.35)}
+.footer-slot .promo-x{background:rgba(255,255,255,.16);color:#fff}
+.footer-slot .promo-body{position:relative;z-index:1;width:100%;gap:20px}
+.promo-mark{width:58px;height:58px;border-radius:16px;flex:none;display:grid;
+  place-items:center;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.38)}
+.promo-mark svg{width:36px;height:36px}
+.footer-slot .promo-copy b{color:#fff;font-size:clamp(20px,2.6vw,27px);font-weight:900}
+.footer-slot .promo-copy p{color:rgba(255,255,255,.92);font-size:14.5px;
+  margin:6px 0 14px;max-width:62ch}
+.footer-slot .promo-cta{background:#fff;color:#4c1d95;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.footer-slot .promo-cta:hover{background:var(--gold);color:#3b0764}
+.footer-slot .promo-img{width:280px;height:104px;border-radius:14px;
+  border:2px solid rgba(255,255,255,.55)}
+@media(max-width:760px){
+  .footer-promo{margin-top:22px}
+  .footer-slot{padding:32px 18px 20px;min-height:126px;border-radius:18px}
+  .footer-slot .promo-label{left:18px;top:10px}
+  .footer-slot .promo-body{gap:14px}
+  .promo-mark{width:46px;height:46px;border-radius:13px}
+  .promo-mark svg{width:29px;height:29px}
+  .footer-slot .promo-copy b{font-size:19px}
+  .footer-slot .promo-copy p{font-size:13px;margin:5px 0 11px}
+  .footer-slot .promo-img{display:none}
+}
+
+/* ===== Admin Panel PC chaura + saaf (Ahmed 2026-12-19) =====
+   Pehle sheet 880px par atki thi, PC par mobile jaisa tang column.
+   Ab har PC/LCD size par poori chauraai, mobile par waisa hi. */
+#ovAdmin .sheet{width:min(1440px,100%)!important;max-width:1440px!important;
+  padding-left:28px;padding-right:28px}
+@media(min-width:1600px){#ovAdmin .sheet{width:min(1560px,100%)!important;max-width:1560px!important}}
+@media(max-width:760px){#ovAdmin .sheet{padding-left:16px;padding-right:16px}}
+.admin-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;
+  padding:0 6px;border-radius:999px;background:#e11d48;color:#fff;
+  font-size:11px;font-weight:900;vertical-align:2px;margin-left:2px}
+.admin-err-small{color:#be123c;font-size:12.5px;font-weight:700;margin:0 0 12px}
+.admin-err-btn{border:0;background:none;color:var(--violet);font-weight:900;
+  font-size:12.5px;padding:2px 4px;text-decoration:underline}
+@media(min-width:1100px){
+  .admin-sec{padding:24px 26px}
+  .admin-table{font-size:14px}
+  .admin-toolbar{gap:12px}
+}
+
+/* ===== Pictures poori + har LCD responsive (Ahmed 2026-12-19 raat) =====
+   Main pictures zoom lag rahi theen: card square cover crop, banner
+   collage cover crop, category cover. Ab sab contain — picture poori,
+   kuch kata nahi, peeche halka saaf rang. Detail par portrait picture
+   beech mein tang aur dono taraf bare purple khaali hisse thay: ab
+   stage picture ke size ka, lambai hadd mein, khaali hisse khatam.
+   Grid/wrap har LCD size par khud adjust: bari screen par zyada
+   column, chhoti par kam — card kabhi bohat bara/zoom nahi. */
+.wrap{max-width:min(1440px,100%)}
+@media(min-width:1700px){.wrap{max-width:1560px}}
+@media(min-width:901px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(218px,1fr))}
+  .cats-all{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+}
+@media(min-width:721px) and (max-width:900px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* Picture system pehle wala wapas (Ahmed 2026-12-19): card/category/banner/detail bhari hui picture, side white nahi. Nayi upload compressImageToDataURL se automatic comfortable size (max 1080px) hoti hai. */
+
+/* Har screen perfect automatic size (Ahmed 2026-12-19): PC/laptop/mobile,
+   koi button/cheez chhupe nahi, sab comfortable fit. Chat nahi chheda. */
+img,video{max-width:100%}
+.hbar{flex-wrap:wrap;row-gap:8px}
+.hbar>*{min-width:0}
+.hbar .hsearch{flex:1 1 220px;min-width:min(220px,100%)}
+.hbar .desk-nav,.hbar .login-btn,.hbar .sell-btn,.hbar .loc-btn{white-space:nowrap;flex:none}
+@media(max-width:680px){
+  .hbar{gap:7px}
+  .hbar .desk-nav,.hbar .login-btn{font-size:12.5px;padding:8px 10px}
+  .hbar .sell-btn{padding:9px 13px}
+  .poster-points{display:flex!important;flex-wrap:wrap;gap:4px 10px;font-size:11.5px}
+  .footer-slot .promo-img{display:block!important;max-width:120px}
+}
+@media(max-width:430px){
+  .wrap{padding-left:12px;padding-right:12px}
+  .grid{gap:9px}
+  .hbar .logo-name{font-size:17px}
+  .hbar .loc-btn{padding:8px 9px;font-size:12.5px}
+  .hsearch>button[type=submit]{padding:9px 11px}
+}
+@media(min-width:681px) and (max-width:1100px){
+  .hbar .desk-nav,.hbar .login-btn{font-size:13px;padding:8px 10px}
+}
+button{max-width:100%}
+
+/* ===== Category card ek size + mobile banner chhota (Ahmed 2026-12-19) =====
+   Category lines ke card mobile par 72vw thay — ek ad wala section
+   (Home Appliances) bohat bara dikhta tha, Electronics se size alag.
+   Ab har category line ka card main grid jaisa: mobile 2 card ek line
+   mein, PC par grid jaisi chauraai. Ek ad ho ya zyada, size ek.
+   Banner PC par perfect hai, waisa hi; mobile par compact — kam
+   padding, chhoti headline, points chhupe, collage chhota. */
+.cat-row{grid-auto-columns:232px}
+@media(max-width:680px){
+  .cat-row{grid-auto-columns:calc((100% - 11px)/2);gap:11px}
+}
+@media(max-width:760px){
+  .poster-copy{padding:14px 16px 8px;gap:6px}
+  .poster-brand{font-size:10px}
+  .poster-mark{width:22px;height:22px;border-radius:7px}
+  .poster-mark svg{width:15px;height:15px}
+  .poster h1{font-size:21px!important;line-height:1.18}
+  .poster-copy p{font-size:12px;line-height:1.4}
+  .poster-points{display:none!important}
+  .poster-sell,.poster-browse{padding:8px 14px;font-size:13px}
+  .poster-collage{padding:2px 12px 12px;gap:8px;grid-template-rows:64px}
+  .poster.has-custom{min-height:190px}
+}
+
+/* Mobile par Download App button nahi, PC par rahega (Ahmed 2026-12-20) */
+@media(max-width:900px){.download-app-btn{display:none!important}}
+
+/* Mobile location compact + ek jagah (Ahmed 2026-12-20): header location
+   chhota, neeche wala duplicate Near me mobile par nahi (location header
+   se hi chunein / Use my current location wahan hai), poster banner bhi
+   mobile par aur compact. PC bilkul waisa hi. */
+@media(max-width:760px){
+  .hbar .loc-btn{padding:6px 8px;min-height:36px;font-size:12px;gap:4px}
+  .hbar .loc-btn #locLabel{max-width:64px}
+  .ads-toolbar{justify-content:flex-end;margin-bottom:8px}
+  .ads-toolbar .loc-mini{display:none!important}
+  .poster-copy{padding:12px 14px 6px;gap:5px}
+  .poster-brand{display:none}
+  .poster h1{font-size:19px!important}
+  .poster-copy p{font-size:11.5px}
+  .poster-collage{padding:2px 10px 10px;grid-template-rows:52px}
+}
+
+/* ===== Account page: PC wide + mobile compact (Ahmed 2026-12-20) =====
+   Pehle Create Account / Login PC par bhi mobile wala lamba tang
+   column tha. Ab PC par chaura do-hissa layout: left Trust Sell
+   panel, right form do column mein. Mobile par ek column, panel
+   chhupa, sab compact. Chat/profile/banner nahi chheda. */
+.auth-intro{color:var(--muted);line-height:1.6;margin:0 0 16px}
+.auth-main-btn{width:100%;margin-top:19px;padding:15px}
+.auth-sub-btn{width:100%;margin-top:10px}
+.auth-terms{text-align:center;color:var(--muted);font-size:13px;margin:13px 0 0;line-height:1.55}
+.auth-fields{display:grid;grid-template-columns:1fr;column-gap:16px}
+.auth-fields .field{min-width:0}
+.auth-side{display:none}
+.auth-steps{display:flex;gap:8px;list-style:none;margin:0 0 18px;padding:0}
+.auth-steps li{flex:1;display:flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:800;color:var(--muted);background:#f4f1fb;border:1px solid var(--line);
+  border-radius:999px;padding:8px 12px;min-width:0;white-space:nowrap;overflow:hidden}
+.auth-steps li span{width:24px;height:24px;flex:none;border-radius:50%;display:grid;
+  place-items:center;background:#fff;border:1.5px solid var(--line);font-size:12.5px}
+.auth-steps li.active{color:var(--violet);border-color:#c9b8f2;background:var(--soft)}
+.auth-steps li.active span{background:var(--grad);color:#fff;border-color:transparent}
+.auth-steps li.done{color:#087a52}
+.auth-steps li.done span{background:#e7f8f1;color:#087a52;border-color:#9fe3c6}
+.auth-otp-box{width:100%;min-height:58px;text-align:center;font-size:24px;
+  font-weight:900;letter-spacing:10px;padding-left:24px}
+.auth-step-acts{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.auth-step-acts .btn{flex:1;min-height:48px}
+@media(min-width:901px){
+  #ovLogin .sheet:has(.auth-layout){width:min(1120px,100%)}
+  #loginBody:has(.auth-layout){padding:0;overflow:hidden}
+  .auth-layout{display:grid;grid-template-columns:370px minmax(0,1fr);align-items:stretch}
+  .auth-side{display:flex;flex-direction:column;gap:16px;color:#fff;padding:38px 34px;
+    background:linear-gradient(160deg,#3b0764 0%,#4c1d95 45%,#6d28d9 78%,#9333ea 115%)}
+  .auth-side-brand{display:flex;align-items:center;gap:11px;font-size:19px}
+  .auth-side-mark{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.38)}
+  .auth-side h3{margin:8px 0 0;font-size:36px;line-height:1.12;letter-spacing:-.02em}
+  .auth-side h3 span{color:var(--gold)}
+  .auth-side-points{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:12px;
+    font-size:14.5px;font-weight:700;line-height:1.45}
+  .auth-side-points li{position:relative;padding-left:26px}
+  .auth-side-points li::before{content:"✓";position:absolute;left:0;top:0;width:19px;height:19px;
+    border-radius:50%;background:rgba(251,191,36,.22);color:var(--gold);
+    display:grid;place-items:center;font-size:11.5px;font-weight:900}
+  .auth-side-note{margin:auto 0 0;color:rgba(255,255,255,.88);font-size:13.5px;line-height:1.6}
+  .auth-main{padding:32px 36px 34px;min-width:0}
+  .auth-fields{grid-template-columns:1fr 1fr}
+  .auth-fields .field-wide{grid-column:1/-1}
+  .auth-main .auth-switch{max-width:460px}
+}
+@media(max-width:900px){
+  .auth-main{padding:2px 0 0}
+  .auth-steps li{font-size:12px;padding:7px 9px;gap:6px}
+  .auth-steps li span{width:21px;height:21px;font-size:11.5px}
+  .auth-otp-box{font-size:22px;letter-spacing:8px}
+}
+@media(max-width:430px){
+  .auth-steps{gap:6px}
+  .auth-steps li{font-size:11px;padding:6px 7px}
+  .auth-step-acts .btn{flex:1 1 100%}
+}
+.auth-step-wrap{max-width:540px}
+
+
+/* ===== Account/profile one-screen compact (Ahmed 2026-12-20) =====
+   Guest profile darmiyani page khatam; direct Create/Login page,
+   Continue with Google upar, pura form ek screen mein. Size
+   mobile/laptop/LCD ke mutabiq khud compact hota hai. */
+#ovLogin .sheet{padding-top:12px;padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#ovLogin .sheet-head{margin-bottom:10px;gap:10px}
+#ovLogin .sheet-head h2{font-size:clamp(19px,3vw,24px)}
+#ovLogin .sheet-head .x{width:38px;height:38px;font-size:17px}
+#loginBody:has(.auth-layout){padding:14px}
+.auth-switch{margin-bottom:10px;padding:4px}
+.auth-switch button{padding:8px 10px}
+.auth-layout .google-btn{min-height:46px;padding:10px 14px}
+.auth-divider{margin:10px 0 8px}
+.auth-steps{margin-bottom:10px}
+.auth-steps li{padding:6px 10px}
+.auth-intro{margin:0 0 10px;font-size:13.5px;line-height:1.45}
+.auth-layout .tabs{gap:8px;margin-bottom:2px}
+.auth-layout .tab{padding:9px 11px;border-radius:13px}
+.auth-layout .tab b{font-size:14px}
+.auth-layout .tab small{font-size:11.5px;line-height:1.3;margin-top:1px}
+.auth-fields{grid-template-columns:1fr 1fr;column-gap:12px}
+.auth-fields .field-wide{grid-column:1/-1}
+.auth-layout label.f{margin:9px 0 4px;font-size:12.5px}
+.auth-layout .inp{min-height:44px;padding:10px 12px}
+.auth-main-btn{margin-top:13px;padding:13px}
+.auth-sub-btn{margin-top:8px;padding:11px}
+.auth-terms{margin-top:9px;font-size:12.5px}
+.auth-layout .photo-pick{margin-top:9px;padding:8px 10px;border-radius:13px;height:calc(100% - 9px)}
+.auth-layout .photo-pick-btn{grid-template-columns:38px minmax(0,1fr) auto;gap:9px;height:100%}
+.auth-layout .photo-pick .avatar{width:38px!important;height:38px!important;font-size:16px!important}
+.auth-layout .photo-pick b{font-size:13px;line-height:1.25}
+.auth-layout .photo-pick small{display:none}
+.auth-layout .photo-pick .pick-cta{padding:6px 9px;font-size:12px}
+.auth-layout .auth-fields .btn.primary{margin-top:9px!important;padding:11px!important;font-size:14px!important;min-height:44px}
+.auth-layout #pinNote{display:none!important}
+.auth-step-wrap{max-width:560px;margin:0 auto;width:100%}
+.auth-otp-box{min-height:52px}
+.auth-step-acts{margin-top:10px}
+.auth-step-acts .btn{min-height:44px;padding:11px}
+@media(min-width:901px){
+  #loginBody:has(.auth-layout){padding:0}
+  .auth-main{padding:22px 30px 24px}
+  .auth-side{padding:26px 30px;gap:12px}
+  .auth-side h3{font-size:31px}
+  .auth-side-points{gap:9px;font-size:13.5px}
+  .auth-side-note{font-size:12.5px;line-height:1.5}
+}
+@media(max-width:430px){
+  #ovLogin .sheet{padding-left:12px;padding-right:12px}
+  #loginBody:has(.auth-layout){padding:12px}
+  .auth-fields{column-gap:9px}
+  .auth-layout .tab small{display:none}
+  .auth-steps li{font-size:10.5px;padding:5px 6px;gap:5px}
+  .auth-steps li span{width:19px;height:19px;font-size:10.5px}
+  .auth-step-acts .btn{flex:1}
+}
+@media(max-height:820px){
+  .auth-side-points,.auth-side-note{display:none}
+  .auth-side h3{font-size:27px}
+  .auth-intro{font-size:13px}
+}
+@media(max-height:700px){
+  #ovLogin .sheet{padding-top:8px}
+  #ovLogin .sheet-head{margin-bottom:7px}
+  #ovLogin .sheet-head .x{width:34px;height:34px}
+  .auth-intro,.auth-terms{display:none}
+  .auth-layout .tab small{display:none}
+  .auth-layout label.f{margin-top:7px}
+  .auth-layout .inp{min-height:42px;padding:9px 11px}
+  .auth-main-btn{margin-top:10px;padding:11px}
+  .auth-layout .google-btn{min-height:43px}
+}
+/* Logged-in profile ka upar wala hissa bhi compact/professional */
+.pf-hero{padding:15px 16px 13px}
+.pf-stats{margin-top:11px}
+.pf-stats>div{padding:8px 5px}
+.pf-actions{margin-top:10px}
+.pf-actions .btn{padding:11px 9px;min-height:44px}
+.pf-group-title{margin:17px 2px 8px}
+.pf-row{min-height:54px;padding:10px 13px}
+.pf-menu-logout{margin-top:17px}
+
+/* ===== Card ek size + Uploaded/Live pic hamesha dikhe (Ahmed 2026-12-20) =====
+   Sirf card ke neeche wale hisse ki geometry theek ki hai, design/rang/
+   picture wala approved look bilkul waisa hi hai:
+   - Picture frame har card mein ek size (square, bhari hui, side strip nahi)
+   - Title ke liye 2 line ki jagah pakki, location ke liye 2 line ki jagah
+     pakki aur location hamesha card ke neeche chipki hui — is liye neeche
+     wala hissa har card mein ek jitna, koi chhota koi bara nahi
+   - Qeemat lambi ho to Uploaded/Live pic chip neeche wali line par aa
+     jata hai, chhupta kabhi nahi; us line ki jagah har card mein pakki
+     hai taake size phir bhi ek rahe */
+.ad>.ph,.grid>.ad>.ph,.cat-row>.ad>.ph{aspect-ratio:1/1;height:auto;flex:0 0 auto}
+.ad .bd{display:flex;flex-direction:column;flex:1}
+.ad .price-row{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;min-height:24px;align-content:center}
+.ad .price-row .price{flex:0 1 auto;min-width:0;white-space:nowrap}
+.ad .price-row .pic-chip{flex:none;white-space:nowrap}
+.ad h3{min-height:2.7em}
+.ad .card-meta{margin-top:auto}
+.ad .meta-loc{min-height:2.8em;align-content:flex-start}
+@media(max-width:680px){
+  .ad .price-row{min-height:40px;align-content:center}
+  .ad .meta-loc{min-height:2.8em}
+}
+
+/* ===== Card gap + location ek line + neeche jagah (Ahmed 2026-12-20) =====
+   Screenshot ke teen masle, sirf yehi hisse:
+   1) Pin nishan alag line par girta tha (flex-wrap) — ab pin aur
+      location hamesha ek hi line se shuru, lambi location pin ke
+      sath wali jagah mein wrap hogi, pin akela nahi rahega.
+   2) Title/location ke liye 2-2 line ki pakki jagah se card ke neeche
+      bara khaali gap banta tha — title ab ek line (lamba ho to ...),
+      location ek line ki jagah, price-row ki pakki unchai khatam.
+      Cards phir bhi ek size: grid row ki unchai barabar aur location
+      card ke neeche chipki hui (margin-top:auto barkarar).
+   3) Neeche wale menu ke liye page ke aakhir mein pakki jagah taake
+      aakhri card menu ke peeche na chhupe. */
+.ad .bd{gap:2px;padding-bottom:10px}
+.ad .price-row{min-height:0}
+.ad h3{min-height:1.35em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad .meta-loc{flex-wrap:nowrap;align-items:flex-start;min-height:1.35em}
+.ad .meta-loc .loc-txt{flex:1 1 auto;min-width:0}
+.ad .meta-loc .loc-dist{flex:none}
+@media(max-width:680px){
+  .ad .bd{padding-bottom:9px}
+  .ad .price-row{min-height:0}
+  .ad .price{font-size:16px}
+  .ad .pic-chip{font-size:9.5px;padding:2px 6px}
+  footer{padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .page,.sheet{padding-bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+
+/* ===== Chip hamesha ek jagah (Ahmed 2026-12-20) =====
+   Live pic / Uploaded pic chip ab qeemat ke sath kabhi nahi chipakta:
+   har card mein qeemat ke neeche wali pakki line par aata hai, is liye
+   sab card ek jaise lagte hain. Chip na ho to bhi line ki unchai pakki. */
+.ad .pic-chip-row{display:flex;align-items:center;min-height:20px}
+.ad .pic-chip-row .pic-chip{flex:none;white-space:nowrap}
+@media(max-width:680px){
+  .ad .pic-chip-row{min-height:18px}
+}
+
+/* ===== Profile head row + Near me wapas + chat back gol purple
+   (Ahmed 2026-12-20) — sirf yehi teen hisse ===== */
+/* 3) Profile par back button wali row nahi (login/create par rahegi) */
+#ovLogin .sheet-head.hidden-head{display:none}
+/* 4) Location on karne wala "Near me" button mobile par wapas —
+   pehle duplicate samajh kar chhupa diya tha, Ahmed ko wahi chahiye.
+   Sort ke barabar ek line mein, compact. */
+@media(max-width:760px){
+  .ads-toolbar{justify-content:space-between;gap:8px}
+  .ads-toolbar .loc-mini{display:inline-flex!important}
+}
+/* 5) My Chats / chat ka back button gol purple, safed teer — saada
+   teer dikhta nahi tha. PC par pehle ki tarah chhupa rahega. */
+@media(max-width:900px){
+  #ovChat .wa-back{width:40px;height:40px;flex:none;border-radius:50%;
+    background:var(--grad);color:#fff;font-size:20px;font-weight:800;
+    display:grid;place-items:center;
+    box-shadow:0 6px 16px rgba(109,40,217,.35)}
+  #ovChat .wa-back:active{transform:scale(.94)}
+}
+
+/* ===== Bottom gol button premium professional (Ahmed 2026-12-20) =====
+   Sirf neeche wali nav: saaf sheeshe jaisi safed patti, har icon gol
+   halke violet ghare mein bareek ring ke sath, jo page khula ho wo
+   gehra violet gradient + naram chamak. Darmiyan wala Sell button
+   usi style mein, bas bara aur sunahri ring ke sath taake sab se
+   numayan rahe. Label bhi violet (Sell ka laal khatam, ek theme). */
+.bottom-nav{
+  background:rgba(255,255,255,.92);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid rgba(109,40,217,.14);
+  border-radius:999px;
+  padding:8px 10px 9px;
+  box-shadow:0 22px 48px rgba(46,16,101,.24),0 6px 18px rgba(46,16,101,.12),
+    inset 0 1px 0 rgba(255,255,255,.9);
+}
+.bottom-nav button{color:#7a7390;font-weight:800;letter-spacing:.01em;
+  transition:color .18s ease}
+.bottom-nav .nav-ic{
+  width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(150deg,#f6f2ff 0%,#ece4fd 100%);
+  color:#6d28d9;
+  box-shadow:inset 0 0 0 1px rgba(109,40,217,.16),
+    inset 0 1px 0 rgba(255,255,255,.95),
+    0 4px 10px rgba(76,29,149,.10);
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease,transform .15s ease;
+}
+.bottom-nav .nav-ic{overflow:visible}
+.bottom-nav .nav-ic svg{width:21px;height:21px}
+.bottom-nav button:active .nav-ic{transform:scale(.92)}
+.bottom-nav button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.bottom-nav button.active{color:var(--violet)}
+.bottom-nav button.active .nav-ic{
+  background:linear-gradient(145deg,#7c3aed 0%,#6d28d9 55%,#4c1d95 100%);
+  color:#fff;
+  box-shadow:0 10px 22px rgba(109,40,217,.42),
+    inset 0 1px 0 rgba(255,255,255,.35),
+    inset 0 0 0 1px rgba(255,255,255,.22);
+}
+.bottom-nav .nav-ic.has-initial{
+  background:linear-gradient(145deg,#7c3aed,#4c1d95);color:#fff;font-weight:900}
+.bottom-nav button.active .nav-ic.has-initial{
+  box-shadow:0 10px 22px rgba(109,40,217,.42),inset 0 0 0 2px #fff}
+.bottom-nav .nav-avatar img{border-radius:50%}
+/* Sell: usi gol style mein, bara + sunahri ring */
+.bottom-nav .sell-fab{
+  width:58px;height:58px;border-radius:50%;
+  background:linear-gradient(145deg,#8b5cf6 0%,#6d28d9 52%,#4c1d95 100%);
+  border:3px solid #fff;
+  box-shadow:0 16px 32px rgba(109,40,217,.48),
+    0 0 0 2px rgba(251,191,36,.85),
+    inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .15s ease,box-shadow .18s ease;
+}
+.bottom-nav button.sell{color:var(--violet)}
+.bottom-nav button.sell .nav-label{color:var(--violet);font-weight:900}
+.bottom-nav button.sell:active .sell-fab{transform:scale(.93)}
+.bottom-nav button.sell.active .sell-fab{
+  box-shadow:0 18px 36px rgba(109,40,217,.55),
+    0 0 0 2px rgba(251,191,36,1),
+    inset 0 0 0 2px rgba(255,255,255,.55)}
+@media(max-width:430px){
+  .bottom-nav{padding:7px 8px 8px}
+  .bottom-nav .nav-ic{width:42px;height:42px}
+  .bottom-nav .sell-fab{width:56px;height:56px;margin-top:-26px}
+}
+@media(max-width:360px){
+  .bottom-nav .nav-ic{width:38px;height:38px}
+  .bottom-nav .nav-ic svg{width:19px;height:19px}
+  .bottom-nav .sell-fab{width:50px;height:50px;margin-top:-21px}
+}
+@media(min-width:901px){.bottom-nav{display:none}}
+
+/* Mobile: upar wale back button nahi — neeche gol menu hi navigation hai.
+   PC (901px+) par back button waisa hi rahega.
+   Chat ka gol purple back (.wa-back) aur Admin ka back is se bahar hai:
+   chat se wapas aana zaroori hai, admin mein neeche menu hota hi nahi. */
+@media(max-width:900px){
+  .sheet-head .x{display:none!important}
+  #ovAdmin .sheet-head .x{display:grid!important}
+  .back-btn{display:none!important}
+}
+
+/* ===== Chip qeemat ke barabar right side + thoda chhota (Ahmed 2026-12-20) =====
+   Live pic / Uploaded pic chip ab qeemat wali line mein right side par
+   chipka hua hai, har card mein ek hi jagah — neeche wali alag line
+   khatam. Chip sirf thoda sa chhota kiya hai (10px se 9px, mobile par
+   9.5px se 8.5px). Title apni line par ... ke sath kat-ta hai, chip
+   ki jagah kabhi nahi badalti. Lambi qeemat (Rs 42.90 Lacs) par font
+   thoda chhota taake qeemat + chip ek line mein aa jayen. */
+.ad .price-row{flex-wrap:nowrap;align-items:center;gap:6px}
+.ad .price-row .price{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad .price-row .pic-chip{margin-left:auto;flex:none;white-space:nowrap;font-size:9px;padding:2px 6px}
+.ad .price.price-long{font-size:15px;letter-spacing:-.02em}
+@media(max-width:680px){
+  .ad .price-row .pic-chip{font-size:8.5px;padding:1.5px 5px}
+  .ad .price.price-long{font-size:13px}
+}
+
+/* ===== Card professional, OLX se behtar apna look (Ahmed 2026-12-20) =====
+   Copy nahi: violet/gold theme wahi hai. Chaar kaam:
+   1) Qeemat kabhi nahi kat-ti — chip picture par glass pill hai,
+      qeemat ko poori line milti hai, ellipsis khatam.
+   2) Card thoda bara — title 2 line tak, font bara, padding zyada,
+      category line ke card bhi chaure.
+   3) Gaari/bike detail line violet mein (saal · km · fuel · gear),
+      sirf jab ad mein asal maloomat ho.
+   4) Location ke neeche time line, sunahre nishan ke sath. */
+.ad .ph-chip{position:absolute;right:8px;bottom:8px;z-index:3;line-height:0}
+.ad .ph-chip .pic-chip{font-size:9px;font-weight:800;padding:4px 8px;line-height:1.2;
+  background:rgba(255,255,255,.94);color:var(--violet);border:1px solid rgba(105,65,198,.25);
+  box-shadow:0 4px 14px rgba(46,16,101,.22);backdrop-filter:blur(4px)}
+.ad .ph-chip .pic-chip.is-live{background:rgba(4,120,87,.94);color:#fff;border-color:rgba(255,255,255,.35)}
+.ad .price-row{flex-wrap:nowrap;min-height:0}
+.ad .price-row .price{flex:none;min-width:0;white-space:nowrap;overflow:visible;text-overflow:clip}
+.ad .bd{padding:11px 12px 12px;gap:3px}
+.ad h3{font-size:14px;line-height:1.35;min-height:2.7em;white-space:normal;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ad .card-detail{font-size:11.5px;font-weight:700;color:var(--violet);line-height:1.35;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad .card-meta{margin-top:auto;padding-top:2px}
+.ad .meta-time{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;
+  color:var(--muted);line-height:1.35}
+.ad .meta-time::before{content:"";width:5px;height:5px;border-radius:50%;
+  background:#d97706;flex:none}
+@media(max-width:680px){
+  .grid{gap:12px}
+  .cat-row{grid-auto-columns:minmax(168px,74vw)}
+  .ad .bd{padding:10px 11px 11px}
+  .ad .price{font-size:16.5px}
+  .ad .price.price-long{font-size:15px}
+  .ad h3{font-size:13.5px;min-height:2.7em}
+  .ad .ph-chip .pic-chip{font-size:8.5px;padding:3.5px 7px}
+}
+
+/* ===== Neeche menu: Chats laal badge + active/Sell chamak (Ahmed 2026-12-20) =====
+   Badge sirf tab jab koi chat unread ho (JS ginti unread chats ki
+   hai); saari parh li hon to badge hidden rehta hai, laal nahi aata.
+   Jo page khula ho us ka gol icon thoda bara + halki chamak, Sell
+   button par halki numaya saans leti chamak. */
+.bottom-nav .nav-ic{overflow:visible}
+.bottom-nav .unread-badge{
+  top:-5px;right:-7px;z-index:5;
+  background:linear-gradient(145deg,#f43f5e,#e11d48);
+  min-width:20px;height:20px;font-size:11px;
+  box-shadow:0 4px 10px rgba(225,29,72,.45);
+  animation:tsBadgePop .25s ease}
+@keyframes tsBadgePop{from{transform:scale(.5)}to{transform:scale(1)}}
+.bottom-nav button.active .nav-ic{
+  transform:scale(1.09);
+  box-shadow:0 12px 26px rgba(109,40,217,.5),
+    0 0 0 3px rgba(167,139,250,.35),
+    inset 0 1px 0 rgba(255,255,255,.4),
+    inset 0 0 0 1px rgba(255,255,255,.25)}
+.bottom-nav button.active .nav-ic svg{width:23px;height:23px}
+.bottom-nav button:active .nav-ic{transform:scale(.94)}
+.bottom-nav button.active:active .nav-ic{transform:scale(1.02)}
+.bottom-nav .sell-fab{animation:tsSellGlow 2.6s ease-in-out infinite}
+@keyframes tsSellGlow{
+  0%,100%{box-shadow:0 16px 32px rgba(109,40,217,.48),
+    0 0 0 2px rgba(251,191,36,.85),
+    inset 0 1px 0 rgba(255,255,255,.4)}
+  50%{box-shadow:0 18px 38px rgba(109,40,217,.6),
+    0 0 0 4px rgba(251,191,36,.55),
+    0 0 22px rgba(251,191,36,.45),
+    inset 0 1px 0 rgba(255,255,255,.45)}}
+.bottom-nav button.sell.active .sell-fab{animation:none}
+@media(prefers-reduced-motion:reduce){
+  .bottom-nav .sell-fab,.bottom-nav .unread-badge{animation:none}
+}
+

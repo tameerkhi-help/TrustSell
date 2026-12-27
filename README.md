@@ -18,9 +18,34 @@ Used cheezein pehle, nayi cheezein shops ke zariye baad mein. Ad lagana free hai
 
 ```text
 TrustSell/
-├── index.html          # Saara page structure (home, login, sell, chat, admin…)
-├── style.css           # Saari styling — Deep Purple / Gold theme, white background
-├── app.js              # Saari logic — ads, search, chat, login, admin, Firebase
+├── index.html          # Page structure (home, login, sell, chat, admin…)
+│                       # css/js files yahin tartib se load hoti hain
+├── css/                # Styling — 9 files, tartib lazmi (baad wali override)
+│   ├── 01-base-layout.css
+│   ├── 02-mobile-chat-cards.css
+│   ├── 03-white-redesign.css
+│   ├── 04-audit-home-chat.css
+│   ├── 05-chat-banner-account.css
+│   ├── 06-login-subscription-filters.css
+│   ├── 07-banner-categories.css
+│   ├── 08-theme-sheet-banners.css   # Deep Purple / Gold theme FINAL
+│   └── 09-latest-fixes.css         # Sab se aakhir mein load hoti hai
+├── js/                 # Logic — 13 files, tartib lazmi (ek hi global scope)
+│   ├── 01-data-pages.js            # Cities, categories, Terms/Privacy pages
+│   ├── 02-state-firebase.js        # State, Firebase load, banners, featured
+│   ├── 03-home-render.js           # Home, cards, category lines
+│   ├── 04-filters-seller.js        # Filters, seller edit/promote/share
+│   ├── 05-location-search-routes.js
+│   ├── 06-ad-detail.js
+│   ├── 07-admin.js                 # Hidden #/admin panel
+│   ├── 08-support-reports.js
+│   ├── 09-auth-account.js          # Login/signup/OTP/Google
+│   ├── 10-profile-subscription.js
+│   ├── 11-sell-media.js            # Post ad, picture/video compress
+│   ├── 12-chat.js                  # Chat, voice, video proof, delivery
+│   └── 13-features-init.js         # Install, follow, trending, init
+├── app.js              # KHAALI stub — code js/ mein hai, yahan mat likho
+├── style.css           # KHAALI stub — code css/ mein hai, yahan mat likho
 ├── sw.js               # Service worker (PWA offline cache)
 ├── manifest.json       # PWA manifest (Install App ke liye)
 ├── README.md           # Ye file
@@ -31,8 +56,13 @@ TrustSell/
 └── img/                # Category pictures, icons, logo (SVG/PNG)
 ```
 
-Code hamesha **alag files** mein rahega — `index.html`, `style.css`, `app.js`
-kabhi ek file mein merge nahi karna.
+Code **alag alag files** mein hai (2026-12-27 ko app.js/style.css se
+toda gaya). Har file ke upar us ka kaam aur load order likha hai.
+**Tartib kabhi mat badlo:** js files ek hi global scope share karti
+hain aur css mein baad wali file pehle wali ko override karti hai.
+Naya code usi file mein likho jis ka kaam hai; nayi file banao to
+number tartib mein rakho aur `index.html` + `sw.js` CORE_FILES
+dono mein add karo.
 
 ## Chalana (local)
 
@@ -50,13 +80,12 @@ Firebase login ke liye `http://localhost` wala tareeqa behtar hai.
 Syntax check (push se pehle lazmi):
 
 ```bash
-node --check app.js
+for f in js/*.js sw.js; do node --check "$f"; done
 ```
 
 ## Firebase config ki jagah
 
-Config `app.js` ke shuru mein hai (`var firebaseConfig = { … }`, takreeban
-line 107). **Asal values yahan README mein nahi likhi jatin** — code mein
+Config `js/02-state-firebase.js` mein hai (`var firebaseConfig = { … }`). **Asal values yahan README mein nahi likhi jatin** — code mein
 jo hain wahi istemal karo, nayi jagah copy mat karo:
 
 ```js
@@ -100,21 +129,21 @@ firebase.initializeApp(firebaseConfig);
 
 ## Cache bump (har push par lazmi)
 
-Har dafa code badlo to cache number **teen jagah** barhao, warna
-users ko purani site dikhti rahegi:
+Har dafa code badlo to cache number **har jagah** barhao, warna
+users ko purani site dikhti rahegi. Number `index.html` ki saari
+css/js links mein, `sw.js` ke CACHE_NAME aur CORE_FILES mein hai:
 
 ```text
-index.html :  style.css?v=1812000062
-index.html :  app.js?v=1812000062
-sw.js      :  var CACHE_NAME = "trustsell-v1812000062";
-sw.js      :  CORE_FILES mein "./style.css?v=1812000062"
-sw.js      :  CORE_FILES mein "./app.js?v=1812000062"
+index.html :  css/01-base-layout.css?v=1812000063  (saari 9 css links)
+index.html :  js/01-data-pages.js?v=1812000063     (saari 13 js links)
+sw.js      :  var CACHE_NAME = "trustsell-v1812000063";
+sw.js      :  CORE_FILES mein saari css/js files ?v=1812000063 ke saath
 ```
 
 ```bash
-# Misal: 1812000062 se 1812000063 karna ho to
-sed -i 's/1812000062/1812000063/g' index.html sw.js
-grep -rn "1812000063" index.html sw.js   # saari jagah badla ya nahi, check karo
+# Misal: 1812000063 se 1812000064 karna ho to
+sed -i 's/1812000063/1812000064/g' index.html sw.js
+grep -rn "1812000064" index.html sw.js   # saari jagah badla ya nahi, check karo
 ```
 
 ## Backup (har batch se pehle lazmi)
@@ -135,7 +164,7 @@ Site GitHub Pages se `main` branch par live hoti hai. Push se pehle:
 1. GitHub se latest lo — purani local copy se kabhi overwrite mat karo.
    Ek waqt mein sirf **ek** banda/AI code chhooye; doosra sirf check kare.
 2. Backup lo (upar wala command).
-3. `node --check app.js` saaf ho, duplicate `id` na hon.
+3. `for f in js/*.js sw.js; do node --check "$f"; done` saaf ho, duplicate `id` na hon.
 4. Cache bump karo (upar).
 5. Sirf badli hui files push karo, commit message mein wajah + cache
    number likho.

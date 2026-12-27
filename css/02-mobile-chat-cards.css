@@ -1,0 +1,592 @@
+/* Trust Sell — css/02-mobile-chat-cards.css
+   Mobile polish, chat layers, cards, delivery, profile (early layers, later files override).
+   Load order 02 of 9: baad wali file pehle wali ko override karti hai,
+   tartib mat badlo. Purani style.css lines 502-1089 yahan hain. */
+/* ---------- mobile UI/UX polish ---------- */
+.ad .meta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.ad .meta svg{vertical-align:-2px}
+.ad .meta .dist{white-space:nowrap}
+@media(max-width:1020px){.grid>.ad>.ph{height:185px}}
+@media(max-width:720px){
+  /* Mobile: har ad picture ki height fix 150px — pehli portrait ho ya
+     dusri landscape, dono card bilkul barabar, professional look. */
+  .grid>.ad>.ph{height:150px}
+  .ad .meta{font-size:11.5px}
+}
+@media(max-width:380px){
+  .grid>.ad>.ph{height:134px}
+}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #6d28d9;outline-offset:2px}
+@media(hover:hover){.ad:hover{transform:translateY(-3px)}}
+@media(max-width:760px){
+  .wrap{padding-left:16px;padding-right:16px}
+  section.block{padding:34px 0 4px}
+  .sec-head{margin-bottom:15px}
+  .sec-head p{font-size:14px;line-height:1.55}
+  .inp{font-size:16px}
+  .photo-pick-btn{flex-wrap:wrap}
+  .photo-pick .pick-cta{margin-left:71px}
+  .banner{margin-top:30px}
+  .cta{padding:30px 20px}
+}
+@media(max-width:430px){
+  .bottom-nav{width:calc(100% - 16px);padding:7px 6px 8px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .bottom-nav .nav-ic{width:40px;height:40px}
+  .bottom-nav .sell-fab{width:54px;height:54px;margin-top:-25px}
+  .bottom-nav button{font-size:10.5px}
+  .grid{gap:10px}
+  .ad{border-radius:17px}
+}
+@media(max-width:900px){
+  input,select,textarea{font-size:16px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+
+/* ---------- review fixes 2026-12-15 ---------- */
+input[type="search"]{-webkit-appearance:none;appearance:none}
+input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.ad.skel{pointer-events:none}
+.skel-ph{height:205px;background:linear-gradient(100deg,var(--soft) 40%,#f3efff 50%,var(--soft) 60%);background-size:200% 100%;animation:skelShine 1.2s ease-in-out infinite}
+.skel-line{height:13px;border-radius:7px;background:var(--soft);margin:5px 0}
+.skel-line.w40{width:40%}.skel-line.w60{width:60%}.skel-line.w85{width:85%}
+@keyframes skelShine{0%{background-position:120% 0}100%{background-position:-80% 0}}
+@media(max-width:720px){.skel-ph{height:150px}}
+.desk-nav{display:none;background:none;border:0;font-weight:800;font-size:14px;color:var(--ink);padding:10px 8px;flex:none}
+.desk-nav:hover{color:var(--violet)}
+@media(min-width:901px){
+  .bottom-nav{display:none}
+  .desk-nav{display:block}
+  footer{padding-bottom:28px}
+  .page{padding-bottom:48px}
+  .sheet{padding-bottom:48px}
+  .toast{bottom:24px}
+}
+
+/* ---------- 2026-12-16: professional chat + naam edit ---------- */
+#ovChat .sheet{padding-bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.msg{box-shadow:0 2px 8px rgba(76,29,149,.06);overflow-wrap:anywhere;white-space:pre-wrap}
+.msg .m-time{display:block;text-align:right;font-size:10.5px;font-weight:700;opacity:.62;margin-top:4px}
+.msg.pending{opacity:.72}
+.chat-day{align-self:center;background:var(--card);border:1px solid var(--line);color:var(--muted);
+  font-size:11px;font-weight:800;padding:4px 12px;border-radius:999px;margin:8px 0 4px}
+.chat-empty{text-align:center;color:var(--muted);margin:auto;padding:26px 18px;line-height:1.6;font-size:14px}
+.chat-empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:5px}
+.chat-safety{display:flex;gap:8px;align-items:flex-start;background:var(--warn-bg);border:1px solid #f2d492;
+  color:var(--warn);border-radius:13px;padding:10px 13px;font-size:12.5px;font-weight:700;line-height:1.5;margin-bottom:12px}
+.chat-tools{margin:12px 0 10px}
+.chat-tools .report-btn{color:var(--warn);background:var(--card)}
+.chat-send{background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:5px;gap:6px}
+.chat-send:focus-within{border-color:var(--violet2);background:var(--card)}
+.chat-send input{border:0;background:none;min-height:44px;padding:10px 8px 10px 15px}
+.chat-send input:focus{border:0;outline:none}
+.chat-mic-btn{width:44px;height:44px;border:0}
+.chat-send-btn{width:46px;height:46px;border-radius:50%;flex:none;border:0;background:var(--grad);color:#fff;
+  display:grid;place-items:center;box-shadow:0 8px 18px rgba(147,51,234,.32);padding:0}
+.chat-send-btn[disabled]{opacity:.55;cursor:wait}
+.chat-item{transition:border-color .15s,box-shadow .15s}
+.chat-item:hover{border-color:var(--violet2);box-shadow:0 6px 18px rgba(76,29,149,.08)}
+.chat-item .ci-main{flex:1;min-width:0}
+.chat-item .ci-top{display:flex;gap:8px;align-items:baseline}
+.chat-item .ci-top b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-item .ci-time{flex:none;font-size:11.5px;font-weight:800;color:var(--muted)}
+.chat-item .ci-ad{color:var(--violet);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-item .ci-last{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stars button{transition:transform .12s ease,background .12s ease,color .12s ease}
+.stars button:active{transform:scale(1.18)}
+@media(min-width:901px){#ovChat .sheet{padding-bottom:34px}}
+
+/* ---------- 2026-12-16: WhatsApp-style chat (Ahmed ke screenshot par) ----------
+   Sirf chat badla hai: poori screen, patli header, messages ko poori jagah,
+   rating/safety patli line, proof/report chhote ek-line button. */
+body.chat-open header,body.chat-open .bottom-nav{display:none!important}
+#ovChat.open{position:fixed;inset:0;z-index:80;background:var(--bg)}
+#ovChat .sheet.chat-sheet{width:min(780px,100%);height:100%;max-height:100%;min-height:0;margin:0 auto;
+  padding:0;border:0;border-radius:0;background:var(--bg);box-shadow:none;
+  display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:901px){#ovChat .sheet.chat-sheet{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+/* patli header: back + gol picture + naam + neeche ad title/price */
+.wa-top{flex:none;display:flex;align-items:center;gap:8px;background:var(--card);
+  border-bottom:1px solid var(--line);min-width:0;
+  padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.wa-back{width:38px;height:38px;border:0;background:none;box-shadow:none;font-size:20px;color:var(--ink)}
+#chatTitle{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body.chat-single #chatTitle{display:none}
+#chatHead{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.wa-who{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.wa-who-t{display:block;min-width:0}
+.wa-who-t b{display:block;font-size:16px;line-height:1.25;font-weight:800;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-who-t b svg{vertical-align:-2px}
+.wa-who-t small{display:block;color:var(--muted);font-size:12.5px;font-weight:700;margin-top:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-ad-thumb{flex:none;width:40px;height:40px;border-radius:10px;overflow:hidden;
+  border:1px solid var(--line);padding:0;background:var(--soft)}
+.wa-ad-thumb img{width:100%;height:100%;object-fit:cover}
+/* safety: ek patli line, band bhi ho sakti hai */
+#chatSafety{flex:none}
+#chatSafety:empty{display:none}
+#ovChat .chat-safety{margin:0;border:0;border-bottom:1px solid #f2d492;border-radius:0;
+  padding:7px 12px;font-size:12px;align-items:center;line-height:1.4}
+.safety-x{margin-left:auto;flex:none;background:none;border:0;color:var(--warn);
+  font-weight:800;width:28px;height:28px;padding:0}
+/* messages: poori bachi hui screen, scroll sirf yahin */
+#ovChat .chat-box{flex:1;min-height:0;max-height:none;border:0;border-radius:0;
+  background:transparent;padding:14px 12px 8px;overflow-y:auto;overflow-x:hidden;gap:7px;scroll-behavior:smooth}
+#ovChat .msg{max-width:78%;background:var(--card);border-radius:12px;border-bottom-left-radius:4px;
+  padding:8px 10px 6px;font-size:15px;box-shadow:0 1px 2px rgba(28,18,51,.10)}
+#ovChat .msg.me{background:var(--grad);border-radius:12px;border-bottom-right-radius:4px}
+#ovChat .msg .m-time{font-size:10px;margin-top:2px}
+#ovChat .chat-day{background:var(--card);box-shadow:0 1px 3px rgba(28,18,51,.10)}
+/* proof + report: chhote, ek line, text kata nahi */
+#ovChat .chat-tools{flex:none;margin:0;padding:6px 10px 2px;gap:8px;flex-wrap:nowrap;align-items:center}
+#ovChat .chat-tools:has(.status-banner){flex-wrap:wrap}
+#ovChat .chat-tools button{min-height:36px;padding:7px 13px;font-size:12.5px;white-space:nowrap;flex:none}
+#ovChat .chat-tools .proof-btn{flex:none;padding:8px 14px;font-size:13px;min-height:38px}
+#ovChat .chat-tools .proof-btn span{font-size:13px;font-weight:800;opacity:1;white-space:nowrap}
+#ovChat .chat-tools .report-btn{margin-left:auto;background:var(--card)}
+#proofPanel{flex:none;padding:0 10px}
+#proofPanel:empty{display:none;padding:0}
+#ovChat .voice-rec{flex:none;margin:6px 10px}
+/* neeche gol input + gol mic/send, chipka hua */
+#ovChat .chat-send{flex:none;margin:6px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:none;border:0;padding:0;gap:8px}
+#ovChat .chat-send:focus-within{background:none}
+#ovChat .chat-send input{background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:12px 16px;min-height:50px;box-shadow:0 2px 10px rgba(76,29,149,.08)}
+#ovChat .chat-send input:focus{border:1px solid var(--violet2)}
+#ovChat .chat-mic-btn{width:50px;height:50px;background:var(--card);border:1px solid var(--line);
+  box-shadow:0 2px 10px rgba(76,29,149,.08)}
+#ovChat .chat-send-btn{width:50px;height:50px}
+/* chat list: WhatsApp jaisi saaf, side se kuch kata nahi */
+#ovChat .chat-list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+  display:block;padding:4px 0;background:var(--card)}
+.chat-list-note{color:var(--muted);font-size:12.5px;font-weight:600;margin:0;
+  padding:10px 16px 4px;overflow-wrap:break-word}
+#ovChat .chat-item{width:100%;max-width:100%;min-width:0;background:none;border:0;
+  border-bottom:1px solid var(--line);border-radius:0;padding:11px 16px;gap:13px}
+#ovChat .chat-item:hover{box-shadow:none;background:var(--bg)}
+#ovChat .chat-item .ci-main{flex:1;min-width:0}
+#ovChat .chat-item small{margin-top:2px}
+#ovChat .chat-list .empty{margin:18px 16px}
+#ovChat .chat-list .status-banner{margin:12px 16px}
+#ovChat .chat-list .vcall-incoming{margin:10px 16px}
+
+/* ---------- 2026-12-16: chat mein neeche wala gol round menu dikhta rahe
+   (Ahmed ki hidayat). Pehle body.chat-open par menu chhup jata tha. Ab menu
+   chat ke upar (z-index 90 > chat 80) rehta hai aur chat sheet ke neeche
+   menu jitni jagah chhod di hai, taake input bar menu se takraye nahi aur
+   messages/list ki jagah us hisab se chhoti ho jaye. Desktop par bottom
+   menu hota hi nahi, wahan koi extra jagah nahi. ---------- */
+body.chat-open .bottom-nav{display:grid!important;z-index:90}
+@media(max-width:900px){
+  #ovChat .sheet.chat-sheet{padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+
+/* ===== 6 features: thumbnail / unread / scam shield / share / sold / price alert ===== */
+.sold-tag{position:absolute;top:10px;left:10px;background:#111827;color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em;padding:6px 12px;border-radius:999px;z-index:2}
+.ad.is-sold .ph img{filter:grayscale(.85);opacity:.75}
+.ad.is-sold .price{color:var(--muted);text-decoration:line-through}
+.fav-drop-tag{top:auto;bottom:10px;left:10px;background:var(--good,#047857)}
+.sold-banner{background:#111827;color:#fff;font-weight:800;text-align:center;padding:12px 14px;border-radius:14px;margin-bottom:12px;line-height:1.45}
+.sold-mini{background:#111827;color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:999px;vertical-align:2px}
+.ci-thumb{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:0 0 auto}
+.ci-unread{background:#e11d48;color:#fff;font-size:12px;font-weight:800;min-width:24px;height:24px;padding:0 7px;border-radius:999px;display:grid;place-items:center;flex:0 0 auto}
+.chat-item.has-unread{border-color:#fda4af;background:#fff7f8}
+.chat-item.has-unread .ci-last{color:var(--ink);font-weight:700}
+.bottom-nav .nav-ic{position:relative}
+.unread-badge{position:absolute;top:-6px;right:-10px;background:#e11d48;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;padding:0 5px;border-radius:999px;display:grid;place-items:center;border:2px solid #fff;line-height:1}
+.unread-badge.hidden{display:none}
+.desk-nav{position:relative}
+.desk-nav .unread-badge{top:-8px;right:-14px}
+.scam-warn{align-self:flex-start;max-width:82%;background:#fff7ed;border:1.5px solid #fdba74;color:#9a3412;font-size:13px;font-weight:700;line-height:1.5;border-radius:12px;padding:9px 12px;margin-top:-2px}
+@media(max-width:480px){.ci-thumb{width:40px;height:40px}.scam-warn{max-width:92%}}
+
+/* ---------- media fallback (2026-12-16) ---------- */
+.media-fallback{background:var(--soft);border:1.5px dashed var(--violet2);color:var(--ink);
+  border-radius:14px;padding:14px 16px;font-weight:700;font-size:13.5px;line-height:1.55;margin:6px 0}
+.msg .media-fallback{margin:8px 0 2px}
+
+/* ===== Ads hadd (20 + Show More) aur admin Featured order ===== */
+.ads-more{grid-column:1/-1;text-align:center;padding:14px 0 4px}
+.ads-more p{margin:0 0 10px;color:var(--muted);font-size:13px;font-weight:700}
+.ads-more .btn{padding:13px 34px;min-height:48px}
+.ads-more .ads-more-end{margin:0}
+.badge.featured-tag{top:52px;left:auto;right:8px;background:var(--grad);
+  font-size:10.5px;letter-spacing:.02em;padding:4px 8px;z-index:2;
+  box-shadow:0 4px 12px rgba(109,40,217,.35)}
+.featured-pill{display:inline-block;background:var(--grad);color:#fff;font-size:10.5px;
+  font-weight:800;letter-spacing:.02em;padding:2px 8px;border-radius:999px;vertical-align:2px;white-space:nowrap}
+.featured-pill.sold-pill{background:#111827}
+.admin-order-acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;max-width:100%}
+.admin-order-acts .btn{min-height:38px;padding:7px 12px;font-size:12.5px;white-space:nowrap}
+.admin-pos-wrap{display:inline-flex;gap:7px;align-items:stretch;max-width:100%}
+.admin-pos-input{width:64px;min-height:38px;border:1.5px solid var(--line);border-radius:12px;
+  padding:7px 9px;font-size:14px;font-weight:800;color:var(--ink);background:var(--card);
+  text-align:center;outline:none}
+.admin-pos-input:focus{border-color:var(--violet2)}
+@media(max-width:680px){
+  .admin-order-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .admin-order-acts .btn{min-height:42px;padding:9px 8px;font-size:12.5px;white-space:normal}
+  .admin-pos-wrap{grid-column:1/-1}
+  .admin-pos-input{flex:0 0 76px;min-height:42px}
+  .admin-pos-wrap .btn{flex:1}
+}
+.combo{position:relative}
+.combo .suggest{z-index:95}
+.suggest-empty{padding:12px 15px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.field-hint{display:block;color:var(--muted);font-size:12px;font-weight:600;margin-top:6px;line-height:1.45}
+.deal-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+@media(max-width:560px){.deal-opts{grid-template-columns:1fr}}
+.deal-opt{display:flex;gap:9px;align-items:flex-start;border:1.5px solid var(--line);background:var(--bg);
+  border-radius:13px;padding:11px 12px;cursor:pointer;min-width:0}
+.deal-opt input{width:19px;height:19px;flex:none;margin:1px 0 0;accent-color:var(--violet)}
+.deal-opt b{display:block;font-size:13.5px;line-height:1.3}
+.deal-opt small{display:block;color:var(--muted);font-size:11.5px;font-weight:600;line-height:1.4;margin-top:2px}
+.deal-opt:has(input:checked){border-color:var(--violet);background:var(--soft)}
+.chat-deal-line{display:flex;gap:7px;align-items:center;background:var(--soft);color:var(--ink);
+  border-bottom:1px solid var(--line);padding:6px 12px;font-size:12px;font-weight:700;line-height:1.4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-deal-line span{color:var(--muted);flex:none}
+.chat-deal-line b{color:var(--violet);overflow:hidden;text-overflow:ellipsis}
+/* Media button: chhote, saaf, saath saath — pehle 104px unche bare dabbe thay */
+.upload-grid{gap:9px}
+.upload{border-width:1.5px;border-radius:13px;padding:10px 8px;min-height:0;font-size:13px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.3}
+.upload small{font-size:11px;margin-top:0;line-height:1.35}
+.upload .opt-tag{margin-top:3px;font-size:9.5px;padding:2px 7px}
+.upload .up-ico{width:20px;height:20px;margin:0 auto 2px}
+.media-hint{font-size:12px;margin-bottom:8px}
+
+/* ===== 2026-12-16 evening: delivery (Bykea + TCS/Leopards) + chat location ===== */
+.delivery-btn{background:#e7f8f1;color:#047857;border:1.5px solid #bfe9d6;font-weight:800}
+.delivery-btn:hover{background:#d3f2e3}
+.chat-loc-btn{width:50px;height:50px;border-radius:50%;flex:none;border:1px solid var(--line);
+  background:var(--card);color:var(--violet);display:grid;place-items:center;padding:0;
+  box-shadow:0 2px 10px rgba(76,29,149,.08)}
+.chat-loc-btn:active{background:var(--grad);color:#fff}
+.chat-loc-btn[disabled]{opacity:.55}
+#ovChat .chat-tools .delivery-chat-btn{background:#e7f8f1;color:#047857;border-color:#bfe9d6}
+#ovChat .chat-tools .proof-btn{min-width:0}
+#ovChat .chat-tools .proof-btn span{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){
+  #ovChat .chat-tools{gap:6px;padding:6px 8px 2px}
+  #ovChat .chat-tools button{padding:7px 10px;font-size:12px}
+  #ovChat .chat-tools .proof-btn{padding:8px 11px;font-size:12.5px}
+  #ovChat .chat-tools .proof-btn span{font-size:12.5px}
+  #ovChat .chat-tools .report-btn span{display:none}
+  #ovChat .chat-loc-btn,#ovChat .chat-mic-btn,#ovChat .chat-send-btn{width:46px;height:46px}
+  #ovChat .chat-send{gap:6px;margin-left:8px;margin-right:8px}
+  #ovChat .chat-send input{padding:11px 13px;min-height:46px}
+}
+.msg.loc-card{min-width:min(260px,82%)}
+.loc-coords{display:block;font-size:12px;font-weight:700;opacity:.75;margin-top:2px}
+.loc-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.loc-acts a,.loc-acts button{border:1.5px solid var(--line);background:var(--card);color:var(--violet);
+  border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;text-decoration:none;cursor:pointer}
+.msg.me .loc-acts a,.msg.me .loc-acts button{color:var(--violet)}
+.loc-book-btn{display:block;width:100%;margin-top:9px;border:0;border-radius:999px;padding:10px 14px;
+  background:#047857;color:#fff;font-weight:800;font-size:13px;cursor:pointer}
+.loc-note{display:block;font-size:11px;font-weight:700;opacity:.8;margin-top:7px;line-height:1.45}
+.delivery-box{width:min(480px,100%);max-height:min(88dvh,760px);overflow-y:auto;overscroll-behavior:contain}
+.delivery-sub{text-align:center;font-weight:800;color:var(--ink)!important;margin:-2px 0 14px!important}
+.delivery-locs{display:grid;gap:8px;margin-bottom:14px}
+.delivery-loc{display:flex;align-items:center;gap:9px;background:var(--bg);border:1.5px solid var(--line);
+  border-radius:13px;padding:10px 12px;min-width:0}
+.delivery-loc span{flex:none;font-size:11px;font-weight:800;letter-spacing:.02em;color:var(--muted);
+  text-transform:uppercase;max-width:74px;line-height:1.3}
+.delivery-loc b{flex:1;min-width:0;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+.delivery-loc button{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--violet);
+  border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;cursor:pointer;min-height:36px}
+.delivery-opt{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:var(--card)}
+.delivery-opt>b{font-size:15px}
+.delivery-opt p{font-size:13px;line-height:1.6;margin:7px 0 12px}
+.delivery-open{width:100%;padding:12px;min-height:46px;display:flex;align-items:center;justify-content:center;
+  text-decoration:none;text-align:center}
+.delivery-alt{display:block;text-align:center;margin-top:10px;font-size:13px;font-weight:800;color:var(--violet)}
+.delivery-courier-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.delivery-copy-all{width:100%;margin-top:9px;padding:11px;min-height:44px}
+.delivery-disclaimer{background:var(--soft);border:1px solid var(--line);border-radius:12px;
+  padding:11px 13px;font-size:12.5px!important;font-weight:700;line-height:1.6;color:var(--ink)!important}
+@media(max-width:480px){
+  .delivery-courier-btns{grid-template-columns:1fr}
+  .delivery-loc{flex-wrap:wrap}
+  .delivery-loc span{max-width:none}
+}
+
+/* ===== 2026-12-18: chat wallpaper — Trust Sell logo pattern =====
+   WhatsApp-style halka pattern: wahi shield+tick logo jo header mein
+   hai, boht halki opacity mein repeat hota hai. Koi image download
+   nahi (inline SVG), bubbles opaque hain is liye text saaf parhta hai.
+   Pattern sheet par hai taake messages + tools + input ke peeche ek
+   hi musalsal background lage; chat list apni safed satah par rehti hai. */
+#ovChat .sheet.chat-sheet{
+  background-color:#f4f0fc;
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27196%27%20height%3D%27196%27%20viewBox%3D%270%200%20196%20196%27%3E%3Cg%20transform%3D%27translate%2818%2016%29%20rotate%28-8%2017%2017%29%20scale%281.55%29%27%20fill%3D%27none%27%20stroke%3D%27%236d28d9%27%20stroke-opacity%3D%27.15%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5%204.5%205v6c0%204.8%203.2%208.4%207.5%2010.5C16.3%2019.4%2019.5%2015.8%2019.5%2011V5L12%202.5Z%27%2F%3E%3Cpath%20d%3D%27m8.6%2011.8%202.4%202.4%204.4-4.7%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28128%20108%29%20rotate%289%2017%2017%29%20scale%281.25%29%27%20fill%3D%27none%27%20stroke%3D%27%23f43f5e%27%20stroke-opacity%3D%27.11%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5%204.5%205v6c0%204.8%203.2%208.4%207.5%2010.5C16.3%2019.4%2019.5%2015.8%2019.5%2011V5L12%202.5Z%27%2F%3E%3Cpath%20d%3D%27m8.6%2011.8%202.4%202.4%204.4-4.7%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28140%2018%29%20rotate%286%2017%2017%29%20scale%280.85%29%27%20fill%3D%27none%27%20stroke%3D%27%238b5cf6%27%20stroke-opacity%3D%27.10%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5%204.5%205v6c0%204.8%203.2%208.4%207.5%2010.5C16.3%2019.4%2019.5%2015.8%2019.5%2011V5L12%202.5Z%27%2F%3E%3Cpath%20d%3D%27m8.6%2011.8%202.4%202.4%204.4-4.7%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%2826%20132%29%20rotate%28-6%2017%2017%29%20scale%280.8%29%27%20fill%3D%27none%27%20stroke%3D%27%23f43f5e%27%20stroke-opacity%3D%27.08%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5%204.5%205v6c0%204.8%203.2%208.4%207.5%2010.5C16.3%2019.4%2019.5%2015.8%2019.5%2011V5L12%202.5Z%27%2F%3E%3Cpath%20d%3D%27m8.6%2011.8%202.4%202.4%204.4-4.7%27%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%2798%27%20y%3D%27102%27%20text-anchor%3D%27middle%27%20transform%3D%27rotate%28-14%2098%2096%29%27%20font-family%3D%27Arial%2CHelvetica%2Csans-serif%27%20font-size%3D%2721%27%20font-weight%3D%27800%27%20letter-spacing%3D%27-.5%27%20fill%3D%27%236d28d9%27%20fill-opacity%3D%27.075%27%3ETrustSell%3C%2Ftext%3E%3Ctext%20x%3D%2798%27%20y%3D%27120%27%20text-anchor%3D%27middle%27%20transform%3D%27rotate%28-14%2098%2096%29%27%20font-family%3D%27Arial%2CHelvetica%2Csans-serif%27%20font-size%3D%278.5%27%20font-weight%3D%27700%27%20letter-spacing%3D%273.2%27%20fill%3D%27%23f43f5e%27%20fill-opacity%3D%27.09%27%3EBUY%20%C2%B7%20SELL%20%C2%B7%20TRUST%3C%2Ftext%3E%3Ccircle%20cx%3D%27112%27%20cy%3D%2742%27%20r%3D%272.4%27%20fill%3D%27%236d28d9%27%20fill-opacity%3D%27.10%27%2F%3E%3Ccircle%20cx%3D%2752%27%20cy%3D%2786%27%20r%3D%272.8%27%20fill%3D%27%23f43f5e%27%20fill-opacity%3D%27.08%27%2F%3E%3Ccircle%20cx%3D%27168%27%20cy%3D%27168%27%20r%3D%272.0%27%20fill%3D%27%236d28d9%27%20fill-opacity%3D%27.09%27%2F%3E%3Ccircle%20cx%3D%2784%27%20cy%3D%27172%27%20r%3D%271.8%27%20fill%3D%27%23f43f5e%27%20fill-opacity%3D%27.08%27%2F%3E%3C%2Fsvg%3E"),
+    radial-gradient(560px 340px at 88% -6%,rgba(139,92,246,.14),rgba(139,92,246,0) 62%),
+    radial-gradient(520px 360px at -8% 104%,rgba(244,63,94,.10),rgba(244,63,94,0) 62%);
+  background-size:196px 196px,auto,auto;
+  background-repeat:repeat,no-repeat,no-repeat;
+  background-attachment:scroll,scroll,scroll;
+}
+#ovChat .chat-box{background:transparent}
+#ovChat .msg{box-shadow:0 1px 2px rgba(28,18,51,.12),0 4px 14px rgba(76,29,149,.05)}
+#ovChat .msg.me{box-shadow:0 2px 6px rgba(147,51,234,.22),0 6px 16px rgba(244,63,94,.10)}
+#ovChat .chat-day{box-shadow:0 1px 3px rgba(28,18,51,.12);letter-spacing:.02em}
+/* khaali chat / khaali list mein bara saaf logo */
+.chat-empty-logo{width:74px;height:74px;margin:0 auto 16px;border-radius:22px;background:var(--grad);
+  display:grid;place-items:center;box-shadow:0 14px 30px rgba(147,51,234,.30)}
+.chat-empty{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 8px 24px rgba(76,29,149,.07);max-width:420px;width:calc(100% - 8px)}
+#ovChat .chat-list .empty .chat-empty-logo{width:64px;height:64px;border-radius:19px;margin-bottom:14px}
+@media(max-width:560px){
+  #ovChat .sheet.chat-sheet{background-size:172px 172px,auto,auto}
+  .chat-empty-logo{width:66px;height:66px;border-radius:20px}
+}
+
+/* ===== 2026-12-18: My Chats list par bhi wahi premium wallpaper =====
+   Ahmed: dusre (list) mein bhi lagao, is se behtar lagao. List ki safed
+   satah hata di — sheet ka logo pattern + TrustSell wordmark watermark
+   peeche dikhta hai, har chat safed card ban kar upar tairti hai. Ek hi
+   chat ho to neeche ki khaali jagah safed blank nahi lagti. */
+#ovChat .chat-list{background:transparent;padding:6px 0 18px}
+#ovChat .chat-list-note{margin:8px 14px 2px;padding:9px 14px;border-radius:999px;
+  background:rgba(255,255,255,.78);border:1px solid rgba(231,225,245,.9);
+  box-shadow:0 4px 14px rgba(76,29,149,.06);text-align:center}
+#ovChat .chat-item{width:calc(100% - 24px);margin:10px 12px 0;background:rgba(255,255,255,.96);
+  border:1px solid rgba(231,225,245,.95);border-radius:20px;padding:13px 15px;
+  box-shadow:0 6px 20px rgba(76,29,149,.08),0 1px 3px rgba(28,18,51,.05);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;
+  transition:transform .12s ease,box-shadow .15s ease,background .15s ease}
+#ovChat .chat-item:hover{background:#fff;box-shadow:0 10px 26px rgba(76,29,149,.13),0 2px 5px rgba(28,18,51,.06)}
+#ovChat .chat-item:active,#ovChat .chat-item.opening{background:var(--soft);transform:scale(.985);
+  box-shadow:0 3px 10px rgba(76,29,149,.12)}
+#ovChat .chat-item.has-unread{background:#fff7f8;border-color:#fda4af}
+#ovChat .chat-item.has-unread:active,#ovChat .chat-item.has-unread.opening{background:#ffe4e6}
+#ovChat .chat-list .empty{background:rgba(255,255,255,.85);border:1px solid var(--line);
+  border-radius:22px;box-shadow:0 10px 28px rgba(76,29,149,.09);padding:30px 22px}
+#ovChat .chat-list .vcall-incoming{border-radius:18px;box-shadow:0 6px 20px rgba(76,29,149,.08)}
+@media(max-width:560px){
+  #ovChat .chat-item{width:calc(100% - 20px);margin:9px 10px 0;padding:12px 13px;border-radius:18px}
+  #ovChat .chat-list-note{margin:8px 10px 2px}
+}
+
+/* ===== 2026-12-18: chat ka neeche wala hissa stable (Ahmed screenshot) =====
+   Masla: sheet ki height 100dvh thi. Installed app / Chrome mein 100dvh
+   kabhi fixed overlay (inset:0) ki asal dikhai dene wali height se zyada
+   ho jata hai (status bar / toolbar ka farq, takreeban 45-50px), to flex
+   column ka aakhri hissa — Type a message + tools — utna hi neeche dhakel
+   jata tha aur gol bottom menu ke peeche aadha chhup jata tha. Reload par
+   dvh dobara hisaab hota tha, is liye reload se theek lagta tha.
+   Hal: sheet ki height overlay ki 100% hai (upar wali rule mein bhi badal
+   diya), dvh par bharosa hi nahi. Neeche menu ke liye jagah ek hi hisaab
+   se reserve hai: menu ki kul unchai (pill ~75px + bottom 10px + Sell
+   gol button ka upar nikla hissa ~18px = ~103px) se zyada 118px padding
+   + input ka 8px margin = input ka neeche wala kinara menu ke sab se
+   upar wale hisse se ~23px upar rehta hai. Menu chat list aur khuli chat
+   dono mein dikhta hai (Ahmed ki hidayat), input hamesha us ke upar. */
+#ovChat .chat-box,#ovChat .chat-list{flex:1 1 auto;min-height:0}
+@media(max-width:900px){
+  body.chat-open .bottom-nav{display:grid!important;z-index:90}
+  #ovChat .sheet.chat-sheet{padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #ovChat .chat-send{margin-bottom:8px}
+  #ovChat .chat-tools,#ovChat .chat-send{flex:none}
+}
+
+/* ===== Profile page premium clean (2026-12-18) ===== */
+.pf-hero{background:var(--grad);border-radius:24px;padding:22px 20px 18px;color:#fff;box-shadow:0 16px 34px rgba(124,58,237,.28);overflow:hidden;position:relative}
+.pf-hero-top{display:flex;gap:16px;align-items:center;min-width:0}
+.pf-avatar-btn{position:relative;flex:none;background:none;border:0;padding:0;border-radius:50%;cursor:pointer}
+.pf-avatar-btn .avatar{border:3px solid rgba(255,255,255,.85);box-shadow:0 8px 20px rgba(28,18,51,.25)}
+.pf-cam{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--violet);display:grid;place-items:center;box-shadow:0 4px 12px rgba(28,18,51,.25)}
+.pf-cam svg{width:16px;height:16px}
+.pf-hero-main{flex:1;min-width:0}
+.pf-hero-main h3{margin:0;font-size:23px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
+.pf-pills{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.pf-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.92);color:var(--violet);font-size:12px;font-weight:800;padding:6px 11px;border-radius:999px}
+.pf-pill svg{width:13px;height:13px}
+.pf-pill.ghost{background:rgba(255,255,255,.18);color:#fff}
+.pf-pill.ok{background:#e7f8f1;color:#087a52}
+.pf-pill.warn{background:#fff1f2;color:#be123c}
+.pf-shop-line{margin-top:8px;font-size:13.5px;opacity:.92;overflow-wrap:anywhere}
+.pf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:18px}
+.pf-stats>div{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:11px 6px;text-align:center;min-width:0}
+.pf-stats b{display:block;font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-stats small{display:block;font-size:11px;font-weight:700;opacity:.88;margin-top:2px}
+.pf-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.pf-actions .btn{padding:14px 10px;font-size:14.5px}
+.pf-actions .btn svg{width:17px;height:17px}
+.pf-edit{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:20px;margin-top:14px;box-shadow:var(--shadow)}
+.pf-edit h3{margin:0 0 4px;font-size:18px;font-weight:800}
+.pf-edit .f:first-of-type{margin-top:12px}
+.pf-pin-line{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:16px;font-size:14px}
+.pf-pin-line span{display:inline-flex;gap:6px;align-items:center;font-weight:800}
+.pf-pin-line span svg{width:17px;height:17px;color:var(--violet)}
+.pf-pin-line b{text-align:right;overflow-wrap:anywhere}
+.pf-edit-photo{display:grid;grid-template-columns:1fr;gap:9px;margin-top:16px}
+.pf-edit-photo .btn{padding:13px}
+.pf-note{display:block;color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:12px}
+.pf-edit-acts{display:flex;gap:9px;margin-top:16px}
+.pf-edit-acts .btn{flex:1;padding:14px}
+.pf-group-title{margin:24px 2px 10px;font-size:15px;font-weight:800;letter-spacing:.01em}
+.pf-menu{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 4px 16px rgba(76,29,149,.05)}
+.pf-row{width:100%;display:flex;align-items:center;gap:13px;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 16px;text-align:left;min-height:62px;color:var(--ink)}
+.pf-row:last-child{border-bottom:0}
+.pf-row:active{background:var(--soft)}
+.pf-row-ic{width:42px;height:42px;flex:none;border-radius:50%;background:var(--soft);color:var(--violet);display:grid;place-items:center}
+.pf-row-main{flex:1;min-width:0}
+.pf-row-main b{display:block;font-size:15px;font-weight:800}
+.pf-row-main small{display:block;color:var(--muted);font-size:12.5px;font-weight:600;margin-top:2px;line-height:1.4;overflow-wrap:anywhere}
+.pf-badge{flex:none;background:var(--grad);color:#fff;font-size:12px;font-weight:800;min-width:26px;height:26px;padding:0 8px;border-radius:999px;display:grid;place-items:center}
+.pf-chev{flex:none;color:var(--muted);font-size:24px;line-height:1;font-weight:300}
+.pf-row.danger{color:#be123c}
+.pf-row.danger .pf-row-ic{background:#fff1f2;color:#be123c}
+.pf-menu-admin{border-color:#ddd0fb}
+.pf-menu-logout{margin-top:24px}
+.pf-notif-note{margin:9px 4px 0}
+.pf-ads{display:grid;gap:12px}
+.pf-ad{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px 13px;box-shadow:0 4px 16px rgba(76,29,149,.05)}
+.pf-ad img{width:74px;height:74px;border-radius:14px;object-fit:cover;background:var(--soft)}
+.pf-ad-main{min-width:0}
+.pf-ad-main b{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.pf-ad-price{font-size:16.5px;font-weight:800;margin-top:3px}
+.pf-live-dot{color:#0a7a55;font-size:12px;font-weight:800}
+.pf-ad-main small{display:block;color:var(--muted);font-size:12.5px;font-weight:700;margin-top:3px;line-height:1.45}
+.pf-ad-acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.pf-ad-acts .btn{min-height:42px;padding:9px 8px;font-size:13px;white-space:normal;text-align:center}
+.pf-empty{background:var(--card);border:1.5px dashed var(--line);border-radius:18px;padding:22px 18px;text-align:center;display:grid;gap:7px;justify-items:center}
+.pf-empty b{font-size:16px}
+.pf-empty span{color:var(--muted);font-size:13.5px;line-height:1.55}
+.pf-empty .btn{margin-top:8px;padding:12px 22px}
+@media(max-width:420px){
+  .pf-hero{padding:19px 16px 16px}
+  .pf-hero-main h3{font-size:20px}
+  .pf-avatar-btn .avatar{width:72px!important;height:72px!important}
+  .pf-stats b{font-size:16px}
+  .pf-actions{grid-template-columns:1fr}
+}
+
+/* ===== Compact professional ad cards (2026-12-18) =====
+   Ahmed: card bara, andar gap zyada, deal pills jagah gherte thay,
+   LIVE tag picture par bara tha. Ab: chhoti barabar picture, tight body,
+   deal ek line mein, Live pic / Uploaded pic price ke saath chhota chip. */
+.grid{gap:12px}
+.ad{border-radius:16px}
+.grid>.ad>.ph{height:176px}
+.ad .bd{padding:10px 12px 11px;gap:3px}
+.price-row{display:flex;align-items:center;gap:7px;min-width:0}
+.price-row .price{flex:0 1 auto;min-width:0}
+.pic-chip{flex:none;display:inline-flex;align-items:center;white-space:nowrap;
+  font-size:10px;font-weight:800;letter-spacing:.01em;line-height:1;
+  padding:4px 7px;border-radius:999px;background:var(--soft);color:var(--muted);
+  border:1px solid var(--line)}
+.pic-chip.is-live{background:#e7f8f1;color:#047857;border-color:#bfe9d6}
+.ad h3{font-size:13.5px;line-height:1.3;min-height:2.6em}
+.ad .meta{font-size:11.5px;line-height:1.35}
+.fav{top:7px;right:7px;width:34px;height:34px}
+.badge{top:8px;left:8px;font-size:10px;padding:4px 7px}
+.badge.video-tag,.badge.live-video-tag{top:auto;bottom:8px;left:8px;font-size:10px;padding:4px 7px}
+.badge.featured-tag{top:8px;left:8px;right:auto;font-size:10px;padding:4px 7px}
+.sold-tag{top:8px;left:8px;font-size:10.5px;padding:5px 9px}
+@media(max-width:720px){
+  .grid{gap:10px}
+  .grid>.ad>.ph{height:132px}
+  .ad .bd{padding:9px 10px 10px;gap:2px}
+  .price{font-size:15.5px}
+  .ad h3{font-size:13px;min-height:2.6em}
+  .ad .meta{font-size:11px}
+}
+@media(max-width:380px){
+  .grid>.ad>.ph{height:124px}
+  .price{font-size:15px}
+  .pic-chip{font-size:9.5px;padding:3px 6px}
+}
+
+/* ===== Professional compact pass (Ahmed 2026-12-18) =====
+   Profile chhota/saaf, khaali space kam, cheezein zoomed na lagein.
+   Tap targets phir bhi aaram-dah rakhe hain. */
+.pf-hero{padding:14px 15px 12px;border-radius:18px;box-shadow:0 8px 22px rgba(124,58,237,.22)}
+.pf-hero-top{gap:12px}
+.pf-hero-main h3{font-size:19px;gap:6px}
+.pf-subline{margin-top:3px;font-size:12.5px;font-weight:700;opacity:.92}
+.pf-pills{margin-top:7px;gap:6px}
+.pf-pill{font-size:11px;padding:4px 9px}
+.pf-shop-line{margin-top:5px;font-size:12.5px}
+.pf-stats{gap:7px;margin-top:12px}
+.pf-stats>div{border-radius:12px;padding:8px 4px}
+.pf-stats b{font-size:16px}
+.pf-stats small{font-size:10.5px;margin-top:1px}
+.pf-actions{gap:8px;margin-top:10px}
+.pf-actions .btn{padding:11px 8px;font-size:13.5px;min-height:44px}
+.pf-edit{padding:16px;margin-top:10px;border-radius:16px}
+.pf-group-title{margin:16px 2px 8px;font-size:14px}
+.pf-menu{border-radius:16px}
+.pf-row{min-height:54px;padding:10px 13px;gap:11px}
+.pf-row-ic{width:36px;height:36px}
+.pf-row-ic svg{width:18px;height:18px}
+.pf-row-main b{font-size:14px}
+.pf-row-main small{font-size:12px;margin-top:1px}
+.pf-chev{font-size:20px}
+.pf-menu-logout{margin-top:16px}
+.pf-ads{gap:9px}
+.pf-ad{padding:10px;border-radius:15px;grid-template-columns:62px minmax(0,1fr);gap:7px 11px}
+.pf-ad img{width:62px;height:62px;border-radius:12px}
+.pf-ad-main b{font-size:14px}
+.pf-ad-price{font-size:15.5px}
+.pf-empty{padding:16px 14px}
+.pf-note{margin-top:9px}
+/* Home / sections: bekaar khaali jagah kam */
+section.block{padding:28px 0 4px}
+section.block.cat-block{padding:14px 0 0}
+.sec-head{margin-bottom:12px}
+.banner{padding:22px;margin:26px 0 2px;gap:18px}
+.empty{padding:34px 20px}
+.shops{gap:12px}
+.shop .bd{padding:13px}
+.foot{gap:20px;padding-top:30px;padding-bottom:22px}
+@media(max-width:900px){
+  .hero h1{font-size:24px;margin-bottom:6px}
+  .hero p{margin-bottom:11px}
+  section.block{padding:22px 0 2px}
+  .banner{padding:18px;margin:20px 0 2px}
+}
+@media(max-width:760px){.wrap{padding-left:16px;padding-right:16px}}
+/* Chhoti Help pill — front par bari cheez nahi, menu ke upar side par */
+.help-pill{position:fixed;right:12px;z-index:65;display:flex;align-items:center;
+  bottom:calc(98px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--card);border:1.5px solid var(--line);border-radius:999px;
+  box-shadow:0 6px 18px rgba(76,29,149,.16);overflow:hidden}
+.help-pill[hidden]{display:none}
+.help-pill button{background:none;border:0;color:var(--violet);font-weight:800;cursor:pointer}
+.help-pill-main{padding:8px 4px 8px 13px;font-size:12.5px;min-height:36px}
+.help-pill-x{padding:8px 11px 8px 5px;font-size:11px;color:var(--muted);min-height:36px}
+body.screen-open .help-pill,html.route-admin .help-pill{display:none}
+@media(min-width:901px){.help-pill{bottom:18px}}
+/* Contact / Support */
+.sup-form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 4px 16px rgba(76,29,149,.05)}
+.sup-form .f{margin-top:12px}
+.sup-form .f:first-child,.sup-form .frow .f{margin-top:0}
+.sup-opt{color:var(--muted);font-weight:600}
+.sup-text{resize:vertical;min-height:96px;line-height:1.55}
+.sup-send{width:100%;margin-top:14px;padding:13px}
+.sup-note{display:block;color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:10px;text-align:center}
+.sup-copy{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0}
+.sup-thread{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:9px}
+.sup-thread-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sup-status{font-size:11.5px;font-weight:800;color:var(--violet);background:var(--soft);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.sup-msg{max-width:88%;background:var(--bg);border:1px solid var(--line);border-radius:14px;border-bottom-left-radius:5px;padding:9px 12px}
+.sup-msg.me{justify-self:end;background:var(--grad);color:#fff;border:0;border-radius:14px;border-bottom-right-radius:5px}
+.sup-msg b{font-size:12px}
+.sup-msg p{margin:3px 0 2px;font-size:14px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.sup-msg small{font-size:10.5px;opacity:.75}
+.sup-empty{color:var(--muted);margin:0}
+.sup-reply{display:flex;gap:8px}
+.sup-reply .inp{flex:1;min-width:0}
+.sup-reply .btn{flex:none;padding:10px 18px}
+.sup-admin-thread{margin:10px 0;box-shadow:none}
+.sup-admin-reply{width:100%;resize:vertical;line-height:1.5}
+.num-note{display:block;color:var(--muted);font-size:12px;line-height:1.5;text-align:center;margin-top:7px}
+

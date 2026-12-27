@@ -1,0 +1,576 @@
+/* Trust Sell — css/06-login-subscription-filters.css
+   Bottom menu, welcome login, subscription, banner, filters, search page.
+   Load order 06 of 9: baad wali file pehle wali ko override karti hai,
+   tartib mat badlo. Purani style.css lines 3543-4114 yahan hain. */
+/* ===== Menu Account/My Ads + saaf welcome login (Ahmed 2026-12-21) =====
+   Sirf neeche menu ke label aur login page. Har size par kuch kate
+   na: steps ke gol ab wrap ho sakte hain, "Set password" poora
+   dikhega; welcome button poori chaudi, text kabhi bahar nahi. */
+.bottom-nav button{white-space:nowrap}
+.auth-steps{flex-wrap:wrap}
+.auth-steps li{flex:1 1 auto;white-space:normal;overflow:visible;line-height:1.25}
+.auth-welcome{max-width:480px;margin:0 auto;width:100%;text-align:center;
+  padding:clamp(6px,2vh,22px) 2px 4px}
+.auth-welcome-brand{display:flex;align-items:center;justify-content:center;gap:12px}
+.auth-welcome-mark{width:54px;height:54px;flex:none;border-radius:16px;display:grid;place-items:center;
+  background:var(--grad);box-shadow:0 12px 26px rgba(109,40,217,.35),inset 0 0 0 2px rgba(251,191,36,.55)}
+.auth-welcome-brand b{font-size:clamp(27px,6vw,36px);letter-spacing:-.02em;color:#171321}
+.auth-welcome-brand b em{font-style:normal;color:var(--violet)}
+.auth-welcome-line{margin:14px 0 0;font-size:clamp(16px,4.4vw,20px);font-weight:800;color:#2a2438;line-height:1.35}
+.auth-welcome-proof{display:inline-flex;align-items:center;gap:8px;margin:12px 0 20px;
+  padding:7px 13px;border-radius:999px;background:var(--soft);border:1px solid #e3d7fb;
+  color:var(--violet);font-size:12.5px;font-weight:800;line-height:1.3}
+.auth-welcome-proof .live-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#16a34a;
+  box-shadow:0 0 0 4px rgba(22,163,74,.18)}
+.auth-welcome .google-btn,.auth-choice-btn{width:100%;min-height:54px;padding:13px 16px;
+  display:flex;align-items:center;justify-content:center;gap:11px;
+  font-size:15px;font-weight:800;border-radius:14px;white-space:normal;line-height:1.3}
+.auth-choice-btn{margin-top:11px;background:#fff;border:1.5px solid #ddd6ee;color:#241d38;
+  box-shadow:0 2px 8px rgba(28,18,51,.06)}
+.auth-choice-btn:hover{border-color:#c9b8f2;background:#faf8ff}
+.auth-choice-btn svg{flex:none}
+.auth-welcome-alt{margin:18px 0 0;color:var(--muted);font-size:14px}
+.auth-link{background:none;border:0;padding:2px 2px;color:var(--violet);
+  font:inherit;font-weight:900;cursor:pointer;text-decoration:underline}
+.auth-guest{display:block;margin:14px auto 0;background:none;border:0;padding:8px 14px;
+  color:var(--violet);font:inherit;font-size:14.5px;font-weight:900;cursor:pointer}
+.auth-guest:hover{text-decoration:underline}
+.auth-id-toggle{display:flex;gap:4px;margin:0 0 12px;padding:4px;border-radius:999px;
+  background:#f1edfa;border:1px solid var(--line)}
+.auth-id-toggle button{flex:1;min-width:0;border:0;background:none;padding:9px 8px;border-radius:999px;
+  font:inherit;font-size:13.5px;font-weight:800;color:var(--muted);cursor:pointer;white-space:nowrap}
+.auth-id-toggle button.active{background:#fff;color:var(--violet);box-shadow:0 2px 8px rgba(28,18,51,.12)}
+.auth-layout .fb-btn{margin-top:11px}
+@media(max-width:430px){
+  .auth-welcome-mark{width:48px;height:48px;border-radius:14px}
+  .auth-welcome .google-btn,.auth-choice-btn{min-height:52px;font-size:14.5px;padding:12px 12px}
+  .auth-steps li{flex:1 1 30%;justify-content:center;text-align:center}
+}
+@media(max-width:340px){
+  .auth-steps li{flex:1 1 100%;justify-content:flex-start}
+  .bottom-nav button{font-size:9px}
+}
+@media(min-width:901px){
+  .auth-welcome{padding-top:26px}
+  .auth-welcome .google-btn,.auth-choice-btn{min-height:56px}
+}
+@media(max-height:700px){
+  .auth-welcome{padding-top:2px}
+  .auth-welcome-mark{width:44px;height:44px}
+  .auth-welcome-line{margin-top:9px}
+  .auth-welcome-proof{margin:9px 0 14px}
+  .auth-welcome .google-btn,.auth-choice-btn{min-height:48px}
+}
+
+/* ---------- Trust Sell Subscription (Ahmed 2026-12-22) ---------- */
+#ovLogin .sheet:has(.sub-wrap){width:min(1080px,100%)}
+.sub-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.sub-hero{background:var(--grad);color:#fff;border-radius:20px;padding:24px;box-shadow:var(--shadow);min-width:0}
+.sub-hero-tag{display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:800;letter-spacing:.12em}
+.sub-hero h3{margin:14px 0 6px;font-size:26px;line-height:1.15;overflow-wrap:anywhere}
+.sub-price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.sub-price b{font-size:34px;line-height:1.1}
+.sub-price span{font-weight:700;opacity:.9}
+.sub-free-note{margin:8px 0 0;font-weight:800;color:#fde68a}
+.sub-benefits{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:11px}
+.sub-benefits li{position:relative;padding-left:26px;line-height:1.45;font-size:14.5px}
+.sub-benefits li::before{content:"✓";position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;
+  background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:11px;font-weight:900}
+.sub-side{display:grid;gap:14px;min-width:0}
+.sub-status,.sub-box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}
+.sub-status.on{border-color:#a7f3d0;background:#f0fdf7}
+.sub-status-tag{display:inline-block;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:900;letter-spacing:.1em;background:var(--soft);color:var(--violet)}
+.sub-status.on .sub-status-tag{background:#d1fae5;color:var(--good)}
+.sub-status-tag.free{background:#fef3c7;color:var(--warn)}
+.sub-status h3,.sub-box h3{margin:12px 0 6px;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.sub-status p,.sub-box p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.55}
+.sub-status p:last-child,.sub-box p:last-child{margin-bottom:0}
+.sub-dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.sub-dates>div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-width:0}
+.sub-dates small{display:block;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.sub-dates b{display:block;margin-top:3px;font-size:14.5px;overflow-wrap:anywhere}
+.sub-wide{width:100%}
+.sub-promo-row{display:flex;gap:9px;align-items:stretch}
+.sub-promo-row .inp{flex:1;min-width:0;text-transform:uppercase}
+.sub-promo-row .btn{flex:none}
+.sub-ok{margin-top:12px!important;color:var(--good)!important;font-weight:800}
+.sub-pay-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sub-pay{display:grid;gap:3px;justify-items:start;text-align:left;background:var(--bg);border:1.5px solid var(--line);
+  border-radius:16px;padding:15px 14px;min-height:72px;min-width:0}
+.sub-pay:hover,.sub-pay:focus-visible{border-color:var(--violet2);background:var(--soft);outline:none}
+.sub-pay b{font-size:15px;overflow-wrap:anywhere}
+.sub-pay small{color:var(--muted);font-size:12px;font-weight:700}
+.sub-pay-note{margin-top:13px!important;background:var(--warn-bg);border:1px solid #fde68a;border-radius:13px;
+  padding:12px 14px;color:var(--warn)!important;font-weight:700}
+.sub-note{display:block;margin-top:13px;color:var(--muted);font-size:12.5px;line-height:1.55}
+/* admin promo codes */
+.sub-code-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
+.sub-code-card{background:var(--bg);border:1px solid var(--line);border-radius:17px;padding:16px;display:grid;gap:11px;min-width:0}
+.sub-code-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sub-code-head b{font-size:16px}
+.sub-code-used{background:var(--soft);color:var(--violet);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:900;white-space:nowrap}
+.sub-code-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+.sub-code-card .promo-field input{width:100%;min-width:0}
+@media(max-width:820px){
+  .sub-wrap{grid-template-columns:minmax(0,1fr)}
+  .sub-hero{padding:20px}
+  .sub-hero h3{font-size:23px}
+  .sub-price b{font-size:30px}
+}
+@media(max-width:560px){
+  .sub-status,.sub-box{padding:17px 15px;border-radius:17px}
+  .sub-dates{grid-template-columns:minmax(0,1fr)}
+  .sub-promo-row{flex-direction:column}
+  .sub-promo-row .btn{width:100%}
+  .sub-pay-grid{grid-template-columns:minmax(0,1fr)}
+  .sub-pay{min-height:58px}
+  .sub-code-row{grid-template-columns:minmax(0,1fr)}
+}
+
+/* My Ads Edit ad (Ahmed 2026-12-22): modal har screen par poora dikhe,
+   kuch kata hua na ho; Edited tareekh chhoti saaf line mein. */
+.ad-edit-box{width:min(520px,100%);max-height:calc(100dvh - 40px);overflow-y:auto}
+.ad-edit-box .f{margin-top:14px}
+.ad-edit-desc{min-height:110px;resize:vertical;line-height:1.55}
+.edited-mini{color:var(--violet)!important}
+@media(max-width:560px){
+  .confirm-backdrop{padding:14px}
+  .ad-edit-box{padding:20px 16px;max-height:calc(100dvh - 28px)}
+  .ad-edit-desc{min-height:96px}
+}
+
+.pf-pill-btn{border:1px solid rgba(255,255,255,.45);cursor:pointer;font-family:inherit}
+.pf-pill-btn:active{transform:scale(.97)}
+
+/* ===== Front page 6 masle fix (Ahmed 2026-12-22) =====
+   Sirf front page PC view: 1) trust, comma gap 2) banner khaali
+   jagah + Mobiles tile 3) Fashion/Bikes crop 4) category tasveer
+   chhoti 5) poori size na aana + khaali bands/toolbar darmiyan
+   6) ads ki pehli row neeche katna. Mobile aur baaki page nahi
+   chheda. */
+@media(min-width:901px){
+  header .wrap,#view-home .wrap,.footer-promo,footer .wrap{
+    max-width:min(1760px,100%);
+    padding-left:clamp(20px,2vw,36px);padding-right:clamp(20px,2vw,36px)}
+  .poster-hl{padding:0 .14em}
+  .poster{grid-template-columns:minmax(0,44%) minmax(0,56%);min-height:238px}
+  .poster-copy{padding:24px 4px 22px 36px}
+  .poster-collage{clip-path:none;padding:14px 14px 14px 10px;gap:10px}
+  .poster .pc-a img{transform:scale(1.22)}
+  .poster .pc-a:hover img{transform:scale(1.27)}
+  .poster .pc-b img,.poster .pc-e img,.poster .pc-f img{object-position:center 40%}
+  .poster .pc-c img{object-position:center 42%}
+  .poster .pc-d img{object-position:center 28%}
+  #view-home .cat{min-height:112px;padding:10px 6px 9px}
+  #view-home .cat .cic{width:84px;height:84px;margin-bottom:7px}
+  #view-home .cats .cat:nth-child(1) .cic img,
+  #view-home .cats .cat:nth-child(2) .cic img{transform:scale(1.28)}
+  #view-home section.block{padding-top:18px}
+  #view-home section.block.cat-block{padding-top:12px}
+  #adsSection{padding-top:12px}
+  .ads-toolbar{justify-content:flex-end;gap:10px;margin-bottom:10px}
+  #view-home .grid{grid-template-columns:repeat(auto-fill,minmax(202px,1fr));gap:14px}
+}
+@media(min-width:1700px){
+  header .wrap,#view-home .wrap,.footer-promo,footer .wrap{max-width:min(1840px,100%)}
+}
+
+/* ===== Banner design change: pictures crop nahi (Ahmed 2026-12-22) =====
+   Rang wahi violet/gold. Collage tiles ab saaf safed product card
+   jaisi hain, picture poori dikhti hai (contain), koi hissa kata
+   nahi. Baaki page bilkul nahi chheda. */
+.poster .pc{background:linear-gradient(160deg,#ffffff,#f4f1fb)}
+.poster .pc img{object-fit:contain;object-position:center;transform:none}
+.poster .pc:hover img{transform:scale(1.02)}
+.poster .pc-f{display:none}
+@media(min-width:901px){
+  .poster{min-height:252px}
+  .poster-collage{grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:1fr 1fr}
+  .poster .pc-a img{transform:none}
+  .poster .pc-a:hover img{transform:scale(1.02)}
+}
+
+/* Banner tiles square: picture tile ko poora bhare, crop bhi na ho,
+   side par khaali safed jagah bhi na bane (Ahmed 2026-12-22). */
+@media(min-width:901px){
+  .poster{grid-template-columns:minmax(0,42%) minmax(0,58%);min-height:224px}
+  .poster-collage{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:none;
+    align-items:center;padding:18px 18px 18px 6px;gap:10px}
+  .poster .pc{aspect-ratio:1/1}
+  .poster .pc-a{grid-row:auto}
+}
+@media(max-width:760px){
+  .poster-collage{grid-template-rows:none}
+  .poster .pc{aspect-ratio:1/1}
+}
+
+/* Banner headline ek saaf line-break: "you." akela neeche na gire */
+@media(min-width:901px){
+  .poster{grid-template-columns:minmax(0,45%) minmax(0,55%)}
+  .poster h1{font-size:clamp(28px,2.7vw,40px)!important}
+}
+
+/* ===== Ad page poori width, comfortable (Ahmed 2026-12-22) =====
+   PC par ad page home jaisi chauraai par: darmiyan simta hua
+   1180px column khatam, gallery bara, side wala seller card bhi
+   comfortable chaura. Mobile bilkul waisa hi. */
+@media(min-width:901px){
+  #ovDetail .sheet{width:min(1760px,100%);
+    padding-left:clamp(20px,2vw,36px);padding-right:clamp(20px,2vw,36px)}
+  .dt-layout{grid-template-columns:minmax(0,1fr) clamp(380px,24vw,440px);gap:24px}
+  .dt-stage>img{max-height:min(78dvh,760px)}
+  .dt-stage>img#dtStageImg{max-height:min(78dvh,760px)}
+}
+@media(min-width:1700px){
+  #ovDetail .sheet{width:min(1840px,100%)}
+}
+
+/* ===== Profile page poori width, comfortable (Ahmed 2026-12-22) =====
+   PC par profile home/ad page jaisi chauraai par; stats aur
+   buttons comfortable bare. Login form aur mobile nahi chheda. */
+@media(min-width:901px){
+  #ovLogin .sheet:has(.pf-hero){width:min(1760px,100%);
+    padding-left:clamp(20px,2vw,36px);padding-right:clamp(20px,2vw,36px)}
+  .pf-hero{grid-template-columns:minmax(0,1fr) clamp(430px,32vw,560px)}
+  .pf-actions{max-width:720px}
+}
+@media(min-width:1700px){
+  #ovLogin .sheet:has(.pf-hero){width:min(1840px,100%)}
+}
+
+/* ===== Profile professional layout (Ahmed 2026-12-22) =====
+   Poori width par phaila hua nahi — original professional websites
+   jaisa saaf darmiyani container, profile card balanced, buttons
+   poori chauraai, menu cards comfortable. Copy nahi, apna version.
+   Mobile aur login form nahi chheda. */
+@media(min-width:901px){
+  #ovLogin .sheet:has(.pf-hero){width:min(1440px,100%);
+    padding-left:clamp(20px,2vw,36px);padding-right:clamp(20px,2vw,36px)}
+  .pf-hero{padding:28px 32px;gap:36px;
+    grid-template-columns:minmax(0,1fr) clamp(440px,36vw,540px);
+    background:linear-gradient(135deg,#ffffff 55%,#f4f1fb);
+    border-radius:22px;box-shadow:0 10px 30px rgba(76,29,149,.08)}
+  .pf-hero-main h3{font-size:27px}
+  .pf-stats>div{padding:16px 6px;border-radius:16px}
+  .pf-stats b{font-size:22px}
+  .pf-actions{max-width:none;margin-top:16px;gap:14px}
+  .pf-actions .btn{min-height:52px;font-size:15px;border-radius:14px}
+  .pf-group-title{margin:28px 2px 12px;font-size:17px}
+  .pf-menu{gap:14px}
+  .pf-row{min-height:76px;padding:16px 18px;border-radius:18px}
+}
+@media(min-width:1700px){
+  #ovLogin .sheet:has(.pf-hero){width:min(1440px,100%)}
+}
+
+
+/* ===== Filter system + category extra detail + gallery dots
+   (Ahmed 2026-12-23) — apna violet/gold look, copy nahi.
+   Computer: category/search par side board. Mobile: Filters button
+   se side se khulne wala board. Upar active filter chips. ===== */
+.ads-toolbar{flex-wrap:wrap}
+.filter-btn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 14px;
+  border:1.5px solid var(--violet);border-radius:999px;background:var(--soft);color:var(--violet);
+  font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer;font-family:inherit}
+.filter-btn:hover{background:#e9e2ff}
+.filter-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;
+  border-radius:999px;background:var(--gold,#fbbf24);color:#3b0764;font-size:11.5px;font-weight:900}
+.filter-count.hidden{display:none}
+.filter-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.filter-chips.hidden{display:none}
+.filter-chips-label{font-size:13px;font-weight:800;color:var(--muted)}
+.filter-chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;
+  border:1.5px solid var(--violet);border-radius:999px;background:var(--violet);color:#fff;
+  font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit;max-width:100%}
+.filter-chip span{font-size:11px;opacity:.85}
+.filter-chip.clear{background:#fff;color:var(--violet)}
+.filter-chip:active{transform:scale(.97)}
+.ads-layout{display:block}
+.ads-main{min-width:0}
+.filter-panel{display:none;background:#fff;border:1px solid var(--line);border-radius:18px;
+  padding:16px;box-shadow:0 14px 34px rgba(76,29,149,.08)}
+.filter-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.filter-head b{font-size:17px;letter-spacing:-.01em}
+.filter-clear{margin-left:auto;background:none;border:0;color:var(--violet);font-weight:800;
+  font-size:13px;cursor:pointer;font-family:inherit;padding:6px 2px;min-height:36px}
+.filter-close{display:none;margin-left:auto;width:38px;height:38px;border-radius:50%;
+  border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:15px;font-weight:800;
+  cursor:pointer;place-items:center;padding:0}
+.filter-group{padding:13px 0;border-top:1px solid #f0ebfa}
+.filter-group:first-of-type{border-top:0}
+.filter-label{display:block;font-size:12px;font-weight:900;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted);margin:0 0 9px}
+.filter-inp{min-height:46px;padding:10px 12px;font-size:14.5px;border-radius:12px}
+.filter-brand-chips{display:flex;flex-wrap:wrap;gap:7px}
+.filter-brand{min-height:38px;padding:7px 13px;border:1.5px solid var(--line);border-radius:999px;
+  background:#fff;color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.filter-brand:hover{border-color:var(--violet);color:var(--violet)}
+.filter-brand.on{background:var(--violet);border-color:var(--violet);color:#fff;
+  box-shadow:0 6px 16px rgba(109,40,217,.28)}
+.filter-price-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;gap:8px}
+.filter-price-sep{color:var(--muted);font-weight:800}
+.filter-quick{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.filter-toggles{display:grid;gap:4px}
+.filter-toggle{display:flex;align-items:center;gap:10px;min-height:42px;cursor:pointer;
+  font-weight:700;font-size:14px}
+.filter-toggle input{width:20px;height:20px;accent-color:var(--violet);flex:none;margin:0}
+.filter-show{display:none;width:100%;margin-top:14px;padding:14px}
+.filter-backdrop{position:fixed;inset:0;z-index:118;background:rgba(28,18,51,.48)}
+.filter-backdrop.hidden{display:none}
+body.filter-open{overflow:hidden}
+/* Computer: side board, ads us ke barabar */
+@media(min-width:1024px){
+  #adsSection.filters-on .ads-layout{display:grid;grid-template-columns:264px minmax(0,1fr);
+    gap:18px;align-items:start}
+  #adsSection.filters-on .filter-panel{display:block;position:sticky;top:92px;
+    max-height:calc(100dvh - 112px);overflow-y:auto;scrollbar-width:thin}
+}
+@media(min-width:1024px) and (max-width:1399px){
+  #adsSection.filters-on .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* Mobile/tablet: board side se drawer ban kar khulta hai */
+@media(max-width:1023px){
+  .filter-panel{display:block;position:fixed;top:0;left:0;bottom:0;z-index:120;
+    width:min(334px,88vw);border-radius:0 20px 20px 0;border-left:0;overflow-y:auto;
+    transform:translateX(-106%);transition:transform .24s ease;
+    box-shadow:24px 0 48px rgba(28,18,51,.28);padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+  .filter-panel.open{transform:translateX(0)}
+  .filter-close{display:grid}
+  .filter-clear{margin-left:auto}
+  .filter-head .filter-clear + .filter-close{margin-left:0}
+  .filter-show{display:flex}
+}
+@media(max-width:560px){
+  .ads-toolbar{gap:7px}
+  .filter-btn,.loc-mini,.sort-btn{min-height:37px;padding:6px 10px;font-size:12.5px;gap:5px}
+  .sort-word{display:none}
+}
+@media(max-width:380px){
+  .filter-btn,.loc-mini,.sort-btn{padding:6px 8px;font-size:12px}
+  .filter-count{min-width:18px;height:18px;font-size:10.5px}
+}
+/* Sell form: category ke hisaab se extra detail khane */
+.sell-specs{margin-top:16px;background:var(--soft);border:1.5px solid var(--line);
+  border-radius:16px;padding:14px 14px 6px}
+.sell-specs.hidden{display:none}
+.sell-specs-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.sell-specs-head b{font-size:15px;color:var(--violet)}
+.sell-specs-head small{color:var(--muted);font-size:12.5px;font-weight:600}
+.sell-specs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));
+  gap:0 12px}
+.sell-spec{min-width:0}
+.sell-spec label.f{margin:11px 0 6px;font-size:12.5px}
+.sell-spec .inp{min-height:46px;padding:10px 12px;font-size:14.5px;background:#fff}
+/* Gallery gol nishan: tap karne ke qaabil, video wala sona nishan.
+   Ginti upar-right taake neeche nishan aur Live pic chip na takrayen. */
+.dt-count{top:10px;bottom:auto}
+.dt-dots{bottom:9px;gap:2px;pointer-events:auto;max-width:calc(100% - 16px);flex-wrap:nowrap}
+.dt-dot{position:relative;width:17px;height:24px;flex:none;border:0;background:transparent;
+  padding:0;cursor:pointer;display:grid;place-items:center}
+.dt-dot::before{content:"";width:7px;height:7px;border-radius:50%;
+  background:rgba(28,18,51,.32);box-shadow:0 0 0 1.5px rgba(255,255,255,.75);transition:all .18s}
+.dt-dot.on::before{background:var(--violet);width:18px;border-radius:999px}
+.dt-dot-vid span{position:relative;z-index:1;font-size:7px;line-height:1;color:#3b0764;
+  transform:translateX(.5px)}
+.dt-dot-vid::before{width:16px;height:16px;border-radius:50%;background:var(--gold,#fbbf24)}
+.dt-dot-vid.on::before{background:var(--violet);width:16px;border-radius:50%}
+.dt-dot-vid.on span{color:#fff}
+.dt-video .dt-dots{bottom:48px}
+.dt-video .dt-count{top:auto;bottom:48px}
+@media(max-width:560px){
+  .dt-dots{gap:1px}
+  .dt-dot{width:14px}
+  .dt-dot.on::before{width:15px}
+}
+
+/* ===== Search/category ka poora alag page (Ahmed 2026-12-23) =====
+   Home se alag saaf page: upar search bar (likha hua saaf), neeche
+   title + kitne results, brand chips, Filters/Sort, computer par
+   side board, mobile par Filters drawer. Apna violet/gold look. */
+body.results-page header .hsearch{display:none!important}
+body.results-page .hbar .loc-btn{margin-right:auto}
+body.screen-open #view-results,html.route-results body.screen-open #view-results{display:none!important}
+#view-results{background:linear-gradient(180deg,#f3efff 0,#f8f7fc 240px,#f8f7fc 100%);
+  min-height:70dvh;padding:16px 0 36px}
+.results-wrap{min-width:0}
+.results-crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:2px 0 12px;color:var(--muted);font-size:13.5px;font-weight:700}
+.results-crumb button{background:none;border:0;padding:4px 2px;color:var(--violet);
+  font-weight:900;cursor:pointer;font-family:inherit}
+.results-crumb button:hover{text-decoration:underline}
+.results-crumb #resultsCrumb{color:var(--ink);overflow-wrap:anywhere}
+.results-search{position:relative;display:flex;align-items:center;gap:8px;
+  background:#fff;border:2px solid #ddd0fb;border-radius:16px;padding:6px 6px 6px 16px;
+  box-shadow:0 14px 34px rgba(76,29,149,.12);min-width:0}
+.results-search:focus-within{border-color:var(--violet2);
+  box-shadow:0 0 0 4px rgba(109,40,217,.12),0 14px 34px rgba(76,29,149,.12)}
+.results-search-ic{flex:none;color:var(--violet)}
+.results-search input{flex:1;min-width:0;border:0;outline:none;background:none;
+  font-size:16px;font-weight:650;color:var(--ink);padding:10px 2px}
+.results-search input::placeholder{color:#8b84a3;font-weight:600}
+.results-search .mic-btn{width:42px;height:42px}
+.results-search-btn{flex:none;border:0;border-radius:12px;background:var(--violet);
+  color:#fff;font-weight:900;font-size:14.5px;padding:12px 22px;min-height:46px;cursor:pointer;
+  box-shadow:0 8px 20px rgba(109,40,217,.28)}
+.results-search-btn:hover{background:#5b21b6}
+.results-head{display:flex;align-items:flex-end;justify-content:space-between;
+  gap:14px;flex-wrap:wrap;margin:20px 0 4px;min-width:0}
+.results-head-main{min-width:0;flex:1 1 280px}
+.results-eyebrow{margin:0 0 4px;color:var(--violet);font-size:11.5px;font-weight:900;
+  letter-spacing:.14em;text-transform:uppercase}
+.results-head h1{margin:0;font-size:clamp(24px,3.4vw,36px);line-height:1.12;
+  letter-spacing:-.025em;font-weight:900;overflow-wrap:anywhere}
+.results-head #resultsMeta{margin:6px 0 0;color:var(--muted);font-size:14.5px;
+  font-weight:650;line-height:1.45;overflow-wrap:anywhere}
+.results-count{flex:none;display:inline-flex;align-items:center;min-height:38px;
+  padding:8px 15px;border-radius:999px;background:var(--violet);color:#fff;
+  font-size:13.5px;font-weight:900;box-shadow:inset 0 0 0 2px rgba(251,191,36,.65),
+  0 8px 20px rgba(109,40,217,.25);white-space:nowrap}
+#view-results #adsSection{padding-top:10px}
+#view-results #adsSection .sec-head{display:none}
+#view-results .active-search{margin-top:2px}
+.results-brand-row{display:flex;align-items:center;gap:10px;margin:12px 0 4px;min-width:0}
+.results-brand-row.hidden{display:none}
+.results-brand-label{flex:none;color:var(--muted);font-size:12px;font-weight:900;
+  letter-spacing:.07em;text-transform:uppercase}
+.results-brand-scroll{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;
+  padding:3px 2px 7px;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.results-brand-scroll::-webkit-scrollbar{display:none}
+.results-brand{flex:none;min-height:40px;padding:8px 16px;font-size:13.5px;
+  box-shadow:0 3px 10px rgba(76,29,149,.06)}
+#view-results .ads-toolbar{position:sticky;top:var(--results-toolbar-top,74px);z-index:45;
+  background:rgba(248,247,252,.94);backdrop-filter:blur(10px);
+  padding:9px 0;margin-bottom:8px}
+#view-results .filter-chips{margin-top:2px}
+@media(min-width:901px){
+  #view-results .wrap{max-width:min(1760px,100%);
+    padding-left:clamp(20px,2vw,36px);padding-right:clamp(20px,2vw,36px)}
+  #view-results .grid{grid-template-columns:repeat(auto-fill,minmax(202px,1fr));gap:14px}
+  #view-results #adsSection.filters-on .filter-panel{top:calc(var(--results-toolbar-top,74px) + 64px);
+    max-height:calc(100dvh - var(--results-toolbar-top,74px) - 82px)}
+}
+@media(min-width:1700px){
+  #view-results .wrap{max-width:min(1840px,100%)}
+}
+@media(max-width:680px){
+  #view-results{padding:12px 0 calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .results-crumb{margin-bottom:9px;font-size:12.5px}
+  .results-search{border-radius:14px;padding:5px 5px 5px 12px;gap:6px}
+  .results-search input{font-size:16px;padding:9px 0}
+  .results-search .mic-btn{width:38px;height:38px}
+  .results-search-btn{padding:11px 15px;min-height:44px;border-radius:11px;font-size:13.5px}
+  .results-head{margin-top:16px;align-items:flex-start}
+  .results-head h1{font-size:25px}
+  .results-head #resultsMeta{font-size:13.5px}
+  .results-count{min-height:34px;padding:7px 12px;font-size:12.5px}
+  .results-brand-row{gap:8px;margin-top:10px}
+  .results-brand{min-height:38px;padding:7px 14px;font-size:13px}
+  #view-results .ads-toolbar{padding:8px 0}
+}
+@media(max-width:380px){
+  .results-search-btn{padding:11px 11px}
+  .results-search .mic-btn{width:36px;height:36px}
+  .results-head h1{font-size:23px}
+}
+
+/* ===== Popup / khaali patti / filter board fix (Ahmed 2026-12-23) =====
+   Google popup ab neeche-right chhota card hai: banner aur search bar
+   kabhi nahi dhakta. Search/category page par aata hi nahi. */
+.google-prompt{top:auto;bottom:22px;right:18px;width:min(302px,calc(100vw - 24px));
+  padding:14px;border-radius:16px}
+.google-prompt-head b{font-size:15px}
+.google-prompt-head small{font-size:12.5px;margin-top:2px}
+.google-prompt-btn{margin-top:12px;min-height:44px}
+.google-prompt-later{padding:8px 6px 0;min-height:34px}
+body.results-page .google-prompt{display:none!important}
+@media(max-width:900px){.google-prompt{top:auto;bottom:22px;right:12px}}
+@media(max-width:560px){
+  .google-prompt{left:12px;right:12px;width:auto;padding:12px;
+    bottom:calc(98px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .google-prompt-head small{display:none}
+  .google-prompt-btn{margin-top:10px;min-height:42px}
+}
+/* Results page par active-search bari khaali patti nahi: sirf chhote
+   button right par, koi safed dabba nahi. */
+#view-results .active-search{background:none;border:0;padding:0;margin:8px 0 2px;
+  justify-content:flex-end}
+#view-results .active-search button{margin-left:0}
+#view-results .active-search .save-search-btn{margin-right:auto}
+/* Filter board: computer par andar alag scroll khatam — board page ke
+   sath chalta hai, Condition/Verified/Sort kata hua nahi lagta.
+   Groups compact hain taake zyada cheezen ek nazar mein aayen. */
+.filter-group{padding:10px 0}
+.filter-label{margin:0 0 7px}
+.filter-inp{min-height:42px;padding:8px 11px}
+.filter-brand{min-height:34px;padding:6px 11px;font-size:12.5px}
+.filter-toggle{min-height:36px}
+.filter-head{margin-bottom:2px}
+@media(min-width:1024px){
+  #adsSection.filters-on .filter-panel{position:static;max-height:none;overflow:visible}
+  #view-results #adsSection.filters-on .filter-panel{position:static;max-height:none;overflow:visible}
+}
+/* Mobile drawer: upar Filters head aur neeche Show ads chipke rehte
+   hain, beech wala hissa scroll hota hai — board kata nahi lagta. */
+@media(max-width:1023px){
+  .filter-head{position:sticky;top:-16px;z-index:2;background:#fff;
+    margin:-16px -16px 2px;padding:16px 16px 8px;border-bottom:1px solid #f0ebfa}
+  .filter-show{position:sticky;bottom:calc(0px + env(safe-area-inset-bottom,0px));
+    z-index:2;box-shadow:0 -10px 24px rgba(255,255,255,.92)}
+}
+
+/* ===== Screen batch: saaf front page (Ahmed 2026-12-23) =====
+   Category cards chhotay professional, search wazeh, banner halka
+   auto-cycle, results list saaf. Rang wahi violet/gold, copy nahi.
+   Mobile layout nahi chheda. */
+@media(min-width:901px){
+  /* Category cards: poori chauraai par phailay 185px dabbe khatam,
+     darmiyan mein saaf ~138px cards, picture/label balanced. */
+  #view-home .cats{max-width:1340px;margin-left:auto;margin-right:auto;gap:12px}
+  #view-home .cat{min-height:104px;padding:10px 6px 9px;border-radius:16px}
+  #view-home .cat .cic{width:66px;height:66px;margin-bottom:6px;border-radius:14px}
+  #view-home .cat .cic img{border-radius:14px}
+  #view-home .cats .cat:nth-child(1) .cic img,
+  #view-home .cats .cat:nth-child(2) .cic img{transform:scale(1.15)}
+  #view-home .cats-all{max-width:1340px;margin-left:auto;margin-right:auto;
+    grid-template-columns:repeat(auto-fill,minmax(122px,138px));justify-content:center}
+  /* Search bar: page ka sab se wazeh hissa, bara aur saaf */
+  .hsearch{min-height:52px;border:2px solid #ddd0fb;border-radius:14px;
+    background:#fff;padding-left:18px;box-shadow:0 6px 18px rgba(76,29,149,.08)}
+  .hsearch:focus-within{border-color:var(--violet2);
+    box-shadow:0 0 0 4px rgba(109,40,217,.12),0 6px 18px rgba(76,29,149,.10)}
+  .hsearch input{font-size:16px;font-weight:600}
+  .hsearch>button[type=submit]{min-height:42px;padding:11px 26px;border-radius:11px;
+    font-size:15px;font-weight:900;box-shadow:0 8px 20px rgba(109,40,217,.28)}
+  .loc-btn{min-height:52px;border-radius:14px;padding-left:16px;padding-right:16px}
+  /* Banner halka: kam unchaai, tiles auto-cycle par naram ring */
+  .poster{min-height:208px}
+  .poster-collage{padding-top:14px;padding-bottom:14px}
+  .poster .pc{transition:transform .45s ease,box-shadow .45s ease}
+  .poster .pc.pc-live{transform:translateY(-5px);
+    box-shadow:0 14px 30px rgba(0,0,0,.28),0 0 0 3px var(--gold,#fbbf24)}
+  /* Advertise / Sell banners ki khaali jagah kam */
+  .footer-slot{padding:26px 30px 20px;min-height:0}
+  .cta{padding:28px 30px;margin-top:32px}
+  .cta p{margin-bottom:16px}
+  /* Results/category page: picture ek taraf, detail saath — saaf list */
+  #view-results .grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  #view-results .grid>.ad{display:flex;flex-direction:row;align-items:stretch}
+  #view-results .grid>.ad>.ph{flex:0 0 264px;width:264px;aspect-ratio:4/3;height:auto}
+  #view-results .grid>.ad>.bd{flex:1;min-width:0;display:flex;flex-direction:column;
+    justify-content:center;padding:16px 20px;gap:2px}
+  #view-results .grid>.ad .price{font-size:22px}
+  #view-results .grid>.ad h3{font-size:17px}
+  #view-results .grid>.ad .card-meta{margin-top:8px}
+  #view-results .ads-more{grid-column:1/-1}
+}
+@media(max-width:900px){
+  .poster .pc{transition:transform .45s ease,box-shadow .45s ease}
+  .poster .pc.pc-live{transform:translateY(-3px);
+    box-shadow:0 10px 22px rgba(0,0,0,.25),0 0 0 3px var(--gold,#fbbf24)}
+}
+@media(prefers-reduced-motion:reduce){
+  .poster .pc{transition:none}
+  .poster .pc.pc-live{transform:none}
+}
+
