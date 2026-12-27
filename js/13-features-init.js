@@ -165,8 +165,15 @@ function recentSearchKey(){
   try{localStorage.removeItem("ts-recent-searches")}catch(e){}
   return "ts-recent-searches:"+((state.user&&state.user.uid)?state.user.uid:"guest");
 }
-function recentSearches(){var r=tsStore(recentSearchKey(),[]);
-  return Array.isArray(r)?r.filter(function(x){return typeof x==="string"&&x}):[]}
+function recentSearches(){
+  /* Guest se login ho jaye to purani recent search gayab na ho:
+     dono key mila kar, duplicate hata kar, zyada se zyada 10. */
+  var lists=[tsStore(recentSearchKey(),[]),tsStore("ts-recent-searches:guest",[])];
+  var seen={},out=[];
+  lists.forEach(function(r){if(!Array.isArray(r))return;
+    r.forEach(function(x){if(typeof x!=="string"||!x.trim())return;
+      var k=x.trim().toLowerCase();if(seen[k])return;seen[k]=1;out.push(x.trim())})});
+  return out.slice(0,10)}
 function maybeRecordRecentSearch(q){
   /* 0-result search Recent mein save nahi hoti. Ads load ho chuke hon
      to foran check; load na hue hon to thodi der baad ek dafa check. */
@@ -179,7 +186,7 @@ function maybeRecordRecentSearch(q){
 function recordRecentSearch(q){
   q=String(q||"").trim();if(q.length<2)return;
   var r=recentSearches().filter(function(x){return x.toLowerCase()!==q.toLowerCase()});
-  r.unshift(q);tsSave(recentSearchKey(),r.slice(0,8));renderRecentSearches();
+  r.unshift(q);tsSave(recentSearchKey(),r.slice(0,10));if(state.user&&state.user.uid){try{localStorage.removeItem("ts-recent-searches:guest")}catch(e){}}renderRecentSearches();
 }
 function clearRecentSearches(){
   try{localStorage.removeItem(recentSearchKey());

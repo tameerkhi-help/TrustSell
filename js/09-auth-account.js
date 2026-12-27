@@ -1013,7 +1013,7 @@ function renderSellPinBox(){
   }else if(state.user){
     var pin=realPin(state.shopPin,state.user.city)||realPin(state.user.pin,state.user.city);
     box.innerHTML='<label class="f">Ad live location&nbsp;<span style="color:var(--muted);font-weight:600">(optional)</span></label>'
-      +'<button type="button" class="btn ghost-violet" style="width:100%;padding:14px" onclick="pinShopLocation(this)">'
+      +'<button type="button" class="btn ghost-violet pin-btn" style="width:100%;padding:14px" onclick="pinShopLocation(this)">'
       +(pin?"\u2713 Live location pinned \u2014 tap to update":"\uD83D\uDCCD Pin my live location for this ad")+'</button>'
       +'<small id="sellPinNote" style="display:block;color:var(--muted);margin-top:7px;text-align:center;line-height:1.55">'
       +(pin?'Exact pin will show on this ad. <a target="_blank" rel="noopener" href="'+mapsLink(pin.lat,pin.lng)+'">Check on Google Maps</a>'

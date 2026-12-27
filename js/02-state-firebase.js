@@ -337,7 +337,7 @@ function profileSnapshotData(u){
 function shopPinButtonHTML(u,context){
   var pin=realPin(state.shopPin,u&&u.city)||realPin(u&&u.pin,u&&u.city);
   var noteId=context==="sell"?"sellPinNote":context==="profile"?"profilePinNote":"pinNote";
-  return '<button type="button" class="btn primary" style="width:100%;margin-top:15px;padding:15px;font-size:16px" onclick="pinShopLocation(this)">'
+  return '<button type="button" class="btn ghost-violet pin-btn" style="width:100%;margin-top:15px;padding:15px;font-size:16px" onclick="pinShopLocation(this)">'
     +(pin?"\u2713 Shop location pinned \u2014 tap to update":"\uD83D\uDCCD Pin my shop live location")+'</button>'
     +'<small id="'+noteId+'" style="display:block;color:var(--muted);margin-top:7px;text-align:center;line-height:1.55">'
     +(pin?'Exact shop pin saved'+(pin.accuracy?' (accurate to about '+Math.round(pin.accuracy)+' m)':'')
@@ -348,7 +348,7 @@ function shopPinButtonHTML(u,context){
 /* Desktop par mouse hai to "Click", mobile par "Tap" (Ahmed
    2026-12-27). User ki apni ad/chat text nahi badalti. */
 function isMouseDesktop(){
-  try{return window.matchMedia("(hover:hover) and (pointer:fine)").matches&&window.innerWidth>=901}catch(e){return false}
+  try{return window.innerWidth>=901}catch(e){return false}
 }
 function pointerWording(text){
   if(!isMouseDesktop())return text;
@@ -385,27 +385,27 @@ function normalizeUiWordSpacing(){
   if(!document.body||uiTextApplying)return;
   uiTextApplying=true;
   try{
-    document.querySelectorAll("button,.btn,a,h1,h2,h3,h4,p,li,label,small").forEach(function(el){
+    /* Har element ke saath wale hisso ke darmiyan asal space text
+       node: copy / screen-reader layer mein alfaaz chipke nahi.
+       Flex/grid mein whitespace-only node dikhta nahi, block ke
+       darmiyan bhi nahi — sirf copy layer saaf hoti hai. */
+    document.querySelectorAll("body *").forEach(function(el){
       if(uiTextExcluded(el))return;
-      Array.prototype.slice.call(el.childNodes).forEach(function(n){
-        if(n.nodeType!==3||!/\S\s+\S/.test(n.nodeValue))return;
-        var span=document.createElement("span");
-        span.className="ts-word-space";
-        span.textContent=n.nodeValue;
-        el.replaceChild(span,n);
-      });
-    });
-    document.querySelectorAll("button,.btn,a,h1,h2,h3,h4,p,li,label,small,div,section,span,b,strong").forEach(function(el){
-      if(uiTextExcluded(el))return;
+      if(el.closest("svg"))return;
       var kids=Array.prototype.slice.call(el.childNodes);
       for(var i=0;i<kids.length-1;i++){
         var a=kids[i],b=kids[i+1];
-        var at=a.nodeType===3?a.nodeValue:(a.textContent||"");
-        var bt=b.nodeType===3?b.nodeValue:(b.textContent||"");
-        if(!/[A-Za-z0-9\u2713\u2605]$/.test(at.trim())||!/^[A-Za-z0-9]/.test(bt.trim()))continue;
-        if(a.nodeType===1&&b.nodeType===1)el.insertBefore(document.createTextNode(" "),b);
-        else if(a.nodeType===1&&b.nodeType===3&&!/^\s/.test(b.nodeValue))b.nodeValue=" "+b.nodeValue;
-        else if(a.nodeType===3&&b.nodeType===1&&!/\s$/.test(a.nodeValue))a.nodeValue=a.nodeValue+" ";
+        if(a.nodeType!==1&&a.nodeType!==3)continue;
+        if(b.nodeType!==1&&b.nodeType!==3)continue;
+        if(a.nodeType===1&&/^(SVG|IMG|BR|INPUT|VIDEO)$/.test(a.tagName))continue;
+        if(b.nodeType===1&&/^(SVG|IMG|BR|INPUT|VIDEO)$/.test(b.tagName))continue;
+        var at=(a.nodeType===3?a.nodeValue:(a.textContent||"")).trim();
+        var bt=(b.nodeType===3?b.nodeValue:(b.textContent||"")).trim();
+        if(!at||!bt)continue;
+        if(!/[A-Za-z0-9\u2713\u2605]$/.test(at)||!/^[A-Za-z0-9]/.test(bt))continue;
+        if(a.nodeType===3&&/\s$/.test(a.nodeValue))continue;
+        if(b.nodeType===3&&/^\s/.test(b.nodeValue))continue;
+        el.insertBefore(document.createTextNode(" "),b);
       }
     });
   }finally{uiTextApplying=false}
@@ -435,7 +435,7 @@ function hideToast(){var t=$("toast");if(t)t.classList.remove("show");clearTimeo
 function toast(msg){var t=$("toast");toastShownAt=Date.now();msg=pointerWording(String(msg||"")).replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");/* Lambi toast kaato mat — do line wrap ho kar poori parhi jaye (2026-12-27) */t.textContent=msg;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,2000)}
 function setFbStatus(msg,kind){var el=$("firebaseStatus");if(!el)return;msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");if(msg.length>110)msg=msg.slice(0,107).trim()+"\u2026";el.textContent=msg;el.className="fb-status"+(msg?" on "+(kind||"ok"):"")}
 function showFormError(id,msg){var el=$(id);if(!el)return;
-  el.textContent=msg||"";el.className="form-error"+(msg?" on":"")}
+  el.textContent=pointerWording(msg||"");el.className="form-error"+(msg?" on":"")}
 function withTimeout(promise,step,ms){
   return new Promise(function(resolve,reject){
     var done=false,limit=ms||15000;

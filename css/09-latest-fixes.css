@@ -755,3 +755,17 @@ label.f,.badge,.pic-chip{font-weight:700!important}
   #view-results .grid>.ad h3{font-size:13.5px!important}
   #view-results .grid>.ad>.bd{padding:10px 11px 11px!important}
 }
+
+/* ===== Copy layer / Tap-Click / gradient / bold (Ahmed 2026-12-27) =====
+   Follow/Pin/Install saada rang, gradient sirf logo/banner/main
+   button. Card title aur button bold kam, bold sirf heading/price. */
+.btn.ghost-violet,.pin-btn,.install-app-btn,footer .install-app-btn{
+  background-image:none!important;box-shadow:none!important}
+.pin-btn{background-color:#fff!important;color:var(--violet)!important;
+  border:1.5px solid #ddd3f5!important}
+.install-app-btn,footer .install-app-btn{
+  background-color:#4c1d95!important;color:#fff!important}
+.ad h3,#view-results .grid>.ad h3{font-weight:500!important}
+.btn,button,.btn.primary,.install-app-btn,.sell-btn{font-weight:600!important}
+h1,h2,.price,.dt-price{font-weight:800!important}
+.recent-chips{display:flex!important;flex-wrap:wrap!important;gap:8px}
