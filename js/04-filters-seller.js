@@ -1073,7 +1073,7 @@ async function savePromoteAd(){
    nahi, wahan saaf text + link jata hai. */
 function adShareURL(ad){return location.origin+location.pathname+"#/ad/"+encodeURIComponent(ad.id)}
 function adShareText(ad){
-  var ex=exactLatLng(ad);
+  var ex=state.user?exactLatLng(ad):null; /* guest ko exact pin nahi, sirf area */
   return ad.title+" — "+rs(ad.price)+"\nAd ID: "+adNumericId(ad)+"\n"+(ex?locLabel(ad)+"\nLocation: "+mapsLink(ex.lat,ex.lng):approxAreaText(ad))
     +"\nView this ad on Trust Sell:\n"+adShareURL(ad);
 }

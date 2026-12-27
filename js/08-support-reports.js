@@ -454,7 +454,12 @@ async function confirmDeleteAd(){
     $("deleteCancelBtn").disabled=false;
   }
 }
+function guestNumberLogin(){
+  toast("Log in first to see the seller number");
+  openLogin("personal","login");
+}
 function showNumber(btn,id){var ad=ADS.filter(function(a){return String(a.id)===String(id)})[0];
+  if(ad&&ad.sellerMobile&&!state.user){guestNumberLogin();return}
   if(ad&&ad.sellerMobile){countAdContact(ad);btn.textContent=ad.sellerMobile+" · not verified yet";return}
   btn.textContent="Ask for number in chat";
   toast("The seller has not made the number public — ask in chat")}

@@ -837,3 +837,16 @@ header{padding-top:env(safe-area-inset-top,0px)}
 @media(max-width:900px){
   .filter-panel{padding-top:calc(16px + env(safe-area-inset-top,0px))}
 }
+
+/* Audit 2026-12-27: zaroori likhai kam se kam 12px, focus nishan saaf.
+   Badge/chip jaisi sajawati chhoti likhai waisi hi hai. */
+.ad .meta,.meta,.dist,.num-note,.field-hint,.auth-terms,.dt-locnote,
+.dt-adid,.loc-note,.cat,.bottom-nav button,.msg .m-time,
+.chat-item .ci-time,.pf-stats small,.loc-item small,.upload small,
+.deal-opt small,.rep-msg small,.sup-msg small,.install-help,
+.seller-shop-line,.dt-stats,.auth-intro,.field small{
+  font-size:12px!important}
+:focus-visible{outline:3px solid var(--violet2,#7c3aed)!important;
+  outline-offset:2px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:3px solid var(--violet2,#7c3aed)!important;outline-offset:1px}

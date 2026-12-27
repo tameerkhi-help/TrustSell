@@ -326,7 +326,7 @@ function runPendingAction(){
   else if(action.type==="chats")openChats();
   else if(action.type==="my-ads")navigate("#/my-ads");
   else if(action.type==="ad")openAd(action.adId);
-  else if(action.type==="admin")navigate("#/admin");
+  else if(action.type==="admin")navigate("#/ts-control-7k9x2");
   else navigate("#/profile");
 }
 function goExistingAccountLogin(){
@@ -337,7 +337,7 @@ function goExistingAccountLogin(){
 }
 async function submitAuth(e){
   e.preventDefault();
-  var byPhone=state.authMode!=="create"&&state.loginIdType==="phone";
+  var byPhone=false; /* phone login coming soon — lookup band */
   var email=$("lEmail")?$("lEmail").value.trim().toLowerCase():"";
   var phone=$("lPhone")?$("lPhone").value.trim():"";
   var password=$("lPassword")?$("lPassword").value:"",btn=$("authBtn");
@@ -1245,7 +1245,7 @@ function renderProfile(){
    +'</div>'
    /* Admin Panel sirf admin account ko — aam user ko na button, na link. */
    +(isAdmin()?'<h3 class="pf-group-title">Admin</h3><div class="pf-menu pf-menu-admin">'
-     +pfRow("admin","Admin Panel","Accounts, ads, chats and reports","navigate('#/admin')","")+'</div>':"")
+     +pfRow("admin","Admin Panel","Accounts, ads, chats and reports","navigate('#/ts-control-7k9x2')","")+'</div>':"")
    +'<div class="pf-menu pf-menu-logout">'
    +pfRow("logout","Log out","You can still browse as a guest","logout()","",true)
    +'</div>';

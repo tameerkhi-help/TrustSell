@@ -808,6 +808,10 @@ function facebookLoginSoon(){
   var msg="Facebook login is coming soon — please continue with Google or Email for now.";
   showFormError("authError",msg);toast(msg);
 }
+function phoneLoginSoon(){
+  var msg="Phone login is coming soon — please continue with Google or Email for now.";
+  showFormError("authError",msg);toast(msg);
+}
 function openAuthChoice(kind){
   state.authView="email";
   /* Aam "Create an account" hamesha Personal se shuru ho — pichli
@@ -815,7 +819,7 @@ function openAuthChoice(kind){
      Shop sirf "Shop account / Open your shop" se aata hai. */
   if(kind==="login"){state.shopSignupContext=false;state.loginType="personal"}
   if(kind==="create"&&state.authMode!=="create")state.loginType=state.shopSignupContext?"shop":"personal";
-  if(kind==="phone"){state.authMode="login";state.loginIdType="phone"}
+  if(kind==="phone"){state.authMode="login";state.loginIdType="email";setTimeout(phoneLoginSoon,0)}
   else if(kind==="create"){state.authMode="create";state.loginIdType="email"}
   else if(kind==="login"){state.authMode="login";state.loginIdType="email"}
   else{state.loginIdType="email"}
@@ -857,9 +861,9 @@ function renderAuthWelcome(){
    +'<button type="button" class="btn auth-choice-btn" onclick="openAuthChoice(\'email\')">'
    +'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'
    +'Continue with Email</button>'
-   +'<button type="button" class="btn auth-choice-btn" onclick="openAuthChoice(\'phone\')">'
+   +'<button type="button" class="btn auth-choice-btn" aria-disabled="true" title="Phone login is coming soon" onclick="phoneLoginSoon()">'
    +'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>'
-   +'Continue with Phone</button>'
+   +'Continue with Phone <small class="fb-soon">Coming soon</small></button>'
    +'<div class="form-error" id="authError" role="alert"></div>'
    +(creating
      ?'<p class="auth-welcome-alt">Already have an account? <button type="button" class="auth-link" onclick="openAuthChoice(\'login\')">Log in</button></p>'
@@ -869,7 +873,8 @@ function renderAuthWelcome(){
    +'</div>');
 }
 function setLoginIdType(t){
-  state.loginIdType=t==="phone"?"phone":"email";
+  if(t==="phone"){state.loginIdType="email";renderLogin();showScreen("ovLogin");setActiveNav("profile");phoneLoginSoon();return}
+  state.loginIdType="email";
   renderLogin();showScreen("ovLogin");setActiveNav("profile");
 }
 /* Phone number + password login: SMS OTP mehnga hai, is liye asal
@@ -894,18 +899,10 @@ function normalizeMobile(raw){
   return v.length?v[1]:String(raw||"").trim();
 }
 async function emailForPhone(raw){
-  var variants=phoneVariants(raw);
-  if(!variants.length)throw new Error("Enter a valid mobile number, like 03XX-XXXXXXX.");
-  var emails={};
-  for(var i=0;i<variants.length;i++){
-    var snap=await withTimeout(
-      fbDb.collection("profiles").where("mobile","==",variants[i]).limit(5).get(),"firestore");
-    snap.forEach(function(doc){var d=doc.data();if(d&&d.email)emails[String(d.email).toLowerCase()]=true});
-  }
-  var list=Object.keys(emails);
-  if(!list.length)throw new Error("No account found with this phone number. Log in with email first and add your number in Edit Profile, then phone login will work.");
-  if(list.length>1)throw new Error("This phone number is saved on more than one account. Please log in with your email instead.");
-  return list[0];
+  /* Security (audit 2026-12-27): number se email lookup band hai —
+     warna koi bhi number daal kar account ki email nikaal sakta tha.
+     Phone login server ke saath aayega, tab tak coming soon. */
+  throw new Error("Phone login is coming soon — please log in with Google or Email for now.");
 }
 
 function renderLogin(){
@@ -914,7 +911,7 @@ function renderLogin(){
   if(gate==="password"){renderSetPasswordStep();return}
   if(!state.user&&state.authView!=="email"){renderAuthWelcome();return}
   var creating=state.authMode==="create";
-  var byPhone=!creating&&state.loginIdType==="phone";
+  var byPhone=false; /* phone login coming soon */
   $("loginTitle").textContent=creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Log in";setLoginHeadVisible(true);
   document.title=creating?"Sign up — Trust Sell":"Log in — Trust Sell";
   $("loginBody").innerHTML=authLayoutHTML(
@@ -926,7 +923,7 @@ function renderLogin(){
    +'<div class="auth-divider">'+(creating?"or with email":"or log in below")+'</div>'
    +(!creating?'<div class="auth-id-toggle" role="tablist">'
      +'<button type="button" class="'+(!byPhone?"active":"")+'" onclick="setLoginIdType(\'email\')">Email</button>'
-     +'<button type="button" class="'+(byPhone?"active":"")+'" onclick="setLoginIdType(\'phone\')">Phone number</button></div>':"")
+     +'<button type="button" class="'+(byPhone?"active":"")+'" onclick="setLoginIdType(\'phone\')">Phone number <small class="fb-soon">Coming soon</small></button></div>':"")
    +(creating?authStepsHTML(1):"")
    +'<p class="auth-intro">'
    +(creating?"Verify your email with a 4-digit code, then set your password. <b>Account is created only after verification.</b>"

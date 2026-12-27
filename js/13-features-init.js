@@ -467,7 +467,7 @@ function showSellerPage(uid){
   if(shop){
     shopLine='<p class="seller-shop-line"><b>'+esc(shop.name)+'</b> · '+esc(shop.addr||shop.area||shop.city)
       +(shop.timing?" · "+esc(shop.timing):"")+'</p>';
-    if(!locIsApprox(shop)){
+    if(state.user&&!locIsApprox(shop)){
       var ex=exactLatLng(shop);
       if(ex)shopLine+='<p class="seller-shop-line"><a target="_blank" rel="noopener" href="'+mapsLink(ex.lat,ex.lng)+'">Open shop location in Google Maps</a>'
         +(distLabelFor(shop,"shop")?" · "+esc(distLabelFor(shop,"shop")):"")+'</p>';

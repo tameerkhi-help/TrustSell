@@ -3,8 +3,8 @@
    Load order 01 of 13: index.html mein isi tartib se load hota hai,
    tartib mat badlo. Purani app.js lines 1-115 yahan hain. */
 "use strict";
-/* #/admin seedha khule to pehle paint se hi home chhupa rahe — website flash na ho */
-try{if(/^#\/?admin/i.test(location.hash))document.documentElement.classList.add("route-admin")}catch(e){}
+/* Admin ka mushkil route seedha khule to pehle paint se hi home chhupa rahe — website flash na ho */
+try{if(/^#\/?ts-control-7k9x2(\/|$)/i.test(location.hash))document.documentElement.classList.add("route-admin")}catch(e){}
 /* ================= data ================= */
 var CITIES={Karachi:[24.8607,67.0011],Lahore:[31.5497,74.3436],Islamabad:[33.7294,73.0931],Rawalpindi:[33.5651,73.0169],
 Faisalabad:[31.4504,73.1350],Multan:[30.1575,71.5249],Peshawar:[34.0151,71.5249],Hyderabad:[25.3960,68.3578],

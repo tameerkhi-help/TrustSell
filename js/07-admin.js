@@ -1,9 +1,9 @@
 /* Trust Sell — js/07-admin.js
-   Admin panel (hidden #/admin): accounts, ads, reports, banner, ad slot.
+   Admin panel (hidden #/ts-control-7k9x2): accounts, ads, reports, banner, ad slot.
    Load order 07 of 13: index.html mein isi tartib se load hota hai,
    tartib mat badlo. Purani app.js lines 4550-5801 yahan hain. */
 "use strict";
-/* ================= ADMIN PANEL (hidden #/admin) =================
+/* ================= ADMIN PANEL (hidden #/ts-control-7k9x2) =================
    Website par is panel ka koi link ya menu nahi hai.
    Admin email code mein saaf nahi likha — sirf us ka hash hai, taake
    page source dekhne wale ko admin ki login ID pata na chale.
@@ -137,7 +137,7 @@ async function submitAdminAuth(e){
 }
 async function adminSwitchAccount(){
   /* Ghalat account se login ho to logout karke admin login form wapas layen,
-     #/admin par hi rahen — home par nahi bhejte. */
+     #/ts-control-7k9x2 par hi rahen — home par nahi bhejte. */
   stopAdminListeners();
   try{await withTimeout(ensureFirebase(),"sdk");
     if(fbAuth)await withTimeout(fbAuth.signOut(),"auth")}catch(ignore){}
@@ -230,7 +230,7 @@ function stopAdminListeners(){
 function adminNotify(title,body,tag){
   toast(title);
   try{if(typeof notifSupported==="function"&&notifSupported()&&Notification.permission==="granted")
-    showTrustNotification(title,body,tag,"#/admin")}catch(e){}
+    showTrustNotification(title,body,tag,"#/ts-control-7k9x2")}catch(e){}
 }
 function adminAlertCheck(kind){
   /* Pehli load par purani cheezon ki notification nahi — sirf nayi par.
