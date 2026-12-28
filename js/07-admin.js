@@ -182,7 +182,7 @@ function showAdminScreen(){
   if(!isAdmin()){
     stopAdminListeners();
     $("adminBody").innerHTML='<div class="admin-login"><h3>No access</h3>'
-      +'<p><b>'+esc(state.user.email||"")+'</b> is logged in. This panel is only for the admin account; this account has no access.</p>'
+      +'<p><b>'+esc(state.user.email||"")+' </b>is logged in. This panel is only for the admin account; this account has no access.</p>'
       +'<button class="btn primary" onclick="adminSwitchAccount()">Log out and log in as admin</button>'
       +'<button class="link-btn" type="button" onclick="goHome()">← Back to website</button></div>';
     return;
@@ -723,7 +723,7 @@ function adminChatHTML(c){
       {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
     var inner="";
     if(m.type==="location"&&hasCoords(m.lat,m.lng))
-      inner='📍 '+esc(m.label||"Shared location")+' — <a target="_blank" rel="noopener" href="'+mapsLink(m.lat,m.lng)+'">Open in Maps</a> ('+Number(m.lat).toFixed(5)+", "+Number(m.lng).toFixed(5)+")";
+      inner='📍 '+esc(m.label||"Shared location")+' — <a target="_blank" rel="noopener" href="'+mapsLink(m.lat,m.lng)+'">Open in Maps </a>('+Number(m.lat).toFixed(5)+", "+Number(m.lng).toFixed(5)+")";
     else if(m.type==="voice")
       inner='🎤 Voice message'+(m.duration?" — "+esc(fmtVoiceDur(m.duration)):"")
         +(/^data:audio\//.test(m.voiceURL||"")?'<br><audio controls preload="none" src="'+esc(m.voiceURL)+'"></audio>':"");
@@ -731,7 +731,7 @@ function adminChatHTML(c){
       inner='● Live video proof'+(m.duration?" — "+esc(m.duration)+" sec":"")
         +(/^data:video\//.test(m.videoURL||"")?'<br><video controls playsinline preload="metadata" style="max-width:280px;width:100%;border-radius:12px" src="'+esc(m.videoURL)+'"></video>':"");
     else if(m.type==="offer")
-      inner='<b>Offer: '+esc(rs(m.amount||0))+'</b> (asking '+esc(rs(m.askingPrice||0))+')';
+      inner='<b>Offer: '+esc(rs(m.amount||0))+' </b>(asking '+esc(rs(m.askingPrice||0))+')';
     else if(m.type==="offer-response")
       inner='<b>'+esc(m.status==="accepted"?"Offer accepted at "+rs(m.amount||0):m.status==="rejected"?"Offer rejected":"Counter offer: "+rs(m.amount||0))+'</b>';
     else if(m.type==="proof-request")
@@ -1012,12 +1012,12 @@ function renderAdminContent(){
   }
   function countText(n,fallback){return n!==null&&n!==undefined?n:fallback}
 
-  var html='<p class="admin-summary"><b>'+visibleUserCount+'</b> users'
-    +' &nbsp;·&nbsp; <b>'+countText(counts.ads,adminAdsCache.length)+'</b> ads'
-    +' &nbsp;·&nbsp; <b>'+countText(counts.chats,adminData.chats.length)+'</b> chats'
-    +' &nbsp;·&nbsp; <b>'+openReports+'</b> open reports'
-    +' &nbsp;·&nbsp; <b>'+openSupport+'</b> new support messages'
-    +' &nbsp;·&nbsp; <b style="color:#be123c">'+violChats.length+'</b> chat violations'
+  var html='<p class="admin-summary"><b>'+visibleUserCount+' </b>users'
+    +' &nbsp;·&nbsp;<b> '+countText(counts.ads,adminAdsCache.length)+' </b>ads'
+    +' &nbsp;·&nbsp;<b> '+countText(counts.chats,adminData.chats.length)+' </b>chats'
+    +' &nbsp;·&nbsp;<b> '+openReports+' </b>open reports'
+    +' &nbsp;·&nbsp;<b> '+openSupport+' </b>new support messages'
+    +' &nbsp;·&nbsp;<b style="color:#be123c"> '+violChats.length+' </b>chat violations'
     +' &nbsp;·&nbsp; Passwords are never shown here — they stay secure in Firebase, even the admin cannot see them.</p>';
 
   if(show("violations")&&(violChats.length||adminFilter==="violations")){
@@ -1038,7 +1038,7 @@ function renderAdminContent(){
         acts+='<button class="btn danger" onclick="askAdminAction('+jsArg(sender.uid)+',\'suspended\')">Suspend '+esc(sender.name||"user")+'</button>'
              +'<button class="btn" onclick="askAdminAction('+jsArg(sender.uid)+',\'locked\')">Lock</button>';
       return '<div class="admin-card viol-card"><div class="c-main">'
-        +'<span class="reported-tag">⚠ '+esc(v.category)+'</span> '+esc(v.senderName)
+        +'<span class="reported-tag">⚠ '+esc(v.category)+' </span>'+esc(v.senderName)
         +(repeats>=3?' <span class="reported-tag">REPEAT ×'+repeats+' — consider suspend</span>'
           :repeats>1?' <span class="c-pill">'+repeats+' flags</span>':"")
         +'</div><div class="c-email">“'+esc(v.text||"")+'”<br>Ad: '
@@ -1060,7 +1060,7 @@ function renderAdminContent(){
     html+='<p class="admin-err-small">Support inbox abhi nahi khul raha (permission) — naya message aane par yahin dikhega.</p>';
   if(show("users")){
     html+='<div class="admin-sec"><h3>Login IDs / Accounts ('+users.length+')</h3>'
-      +'<p class="admin-sub">Every account name, email, city and type. Give the tick only to verified, major or subscribed sellers (<b>Give tick</b>). For a wrong account use <b>Suspend</b> (ads/chat stopped), <b>Lock</b> (everything stopped) or <b>Delete</b> (ads/shop removed, login blocked) — the user will see the reason.</p>'
+      +'<p class="admin-sub">Every account name, email, city and type. Give the tick only to verified, major or subscribed sellers (<b>Give tick</b>). For a wrong account use<b> Suspend </b>(ads/chat stopped),<b> Lock </b>(everything stopped) or<b> Delete </b>(ads/shop removed, login blocked) — the user will see the reason.</p>'
       +errLine("users")+capNote(adminData.users.length,"accounts","users",users.length);
     if(!users.length&&!adminData.errors.users)
       html+=emptyLine(adminData.loaded.users,adminSearchQ?"No user matches this search.":"No users yet.");
@@ -1096,7 +1096,7 @@ function renderAdminContent(){
 
   if(show("ads")){
     html+='<div class="admin-sec"><h3>Ads ('+ads.length+')</h3>'
-      +'<p class="admin-sub">Who posted each ad, with price and city. Use <b>Move to top</b>, <b>↑ Up</b>, <b>↓ Down</b> or write a number and tap <b>Set position</b> — Featured ads show first on the main page in this order (position 1 is the very top), normal ads follow after them. Wrong ads can be deleted from here.</p>'
+      +'<p class="admin-sub">Who posted each ad, with price and city. Use<b> Move to top</b>,<b> ↑ Up</b>,<b> ↓ Down </b>or write a number and tap<b> Set position</b> — Featured ads show first on the main page in this order (position 1 is the very top), normal ads follow after them. Wrong ads can be deleted from here.</p>'
       +errLine("ads")+capNote(adminAdsCache.length,"ads","ads",ads.length);
     if(!ads.length&&!adminData.errors.ads)
       html+=emptyLine(adminData.loaded.ads,adminSearchQ?"No ad matches this search.":"No ads yet.");
@@ -1139,7 +1139,7 @@ function renderAdminContent(){
 
   if(show("chats")){
     html+='<div class="admin-sec"><h3>Chats ('+chats.length+')</h3>'
-      +'<p class="admin-sub">Who is chatting with whom, and on which ad. Tap <b>View chat</b> to open the full chat — messages, location, voice and video proof. Suspend or lock from there if anything is wrong.</p>'
+      +'<p class="admin-sub">Who is chatting with whom, and on which ad. Tap<b> View chat </b>to open the full chat — messages, location, voice and video proof. Suspend or lock from there if anything is wrong.</p>'
       +errLine("chats")+capNote(adminData.chats.length,"chats","chats",chats.length);
     if(!chats.length&&!adminData.errors.chats)
       html+=emptyLine(adminData.loaded.chats,adminSearchQ?"No chat matches this search.":"No chats yet.");
@@ -1197,7 +1197,7 @@ function renderAdminContent(){
   }
   if(show("reports")&&(reports.length||adminFilter==="reports")){
     html+='<div class="admin-sec"><h3>Reports ('+reports.length+')</h3>'
-      +'<p class="admin-sub">Ad and chat reports. Open a chat report, read the messages, then suspend or lock the wrong account from here. Use <b>Mark resolved</b> when done.</p>'
+      +'<p class="admin-sub">Ad and chat reports. Open a chat report, read the messages, then suspend or lock the wrong account from here. Use<b> Mark resolved </b>when done.</p>'
       +errLine("reports")+capNote(adminData.reports.length,"reports","reports",reports.length);
     if(!reports.length&&!adminData.errors.reports)
       html+=emptyLine(adminData.loaded.reports,adminSearchQ?"No report matches this search.":"No reports yet. Reports will appear here when someone reports an ad or chat.");

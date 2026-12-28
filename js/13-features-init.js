@@ -209,7 +209,7 @@ function renderRecentSearches(){
   var r=recentSearches();
   if(isResultsRoute()||!r.length||state.q){box.classList.add("hidden");box.innerHTML="";return}
   box.classList.remove("hidden");
-  box.innerHTML='<div class="recent-head"><h2>Recent searches <small class="recent-sub">on this device</small></h2>'
+  box.innerHTML='<div class="recent-head"><h2>Recent searches<small class="recent-sub"> on this device</small></h2>'
     +'<button type="button" onclick="clearRecentSearches()">Clear all</button></div>'
     +'<div class="recent-chips">'+r.map(function(q){
       return '<span class="recent-chip"><button type="button" class="recent-chip-main" onclick="runSearch('+jsArg(q)+')">'
@@ -491,10 +491,10 @@ function showSellerPage(uid){
         :'<b>New shop</b> — no ratings yet'):"")
     +'</p>'
     +shopLine
-    +(own?'<p class="seller-shop-line"><b>Your '+(isShopSeller?'shop':'ads')+' total:</b> Views '
+    +(own?'<p class="seller-shop-line"><b>Your '+(isShopSeller?'shop':'ads')+' total: </b>Views '
       +ads.reduce(function(t,a){return t+(Number(a.views)||0)},0)
       +' · Contacts '+ads.reduce(function(t,a){return t+(Number(a.contacts)||0)},0)
-      +' <span>(only you can see this)</span></p>':"")
+      +'<span> (only you can see this)</span></p>':"")
     +'<div class="seller-hero-acts">'
     +(own?'<button type="button" class="btn primary" onclick="openProfile()">Your profile</button>'
       :isShopSeller?'<button type="button" class="btn ghost-violet follow-shop-btn" onclick="toggleFollowSeller('+jsArg(uid)+','+jsArg(name)+',this)">'
@@ -530,7 +530,7 @@ function askOffer(adId){
   if(guardAccount("make offers"))return;
   offerCtx={mode:"offer",adId:ad.id,asking:ad.price};
   $("offerTitle").textContent="Make an offer";
-  $("offerBody").innerHTML="Asking price is <b>"+rs(ad.price)+"</b> for <b>"+esc(ad.title)
+  $("offerBody").innerHTML="Asking price is<b> "+rs(ad.price)+" </b>for<b> "+esc(ad.title)
     +"</b>. Send your price — the seller can accept, counter or reject it in chat. "
     +"Payment stays between you and the seller; never pay in advance.";
   $("offerInput").value="";
@@ -550,7 +550,7 @@ function askOffer(adId){
 function askCounterOffer(offerId,buyerAmount){
   offerCtx={mode:"counter",offerId:offerId,asking:buyerAmount};
   $("offerTitle").textContent="Counter offer";
-  $("offerBody").innerHTML="Buyer offered <b>"+rs(buyerAmount)
+  $("offerBody").innerHTML="Buyer offered<b> "+rs(buyerAmount)
     +"</b>. Write the price you can accept — it will be saved in this chat.";
   $("offerInput").value="";
   $("offerInput").placeholder="e.g. "+Math.max(1,Math.round(buyerAmount*1.1/10)*10);
@@ -637,7 +637,7 @@ function scheduleGooglePrompt(){
     box.innerHTML='<button type="button" class="google-prompt-x" onclick="dismissGooglePrompt()" aria-label="Close">×</button>'
       +'<div class="google-prompt-head">'
       +'<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>'
-      +'<span><b>Sign in to Trust Sell</b><small>Chat with sellers and post ads faster.</small></span></div>'
+      +'<span><b>Sign in to Trust Sell</b><small> Chat with sellers and post ads faster.</small></span></div>'
       +'<button type="button" class="btn google-btn google-prompt-btn" onclick="hideGooglePrompt();signInWithGoogle(\'personal\',this)">Continue with Google</button>'
       +'<button type="button" class="google-prompt-later" onclick="dismissGooglePrompt()">Not now</button>';
     box.classList.remove("hidden");

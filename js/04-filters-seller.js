@@ -369,7 +369,7 @@ function catSuggest(input,showAll){
   }
   if(!list.length){box.innerHTML='<div class="suggest-empty">No category matches — try “mobile”, “car” or “sofa”.</div>';box.classList.remove("hidden");return}
   box.innerHTML=list.map(function(c){
-    return '<button type="button" onmousedown="event.preventDefault();pickCat(\''+c.id+'\')"><span>'+esc(c.name)+'</span> <span class="kind">Category</span></button>';
+    return '<button type="button" onmousedown="event.preventDefault();pickCat(\''+c.id+'\')"><span>'+esc(c.name)+'</span><span class="kind"> Category</span></button>';
   }).join("");
   box.classList.remove("hidden");
 }
@@ -448,7 +448,7 @@ function titleSuggest(input){
   out=out.slice(0,6);
   if(!out.length){box.classList.add("hidden");box.innerHTML="";return}
   box.innerHTML=out.map(function(t){
-    return '<button type="button" onmousedown="event.preventDefault();pickTitle(this)" data-title="'+esc(t)+'"><span>'+esc(t)+'</span> <span class="kind">Title</span></button>';
+    return '<button type="button" onmousedown="event.preventDefault();pickTitle(this)" data-title="'+esc(t)+'"><span>'+esc(t)+'</span><span class="kind"> Title</span></button>';
   }).join("");
   box.classList.remove("hidden");
 }
@@ -553,7 +553,7 @@ function adCardHTML(ad){
     +(photoTagHTML(ad)?'<span class="ph-chip">'+photoTagHTML(ad)+'</span>':"")
     +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" data-fav-id="'+esc(ad.id)+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="17" height="17" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button>'
     +'</div>'
-    +'<div class="bd"><div class="price-row"><div class="price'+(rs(ad.price).length>11?' price-long':"")+'">'+rs(ad.price)+(ad.cat==="property"?' <small>total</small>':"")+'</div></div> '
+    +'<div class="bd"><div class="price-row"><div class="price'+(rs(ad.price).length>11?' price-long':"")+'">'+rs(ad.price)+(ad.cat==="property"?'<small> total</small>':"")+'</div></div> '
     +'<h3>'+esc(ad.title)+'</h3> '
     +(cardDetailText(ad)?'<div class="card-detail">'+esc(cardDetailText(ad))+'</div>':'<div class="card-detail card-cond">'+esc(ad.cond||"Used")+'</div>')
     +'<div class="card-meta"><div class="meta meta-loc" title="'+esc(locLabel(ad))+'">'+pinSvg()+'<span class="loc-txt">'+esc(locLabel(ad))+'</span>'+(cardDistText(ad)?'<span class="loc-dist"> \u00b7 '+esc(cardDistText(ad))+'</span>':"")+'</div>'
@@ -576,14 +576,14 @@ function renderAds(){
        wali khaali safed patti tooti hui lagti thi, ab nahi aati. */
     bar.className="active-search";bar.innerHTML="";
   }else if(state.q||state.cat!=="all"||filtersActive()){bar.className="active-search on";
-    bar.innerHTML=(isResultsRoute()?"":'<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+((state.q||filtersActive())&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+(filtersActive()?(state.q||state.cat!=="all"?" · ":"")+'<b>'+filterCount()+(filterCount()===1?' filter':' filters')+'</b> on':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span>')+(state.q?'<button class="save-search-btn" onclick="toggleSavedSearch()">'+(isSearchSaved(state.q)?'✓ Search saved':'Save search alert')+'</button>':"")+((!isResultsRoute()&&(state.q||state.cat!=="all"))?'<button onclick="clearSearch()">× Show all ads</button>':"");
+    bar.innerHTML=(isResultsRoute()?"":'<span>'+(state.q?'Search:<b> "'+esc(state.q)+'"</b>':'')+((state.q||filtersActive())&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category:<b> '+esc(catById(state.cat).name)+'</b>':"")+(filtersActive()?(state.q||state.cat!=="all"?" · ":"")+'<b>'+filterCount()+(filterCount()===1?' filter':' filters')+' </b>on':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span>')+(state.q?'<button class="save-search-btn" onclick="toggleSavedSearch()">'+(isSearchSaved(state.q)?'✓ Search saved':'Save search alert')+'</button>':"")+((!isResultsRoute()&&(state.q||state.cat!=="all"))?'<button onclick="clearSearch()">× Show all ads</button>':"");
   }else{bar.className="active-search";bar.innerHTML=""}
   if(!list.length&&!state.adsLoaded){
     $("adsSub").textContent="Loading ads\u2026";
     var sk="";for(var si=0;si<8;si++)sk+='<div class="ad skel" aria-hidden="true"><div class="ph skel-ph"></div><div class="bd"><div class="skel-line w40"></div><div class="skel-line w85"></div><div class="skel-line w60"></div></div></div>';
     $("adsGrid").innerHTML=sk;renderCatSections();renderTrending();return}
   if(!list.length&&state.adsError&&!state.q&&state.cat==="all"){
-    $("adsGrid").innerHTML='<div class="empty"><b>Ads could not load</b> Check your internet connection, then tap Retry. Saved ads will appear here automatically when available.<br><br><button class="btn primary" onclick="retryAdsConnection()">Retry</button></div>';renderCatSections();renderTrending();return}
+    $("adsGrid").innerHTML='<div class="empty"><b>Ads could not load </b>Check your internet connection, then tap Retry. Saved ads will appear here automatically when available.<br><br><button class="btn primary" onclick="retryAdsConnection()">Retry</button></div>';renderCatSections();renderTrending();return}
   if(!list.length){
     var searching=!!(state.q||state.cat!=="all"||filtersActive());
     $("adsGrid").innerHTML='<div class="empty"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span>'
@@ -787,7 +787,7 @@ function askPriceEdit(adId){
   var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
   priceEditAdId=String(ad.id);
   $("priceEditTitle").textContent="Change price — "+ad.title;
-  $("priceEditBody").innerHTML="Current price is <b>"+rs(ad.price)+"</b>. Enter the new price. If it is lower, buyers with a price alert will be notified and the ad gets a &ldquo;Price dropped&rdquo; badge.";
+  $("priceEditBody").innerHTML="Current price is<b> "+rs(ad.price)+"</b>. Enter the new price. If it is lower, buyers with a price alert will be notified and the ad gets a &ldquo;Price dropped&rdquo; badge.";
   $("priceEditInput").value=ad.price;
   showFormError("priceEditError","");
   $("priceEdit").classList.add("open");

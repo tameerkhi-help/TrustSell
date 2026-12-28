@@ -58,8 +58,8 @@ function dismissNotifPrompt(){
 function notifUnblockStepsHTML(){
   return '<small style="display:block;margin-top:6px;line-height:1.55">'
    +'A website cannot open Chrome settings for you — please do this once: '
-   +'<b>1)</b> Tap the lock / tune icon left of the address bar (or Chrome \u22ee menu) '
-   +'<b>2)</b> Permissions / Site settings <b>3)</b> Notifications <b>4)</b> Allow. '
+   +'<b>1) </b>Tap the lock / tune icon left of the address bar (or Chrome \u22ee menu) '
+   +'<b>2) </b>Permissions / Site settings<b> 3) </b>Notifications<b> 4) </b>Allow. '
    +'Then come back here and tap Turn on notifications. '
    +'Note: alerts arrive while Trust Sell is open or in a background tab; '
    +'fully-closed app push needs a push server setup that comes later.</small>';
@@ -230,7 +230,7 @@ async function openProofRecorder(){
   var panel=$("proofPanel");if(!panel)return;
   panel.innerHTML='<div class="rec-panel">'
     +'<div class="rec-stage"><video id="proofPreview" autoplay muted playsinline></video>'
-    +'<div class="rec-clock" aria-hidden="true"><i class="rec-dot"></i><span id="proofTimer">0:00</span> <small>/ 0:12</small></div></div>'
+    +'<div class="rec-clock" aria-hidden="true"><i class="rec-dot"></i><span id="proofTimer">0:00</span><small> / 0:12</small></div></div>'
     +'<div class="rec-bar"><div class="rec-progress"><i id="proofProgress"></i></div></div>'
     +'<p class="rec-status" id="proofStatus">Opening camera… tap Allow if asked.</p>'
     +'<div class="video-actions">'
@@ -813,9 +813,9 @@ function renderChatList(){
     if(!mine.length){setChatListHTML('<div class="empty"><b>No chat found</b>Try another name or ad title.</div>');return}}
   var notifBanner=statusBannerHTML()+'<p class="chat-list-note">Only your own chats are shown here.</p>';
   if(notifSupported()&&Notification.permission==="default")
-    notifBanner+='<div class="vcall-incoming" style="background:var(--soft);border-color:var(--line)"><span><b>Want new message alerts?</b><small>Turn on notifications — alerts arrive even when the website is in a background tab. Not when it is fully closed.</small></span><span class="acts"><button class="btn primary" style="min-height:42px" onclick="enableNotifications(this)">Turn on notifications</button></span></div>';
+    notifBanner+='<div class="vcall-incoming" style="background:var(--soft);border-color:var(--line)"><span><b>Want new message alerts?</b><small> Turn on notifications — alerts arrive even when the website is in a background tab. Not when it is fully closed.</small></span><span class="acts"><button class="btn primary" style="min-height:42px" onclick="enableNotifications(this)">Turn on notifications</button></span></div>';
   else if(notifSupported()&&Notification.permission==="denied")
-    notifBanner+='<div class="vcall-incoming" style="background:var(--warn-bg);border-color:#f2d492"><span><b>Notifications are blocked</b><small>Allow Notifications for this website, otherwise you will miss new message alerts.</small>'+notifUnblockStepsHTML()+'</span></div>';
+    notifBanner+='<div class="vcall-incoming" style="background:var(--warn-bg);border-color:#f2d492"><span><b>Notifications are blocked</b><small> Allow Notifications for this website, otherwise you will miss new message alerts.</small>'+notifUnblockStepsHTML()+'</span></div>';
   if(!mine.length){
     setChatListHTML(notifBanner+(state.chatsLoaded
       ?'<div class="empty">'+'<span class="chat-empty-logo" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="M32 13.2 44.6 17.4V30c0 8.9-5.2 15.5-12.6 19.4C24.6 45.5 19.4 38.9 19.4 30V17.4L32 13.2Z" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#fbbf24"/></svg></span>'+'<b>No chats yet</b>Tap \u201cChat with seller\u201d on any ad \u2014 your message goes straight to that seller.<br><br><button class="btn primary" onclick="goHome();setTimeout(function(){document.getElementById(\'adsSection\').scrollIntoView({behavior:\'smooth\'})},80)">Browse ads</button></div>'
@@ -1018,7 +1018,7 @@ function renderChatHead(chat,ad,other){
     try{dismissed=localStorage.getItem("trustsellSafetyDismissed")==="1"}catch(e){}
     var dealAd=ad||ADS.filter(function(a){return String(a.id)===String(chat.adId)})[0];
     var dealOpts=(dealAd&&dealAd.dealOptions)||chat.dealOptions;
-    var dealLine='<div class="chat-deal-line"><span>Deal:</span> <b>'
+    var dealLine='<div class="chat-deal-line"><span>Deal:</span><b> '
       +esc(dealLabels({dealOptions:dealOpts}).join(" · "))+'</b></div>';
     safety.innerHTML=dealLine+(dismissed?""
       :'<div class="chat-safety"><span aria-hidden="true">⚠</span> <span>Never send advance payment — check the item, then pay. Admin may review chats for safety.</span>'
@@ -1057,7 +1057,7 @@ function chatMsgHTML(m,chat){
         +msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="proof-video"&&/^data:video\//.test(m.videoURL||"")){
       out+='<div class="msg proof'+(mine?' me':'')+'"><span class="proof-tag">● LIVE VIDEO PROOF</span>'
-        +(m.duration?' <small>'+esc(m.duration)+' sec</small>':"")
+        +(m.duration?'<small> '+esc(m.duration)+' sec</small>':"")
         +(mediaPlayable(m.videoURL)
           ?'<video src="'+esc(m.videoURL)+'" controls playsinline preload="metadata" onerror="mediaPlayError(this)"></video>'
           :mediaFallbackHTML("video"))
@@ -1088,7 +1088,7 @@ function chatMsgHTML(m,chat){
       var locAcc=Math.round(Number(m.accuracy)||0);
       var locAccTxt=locAcc>0?(locAcc<=50?"Accurate to about "+locAcc+" m":"Approximate location \u2014 within about "+locAcc+" m"):"";
       var locCopyTxt=hasCoords(m.lat,m.lng)?mapsLink(m.lat,m.lng):locLabelTxt;
-      out+='<div class="msg loc-card'+(mine?' me':'')+'"><span class="loc-pin" aria-hidden="true">📍</span> <b>'+esc(locLabelTxt)+'</b>'
+      out+='<div class="msg loc-card'+(mine?' me':'')+'"><span class="loc-pin" aria-hidden="true">📍</span><b> '+esc(locLabelTxt)+'</b>'
         +(locCoords?'<small class="loc-coords">'+esc(locCoords)+'</small>':"")
         +(locAccTxt?'<small class="loc-coords">'+esc(locAccTxt)+'</small>':"")
         +'<span class="loc-acts"><a target="_blank" rel="noopener" href="'+mapsLink(m.lat,m.lng,locLabelTxt)+'">Open in Maps</a>'
@@ -1315,7 +1315,7 @@ function askShareMyNumber(){
   var num=normalizeMobile(state.user.mobile||"");
   if(!num){toast("Add your mobile number in Account first, then share it here");return}
   var other=otherParticipant(state.currentChat);
-  $("shareNumBody").innerHTML='Your number <b>'+esc(num)+'</b> will be sent in this chat to <b>'
+  $("shareNumBody").innerHTML='Your number<b> '+esc(num)+' </b>will be sent in this chat to<b> '
     +esc(other.name)+'</b>. Only share it if you are comfortable — after sharing, they can call or message you on it.';
   var yes=$("shareNumYesBtn");yes.disabled=false;yes.textContent="Yes, share my number";
   $("shareNumCancelBtn").disabled=false;
@@ -1346,8 +1346,8 @@ async function confirmShareMyNumber(){
 function askVoiceCall(){
   if(!state.user||!state.chatId||!state.currentChat){toast("Open a chat first, then call");return}
   var other=otherParticipant(state.currentChat);
-  $("voiceCallBody").innerHTML='Voice call inside Trust Sell is <b>coming soon</b>. '
-    +'You will be able to call <b>'+esc(other.name)+'</b> here on the internet — your phone number stays private. '
+  $("voiceCallBody").innerHTML='Voice call inside Trust Sell is<b> coming soon</b>. '
+    +'You will be able to call<b> '+esc(other.name)+' </b>here on the internet — your phone number stays private. '
     +'Until then, please chat here, or share your number in this chat if you want.';
   $("voiceCallBox").classList.add("open");
 }
@@ -1529,9 +1529,9 @@ function openDeliveryChooser(source,adId){
   $("deliveryBody").innerHTML=
     '<p class="delivery-sub">'+esc(deliveryCtx.adTitle)+' · '+rs(deliveryCtx.adPrice||0)+'</p>'
     +'<div class="delivery-locs">'
-    +'<div class="delivery-loc"><span>Pickup — seller</span> <b>'+esc(pickup)+'</b>'
+    +'<div class="delivery-loc"><span>Pickup — seller</span><b> '+esc(pickup)+'</b>'
     +'<button type="button" onclick="copyDeliveryText(deliveryCtx.pickupCopy,\'Pickup location link copied \u2713\')">Copy</button></div>'
-    +'<div class="delivery-loc"><span>Drop — buyer</span> <b>'
+    +'<div class="delivery-loc"><span>Drop — buyer</span><b> '
     +(drop?esc(drop):"Not shared yet — buyer: tap the pin button in chat to share your location")
     +'</b>'+(drop?'<button type="button" onclick="copyDeliveryText(deliveryCtx.dropCopy,\'Drop location link copied \u2713\')">Copy</button>':"")
     +'</div></div>'

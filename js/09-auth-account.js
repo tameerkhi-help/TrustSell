@@ -50,8 +50,8 @@ function setLoginType(type){
 function accountTypeTabs(){
   var t=state.loginType;
   return '<div class="tabs">'
-   +'<button type="button" class="tab'+(t==="personal"?" active":"")+'" onclick="setLoginType(\'personal\')"><b>Personal Account</b> <small>For selling your own items.</small></button>'
-   +'<button type="button" class="tab'+(t==="shop"?" active":"")+'" onclick="setLoginType(\'shop\')"><b>Shop Account</b> <small>Shop page and map location for your shop.</small></button>'
+   +'<button type="button" class="tab'+(t==="personal"?" active":"")+'" onclick="setLoginType(\'personal\')"><b>Personal Account</b><small> For selling your own items.</small></button>'
+   +'<button type="button" class="tab'+(t==="shop"?" active":"")+'" onclick="setLoginType(\'shop\')"><b>Shop Account</b><small> Shop page and map location for your shop.</small></button>'
    +'</div>';
 }
 function profileFields(u){
@@ -621,8 +621,8 @@ function togglePasswordVisibility(btn){
    sabit hone ke baad user apna password khud rakhta hai. */
 function authSideHTML(){
   return '<aside class="auth-side" aria-hidden="true">'
-   +'<div class="auth-side-brand"><span class="auth-side-mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4" stroke="#fbbf24"/></svg></span> <b>Trust Sell</b></div>'
-   +'<h3>Buy and sell<br>with <span>trust</span></h3>'
+   +'<div class="auth-side-brand"><span class="auth-side-mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4" stroke="#fbbf24"/></svg></span><b> Trust Sell</b></div>'
+   +'<h3>Buy and sell<br>with<span> trust</span></h3>'
    +'<ul class="auth-side-points">'
    +'<li>Live photo and live video proof on ads</li>'
    +'<li>Email-verified sellers can post ads</li>'
@@ -666,9 +666,9 @@ function renderOtpStep(){
   $("loginBody").innerHTML=authLayoutHTML('<div class="auth-step-wrap">'
    +authStepsHTML(2)
    +'<p class="auth-intro">'+(state.authOtpSent
-      ?'We emailed a <b>4-digit code</b> to the email below. Enter it here.'
-      :'Tap <b>Resend code</b> and we will email a <b>4-digit code</b> to the email below.')
-   +' <b>Your account and profile are not created yet</b> — they are created only after this code and your password.</p>'
+      ?'We emailed a<b> 4-digit code </b>to the email below. Enter it here.'
+      :'Tap<b> Resend code </b>and we will email a<b> 4-digit code </b>to the email below.')
+   +'<b> Your account and profile are not created yet</b> — they are created only after this code and your password.</p>'
    +'<div class="field"><label class="f" for="authStepEmail">Email</label>'
    +'<input class="inp" id="authStepEmail" type="email" value="'+esc(email)+'" readonly></div>'
    +'<div class="field"><label class="f" for="authOtpCode">4-digit code</label>'
@@ -690,7 +690,7 @@ function renderSetPasswordStep(){
   $("loginTitle").textContent="Set your password";setLoginHeadVisible(true);
   $("loginBody").innerHTML=authLayoutHTML('<div class="auth-step-wrap">'
    +authStepsHTML(3)
-   +'<p class="auth-intro">Email verified ✓ Set your password for <b>'+esc(email)+'</b>.'
+   +'<p class="auth-intro">Email verified ✓ Set your password for<b> '+esc(email)+'</b>.'
    +(pending&&!state.user?' Your account and profile will be created when you save this password.':'')
    +'</p>'
    +'<form onsubmit="return submitSetPassword(event)">'
@@ -802,7 +802,7 @@ async function submitSetPassword(e){
 function facebookBtnHTML(){
   return '<button type="button" class="btn auth-choice-btn fb-btn" aria-disabled="true" title="Facebook login is coming soon" onclick="facebookLoginSoon()">'
    +'<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1877f2"/><path fill="#fff" d="M15.6 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H10v3h2.8v7h2.8z"/></svg>'
-   +'Continue with Facebook <small class="fb-soon">Coming soon</small></button>';
+   +'Continue with Facebook<small class="fb-soon"> Coming soon</small></button>';
 }
 function facebookLoginSoon(){
   var msg="Facebook login is coming soon — please continue with Google or Email for now.";
@@ -863,13 +863,13 @@ function renderAuthWelcome(){
    +'Continue with Email</button>'
    +'<button type="button" class="btn auth-choice-btn fb-btn" aria-disabled="true" title="Phone login is coming soon" onclick="phoneLoginSoon()">'
    +'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>'
-   +'Continue with Phone <small class="fb-soon">Coming soon</small></button>'
+   +'Continue with Phone<small class="fb-soon"> Coming soon</small></button>'
    +'<div class="form-error" id="authError" role="alert"></div>'
    +(creating
      ?'<p class="auth-welcome-alt">Already have an account? <button type="button" class="auth-link" onclick="openAuthChoice(\'login\')">Log in</button></p>'
      :'<p class="auth-welcome-alt">New to Trust Sell? <button type="button" class="auth-link" onclick="openAuthChoice(\'create\')">Create an account</button></p>')
    +'<button type="button" class="auth-guest" onclick="continueAsGuest()">Continue as Guest (browse only)</button>'
-   +'<p class="auth-terms">By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a> and <a href="#" onclick="showPage(\'privacy\');return false">Privacy Policy</a>.</p>'
+   +'<p class="auth-terms">By continuing, you agree to our<a href="#" onclick="showPage(\'terms\');return false"> Terms of Use </a>and<a href="#" onclick="showPage(\'privacy\');return false"> Privacy Policy</a>.</p>'
    +'</div>');
 }
 function setLoginIdType(t){
@@ -923,10 +923,10 @@ function renderLogin(){
    +'<div class="auth-divider">'+(creating?"or with email":"or log in below")+'</div>'
    +(!creating?'<div class="auth-id-toggle" role="tablist">'
      +'<button type="button" class="'+(!byPhone?"active":"")+'" onclick="setLoginIdType(\'email\')">Email</button>'
-     +'<button type="button" class="fb-btn" aria-disabled="true" onclick="setLoginIdType(\'phone\')">Phone number <small class="fb-soon">Coming soon</small></button></div>':"")
+     +'<button type="button" class="fb-btn" aria-disabled="true" onclick="setLoginIdType(\'phone\')">Phone number<small class="fb-soon"> Coming soon</small></button></div>':"")
    +(creating?authStepsHTML(1):"")
    +'<p class="auth-intro">'
-   +(creating?"Verify your email with a 4-digit code, then set your password. <b>Account is created only after verification.</b>"
+   +(creating?"Verify your email with a 4-digit code, then set your password.<b> Account is created only after verification.</b>"
               :"Log in to sell and chat. Buying needs no account.")
    +'</p>'
    +(creating?accountTypeTabs():"")
@@ -950,7 +950,7 @@ function renderLogin(){
    +'<button class="btn primary auth-main-btn" id="authBtn" type="submit">'
    +(creating?"Send 4-digit code":"Login")+'</button>'
    +(!creating?'<button class="btn auth-sub-btn" type="button" onclick="forgotPassword(this)">Forgot password?</button>':"")
-   +'<p class="auth-terms">By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a> and <a href="#" onclick="showPage(\'privacy\');return false">Privacy Policy</a>.</p>'
+   +'<p class="auth-terms">By continuing, you agree to our<a href="#" onclick="showPage(\'terms\');return false"> Terms of Use </a>and<a href="#" onclick="showPage(\'privacy\');return false"> Privacy Policy</a>.</p>'
    +'<button type="button" class="auth-guest" onclick="backToAuthChoices()">← All login options</button>'
    +'</form>');
 }
@@ -1001,7 +1001,7 @@ function pinShopLocation(btn){
       btn.textContent="\u2713 Shop location pinned \u2014 tap to update"}
     ["pinNote","profilePinNote","sellPinNote"].forEach(function(id){
       var note=$(id);if(note)note.innerHTML='Exact shop pin saved'+(pin.accuracy?' (accurate to about '+pin.accuracy+' m)':'')
-        +'. <a target="_blank" rel="noopener" href="'+mapsLink(pin.lat,pin.lng)+'">Check on Google Maps</a>';});
+        +'.<a target="_blank" rel="noopener" href="'+mapsLink(pin.lat,pin.lng)+'"> Check on Google Maps</a>';});
     if(saveErr)toast("Pin found, but saving failed: "+fbErrorMessage(saveErr,"firestore")+" Tap the pin button again to retry");
     else if(pin.accuracy>200)toast("Shop location pinned, but it may be approximate (about "+pin.accuracy+" m). For the exact spot, turn GPS on and pin again outdoors");
     else toast(saved?"Shop live location saved \u2713":"Shop live location pinned \u2713 It will save with your shop account");
@@ -1023,7 +1023,7 @@ function renderSellPinBox(){
       +'<button type="button" class="btn ghost-violet pin-btn" style="width:100%;padding:14px" onclick="pinShopLocation(this)">'
       +(pin?"\u2713 Live location pinned \u2014 tap to update":"\uD83D\uDCCD Pin my live location for this ad")+'</button>'
       +'<small id="sellPinNote" style="display:block;color:var(--muted);margin-top:7px;text-align:center;line-height:1.55">'
-      +(pin?'Exact pin will show on this ad. <a target="_blank" rel="noopener" href="'+mapsLink(pin.lat,pin.lng)+'">Check on Google Maps</a>'
+      +(pin?'Exact pin will show on this ad.<a target="_blank" rel="noopener" href="'+mapsLink(pin.lat,pin.lng)+'"> Check on Google Maps</a>'
            :"Without a pin, only your area/city shows on the ad \u2014 never a fake exact pin.")+'</small>';
     box.classList.remove("hidden");
   }else{box.innerHTML="";box.classList.add("hidden")}

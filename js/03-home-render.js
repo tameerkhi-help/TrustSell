@@ -14,7 +14,7 @@ var TRUST_ITEMS=[
 function renderTrust(){
   if(!$("trustStrip"))return;
   $("trustStrip").innerHTML=TRUST_ITEMS.map(function(t){
-    return '<div class="trust-item"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+t[2]+'</svg></span><span><b>'+t[0]+'</b> <small>'+t[1]+'</small></span></div>';
+    return '<div class="trust-item"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+t[2]+'</svg></span><span><b>'+t[0]+'</b><small> '+t[1]+'</small></span></div>';
   }).join("");
 }
 function catById(id){for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)return CATS[i];

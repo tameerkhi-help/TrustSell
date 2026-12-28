@@ -351,7 +351,7 @@ function shopPinButtonHTML(u,context){
     +(pin?"\u2713 Shop location pinned \u2014 tap to update":"\uD83D\uDCCD Pin my shop live location")+'</button>'
     +'<small id="'+noteId+'" style="display:block;color:var(--muted);margin-top:7px;text-align:center;line-height:1.55">'
     +(pin?'Exact shop pin saved'+(pin.accuracy?' (accurate to about '+Math.round(pin.accuracy)+' m)':'')
-      +'. <a target="_blank" rel="noopener" href="'+mapsLink(pin.lat,pin.lng)+'">Check on Google Maps</a>'
+      +'.<a target="_blank" rel="noopener" href="'+mapsLink(pin.lat,pin.lng)+'"> Check on Google Maps</a>'
       :"Stand at your shop and tap this button \u2014 customers will see your exact shop pin and distance. Without it, only your area/city shows, never a fake pin.")
     +'</small>'}
 
@@ -733,9 +733,9 @@ function adminPromoHTML(){
       +'oninput="capturePromoDraft()"></label>';
   }
   return '<div class="admin-sec"><h3>Advertisement Slot</h3>'
-    +'<p class="admin-sub">This banner shows above the footer on the home and info pages and on every ad page below the seller card, labelled <b>Advertisement</b>. '
+    +'<p class="admin-sub">This banner shows above the footer on the home and info pages and on every ad page below the seller card, labelled<b> Advertisement</b>. '
     +'This space is only for an outside brand, company or property advertisement (paid marketing) — never for Trust Sell own Post an ad promo. Link must be the advertiser website (https://…). '
-    +'Picture link must be https. Saving needs the Firestore Rules allowance for <b>settings/promo</b> (public read, admin write) — until a brand ad is saved, the Advertise here placeholder shows.</p>'
+    +'Picture link must be https. Saving needs the Firestore Rules allowance for<b> settings/promo </b>(public read, admin write) — until a brand ad is saved, the Advertise here placeholder shows.</p>'
     +'<div class="promo-form">'
     +field("promoTitle","Brand / company title",p.title,"Advertise here")
     +'<label class="promo-field"><span>Text</span><textarea id="promoText" rows="2" maxlength="220" '
@@ -788,7 +788,7 @@ function renderHomeBanner(){
   var t=$("posterTitle"),x=$("posterText"),copy=$("posterCustomCopy");
   var hasCustom=!!(b.enabled&&b.image);
   if(copy){copy.hidden=!hasCustom;copy.setAttribute("aria-hidden",hasCustom?"false":"true")}
-  if(t)t.innerHTML=hasCustom?(b.title?esc(b.title):'Buy &amp; sell with <span class="poster-hl">trust,</span> right near you.'):"";
+  if(t)t.innerHTML=hasCustom?(b.title?esc(b.title):'Buy &amp; sell with<span class="poster-hl"> trust, </span>right near you.'):"";
   if(x)x.textContent=hasCustom?(b.text||"Pakistan marketplace — live photo & video ads, shop accounts and nearest deals first. No account needed to browse."):"";
 }
 function listenHomeBanner(){
@@ -862,7 +862,7 @@ function adminBannerHTML(){
     +'<p class="admin-sub">This is the large colourful poster at the top of the home page. Add your own picture — '
     +'choose one from your phone/PC or paste an https picture link — and edit the headline and short line. '
     +'Leave the picture empty to keep the 4 automatic Trust Sell branding banners. '
-    +'Saving needs Firestore Rules permission for <b>settings/homeBanner</b> (public read, admin write); '
+    +'Saving needs Firestore Rules permission for<b> settings/homeBanner </b>(public read, admin write); '
     +'without it, saving shows a clear message and the default poster keeps showing.</p>'
     +'<div class="promo-form">'
     +'<label class="promo-field"><span>Banner picture (upload)</span>'

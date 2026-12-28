@@ -328,7 +328,7 @@ function askChatReport(){
   if(!state.user||!state.currentChat||!state.chatId){
     toast("Open the chat first, then report it");return}
   var other=otherParticipant(state.currentChat);
-  $("chatReportBody").innerHTML='If <b>'+esc(other.name)+'</b> is doing fraud, abuse or anything wrong, report this chat. '
+  $("chatReportBody").innerHTML='If<b> '+esc(other.name)+' </b>is doing fraud, abuse or anything wrong, report this chat. '
     +'The admin may review chats for safety and can suspend or lock the account.';
   $("chatReportReason").value="";
   showFormError("chatReportError","");

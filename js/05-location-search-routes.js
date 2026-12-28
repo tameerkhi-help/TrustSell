@@ -23,30 +23,30 @@ var locCityView="";
 function locationListHTML(q){
   q=normText(q||"");
   if(q){
-    var hits='<button type="button" class="loc-item loc-all" data-loc="pick" data-city="Pakistan" data-area=""><span>Pakistan</span> <small>All cities</small></button>';
+    var hits='<button type="button" class="loc-item loc-all" data-loc="pick" data-city="Pakistan" data-area=""><span>Pakistan</span><small> All cities</small></button>';
     var found=0;
     Object.keys(CITIES).forEach(function(city){
       if(normText(city).indexOf(q)>=0){found++;
-        hits+='<button type="button" class="loc-item loc-city" data-loc="areas" data-city="'+esc(city)+'"><span>'+esc(city)+'</span> <small>'+(CITY_AREAS[city]||[]).length+' areas \u203a</small></button>';}
+        hits+='<button type="button" class="loc-item loc-city" data-loc="areas" data-city="'+esc(city)+'"><span>'+esc(city)+'</span><small> '+(CITY_AREAS[city]||[]).length+' areas \u203a</small></button>';}
       (CITY_AREAS[city]||[]).forEach(function(a){
         if(normText(a).indexOf(q)>=0){found++;
-          hits+='<button type="button" class="loc-item loc-area" data-loc="pick" data-city="'+esc(city)+'" data-area="'+esc(a)+'"><span>'+esc(a)+'</span> <small>'+esc(city)+'</small></button>';}
+          hits+='<button type="button" class="loc-item loc-area" data-loc="pick" data-city="'+esc(city)+'" data-area="'+esc(a)+'"><span>'+esc(a)+'</span><small> '+esc(city)+'</small></button>';}
       });
     });
     return found?hits:'<div class="loc-empty">No city or area matches. Try Karachi, Lahore or Islamabad.</div>';
   }
   if(locCityView&&CITIES[locCityView]){
     var city=locCityView;
-    var html='<button type="button" class="loc-item loc-back" data-loc="back"><span>← All cities</span> <small>Pakistan</small></button>'
-      +'<button type="button" class="loc-item loc-all" data-loc="pick" data-city="'+esc(city)+'" data-area=""><span>All '+esc(city)+'</span> <small>Whole city</small></button>';
+    var html='<button type="button" class="loc-item loc-back" data-loc="back"><span>← All cities</span><small> Pakistan</small></button>'
+      +'<button type="button" class="loc-item loc-all" data-loc="pick" data-city="'+esc(city)+'" data-area=""><span>All '+esc(city)+'</span><small> Whole city</small></button>';
     (CITY_AREAS[city]||[]).forEach(function(a){
-      html+='<button type="button" class="loc-item loc-area" data-loc="pick" data-city="'+esc(city)+'" data-area="'+esc(a)+'"><span>'+esc(a)+'</span> <small>'+esc(city)+'</small></button>';
+      html+='<button type="button" class="loc-item loc-area" data-loc="pick" data-city="'+esc(city)+'" data-area="'+esc(a)+'"><span>'+esc(a)+'</span><small> '+esc(city)+'</small></button>';
     });
     return html;
   }
-  var out='<button type="button" class="loc-item loc-all" data-loc="pick" data-city="Pakistan" data-area=""><span>Pakistan</span> <small>All cities</small></button>';
+  var out='<button type="button" class="loc-item loc-all" data-loc="pick" data-city="Pakistan" data-area=""><span>Pakistan</span><small> All cities</small></button>';
   Object.keys(CITIES).forEach(function(city){
-    out+='<button type="button" class="loc-item loc-city" data-loc="areas" data-city="'+esc(city)+'"><span>'+esc(city)+'</span> <small>'+(CITY_AREAS[city]||[]).length+' areas ›</small></button>';
+    out+='<button type="button" class="loc-item loc-city" data-loc="areas" data-city="'+esc(city)+'"><span>'+esc(city)+'</span><small> '+(CITY_AREAS[city]||[]).length+' areas ›</small></button>';
   });
   return out;
 }
@@ -130,7 +130,7 @@ function renderShops(gridId){
   SHOPS.forEach(function(sh){ensureProfile(sh.uid,{name:sh.name,photoURL:sh.photoURL||""})});
   var visibleShops=SHOPS.filter(function(sh){return isAdmin()||!sellerBlocked(sh.uid)});
   if(!visibleShops.length&&!shopsLoaded){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><b>Loading shops\u2026</b></div>';return}
-  if(!visibleShops.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span> <b>No shops yet — open the first one</b> Shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></div>';return}
+  if(!visibleShops.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span><b> No shops yet — open the first one </b>Shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></div>';return}
   var shops=visibleShops.slice().sort(function(a,b){
     var ea=exactLatLng(a),eb=exactLatLng(b);
     if(state.located){
@@ -145,7 +145,7 @@ function renderShops(gridId){
     return '<article class="shop"><div class="ph"><img src="'+esc(s.img)+'" alt="'+esc(s.name)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
     +(hasVerifiedTick(s)?'<span class="badge">VERIFIED BY TRUST SELL</span>':'<span class="badge">SHOP</span>')+'</div>'
     +'<div class="bd"><h3>'+esc(s.name)+tickHTML(s,17)+' <span class="free-tag">SHOP</span></h3>'
-    +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+(shopAdsCount===1?' live ad':' live ads')+' · '+(s.ratingCount>0?'Shop Trust Score <b style="color:var(--good)">'+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b>&nbsp;('+s.ratingCount+(s.ratingCount===1?' rating':' ratings')+')':'Shop Trust Score <b class="new-seller">New shop — no ratings yet</b>')+'</div>'
+    +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+(shopAdsCount===1?' live ad':' live ads')+' · '+(s.ratingCount>0?'Shop Trust Score<b style="color:var(--good)"> '+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b>&nbsp;('+s.ratingCount+(s.ratingCount===1?' rating':' ratings')+')':'Shop Trust Score<b class="new-seller"> New shop — no ratings yet</b>')+'</div>'
     +'<div class="meta" data-follower-count="'+esc(s.uid)+'">Followers: counting\u2026</div>'
     +(locIsApprox(s)||!state.user
       ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(state.user?s.addr:locLabel({area:s.area,city:s.city}))+'</b><br><span class="dist">'+esc(areaNoteText(s))+'</span></span></div>'
@@ -275,7 +275,7 @@ function searchSuggest(input,boxId){
   ADS.forEach(function(ad){if(searchScore(ad,q)>0)add(ad.title,adIdQuery(q)?"Ad ID "+adNumericId(ad):"Ad",adIdQuery(q)?adNumericId(ad):ad.title)});
   if(!items.length){box.innerHTML='<button type="button" onclick="runSearch('+jsArg(q)+')">"'+esc(q)+'"<span class="kind">Search</span></button>';box.classList.remove("hidden");return}
   box.innerHTML=items.map(function(it){
-    return '<button type="button" onclick="'+(it.kind==="Category"?'setCat('+jsArg(it.value)+')':'runSearch('+jsArg(it.value)+')')+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>'+esc(it.label)+'</span> <span class="kind">'+esc(it.kind)+'</span></button>';
+    return '<button type="button" onclick="'+(it.kind==="Category"?'setCat('+jsArg(it.value)+')':'runSearch('+jsArg(it.value)+')')+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>'+esc(it.label)+'</span><span class="kind"> '+esc(it.kind)+'</span></button>';
   }).join("");
   box.classList.remove("hidden");
 }

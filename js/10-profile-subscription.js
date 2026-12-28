@@ -484,7 +484,7 @@ function renderCompleteProfile(){
   state.loginType=state.user.type||"personal";
   $("loginTitle").textContent="Complete your profile";setLoginHeadVisible(true);
   $("loginBody").innerHTML=authLayoutHTML(
-   '<p class="auth-intro">Your account is created and you are <b>logged in</b> \u2014 do not create the account again. Choose your account type and save your details here:</p>'
+   '<p class="auth-intro">Your account is created and you are<b> logged in</b> \u2014 do not create the account again. Choose your account type and save your details here:</p>'
    +(state.user.profileError?'<div class="form-error on" style="margin:0 0 16px">'+esc(state.user.profileError)+'</div>':"")
    +accountTypeTabs()
    +'<form onsubmit="return submitCompleteProfile(event)"><div class="auth-fields">'+profileFields(state.user)+'</div>'
@@ -584,7 +584,7 @@ function showProfileScreen(){
 function favouritesHTML(noTitle){
   var favAds=ADS.filter(function(a){return state.favs[a.id]});
   if(!favAds.length)return (noTitle?"":'<h3 class="pf-group-title" id="pfFavs">My Favourites (0)</h3>')
-    +'<div class="pf-empty"><b>No favourites yet</b> <span>Tap the heart on any ad to save it here — price-drop alert turns on automatically.</span></div>';
+    +'<div class="pf-empty"><b>No favourites yet</b><span> Tap the heart on any ad to save it here — price-drop alert turns on automatically.</span></div>';
   return (noTitle?"":'<h3 class="pf-group-title" id="pfFavs">My Favourites ('+favAds.length+')</h3>')
    +'<small class="pf-note" style="display:block;margin:-4px 2px 10px">Price-drop alert is on for these ads — if the seller lowers the price, you will be notified here.</small>'
    +'<div class="pf-ads">'+favAds.map(function(a){
@@ -718,8 +718,8 @@ async function saveProfileEdit(){
 function myAdsListHTML(snap){
   var myAds=snap.myAds;
   if(!myAds.length)return snap.loading
-    ?'<div class="pf-empty"><b>Loading your ads…</b> <span>One second — your ads are on the way.</span></div>'
-    :'<div class="pf-empty"><b>No ads yet</b> <span>Your first ad posts with a live photo.</span>'
+    ?'<div class="pf-empty"><b>Loading your ads…</b><span> One second — your ads are on the way.</span></div>'
+    :'<div class="pf-empty"><b>No ads yet</b><span> Your first ad posts with a live photo.</span>'
      +'<button class="btn primary" onclick="openSell()">Post an ad</button></div>';
   return '<div class="pf-ads">'+myAds.map(function(a){
        maybeBackfillThumb(a);
@@ -833,15 +833,15 @@ function showSubscriptionScreen(){
       +'<span class="sub-status-tag">'+(info.active?"ACTIVE":"ENDED")+'</span>'
       +'<h3>'+esc(subSourceLabel(info))+'</h3>'
       +'<div class="sub-dates">'
-      +'<div><small>Started</small><b>'+esc(subDate(info.start))+'</b></div>'
-      +'<div><small>'+(info.active?"Ends":"Ended")+'</small><b>'+esc(subDate(info.end))+'</b></div>'
-      +'<div><small>Days left</small><b>'+(info.active?info.daysLeft:"0")+'</b></div>'
+      +'<div><small>Started</small><b> '+esc(subDate(info.start))+'</b></div>'
+      +'<div><small>'+(info.active?"Ends":"Ended")+'</small><b> '+esc(subDate(info.end))+'</b></div>'
+      +'<div><small>Days left</small><b> '+(info.active?info.daysLeft:"0")+'</b></div>'
       +'</div>'
       +(info.active
         ?'<p>Your shop benefits stay on until '+esc(subDate(info.end))+'. We will remind you before it ends.</p>'
         :'<p>Your subscription has ended. Renew below to turn your shop benefits back on.</p>')
       +(info.freeAvailable
-        ?'<p><b>Your free first month is still available.</b> Start it now and 30 free days will be added.</p>'
+        ?'<p><b>Your free first month is still available. </b>Start it now and 30 free days will be added.</p>'
          +'<button type="button" class="btn primary sub-wide" id="subFreeBtn" onclick="startFreeMonth(this)">Start my free month</button>'
         :"")
       +'</div>';
@@ -860,8 +860,8 @@ function showSubscriptionScreen(){
    +'<div class="sub-price"><b>Rs 200–250</b><span>/ month</span></div>'
    +'<p class="sub-free-note">First month free for every shop.</p>'
    +'<ul class="sub-benefits">'
-   +'<li><b>Verified tick</b> for subscribing shops, activated by Trust Sell after checking</li>'
-   +'<li><b>Shop page</b> with location, timing and all your ads in one place</li>'
+   +'<li><b>Verified tick </b>for subscribing shops, activated by Trust Sell after checking</li>'
+   +'<li><b>Shop page </b>with location, timing and all your ads in one place</li>'
    +'<li><b>More buyers</b> — subscribing shops get priority rotation in their category</li>'
    +'<li><b>Trust first</b> — buyers choose checked, subscribing shops first</li>'
    +'</ul></div>'
@@ -878,9 +878,9 @@ function showSubscriptionScreen(){
    +'<div class="sub-box"><h3>Pay for subscription</h3>'
    +'<p>Choose how you want to pay when your free month ends.</p>'
    +'<div class="sub-pay-grid">'
-   +'<button type="button" class="sub-pay" onclick="subscriptionPaySoon(\'Easypaisa\')"><b>Easypaisa</b><small>Mobile account</small></button>'
-   +'<button type="button" class="sub-pay" onclick="subscriptionPaySoon(\'JazzCash\')"><b>JazzCash</b><small>Mobile account</small></button>'
-   +'<button type="button" class="sub-pay" onclick="subscriptionPaySoon(\'Card\')"><b>Debit / Credit Card</b><small>Bank card</small></button>'
+   +'<button type="button" class="sub-pay" onclick="subscriptionPaySoon(\'Easypaisa\')"><b>Easypaisa</b><small> Mobile account</small></button>'
+   +'<button type="button" class="sub-pay" onclick="subscriptionPaySoon(\'JazzCash\')"><b>JazzCash</b><small> Mobile account</small></button>'
+   +'<button type="button" class="sub-pay" onclick="subscriptionPaySoon(\'Card\')"><b>Debit / Credit Card</b><small> Bank card</small></button>'
    +'</div>'
    +'<p class="sub-pay-note" id="subPayNote" hidden></p>'
    +'<small class="sub-note">Subscription payment goes to the Trust Sell company only. '
@@ -1175,9 +1175,9 @@ function renderProfile(){
    +(shop&&u.addr?'<div class="pf-shop-line">'+esc(u.addr)+(u.timing?' · '+esc(u.timing):"")+'</div>':"")
    +'</div></div>'
    +'<div class="pf-stats">'
-   +'<div><b>'+snap.adsCount+'</b><small>My ads</small></div>'
-   +'<div><b>'+soldCount+'</b><small>Sold</small></div>'
-   +'<div><b>'+snap.chatsCount+'</b><small>Chats</small></div>'
+   +'<div><b>'+snap.adsCount+'</b><small> My ads</small></div>'
+   +'<div><b>'+soldCount+'</b><small> Sold</small></div>'
+   +'<div><b>'+snap.chatsCount+'</b><small> Chats</small></div>'
    +'<div><b>'+favCount+'</b><small>Favourites</small></div>'
    +'</div></div>'
    +emailVerifyBannerHTML("profile")
@@ -1202,7 +1202,7 @@ function renderProfile(){
      +'<input class="inp" id="pfAddr" placeholder="Shop no, market, area" value="'+esc(dv("addr",u.addr))+'">'
      +'<label class="f" for="pfTiming">Shop timing</label>'
      +'<input class="inp" id="pfTiming" placeholder="11 AM – 10 PM" value="'+esc(dv("timing",u.timing))+'">'
-     +'<div class="pf-pin-line"><span>'+pfIcon("pin")+' Shop location</span> <b>'
+     +'<div class="pf-pin-line"><span>'+pfIcon("pin")+' Shop location</span><b> '
      +(realPin(u.pin,u.city)
         ?'<a target="_blank" rel="noopener" href="'+mapsLink(u.pin.lat,u.pin.lng)+'">Exact pin on Google Maps</a>'
         :esc(approxAreaText(u)))+'</b></div>'
