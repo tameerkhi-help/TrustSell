@@ -26,8 +26,8 @@ function isAdmin(){
    khaali hai to purana Firestore raasta chalta hai, panel band
    nahi hota. Maslan: "https://trustsell-server-test.onrender.com" */
 var ADMIN_SERVER_URL=SERVER_URL;
-var adminServerSession="",adminServerTimer=null;
-function adminServerMode(){return !!ADMIN_SERVER_URL}
+var adminServerSession="",adminServerTimer=null,adminServerReady=false;
+function adminServerMode(){return !!ADMIN_SERVER_URL&&adminServerReady}
 function adminFakeDoc(d){return{id:d.id,data:function(){return d}}}
 async function adminServerPost(path,body){
   return await serverPost(path,body);
@@ -59,9 +59,11 @@ async function adminServerLogin(){
     out=await adminServerPost("/admin/login",
       {id_token:idToken,code:String(code).trim()});
   }
-  if(!out||!out.ok)
-    throw new Error((out&&out.message)||"Server login nahi hua");
-  adminServerSession=out.session;
+  if(!out||!out.ok){
+    var loginErr=new Error((out&&out.message)||"Server login nahi hua");
+    loginErr.status=(out&&out.status)||"";throw loginErr;
+  }
+  adminServerSession=out.session;adminServerReady=true;
   return out;
 }
 function adminServerApply(key,docs){
@@ -123,19 +125,23 @@ async function startAdminServerMode(){
     if(!adminServerSession)await adminServerLogin();
     await adminServerLoadAll();
   }catch(err){
+    if(err&&err.status==="not_configured"){
+      adminServerReady=false;adminServerSession="";return false;
+    }
     var c=$("adminContent");
     if(c)c.innerHTML='<div class="empty"><b>Server se panel nahi khula</b>'
       +esc(String(err&&err.message||err))
       +'<br><br><button class="btn primary" '
       +'onclick="startAdminListeners()">Try again</button></div>';
     adminUnsubs=[];
-    return;
+    return true;
   }
   if(adminServerTimer)clearInterval(adminServerTimer);
   adminServerTimer=setInterval(function(){
     if(isAdmin()&&currentRoute().name==="admin")
       adminServerLoadAll().catch(function(){});
   },20000);
+  return true;
 }
 function renderAdminLogin(){
   /* Login */
@@ -410,11 +416,13 @@ function restartAdminListeners(){
 }
 async function startAdminListeners(){
   if(adminUnsubs.length||adminListenersStarting||!isAdmin())return;
-  if(adminServerMode()){
+  if(ADMIN_SERVER_URL){
     adminUnsubs=[function(){}]; /* panel khula hai nishani */
     startAdminLiveTimer();
-    await startAdminServerMode();
-    return;
+    if(await startAdminServerMode())return;
+    /* Server keys abhi nahi lagi: panel purane mehfooz
+       Firestore raaste par chalega, band nahi hoga. */
+    adminUnsubs=[];
   }
   adminListenersStarting=true;
   try{await withTimeout(ensureFirebase(),"sdk")}

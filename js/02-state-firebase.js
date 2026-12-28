@@ -23,7 +23,7 @@ var fbAuth=null,fbDb=null;
    admin panel, email OTP aur promo code server se chalenge. URL
    khaali hai to purana raasta chalta hai, kuch band nahi hota.
    Continue with Google/Facebook Firebase mein hi rehta hai. */
-var SERVER_URL="";
+var SERVER_URL="https://trustsell-server-test-production.up.railway.app";
 function serverMode(){return !!SERVER_URL}
 async function serverPost(path,body){
   var res=await fetch(SERVER_URL.replace(/\/$/,"")+path,{
