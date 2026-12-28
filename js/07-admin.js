@@ -21,6 +21,110 @@ function isAdminEmail(email){
 function isAdmin(){
   return !!(state.user&&state.user.email&&isAdminEmail(state.user.email));
 }
+/* Admin data server se: Render URL yahan lagte hi panel ka data
+   Python server se aayega (login + do-step check ke baad). URL
+   khaali hai to purana Firestore raasta chalta hai, panel band
+   nahi hota. Maslan: "https://trustsell-server-test.onrender.com" */
+var ADMIN_SERVER_URL="";
+var adminServerSession="",adminServerTimer=null;
+function adminServerMode(){return !!ADMIN_SERVER_URL}
+function adminFakeDoc(d){return{id:d.id,data:function(){return d}}}
+async function adminServerPost(path,body){
+  var res=await fetch(ADMIN_SERVER_URL.replace(/\/$/,"")+path,{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(body||{})});
+  return await res.json();
+}
+async function adminServerLogin(){
+  await withTimeout(ensureFirebase(),"sdk");
+  var user=fbAuth&&fbAuth.currentUser;
+  if(!user)throw new Error("Admin login pehle karo");
+  var idToken=await user.getIdToken();
+  var out=await adminServerPost("/admin/login",{id_token:idToken});
+  if(out&&out.status==="two_step_required"){
+    var code=window.prompt("Admin two-step code (authenticator app):","");
+    if(!code)throw new Error("Two-step code chahiye");
+    out=await adminServerPost("/admin/login",
+      {id_token:idToken,code:String(code).trim()});
+  }
+  if(!out||!out.ok)
+    throw new Error((out&&out.message)||"Server login nahi hua");
+  adminServerSession=out.session;
+  return out;
+}
+function adminServerApply(key,docs){
+  if(key==="ads"){
+    adminAdsCache=docs.map(function(d){return mapRealAd(adminFakeDoc(d))});
+  }else if(key==="users"){
+    adminData.users=docs.map(function(d){d.uid=d.id;return d});
+    adminData.users.sort(function(a,b){
+      return tsMillis(b.createdAt)-tsMillis(a.createdAt)});
+  }else if(key==="chats"){
+    adminData.chats=docs.map(function(d){
+      return adminChatRow(adminFakeDoc(d))});
+    adminData.chats.sort(function(a,b){
+      return tsMillis(b.updatedAt)-tsMillis(a.updatedAt)});
+  }else if(key==="reports"){
+    adminData.reports=docs;
+    adminData.reports.sort(function(a,b){
+      return tsMillis(b.updatedAt||b.createdAt)
+        -tsMillis(a.updatedAt||a.createdAt)});
+  }else{
+    adminData.support=docs;
+    adminData.support.sort(function(a,b){
+      return tsMillis(b.updatedAt)-tsMillis(a.updatedAt)});
+  }
+  adminData.loaded[key]=true;delete adminData.errors[key];
+  adminData.counts={users:adminData.users.length,
+    ads:adminAdsCache.length,chats:adminData.chats.length};
+  if(key==="chats"||key==="reports"||key==="support")
+    adminAlertCheck(key);
+  renderAdminContent();
+}
+async function adminServerLoadKey(key){
+  var col={users:"profiles"}[key]||key;
+  var out=await adminServerPost("/admin/data",
+    {session:adminServerSession,collection:col,
+     limit:adminLimits[key]||100});
+  if(out&&out.status==="session_expired"){
+    await adminServerLogin();
+    out=await adminServerPost("/admin/data",
+      {session:adminServerSession,collection:col,
+       limit:adminLimits[key]||100});
+  }
+  if(!out||!out.ok)throw new Error(
+    (out&&out.message)||"Server se data nahi aaya");
+  adminServerApply(key,out.docs||[]);
+}
+async function adminServerLoadAll(){
+  var keys=["ads","users","chats","reports","support"];
+  for(var i=0;i<keys.length;i++){
+    try{await adminServerLoadKey(keys[i])}
+    catch(err){
+      adminData.errors[keys[i]]=String(err&&err.message||err);
+      adminData.loaded[keys[i]]=true;renderAdminContent();
+    }
+  }
+}
+async function startAdminServerMode(){
+  try{
+    if(!adminServerSession)await adminServerLogin();
+    await adminServerLoadAll();
+  }catch(err){
+    var c=$("adminContent");
+    if(c)c.innerHTML='<div class="empty"><b>Server se panel nahi khula</b>'
+      +esc(String(err&&err.message||err))
+      +'<br><br><button class="btn primary" '
+      +'onclick="startAdminListeners()">Try again</button></div>';
+    adminUnsubs=[];
+    return;
+  }
+  if(adminServerTimer)clearInterval(adminServerTimer);
+  adminServerTimer=setInterval(function(){
+    if(isAdmin()&&currentRoute().name==="admin")
+      adminServerLoadAll().catch(function(){});
+  },20000);
+}
 function renderAdminLogin(){
   /* Login */
   if($("adminLoginForm"))return;
@@ -155,6 +259,11 @@ var adminLiveTimer=null;
 function stopAdminListeners(){
   adminUnsubs.forEach(function(u){try{u()}catch(e){}});
   adminUnsubs=[];
+  if(adminServerTimer){clearInterval(adminServerTimer);adminServerTimer=null}
+  if(adminServerSession&&adminServerMode())
+    adminServerPost("/admin/logout",
+      {session:adminServerSession}).catch(function(){});
+  adminServerSession="";
   if(adminCountTimer){clearTimeout(adminCountTimer);adminCountTimer=null}
   if(adminLiveTimer){clearInterval(adminLiveTimer);adminLiveTimer=null}
   adminSeen={viol:{},support:{},reports:{}};adminFirstLoad={chats:true,support:true,reports:true};
@@ -271,6 +380,7 @@ function adminCount(name){
   return col.limit(500).get().then(function(snap){return snap.size});
 }
 function refreshAdminCounts(){
+  if(adminServerMode())return; /* counts server data se aate hain */
   if(adminCountTimer||Date.now()-adminCountsAt<10000)return;
   adminCountTimer=setTimeout(function(){
     adminCountTimer=null;adminCountsAt=Date.now();
@@ -288,6 +398,12 @@ function restartAdminListeners(){
 }
 async function startAdminListeners(){
   if(adminUnsubs.length||adminListenersStarting||!isAdmin())return;
+  if(adminServerMode()){
+    adminUnsubs=[function(){}]; /* panel khula hai nishani */
+    startAdminLiveTimer();
+    await startAdminServerMode();
+    return;
+  }
   adminListenersStarting=true;
   try{await withTimeout(ensureFirebase(),"sdk")}
   catch(err){
@@ -320,6 +436,12 @@ function adminQueryFor(key){
   return fbDb.collection("support").limit(lim);
 }
 function startAdminListener(key){
+  if(adminServerMode()){
+    adminServerLoadKey(key).catch(function(err){
+      adminData.errors[key]=String(err&&err.message||err);
+      adminData.loaded[key]=true;renderAdminContent()});
+    return;
+  }
   if(adminUnsubMap[key]){try{adminUnsubMap[key]()}catch(e){}delete adminUnsubMap[key]}
   function onErr(err){
     adminData.errors[key]=fbErrorMessage(err,"firestore");adminData.loaded[key]=true;renderAdminContent()}
@@ -594,8 +716,31 @@ function toggleAdminChat(chatId){
   renderAdminContent();
 }
 async function loadAdminChat(chatId){
-  if(!isAdmin()||!fbDb)return;
+  if(!isAdmin())return;
   adminChatLoading[chatId]=true;delete adminChatErr[chatId];
+  if(adminServerMode()){
+    try{
+      if(!adminServerSession)await adminServerLogin();
+      var out=await adminServerPost("/admin/messages",
+        {session:adminServerSession,chat_id:chatId,limit:100});
+      if(out&&out.status==="session_expired"){
+        await adminServerLogin();
+        out=await adminServerPost("/admin/messages",
+          {session:adminServerSession,chat_id:chatId,limit:100});
+      }
+      if(!out||!out.ok)throw new Error(
+        (out&&out.message)||"Messages nahi aaye");
+      var smsgs=out.docs||[];
+      smsgs.sort(function(a,b){return msgStampMs(a)-msgStampMs(b)});
+      adminChatMsgs[chatId]=smsgs;
+    }catch(serr){
+      adminChatErr[chatId]=String(serr&&serr.message||serr);
+    }
+    adminChatLoading[chatId]=false;
+    if(currentRoute().name==="admin")renderAdminContent();
+    return;
+  }
+  if(!fbDb){adminChatLoading[chatId]=false;return}
   try{
     var snap=await withTimeout(fbDb.collection("chats").doc(chatId)
       .collection("messages").orderBy("createdAt","desc").limit(100).get(),"firestore");
