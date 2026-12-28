@@ -1234,3 +1234,12 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 .shops-head-acts{display:inline-flex;gap:8px;flex-wrap:wrap}
 .shops-directory{margin-top:14px}
 .page-back{background:none;border:0;color:var(--violet);font-weight:800;min-height:44px;padding:8px 4px;cursor:pointer}
+
+/* Banner rang pakke (Ahmed 2026-12-28): 1 purple Live Proof,
+   2 emerald Verified Shops, 3 golden Sell, 4 orange Pakistan. */
+.ts-slide.ts-b1{background:radial-gradient(560px 300px at 96% -20%,rgba(192,132,252,.55),transparent 62%),linear-gradient(112deg,#2e1065 0%,#4c1d95 38%,#6d28d9 72%,#9333ea 100%)!important}
+.ts-slide.ts-b2{background:radial-gradient(560px 300px at 96% -20%,rgba(45,212,191,.50),transparent 62%),linear-gradient(112deg,#064e3b 0%,#047857 42%,#0d9488 76%,#14b8a6 100%)!important}
+.ts-slide.ts-b3{background:radial-gradient(560px 300px at 96% -20%,rgba(255,255,255,.55),transparent 62%),linear-gradient(112deg,#f59e0b 0%,#fbbf24 55%,#fcd34d 100%)!important}
+.ts-slide.ts-b4{background:radial-gradient(560px 300px at 96% -20%,rgba(251,191,36,.45),transparent 62%),linear-gradient(112deg,#7c2d12 0%,#c2410c 40%,#ea580c 74%,#f97316 100%)!important}
+.ts-dots .ts-dot{width:8px!important;height:8px!important;min-width:8px!important;border-radius:999px!important}
+.ts-dots .ts-dot.active{width:8px!important}

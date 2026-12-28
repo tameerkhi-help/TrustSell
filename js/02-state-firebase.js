@@ -46,15 +46,20 @@ function sellerTrust(ad){var pr=state.sellerProfiles[ad.sellerUid];
 /* Trust Score sirf SHOPS ke liye (Ahmed 2026-12-24): personal seller
    par score/rating nahi dikhega. Sort mein shop ads score ki tartib
    mein pehle, personal ads us ke baad. */
+function isShopAd(ad){
+  if(!ad||ad.accountType!=="shop")return false;
+  var pr=state.sellerProfiles[ad.sellerUid];
+  if(pr&&(pr.type==="personal"||pr.accountType==="personal"))return false;
+  return true}
 function shopTrustScore(ad){
-  if(!ad||ad.accountType!=="shop")return -1;
+  if(!isShopAd(ad))return -1;
   return sellerTrust(ad).score}
 /* Shop rating (Ahmed 2026-12-26): logged-in user shop ko 1-5 star
    rating de sakta hai, ek user ki ek rating. Personal seller par
    rating nahi, sirf shop par. Guest ko login maanga jayega. */
 function shopRateHTML(uid){
   if(!uid||(state.user&&state.user.uid===uid))return "";
-  return '<div class="shop-rate"><span>Rate this shop</span>'
+  return '<div class="shop-rate"><span>'+(state.user?'Rate this shop':'Log in to rate this shop')+'</span>'
     +[1,2,3,4,5].map(function(n){
       return '<button type="button" class="shop-rate-star" aria-label="Rate '+n+' star'+(n>1?"s":"")+'" '
         +'onclick="rateShop('+jsArg(uid)+','+n+',this)">★</button>';
@@ -909,14 +914,14 @@ function ensureProfile(uid,fallback){
   if(cached&&(cached.loading||Date.now()-(cached.fetchedMs||0)<60000))return;
   fallback=fallback||{};
   state.sellerProfiles[uid]={loading:true,ratingSum:fallback.ratingSum||0,ratingCount:fallback.ratingCount||0,
-    photoURL:fallback.photoURL||"",name:fallback.name||"",status:fallback.status||"",pin:fallback.pin||null};
+    photoURL:fallback.photoURL||"",name:fallback.name||"",status:fallback.status||"",type:fallback.type||fallback.accountType||"",accountType:fallback.accountType||fallback.type||"",pin:fallback.pin||null};
   fbDb.collection("profiles").doc(uid).get().then(function(doc){
     if(doc.exists){var d=doc.data()||{};
       state.sellerProfiles[uid]={ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
-        photoURL:d.photoURL||fallback.photoURL||"",name:d.name||fallback.name||"",status:d.status||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",
+        photoURL:d.photoURL||fallback.photoURL||"",name:d.name||fallback.name||"",status:d.status||"",type:d.type||d.accountType||fallback.type||"",accountType:d.accountType||d.type||fallback.accountType||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",
         pin:realPin(d.pin,d.city),memberMs:d.createdAt?tsMillis(d.createdAt):0,fetchedMs:Date.now()};
     }else state.sellerProfiles[uid]={ratingSum:fallback.ratingSum||0,ratingCount:fallback.ratingCount||0,
-      photoURL:fallback.photoURL||"",name:fallback.name||"",status:"",pin:fallback.pin||null,fetchedMs:Date.now()};
+      photoURL:fallback.photoURL||"",name:fallback.name||"",status:"",type:fallback.type||fallback.accountType||"",accountType:fallback.accountType||fallback.type||"",pin:fallback.pin||null,fetchedMs:Date.now()};
     scheduleRenderAds();renderShops();
     if(currentRoute().name==="ad"){
       var shown=ADS.filter(function(a){return String(a.id)===String(currentRoute().param)})[0];

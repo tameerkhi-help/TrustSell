@@ -211,15 +211,15 @@ function detailHTML(ad,st,deal){
     +'<small>'+(st.tick?"Verified by Trust Sell":"Seller on Trust Sell")
     +(member?" · Member since "+esc(member):"")
     +' · '+activeAds+(activeAds===1?" active ad":" active ads")+'</small>'
-    +(ad.accountType==="shop"
+    +(isShopAd(ad)
       ?'<small class="dt-trust-line">★ Shop Trust Score '+(st.count>0?'<b>'+st.score+'/100</b> · '+st.count+(st.count===1?" rating":" ratings"):'<b>New shop</b> — no ratings yet')+'</small>'
       :'')
     +'</span></button></div>'
     /* Follow sirf Shop account ko (Ahmed 2026-12-23): aam personal
        seller ko Follow nahi dikhna chahiye. */
     +(!own&&ad.sellerUid?'<div class="dt-seller-acts">'
-      +(ad.accountType==="shop"?'<button type="button" class="btn ghost-violet" onclick="toggleFollowSeller('+jsArg(ad.sellerUid)+','+jsArg(st.name)+',this)">'+(isFollowingSeller(ad.sellerUid)?'✓ Following':'Follow shop')+'</button>':"")
-      +(ad.accountType==="shop"?shopRateHTML(ad.sellerUid):"")
+      +(isShopAd(ad)?'<button type="button" class="btn ghost-violet" onclick="toggleFollowSeller('+jsArg(ad.sellerUid)+','+jsArg(st.name)+',this)">'+(isFollowingSeller(ad.sellerUid)?'✓ Following':'Follow shop')+'</button>':"")
+      +(isShopAd(ad)?shopRateHTML(ad.sellerUid):"")
       +'<button type="button" class="btn" onclick="openSeller('+jsArg(ad.sellerUid)+')">All ads by seller</button></div>':"")
 ;
   if(own){

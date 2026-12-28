@@ -465,7 +465,7 @@ function showSellerPage(uid){
   var active=ads.filter(function(a){return !a.sold}).length;
   var own=state.user&&state.user.uid===uid;
   /* Follow sirf Shop account ko (Ahmed 2026-12-23). */
-  var isShopSeller=!!shop||(first&&first.accountType==="shop");
+  var isShopSeller=!(prof.type==="personal"||prof.accountType==="personal")&&(!!shop||(first&&isShopAd(first)));
   var shopLine="";
   if(shop){
     /* Guest ko street-level address nahi, sirf area (Ahmed 2026-12-27). */
