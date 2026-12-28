@@ -19,6 +19,18 @@ var firebaseConfig={
   measurementId:"G-LS1EGC245T"
 };
 var fbAuth=null,fbDb=null;
+/* Python server (Railway) ka URL sirf yahan lagana hai. URL lagte hi
+   admin panel, email OTP aur promo code server se chalenge. URL
+   khaali hai to purana raasta chalta hai, kuch band nahi hota.
+   Continue with Google/Facebook Firebase mein hi rehta hai. */
+var SERVER_URL="";
+function serverMode(){return !!SERVER_URL}
+async function serverPost(path,body){
+  var res=await fetch(SERVER_URL.replace(/\/$/,"")+path,{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(body||{})});
+  return await res.json();
+}
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function jsArg(v){return esc(JSON.stringify(String(v==null?"":v)))}

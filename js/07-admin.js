@@ -25,15 +25,27 @@ function isAdmin(){
    Python server se aayega (login + do-step check ke baad). URL
    khaali hai to purana Firestore raasta chalta hai, panel band
    nahi hota. Maslan: "https://trustsell-server-test.onrender.com" */
-var ADMIN_SERVER_URL="";
+var ADMIN_SERVER_URL=SERVER_URL;
 var adminServerSession="",adminServerTimer=null;
 function adminServerMode(){return !!ADMIN_SERVER_URL}
 function adminFakeDoc(d){return{id:d.id,data:function(){return d}}}
 async function adminServerPost(path,body){
-  var res=await fetch(ADMIN_SERVER_URL.replace(/\/$/,"")+path,{
-    method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify(body||{})});
-  return await res.json();
+  return await serverPost(path,body);
+}
+async function adminServerAction(kind,collection,id,fields){
+  if(!adminServerSession)await adminServerLogin();
+  var out=await adminServerPost("/admin/action",
+    {session:adminServerSession,kind:kind,collection:collection,
+     id:String(id),fields:fields||{}});
+  if(out&&out.status==="session_expired"){
+    await adminServerLogin();
+    out=await adminServerPost("/admin/action",
+      {session:adminServerSession,kind:kind,collection:collection,
+       id:String(id),fields:fields||{}});
+  }
+  if(!out||!out.ok)throw new Error(
+    (out&&out.message)||"Server action nahi hua");
+  return out;
 }
 async function adminServerLogin(){
   await withTimeout(ensureFirebase(),"sdk");
@@ -571,7 +583,9 @@ function adminToggleTick(uid){
   if(!give&&(u.subscriptionActive===true||u.subscription==="active")){
     toast("Tick stays — this seller has an active subscription");return}
   adminTickBusy[uid]=true;
-  withTimeout(fbDb.collection("profiles").doc(uid).set({verifiedTick:give,adminGrantedTick:give},{merge:true}),"firestore")
+  (adminServerMode()
+    ?adminServerAction("update","profiles",uid,{verifiedTick:give,adminGrantedTick:give})
+    :withTimeout(fbDb.collection("profiles").doc(uid).set({verifiedTick:give,adminGrantedTick:give},{merge:true}),"firestore"))
     .then(function(){
       u.verifiedTick=give;u.adminGrantedTick=give;
       if(state.sellerProfiles[uid]){state.sellerProfiles[uid].verifiedTick=give;state.sellerProfiles[uid].adminGrantedTick=give}
@@ -658,12 +672,26 @@ async function confirmAdminAction(){
       }
       toast(act.name+" deleted ✓ "+n+(n===1?" ad":" ads")+" and shop removed, login blocked");
     }else if(act.action==="active"){
-      await withTimeout(profileRef.set({status:"active",statusReason:"",
-        statusAt:now,statusBy:state.user.email,updatedAt:now},{merge:true}),"firestore",45000);
+      if(adminServerMode()){
+        await adminServerAction("update","profiles",act.uid,
+          {status:"active",statusReason:"",
+           statusAt:new Date().toISOString(),statusBy:state.user.email,
+           updatedAt:new Date().toISOString()});
+      }else{
+        await withTimeout(profileRef.set({status:"active",statusReason:"",
+          statusAt:now,statusBy:state.user.email,updatedAt:now},{merge:true}),"firestore",45000);
+      }
       toast(act.name+" is active again \u2713 Ad posting and chat are restored");
     }else{
-      await withTimeout(profileRef.set({status:act.action,statusReason:reason,
-        statusAt:now,statusBy:state.user.email,updatedAt:now},{merge:true}),"firestore",45000);
+      if(adminServerMode()){
+        await adminServerAction("update","profiles",act.uid,
+          {status:act.action,statusReason:reason,
+           statusAt:new Date().toISOString(),statusBy:state.user.email,
+           updatedAt:new Date().toISOString()});
+      }else{
+        await withTimeout(profileRef.set({status:act.action,statusReason:reason,
+          statusAt:now,statusBy:state.user.email,updatedAt:now},{merge:true}),"firestore",45000);
+      }
       toast(act.name+" "+act.action+" \u2713 The user will see the reason; ads/chat are stopped");
     }
     adminActionBusy=false;closeAdminAction();
@@ -695,10 +723,17 @@ async function markReportResolved(reportId,resolved,btn){
   if(!isAdmin())return;
   if(btn)btn.disabled=true;
   try{
-    await withTimeout(fbDb.collection("reports").doc(reportId).update({
-      status:resolved?"resolved":"open",
-      resolvedAt:resolved?firebase.firestore.FieldValue.serverTimestamp():null,
-      resolvedBy:resolved?state.user.email:""}),"firestore");
+    if(adminServerMode()){
+      await adminServerAction("update","reports",reportId,{
+        status:resolved?"resolved":"open",
+        resolvedAt:resolved?new Date().toISOString():null,
+        resolvedBy:resolved?state.user.email:""});
+    }else{
+      await withTimeout(fbDb.collection("reports").doc(reportId).update({
+        status:resolved?"resolved":"open",
+        resolvedAt:resolved?firebase.firestore.FieldValue.serverTimestamp():null,
+        resolvedBy:resolved?state.user.email:""}),"firestore");
+    }
     toast(resolved?"Report marked resolved ✓":"Report reopened");
   }catch(err){
     var message=fbErrorMessage(err,"firestore");
@@ -879,9 +914,13 @@ async function adminSaveAdRank(id,rank,successMsg){
   renderAds();renderAdminContent();
   try{
     await withTimeout(ensureFirebase(),"sdk");
-    var data={adminRank:rank===null
-      ?firebase.firestore.FieldValue.delete():rank};
-    await withTimeout(fbDb.collection("ads").doc(String(id)).update(data),"admin-order");
+    if(adminServerMode()){
+      await adminServerAction("update","ads",id,{adminRank:rank});
+    }else{
+      var data={adminRank:rank===null
+        ?firebase.firestore.FieldValue.delete():rank};
+      await withTimeout(fbDb.collection("ads").doc(String(id)).update(data),"admin-order");
+    }
     adminOrderBusy=false;
     renderAds();renderAdminContent();
     toast(successMsg);

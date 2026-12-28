@@ -902,6 +902,24 @@ async function applyPromoCode(){
   if(btn){btn.disabled=true;btn.textContent="Checking…"}
   if(errBox){errBox.textContent="";errBox.classList.remove("on")}
   try{
+    if(serverMode()){
+      await withTimeout(ensureFirebase(),"sdk");
+      var fbUser=fbAuth&&fbAuth.currentUser;
+      if(!fbUser)throw new Error("login");
+      var idToken=await fbUser.getIdToken();
+      var sout=await serverPost("/promo/apply",{id_token:idToken,code:code});
+      if(sout&&sout.ok){
+        Object.keys(sout.fields||{}).forEach(function(k){u[k]=sout.fields[k]});
+        cacheUserProfile(u);
+        toast("Promo code applied ✓ "+sout.days+" free days added");
+        showSubscriptionScreen();subPromoBusy=false;return;
+      }
+      if(sout&&sout.status!=="not_configured"){
+        fail(sout.message||"This promo code is not correct.");
+        subPromoBusy=false;
+        if(btn){btn.disabled=false;btn.textContent="Apply code"}return;
+      }
+    }
     var codes=await fetchSubCodes();
     var hash=await promoCodeHash(code);
     var match=null;

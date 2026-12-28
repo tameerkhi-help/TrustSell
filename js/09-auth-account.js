@@ -333,7 +333,24 @@ async function sendOtpEmail(email,name,code){
   }
   return true;
 }
+async function serverEmailOtp(email){
+  if(!serverMode())return false;
+  try{
+    var out=await serverPost("/otp/request",{identity:email,channel:"email"});
+    return !!(out&&out.ok);
+  }catch(e){return false}
+}
+async function serverEmailOtpVerify(email,code){
+  var out=await serverPost("/otp/verify",{identity:email,code:code});
+  return out||{ok:false};
+}
 async function sendPendingEmailOtp(p){
+  if(await serverEmailOtp(p.email)){
+    p.serverOtp=true;p.otpHash="";p.otpExp=Date.now()+10*60*1000;
+    p.otpAttempts=0;p.verified=false;p.lastSent=Date.now();
+    savePendingSignup(p);return true;
+  }
+  p.serverOtp=false;
   if(!emailOtpConfigured())throw new Error("Email code service is not connected yet.");
   var code=String(Math.floor(1000+Math.random()*9000));
   p.otpHash=await otpHash("pending:"+p.email,code);
@@ -351,7 +368,12 @@ function cancelPendingSignup(mode){
   renderLogin();showScreen("ovLogin");setActiveNav("profile");
 }
 async function sendEmailOtp(fbUser){
-  if(!emailOtpConfigured()||!fbUser||authEmailVerified(fbUser))return false;
+  if(!fbUser||authEmailVerified(fbUser))return false;
+  if(await serverEmailOtp(fbUser.email)){
+    try{localStorage.setItem("ts-server-otp-"+fbUser.uid,"1")}catch(e){}
+    return true;
+  }
+  if(!emailOtpConfigured())return false;
   await withTimeout(ensureFirebase(),"sdk");
   var code=String(Math.floor(1000+Math.random()*9000));
   var hash=await otpHash(fbUser.uid,code);
@@ -369,6 +391,15 @@ async function verifyEmailOtp(btn){
   if(btn){btn.disabled=true;btn.textContent="Checking…"}
   try{
     var pending=pendingSignup();
+    if(pending&&!state.user&&pending.serverOtp&&serverMode()){
+      var sout=await serverEmailOtpVerify(pending.email,code);
+      if(!sout.ok){toast(sout.message||"Wrong code — check your email and try again");return}
+      pending.verified=true;pending.serverOtp=false;pending.otpHash="";
+      pending.otpExp=0;pending.otpAttempts=0;savePendingSignup(pending);
+      state.authStep="password";state.authStepEmail=pending.email;
+      toast("Email verified — now set your password");
+      renderLogin();showScreen("ovLogin");setActiveNav("profile");return;
+    }
     if(pending&&!state.user){
       if(!pending.otpHash||!pending.otpExp||Date.now()>Number(pending.otpExp)){
         toast("Code expired — tap Resend code for a new one");return;
@@ -391,6 +422,25 @@ async function verifyEmailOtp(btn){
     var fbUser=fbAuth&&fbAuth.currentUser;
     if(!fbUser)throw new Error("Please log in again.");
     var ref=fbDb.collection("profiles").doc(fbUser.uid);
+    var serverOtpFlag=false;
+    try{serverOtpFlag=localStorage.getItem("ts-server-otp-"+fbUser.uid)==="1"}catch(e){}
+    if(serverOtpFlag&&serverMode()){
+      var vout=await serverEmailOtpVerify(fbUser.email,code);
+      if(!vout.ok){toast(vout.message||"Wrong code — check your email and try again");return}
+      try{localStorage.removeItem("ts-server-otp-"+fbUser.uid)}catch(e){}
+      await withTimeout(ref.set({emailOtpVerified:true,emailOtpHash:"",emailOtpExp:0,emailOtpAttempts:0},{merge:true}),"firestore");
+      if(state.user){state.user.emailOtpVerified=true;cacheUserProfile(state.user)}
+      if(state.authStep==="otp"||needsPasswordSet()){
+        state.authStep="password";state.authStepEmail=(state.user&&state.user.email)||state.authStepEmail||"";
+        toast("Email verified — now set your password");
+        renderLogin();showScreen("ovLogin");setActiveNav("profile");return;
+      }
+      toast("Email verified — now you can post ads");
+      renderSellEmailNotice();
+      if(currentRoute().name==="sell")showSellScreen();
+      if(currentRoute().name==="profile")renderProfile();
+      return;
+    }
     var doc=await withTimeout(ref.get(),"firestore");
     var d=doc.exists?doc.data():{};
     if(d.emailOtpVerified===true){ }
@@ -480,6 +530,15 @@ async function resendEmailVerification(btn){
   if(btn){btn.disabled=true;btn.textContent="Sending…"}
   try{
     var pending=pendingSignup();
+    if(pending&&!state.user&&pending.serverOtp&&serverMode()){
+      var sout=await serverEmailOtpVerify(pending.email,code);
+      if(!sout.ok){toast(sout.message||"Wrong code — check your email and try again");return}
+      pending.verified=true;pending.serverOtp=false;pending.otpHash="";
+      pending.otpExp=0;pending.otpAttempts=0;savePendingSignup(pending);
+      state.authStep="password";state.authStepEmail=pending.email;
+      toast("Email verified — now set your password");
+      renderLogin();showScreen("ovLogin");setActiveNav("profile");return;
+    }
     if(pending&&!state.user){
       if(Date.now()-Number(pending.lastSent||0)<60000){
         toast("Code already sent — please check your inbox and spam folder");return;
