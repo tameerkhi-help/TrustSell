@@ -1214,3 +1214,23 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 /* 2. Back par category title sticky header ke neeche aadha na
    dhake: title ke upar saaf jagah pakki. */
 .results-head,.results-crumb{scroll-margin-top:110px}
+/* 14 masle batch 2026-12-28 */
+/* 3 badge gap: alfaaz ek saath, letter-spacing band */
+.pic-chip,.dt-picchip .pic-chip{letter-spacing:0!important;word-spacing:normal!important;white-space:nowrap!important;font-kerning:normal}
+/* 5 Filters heading par line cross band */
+.filter-head{position:static!important;border:0!important;box-shadow:none!important;padding-top:2px}
+.filter-head b{text-decoration:none!important;border:0!important}
+/* 9 sticky Chat Details/related na dhake: neeche jagah */
+@media(max-width:900px){#detailBody{padding-bottom:190px!important}}
+/* 10 lamba area card par poora, 2 line tak wrap */
+.ad .meta-loc{align-items:flex-start!important;min-height:2.7em}
+.ad .meta-loc .loc-txt{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35;overflow-wrap:anywhere}
+/* 14 banner thumbnails saaf, map labels bare */
+.ts-float-card img,.ts-shop-products img,.ts-pk-card img{filter:none!important;opacity:1!important;image-rendering:auto}
+.ts-pk-svg text{font-size:13.5px!important;font-weight:800;paint-order:stroke;stroke:rgba(76,29,149,.55);stroke-width:2.5px}
+.ts-pk-svg text.ts-pk-minor{font-size:12px!important}
+@media(max-width:640px){.ts-pk-svg text{font-size:14px!important}.ts-pk-svg text.ts-pk-minor{font-size:12.5px!important}}
+/* 14 shops directory */
+.shops-head-acts{display:inline-flex;gap:8px;flex-wrap:wrap}
+.shops-directory{margin-top:14px}
+.page-back{background:none;border:0;color:var(--violet);font-weight:800;min-height:44px;padding:8px 4px;cursor:pointer}

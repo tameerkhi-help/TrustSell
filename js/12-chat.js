@@ -230,7 +230,7 @@ async function openProofRecorder(){
   var panel=$("proofPanel");if(!panel)return;
   panel.innerHTML='<div class="rec-panel">'
     +'<div class="rec-stage"><video id="proofPreview" autoplay muted playsinline></video>'
-    +'<div class="rec-clock" aria-hidden="true"><i class="rec-dot"></i><span id="proofTimer">0:00</span><small>/ 0:12</small></div></div>'
+    +'<div class="rec-clock" aria-hidden="true"><i class="rec-dot"></i><span id="proofTimer">0:00</span> <small>/ 0:12</small></div></div>'
     +'<div class="rec-bar"><div class="rec-progress"><i id="proofProgress"></i></div></div>'
     +'<p class="rec-status" id="proofStatus">Opening camera… tap Allow if asked.</p>'
     +'<div class="video-actions">'
@@ -1018,7 +1018,7 @@ function renderChatHead(chat,ad,other){
     try{dismissed=localStorage.getItem("trustsellSafetyDismissed")==="1"}catch(e){}
     var dealAd=ad||ADS.filter(function(a){return String(a.id)===String(chat.adId)})[0];
     var dealOpts=(dealAd&&dealAd.dealOptions)||chat.dealOptions;
-    var dealLine='<div class="chat-deal-line"><span>Deal:</span><b>'
+    var dealLine='<div class="chat-deal-line"><span>Deal:</span> <b>'
       +esc(dealLabels({dealOptions:dealOpts}).join(" · "))+'</b></div>';
     safety.innerHTML=dealLine+(dismissed?""
       :'<div class="chat-safety"><span aria-hidden="true">⚠</span> <span>Never send advance payment — check the item, then pay. Admin may review chats for safety.</span>'
@@ -1529,9 +1529,9 @@ function openDeliveryChooser(source,adId){
   $("deliveryBody").innerHTML=
     '<p class="delivery-sub">'+esc(deliveryCtx.adTitle)+' · '+rs(deliveryCtx.adPrice||0)+'</p>'
     +'<div class="delivery-locs">'
-    +'<div class="delivery-loc"><span>Pickup — seller</span><b>'+esc(pickup)+'</b>'
+    +'<div class="delivery-loc"><span>Pickup — seller</span> <b>'+esc(pickup)+'</b>'
     +'<button type="button" onclick="copyDeliveryText(deliveryCtx.pickupCopy,\'Pickup location link copied \u2713\')">Copy</button></div>'
-    +'<div class="delivery-loc"><span>Drop — buyer</span><b>'
+    +'<div class="delivery-loc"><span>Drop — buyer</span> <b>'
     +(drop?esc(drop):"Not shared yet — buyer: tap the pin button in chat to share your location")
     +'</b>'+(drop?'<button type="button" onclick="copyDeliveryText(deliveryCtx.dropCopy,\'Drop location link copied \u2713\')">Copy</button>':"")
     +'</div></div>'

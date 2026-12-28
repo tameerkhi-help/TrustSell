@@ -82,7 +82,7 @@ function showContactScreen(){
     +'<button class="btn primary sup-send" id="supSendBtn" type="submit">Send message</button>'
     +'<small class="sup-note">'
     +(u?"You are logged in, so the reply will stay saved with your account."
-       :"Guest message: the reply will appear on this page on this mobile/browser. Log in to keep replies saved with your account.")
+       :"Guest message: the reply will appear on this page on this device. Log in to keep replies saved with your account.")
     +'</small></form>'
     +'<div id="supThreadBox">'+supportThreadHTML(supportThread)+'</div>';
   updateHelpPill();

@@ -48,14 +48,14 @@ html.route-admin #ovAdmin{display:block}
 <meta property="og:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and verified sellers.">
 <meta property="og:locale" content="en_PK">
 <meta property="og:url" content="https://tameerkhi-help.github.io/TrustSell/">
-<meta property="og:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg?v=1812000086">
+<meta property="og:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg?v=1812000087">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Trust Sell — Buy and Sell with Trust">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Trust Sell — Buy &amp; Sell with Trust">
 <meta name="twitter:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and verified sellers.">
-<meta name="twitter:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg?v=1812000086">
+<meta name="twitter:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.svg?v=1812000087">
 
 <title>Trust Sell — Buy &amp; Sell with Trust</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -72,15 +72,15 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="css/01-base-layout.css?v=1812000086">
-<link rel="stylesheet" href="css/02-mobile-chat-cards.css?v=1812000086">
-<link rel="stylesheet" href="css/03-white-redesign.css?v=1812000086">
-<link rel="stylesheet" href="css/04-audit-home-chat.css?v=1812000086">
-<link rel="stylesheet" href="css/05-chat-banner-account.css?v=1812000086">
-<link rel="stylesheet" href="css/06-login-subscription-filters.css?v=1812000086">
-<link rel="stylesheet" href="css/07-banner-categories.css?v=1812000086">
-<link rel="stylesheet" href="css/08-theme-sheet-banners.css?v=1812000086">
-<link rel="stylesheet" href="css/09-latest-fixes.css?v=1812000086">
+<link rel="stylesheet" href="css/01-base-layout.css?v=1812000087">
+<link rel="stylesheet" href="css/02-mobile-chat-cards.css?v=1812000087">
+<link rel="stylesheet" href="css/03-white-redesign.css?v=1812000087">
+<link rel="stylesheet" href="css/04-audit-home-chat.css?v=1812000087">
+<link rel="stylesheet" href="css/05-chat-banner-account.css?v=1812000087">
+<link rel="stylesheet" href="css/06-login-subscription-filters.css?v=1812000087">
+<link rel="stylesheet" href="css/07-banner-categories.css?v=1812000087">
+<link rel="stylesheet" href="css/08-theme-sheet-banners.css?v=1812000087">
+<link rel="stylesheet" href="css/09-latest-fixes.css?v=1812000087">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -162,7 +162,7 @@ html.route-admin #ovAdmin{display:block}
               <span class="ts-slide-tag">&#10003; VERIFIED SHOPS</span>
               <h2>Follow shops you trust</h2>
               <p>Verified shop accounts with a green tick, their location on the map, and new ads in your feed.</p>
-              <div class="poster-acts"><button type="button" class="poster-sell" onclick="document.querySelector('.shops').scrollIntoView({behavior:'smooth'})">See shops <span aria-hidden="true">&rarr;</span></button></div>
+              <div class="poster-acts"><button type="button" class="poster-sell" onclick="navigate('#/shops')">See shops <span aria-hidden="true">&rarr;</span></button></div>
             </div>
             <div class="ts-slide-visual ts-shop-visual"><div class="ts-shop-stack">
               <div class="ts-shop-card">
@@ -298,8 +298,8 @@ html.route-admin #ovAdmin{display:block}
 
     <section class="block" aria-label="Shops near you">
       <div class="sec-head">
-        <div><h2>Shops near you</h2><p>Tap a shop's location to open it in Google Maps with the distance from you.</p><p class="shop-first-month">Shop subscription: first month free, then Rs 200–250 per month.</p></div>
-        <button class="btn ghost-violet" onclick="openLogin('shop')">Open your shop</button>
+        <div><h2>Shops near you</h2><p>Open a shop to see its ads and area with the distance from you.</p><p class="shop-first-month">Shop subscription: first month free, then Rs 200–250 per month.</p></div>
+        <span class="shops-head-acts"><button class="btn ghost-violet" onclick="navigate('#/shops')">View all shops</button> <button class="btn ghost-violet" onclick="openLogin('shop')">Open your shop</button></span>
       </div>
       <div class="shops" id="shopsGrid"></div>
     </section>
@@ -412,7 +412,7 @@ html.route-admin #ovAdmin{display:block}
         <button onclick="runSearch('Corolla')"><span class="foot-ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v3M20 16v3M3 16l1.5-6A2 2 0 0 1 6.4 8.5h11.2A2 2 0 0 1 19.5 10L21 16M3 16h18M7 13h.01M17 13h.01"/></svg></span><span class="foot-label">Corolla</span><span class="foot-arrow" aria-hidden="true">›</span></button>
         <button onclick="runSearch('CG 125')"><span class="foot-ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h4l2.5 8M9 9 7.5 5H5M13 9l3-4h2.5"/></svg></span><span class="foot-label">CG 125</span><span class="foot-arrow" aria-hidden="true">›</span></button>
         <button onclick="runSearch('Sofa')"><span class="foot-ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM5 20v-2M19 20v-2"/></svg></span><span class="foot-label">Sofa</span><span class="foot-arrow" aria-hidden="true">›</span></button>
-        <button onclick="runSearch('Samsung')"><span class="foot-ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a5 5 0 0 1 4.9 6.1l-.7 2.6a2.5 2.5 0 0 1-4.3 1.1L15 16H9l-1.9 1.8a2.5 2.5 0 0 1-4.3-1.1l-.7-2.6A5 5 0 0 1 7 8Z"/><path d="M7.5 11v4M5.5 13h4M16.5 11.5h.01M18.5 14h.01"/></svg></span><span class="foot-label">Samsung</span><span class="foot-arrow" aria-hidden="true">›</span></button>
+        <button onclick="runSearch('Samsung')"><span class="foot-ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></span><span class="foot-label">Samsung</span><span class="foot-arrow" aria-hidden="true">›</span></button>
       </div>
       <div class="foot-col">
         <h4><span class="foot-h-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>About Trust Sell</h4>
@@ -794,17 +794,17 @@ var __a=document.getElementById("headerProfileBtn");
 if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 /* bottom Account tab: sirf user icon, photo/initial duplicate nahi */}}catch(e){}</script>
-<script src="js/01-data-pages.js?v=1812000086"></script>
-<script src="js/02-state-firebase.js?v=1812000086"></script>
-<script src="js/03-home-render.js?v=1812000086"></script>
-<script src="js/04-filters-seller.js?v=1812000086"></script>
-<script src="js/05-location-search-routes.js?v=1812000086"></script>
-<script src="js/06-ad-detail.js?v=1812000086"></script>
-<script src="js/07-admin.js?v=1812000086"></script>
-<script src="js/08-support-reports.js?v=1812000086"></script>
-<script src="js/09-auth-account.js?v=1812000086"></script>
-<script src="js/10-profile-subscription.js?v=1812000086"></script>
-<script src="js/11-sell-media.js?v=1812000086"></script>
-<script src="js/12-chat.js?v=1812000086"></script>
-<script src="js/13-features-init.js?v=1812000086"></script></body>
+<script src="js/01-data-pages.js?v=1812000087"></script>
+<script src="js/02-state-firebase.js?v=1812000087"></script>
+<script src="js/03-home-render.js?v=1812000087"></script>
+<script src="js/04-filters-seller.js?v=1812000087"></script>
+<script src="js/05-location-search-routes.js?v=1812000087"></script>
+<script src="js/06-ad-detail.js?v=1812000087"></script>
+<script src="js/07-admin.js?v=1812000087"></script>
+<script src="js/08-support-reports.js?v=1812000087"></script>
+<script src="js/09-auth-account.js?v=1812000087"></script>
+<script src="js/10-profile-subscription.js?v=1812000087"></script>
+<script src="js/11-sell-media.js?v=1812000087"></script>
+<script src="js/12-chat.js?v=1812000087"></script>
+<script src="js/13-features-init.js?v=1812000087"></script></body>
 </html>

@@ -181,7 +181,7 @@ function detailHTML(ad,st,deal){
     +'<div><span>Location</span> <b>'+esc(locLabel(ad))+'</b></div>'
     +'<div><span>Deal</span> <b>'+esc(dealLabels(ad).join(" · "))+'</b></div>'
     +'<div><span>Posted</span> <b>'+esc(dtPosted(ad))+'</b></div>'
-    +(adEditedLabel(ad)?'<div><span>Edited</span><b>'+esc(adEditedLabel(ad).replace(/^Edited · /,""))+'</b></div>':"")
+    +(adEditedLabel(ad)?'<div><span>Edited</span> <b>'+esc(adEditedLabel(ad).replace(/^Edited · /,""))+'</b></div>':"")
     +'<div><span>Ad ID</span> <b>'+esc(adNumericId(ad))+'</b></div>'
     +'</div></section>';
   /* description */
@@ -258,12 +258,13 @@ function detailHTML(ad,st,deal){
     h+='<p class="dt-locnote">'+esc(areaNoteText(ad))+' '
       +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(approxAreaText(ad))+',\'Seller area copied — exact location is not pinned yet\')">Copy area</button></p>';
   }else if(!state.user){
-    h+='<p class="dt-locnote">'+esc(areaNoteText(ad))+'</p>';
+    h+='<p class="dt-locnote">'+esc(areaNoteText(ad))+' '
+      +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(approxAreaText(ad))+',\'Seller area copied — exact location is shared in chat\')">Copy area</button></p>';
   }else{
     h+='<p class="dt-locnote"><a target="_blank" rel="noopener" href="'+mapsLink(ad.lat,ad.lng)+'">Seller exact location on Google Maps</a> · '
       +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(mapsLink(ad.lat,ad.lng))+',\'Location link copied — exact pin will open\')">Copy link</button></p>';
   }
-  h+='<p class="dt-adid">Ad ID: <b>'+esc(adNumericId(ad))+'</b> '
+  h+='<p class="dt-adid">Ad ID:&nbsp;<b>'+esc(adNumericId(ad))+'</b> '
     +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(adNumericId(ad))+',\'Ad ID copied\')">Copy</button></p>';
   h+='</section>'+promoSlotHTML("detail");
   h+='</aside></div>';

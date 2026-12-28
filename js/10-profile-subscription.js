@@ -548,7 +548,7 @@ async function retrySaveProfile(btn){
     setFbStatus(state.user.profileError,"err");renderCompleteProfile()}
   finally{if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Save profile again"}}
 }
-function openProfile(){navigate("#/profile")}
+function openProfile(){navigate(state.user?"#/profile":"#/login")}
 function openMyAds(){
   if(state.user&&!accountIncomplete(state.user)&&!state.user.profileMissing){navigate("#/my-ads");return}
   state.pendingAction={type:"my-ads"};
@@ -584,7 +584,7 @@ function showProfileScreen(){
 function favouritesHTML(noTitle){
   var favAds=ADS.filter(function(a){return state.favs[a.id]});
   if(!favAds.length)return (noTitle?"":'<h3 class="pf-group-title" id="pfFavs">My Favourites (0)</h3>')
-    +'<div class="pf-empty"><b>No favourites yet</b><span>Tap the heart on any ad to save it here — price-drop alert turns on automatically.</span></div>';
+    +'<div class="pf-empty"><b>No favourites yet</b> <span>Tap the heart on any ad to save it here — price-drop alert turns on automatically.</span></div>';
   return (noTitle?"":'<h3 class="pf-group-title" id="pfFavs">My Favourites ('+favAds.length+')</h3>')
    +'<small class="pf-note" style="display:block;margin:-4px 2px 10px">Price-drop alert is on for these ads — if the seller lowers the price, you will be notified here.</small>'
    +'<div class="pf-ads">'+favAds.map(function(a){
@@ -719,7 +719,7 @@ function myAdsListHTML(snap){
   var myAds=snap.myAds;
   if(!myAds.length)return snap.loading
     ?'<div class="pf-empty"><b>Loading your ads…</b> <span>One second — your ads are on the way.</span></div>'
-    :'<div class="pf-empty"><b>No ads yet</b><span>Your first ad posts with a live photo.</span>'
+    :'<div class="pf-empty"><b>No ads yet</b> <span>Your first ad posts with a live photo.</span>'
      +'<button class="btn primary" onclick="openSell()">Post an ad</button></div>';
   return '<div class="pf-ads">'+myAds.map(function(a){
        maybeBackfillThumb(a);
@@ -1202,7 +1202,7 @@ function renderProfile(){
      +'<input class="inp" id="pfAddr" placeholder="Shop no, market, area" value="'+esc(dv("addr",u.addr))+'">'
      +'<label class="f" for="pfTiming">Shop timing</label>'
      +'<input class="inp" id="pfTiming" placeholder="11 AM – 10 PM" value="'+esc(dv("timing",u.timing))+'">'
-     +'<div class="pf-pin-line"><span>'+pfIcon("pin")+' Shop location</span><b>'
+     +'<div class="pf-pin-line"><span>'+pfIcon("pin")+' Shop location</span> <b>'
      +(realPin(u.pin,u.city)
         ?'<a target="_blank" rel="noopener" href="'+mapsLink(u.pin.lat,u.pin.lng)+'">Exact pin on Google Maps</a>'
         :esc(approxAreaText(u)))+'</b></div>'

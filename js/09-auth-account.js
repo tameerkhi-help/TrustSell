@@ -621,7 +621,7 @@ function togglePasswordVisibility(btn){
    sabit hone ke baad user apna password khud rakhta hai. */
 function authSideHTML(){
   return '<aside class="auth-side" aria-hidden="true">'
-   +'<div class="auth-side-brand"><span class="auth-side-mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4" stroke="#fbbf24"/></svg></span><b>Trust Sell</b></div>'
+   +'<div class="auth-side-brand"><span class="auth-side-mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4" stroke="#fbbf24"/></svg></span> <b>Trust Sell</b></div>'
    +'<h3>Buy and sell<br>with <span>trust</span></h3>'
    +'<ul class="auth-side-points">'
    +'<li>Live photo and live video proof on ads</li>'

@@ -129,7 +129,10 @@ function clearFilter(key){
   renderAds();
 }
 function clearAllFilters(){
-  state.filters=emptyFilters();
+  state.filters=emptyFilters();state.filtersCollapsed=true;state.showFilters=false;
+  var fp=$("filterPanel");if(fp)fp.classList.remove("open");
+  var fbd=$("filterBackdrop");if(fbd)fbd.classList.add("hidden");
+  document.body.classList.remove("filter-open");
   state.sort="near";syncSortUI();
   var mn=$("fMinPrice"),mx=$("fMaxPrice");if(mn)mn.value="";if(mx)mx.value="";
   state.adsShown=ADS_PAGE_SIZE;

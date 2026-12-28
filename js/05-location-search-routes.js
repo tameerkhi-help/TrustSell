@@ -23,30 +23,30 @@ var locCityView="";
 function locationListHTML(q){
   q=normText(q||"");
   if(q){
-    var hits='<button type="button" class="loc-item loc-all" data-loc="pick" data-city="Pakistan" data-area=""><span>Pakistan</span><small>All cities</small></button>';
+    var hits='<button type="button" class="loc-item loc-all" data-loc="pick" data-city="Pakistan" data-area=""><span>Pakistan</span> <small>All cities</small></button>';
     var found=0;
     Object.keys(CITIES).forEach(function(city){
       if(normText(city).indexOf(q)>=0){found++;
-        hits+='<button type="button" class="loc-item loc-city" data-loc="areas" data-city="'+esc(city)+'"><span>'+esc(city)+'</span><small>'+(CITY_AREAS[city]||[]).length+' areas \u203a</small></button>';}
+        hits+='<button type="button" class="loc-item loc-city" data-loc="areas" data-city="'+esc(city)+'"><span>'+esc(city)+'</span> <small>'+(CITY_AREAS[city]||[]).length+' areas \u203a</small></button>';}
       (CITY_AREAS[city]||[]).forEach(function(a){
         if(normText(a).indexOf(q)>=0){found++;
-          hits+='<button type="button" class="loc-item loc-area" data-loc="pick" data-city="'+esc(city)+'" data-area="'+esc(a)+'"><span>'+esc(a)+'</span><small>'+esc(city)+'</small></button>';}
+          hits+='<button type="button" class="loc-item loc-area" data-loc="pick" data-city="'+esc(city)+'" data-area="'+esc(a)+'"><span>'+esc(a)+'</span> <small>'+esc(city)+'</small></button>';}
       });
     });
     return found?hits:'<div class="loc-empty">No city or area matches. Try Karachi, Lahore or Islamabad.</div>';
   }
   if(locCityView&&CITIES[locCityView]){
     var city=locCityView;
-    var html='<button type="button" class="loc-item loc-back" data-loc="back"><span>← All cities</span><small>Pakistan</small></button>'
-      +'<button type="button" class="loc-item loc-all" data-loc="pick" data-city="'+esc(city)+'" data-area=""><span>All '+esc(city)+'</span><small>Whole city</small></button>';
+    var html='<button type="button" class="loc-item loc-back" data-loc="back"><span>← All cities</span> <small>Pakistan</small></button>'
+      +'<button type="button" class="loc-item loc-all" data-loc="pick" data-city="'+esc(city)+'" data-area=""><span>All '+esc(city)+'</span> <small>Whole city</small></button>';
     (CITY_AREAS[city]||[]).forEach(function(a){
-      html+='<button type="button" class="loc-item loc-area" data-loc="pick" data-city="'+esc(city)+'" data-area="'+esc(a)+'"><span>'+esc(a)+'</span><small>'+esc(city)+'</small></button>';
+      html+='<button type="button" class="loc-item loc-area" data-loc="pick" data-city="'+esc(city)+'" data-area="'+esc(a)+'"><span>'+esc(a)+'</span> <small>'+esc(city)+'</small></button>';
     });
     return html;
   }
-  var out='<button type="button" class="loc-item loc-all" data-loc="pick" data-city="Pakistan" data-area=""><span>Pakistan</span><small>All cities</small></button>';
+  var out='<button type="button" class="loc-item loc-all" data-loc="pick" data-city="Pakistan" data-area=""><span>Pakistan</span> <small>All cities</small></button>';
   Object.keys(CITIES).forEach(function(city){
-    out+='<button type="button" class="loc-item loc-city" data-loc="areas" data-city="'+esc(city)+'"><span>'+esc(city)+'</span><small>'+(CITY_AREAS[city]||[]).length+' areas ›</small></button>';
+    out+='<button type="button" class="loc-item loc-city" data-loc="areas" data-city="'+esc(city)+'"><span>'+esc(city)+'</span> <small>'+(CITY_AREAS[city]||[]).length+' areas ›</small></button>';
   });
   return out;
 }
@@ -125,12 +125,12 @@ document.addEventListener("click",function(e){
 });
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){closeSortMenu();closeLocationPanel();closeFilterPanel()}});
-function renderShops(){
-  if(!$("shopsGrid"))return;
+function renderShops(gridId){
+  var grid=$(gridId||"shopsGrid");if(!grid)return;
   SHOPS.forEach(function(sh){ensureProfile(sh.uid,{name:sh.name,photoURL:sh.photoURL||""})});
   var visibleShops=SHOPS.filter(function(sh){return isAdmin()||!sellerBlocked(sh.uid)});
-  if(!visibleShops.length&&!shopsLoaded){$("shopsGrid").innerHTML='<div class="empty" style="grid-column:1/-1"><b>Loading shops\u2026</b></div>';return}
-  if(!visibleShops.length){$("shopsGrid").innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span><b>No shops yet — open the first one</b>Shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></div>';return}
+  if(!visibleShops.length&&!shopsLoaded){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><b>Loading shops\u2026</b></div>';return}
+  if(!visibleShops.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span> <b>No shops yet — open the first one</b>Shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></div>';return}
   var shops=visibleShops.slice().sort(function(a,b){
     var ea=exactLatLng(a),eb=exactLatLng(b);
     if(state.located){
@@ -139,7 +139,7 @@ function renderShops(){
       return 0}
     return distKm(state.lat,state.lng,ea?ea.lat:a.lat,ea?ea.lng:a.lng)
           -distKm(state.lat,state.lng,eb?eb.lat:b.lat,eb?eb.lng:b.lng)});
-  $("shopsGrid").innerHTML=shops.map(function(s){
+  grid.innerHTML=shops.map(function(s){
     var sEx=exactLatLng(s),sLabel=distLabelFor(s,"shop");
     var shopAdsCount=REAL_ADS.filter(function(a){return a.sellerUid===s.uid}).length;
     return '<article class="shop"><div class="ph"><img src="'+esc(s.img)+'" alt="'+esc(s.name)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
@@ -161,7 +161,17 @@ function renderShops(){
   loadFollowerCounts(visibleShops.map(function(s){return s.uid}));
 }
 
-
+function showShopsDirectory(){
+  showScreen(null);setActiveNav("");
+  $("view-home").classList.add("hidden");$("view-page").classList.remove("hidden");
+  document.title="Shops directory — Trust Sell";
+  $("pageBody").innerHTML='<button type="button" class="page-back" onclick="goBack()" aria-label="Back">\u2190 Back</button>'
+    +'<h1>Shops directory</h1><p class="sub">Verified shops and sellers across Pakistan. Open a shop to see its ads, Trust Score and area.</p>'
+    +'<p class="shop-first-month">Shop subscription: first month free, then Rs 200\u2013250 per month.</p>'
+    +'<div class="shops shops-directory" id="shopsDirGrid"></div>'
+    +'<p style="margin-top:18px"><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></p>';
+  renderShops("shopsDirGrid");
+}
 /* ================= search & location ================= */
 function exactCategoryForQuery(q){
   var nq=normTokens(q).join(" ")||normText(q);if(!nq)return "";
@@ -219,6 +229,7 @@ function liveSearch(q){
     var cur=((($("resultsSearch")&&$("resultsSearch").value)||($("hSearch")&&$("hSearch").value))||"").trim().replace(/^#+/,"");
     if(cur!==q)return; /* is darmiyan likha badal/clear ho gaya — purani search stale hai */
     expandAdsListener();
+    if(normText(q)!==normText(state.q)&&filtersActive()){state.filters=emptyFilters();state.sort="near";syncSortUI()}
     if(state.catFromSearch&&normText(q)!==normText(state.q)){state.cat="all";state.catFromSearch=false;renderCats();renderFilterUI()}
     var exactCat=exactCategoryForQuery(q);
     if(exactCat&&exactCat!==state.cat){state.cat=exactCat;state.catFromSearch=true;renderCats();renderFilterUI()}
@@ -243,7 +254,7 @@ function searchSuggest(input,boxId){
     clearTimeout(liveSearchTimer);
     /* Ahmed 2026-12-25: search khaali karne par purane results chipke
        rehte thay — ab khaali karte hi saari ads wapas aa jati hain. */
-    if(state.q){state.q="";state.adsShown=ADS_PAGE_SIZE;lastResultsKey="";
+    if(state.q){state.q="";state.filters=emptyFilters();state.adsShown=ADS_PAGE_SIZE;lastResultsKey="";
       if(isResultsRoute())replaceHash(resultsRoute(state.cat,""));
       renderAds()}
     return}
@@ -876,7 +887,7 @@ function applyRouteInner(){
     signup:"Sign up — Trust Sell",sell:"Sell on Trust Sell",chats:"My Chats — Trust Sell",
     chat:"Chat — Trust Sell",profile:"My Account — Trust Sell","my-ads":"My Ads — Trust Sell",
     favourites:"My Favourites — Trust Sell",subscription:"Subscription — Trust Sell",
-    seller:"Shop — Trust Sell",admin:"Admin — Trust Sell",contact:"Contact — Trust Sell",
+    seller:"Shop — Trust Sell",shops:"Shops directory — Trust Sell",admin:"Admin — Trust Sell",contact:"Contact — Trust Sell",
     support:"Support — Trust Sell"};
   if(ROUTE_TITLES[r.name])document.title=ROUTE_TITLES[r.name];
   else if(PAGES[r.name])document.title=PAGES[r.name].t+" — Trust Sell";
@@ -893,6 +904,7 @@ function applyRouteInner(){
     return;
   }
   if(r.name==="search"||r.name==="category"){showResultsRoute(r);return}
+  if(r.name==="shops"){showShopsDirectory();return}
   if(r.name==="contact"||r.name==="support"){showContactScreen();return}
   if(PAGES[r.name]){showScreen(null);renderPage(r.name);setActiveNav("");return}
   if(r.name==="sell"){showSellScreen();return}
