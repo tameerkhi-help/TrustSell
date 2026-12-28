@@ -30,6 +30,13 @@ async function serverPost(path,body){
     body:JSON.stringify(body||{})});
   return await res.json();
 }
+var serverWarmed=false;
+function warmServer(){
+  /* Free hosting so jaye to login page khulte hi server jaga do,
+     taake OTP/admin ki pehli request par intezaar na ho. */
+  if(serverWarmed||!SERVER_URL)return;serverWarmed=true;
+  try{fetch(SERVER_URL.replace(/\/$/,"")+"/health").catch(function(){})}catch(e){}
+}
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function jsArg(v){return esc(JSON.stringify(String(v==null?"":v)))}
@@ -1105,8 +1112,13 @@ function initFirebase(){
   }catch(err){state.fbReady=false;state.authResolved=true;setFbStatus(fbErrorMessage(err,"firebase"),"err");return false}
 }
 async function waitPersistence(){
-  if(fbPersistenceReady){try{await withTimeout(fbPersistenceReady,"auth")}catch(ignore){}}
-  if(fbCacheReady){try{await withTimeout(fbCacheReady,"firestore",5000)}catch(ignore){}}
+  /* Jo cheez ek dafa tayyar ho gayi, har login par us ka dobara
+     intezaar nahi — yahi login slow hone ki bari wajah thi. */
+  if(fbPersistenceReady&&!fbPersistenceDone){
+    try{await withTimeout(fbPersistenceReady,"auth")}catch(ignore){}}
+  if(fbCacheReady&&!fbCacheSettled){
+    try{await withTimeout(fbCacheReady,"firestore",5000)}catch(ignore){}
+    fbCacheSettled=true}
 }
 var fbLoadPromise=null;
 function loadFbScript(src){
@@ -1119,7 +1131,7 @@ function loadFbScript(src){
   });
 }
 async function ensureFirebase(){
-  if(state.fbReady){await waitPersistence();return true}
+  if(state.fbReady)return true;
   if(initFirebase())return true;
   if(!fbLoadPromise){
     fbLoadPromise=(async function(){

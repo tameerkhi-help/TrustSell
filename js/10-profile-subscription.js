@@ -319,8 +319,8 @@ async function submitAuth(e){
   var phone=$("lPhone")?$("lPhone").value.trim():"";
   var password=$("lPassword")?$("lPassword").value:"",btn=$("authBtn");
   showFormError("authError","");btn.disabled=true;
-  btn.textContent="Step 1/3: Connecting to Firebase\u2026";
-  try{await withTimeout(ensureFirebase(),"sdk");await waitPersistence()}
+  btn.textContent=state.fbReady?"Logging in\u2026":"Connecting\u2026";
+  try{if(!state.fbReady){await withTimeout(ensureFirebase(),"sdk");await waitPersistence()}}
   catch(loadErr){
     var loadMsg=(loadErr&&loadErr.code==="trustsell/timeout")?fbErrorMessage(loadErr,"sdk")
       :"Firebase SDK did not load \u2014 check your internet, then try again. Reason: "+((loadErr&&loadErr.message)||loadErr);
@@ -379,11 +379,14 @@ async function submitAuth(e){
         btn.textContent="Step 1/3: Finding your account\u2026";
         email=await emailForPhone(phone);
       }
-      btn.textContent="Step 1/3: Logging in\u2026";
+      btn.textContent="Logging in\u2026";
       var loginCred=await withTimeout(fbAuth.signInWithEmailAndPassword(email,password),"auth");
-      btn.textContent="Step 2/3: Loading profile from Firestore\u2026";
       var doc=null,docError="";
-      try{doc=await withTimeout(fbDb.collection("profiles").doc(loginCred.user.uid).get(),"firestore")}
+      /* Profile pehle device cache se — login fauran khule, taza
+         profile peeche listenMyProfile khud le aata hai. */
+      try{doc=await fbDb.collection("profiles").doc(loginCred.user.uid).get({source:"cache"})}catch(ignoreCache){}
+      try{if(!doc||!doc.exists)
+        doc=await withTimeout(fbDb.collection("profiles").doc(loginCred.user.uid).get(),"firestore")}
       catch(docErr){if(isFirestoreAssertion(docErr))throw docErr;
         docError=fbErrorMessage(docErr,"firestore");setFbStatus(docError,"err")}
       if(!doc||!doc.exists){
@@ -431,22 +434,61 @@ function renderLoginKeepError(){
 }
 async function forgotPassword(btn){
   var email=$("lEmail")?$("lEmail").value.trim().toLowerCase():"";
-  if(!email&&$("lPhone")&&$("lPhone").value.trim()){
-    if(btn){btn.disabled=true;btn.textContent="Finding your account\u2026"}
-    try{await withTimeout(ensureFirebase(),"sdk");email=await emailForPhone($("lPhone").value.trim())}
-    catch(phoneErr){state.loginIdType="email";renderLogin();showScreen("ovLogin");
-      showFormError("authError","We could not find an account with that number. Enter your email here, then tap Forgot password.");
-      if($("lEmail"))$("lEmail").focus();return}
-  }
-  if(!email){if(state.loginIdType==="phone"){state.loginIdType="email";renderLogin();showScreen("ovLogin")}
-    showFormError("authError","Enter your email first, then tap Forgot password.");
+  if(!email){showFormError("authError","Enter your email first, then tap Forgot password.");
     if($("lEmail"))$("lEmail").focus();return}
-  if(btn){btn.disabled=true;btn.textContent="Sending reset email\u2026"}
-  try{await withTimeout(ensureFirebase(),"sdk");
-    await withTimeout(fbAuth.sendPasswordResetEmail(email),"auth");showFormError("authError","");
-    toast("Password reset email sent")}
+  if(btn){btn.disabled=true;btn.textContent="Sending 4-digit code\u2026"}
+  try{
+    /* Forgot password server par hai: code server banata, bhejta
+       aur check karta hai. Key abhi na lagi ho to purana reset
+       link bhej kar saaf bata dete hain, user phansta nahi. */
+    var out=null;
+    try{out=await serverPost("/password/forgot/request",{email:email})}catch(serverErr){}
+    if(out&&out.ok){
+      var box=$("forgotOtpBox");if(box)box.classList.remove("hidden");
+      showFormError("authError","");
+      toast("4-digit code sent \u2014 enter it below with your new password");
+      var codeInp=$("forgotCode");if(codeInp)codeInp.focus();
+      return;
+    }
+    if(out&&out.status!=="not_configured"){
+      showFormError("authError",out.message||"Code could not be sent. Please try again.");
+      return;
+    }
+    await withTimeout(ensureFirebase(),"sdk");
+    await withTimeout(fbAuth.sendPasswordResetEmail(email),"auth");
+    showFormError("authError","");
+    toast("Code service is not connected yet \u2014 password reset link sent to your email");
+  }
   catch(err){var m=fbErrorMessage(err,(err&&err.step)||"auth");showFormError("authError",m);setFbStatus(m,"err")}
   finally{if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Forgot password?"}}
+}
+async function submitForgotOtp(btn){
+  var email=$("lEmail")?$("lEmail").value.trim().toLowerCase():"";
+  var code=$("forgotCode")?$("forgotCode").value.trim():"";
+  var pw=$("forgotNewPassword")?$("forgotNewPassword").value:"";
+  if(!email){showFormError("authError","Enter your email first.");return}
+  if(!/^\d{4}$/.test(code)){showFormError("authError","Enter the 4-digit code from your email.");
+    if($("forgotCode"))$("forgotCode").focus();return}
+  if(pw.length<6){showFormError("authError","New password must be at least 6 characters.");
+    if($("forgotNewPassword"))$("forgotNewPassword").focus();return}
+  if(btn){btn.disabled=true;btn.textContent="Setting new password\u2026"}
+  try{
+    var out=await serverPost("/password/forgot/reset",
+      {email:email,code:code,new_password:pw});
+    if(out&&out.ok){
+      showFormError("authError","");
+      var box=$("forgotOtpBox");if(box)box.classList.add("hidden");
+      if($("lPassword"))$("lPassword").value="";
+      toast("Password changed \u2014 log in with your new password");
+      if($("lPassword"))$("lPassword").focus();
+    }else{
+      showFormError("authError",(out&&out.message)||"Password could not be changed. Please try again.");
+    }
+  }catch(err){
+    showFormError("authError","Password could not be changed right now. Please try again.");
+  }finally{
+    if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Set new password"}
+  }
 }
 function renderCompleteProfile(){
   if(!state.user)return;

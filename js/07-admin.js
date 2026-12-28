@@ -111,13 +111,14 @@ async function adminServerLoadKey(key){
 }
 async function adminServerLoadAll(){
   var keys=["ads","users","chats","reports","support"];
-  for(var i=0;i<keys.length;i++){
-    try{await adminServerLoadKey(keys[i])}
+  /* Paanchon hisse ek saath — ek ke baad ek intezaar nahi. */
+  await Promise.all(keys.map(async function(key){
+    try{await adminServerLoadKey(key)}
     catch(err){
-      adminData.errors[keys[i]]=String(err&&err.message||err);
-      adminData.loaded[keys[i]]=true;renderAdminContent();
+      adminData.errors[key]=String(err&&err.message||err);
+      adminData.loaded[key]=true;renderAdminContent();
     }
-  }
+  }));
 }
 async function startAdminServerMode(){
   try{
@@ -141,6 +142,7 @@ async function startAdminServerMode(){
   return true;
 }
 function renderAdminLogin(){
+  warmServer();
   /* Login */
   if($("adminLoginForm"))return;
   $("adminBody").innerHTML=
@@ -188,7 +190,10 @@ async function submitAdminAuth(e){
     var cred=await withTimeout(fbAuth.signInWithEmailAndPassword(email,password),"auth");
     var profile=null;
     try{
-      var doc=await withTimeout(fbDb.collection("profiles").doc(cred.user.uid).get(),"firestore");
+      var doc=null;
+      try{doc=await fbDb.collection("profiles").doc(cred.user.uid).get({source:"cache"})}catch(ignoreCache){}
+      if(!doc||!doc.exists)
+        doc=await withTimeout(fbDb.collection("profiles").doc(cred.user.uid).get(),"firestore");
       if(doc.exists){var d=doc.data();profile={uid:cred.user.uid,email:email,type:d.type||"personal",
         name:d.name||"Admin",city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",
         timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),photoURL:d.photoURL||"",photoError:"",

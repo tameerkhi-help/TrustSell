@@ -218,7 +218,11 @@ async function finishGoogleLogin(fbUser,context){
 }
 async function loadOrCreateGoogleProfile(fbUser,context){
   var doc=null,docError="";
-  try{doc=await withTimeout(fbDb.collection("profiles").doc(fbUser.uid).get(),"firestore")}
+  /* Pehle device cache — profile fauran khule, server se taza
+     profile peeche listenMyProfile khud le aata hai. */
+  try{doc=await fbDb.collection("profiles").doc(fbUser.uid).get({source:"cache"})}catch(ignoreCache){}
+  try{if(!doc||!doc.exists)
+    doc=await withTimeout(fbDb.collection("profiles").doc(fbUser.uid).get(),"firestore")}
   catch(docErr){if(isFirestoreAssertion(docErr))throw docErr;
     docError=fbErrorMessage(docErr,"firestore");setFbStatus(docError,"err")}
   if(doc&&doc.exists){
@@ -723,6 +727,7 @@ function continueAsGuest(){
   toast("Browsing as guest — log in anytime to sell or chat");
 }
 function renderAuthWelcome(){
+  warmServer();
   var creating=state.authMode==="create";
   $("loginTitle").textContent=creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Welcome to Trust Sell";
   document.title=creating?"Sign up — Trust Sell":"Log in — Trust Sell";
@@ -782,6 +787,7 @@ async function emailForPhone(raw){
 }
 
 function renderLogin(){
+  warmServer();
   var gate=authGateStep();
   if(gate==="otp"){renderOtpStep();return}
   if(gate==="password"){renderSetPasswordStep();return}
@@ -825,7 +831,16 @@ function renderLogin(){
    +(creating?'<button type="button" class="btn ghost-violet auth-main-btn hidden" id="existingLoginBtn" onclick="goExistingAccountLogin()">Log in with this email</button>':"")
    +'<button class="btn primary auth-main-btn" id="authBtn" type="submit">'
    +(creating?"Send 4-digit code":"Login")+'</button>'
-   +(!creating?'<button class="btn auth-sub-btn" type="button" onclick="forgotPassword(this)">Forgot password?</button>':"")
+   +(!creating?'<button class="btn auth-sub-btn" type="button" onclick="forgotPassword(this)">Forgot password?</button>'
+     +'<div id="forgotOtpBox" class="hidden"><div class="auth-fields">'
+     +'<div class="field field-wide"><label class="f" for="forgotCode">4-digit code from your email</label>'
+     +'<input class="inp" id="forgotCode" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="• • • •"></div>'
+     +'<div class="field field-wide"><label class="f" for="forgotNewPassword">New password</label>'
+     +'<div class="pw-wrap"><input class="inp" id="forgotNewPassword" type="password" placeholder="At least 6 characters" minlength="6" autocomplete="new-password">'
+     +'<button type="button" class="btn pw-toggle" onclick="togglePasswordVisibility(this)" aria-label="Show password">Show</button></div></div>'
+     +'</div>'
+     +'<button class="btn primary auth-main-btn" type="button" onclick="submitForgotOtp(this)">Set new password</button>'
+     +'<button class="btn auth-sub-btn" type="button" onclick="forgotPassword(this)">Resend code</button></div>':"")
    +'<p class="auth-terms">By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a> and <a href="#" onclick="showPage(\'privacy\');return false">Privacy Policy</a>.</p>'
    +'<button type="button" class="auth-guest" onclick="backToAuthChoices()">← All login options</button>'
    +'</form>');
