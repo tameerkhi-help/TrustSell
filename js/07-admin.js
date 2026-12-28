@@ -21,13 +21,12 @@ function isAdminEmail(email){
 function isAdmin(){
   return !!(state.user&&state.user.email&&isAdminEmail(state.user.email));
 }
-/* Admin data server se: Render URL yahan lagte hi panel ka data
-   Python server se aayega (login + do-step check ke baad). URL
-   khaali hai to purana Firestore raasta chalta hai, panel band
-   nahi hota. Maslan: "https://trustsell-server-test.onrender.com" */
+/* Admin data sirf Python server se aata hai (login + do-step
+   check ke baad). Purana browser Firestore raasta hata diya hai:
+   server band ho to panel saaf error dikhayega, data nahi dega. */
 var ADMIN_SERVER_URL=SERVER_URL;
 var adminServerSession="",adminServerTimer=null,adminServerReady=false;
-function adminServerMode(){return !!ADMIN_SERVER_URL&&adminServerReady}
+function adminServerMode(){return true}
 function adminFakeDoc(d){return{id:d.id,data:function(){return d}}}
 async function adminServerPost(path,body){
   return await serverPost(path,body);
@@ -125,9 +124,7 @@ async function startAdminServerMode(){
     if(!adminServerSession)await adminServerLogin();
     await adminServerLoadAll();
   }catch(err){
-    if(err&&err.status==="not_configured"){
-      adminServerReady=false;adminServerSession="";return false;
-    }
+    adminServerReady=false;adminServerSession="";
     var c=$("adminContent");
     if(c)c.innerHTML='<div class="empty"><b>Server se panel nahi khula</b>'
       +esc(String(err&&err.message||err))
@@ -387,28 +384,9 @@ function setAdminFilter(f){
   for(var i=0;i<btns.length;i++)btns[i].classList.toggle("active",keys[i]===f);
   renderAdminContent();
 }
-function adminCount(name){
-  /* Chat */
-  var col=fbDb.collection(name);
-  if(col.count){
-    return col.count().get().then(function(snap){
-      var d=snap.data();return Number(d&&d.count)||0;
-    }).catch(function(){return col.limit(500).get().then(function(snap){return snap.size})});
-  }
-  return col.limit(500).get().then(function(snap){return snap.size});
-}
 function refreshAdminCounts(){
-  if(adminServerMode())return; /* counts server data se aate hain */
-  if(adminCountTimer||Date.now()-adminCountsAt<10000)return;
-  adminCountTimer=setTimeout(function(){
-    adminCountTimer=null;adminCountsAt=Date.now();
-    if(!isAdmin()||currentRoute().name!=="admin")return;
-    [["users","profiles"],["ads","ads"],["chats","chats"]].forEach(function(pair){
-      adminCount(pair[1]).then(function(n){
-        adminData.counts[pair[0]]=n;renderAdminContent();
-      }).catch(function(){});
-    });
-  },400);
+  adminData.counts={users:adminData.users.length,
+    ads:adminAdsCache.length,chats:adminData.chats.length};
 }
 function restartAdminListeners(){
   stopAdminListeners();
@@ -416,27 +394,9 @@ function restartAdminListeners(){
 }
 async function startAdminListeners(){
   if(adminUnsubs.length||adminListenersStarting||!isAdmin())return;
-  if(ADMIN_SERVER_URL){
-    adminUnsubs=[function(){}]; /* panel khula hai nishani */
-    startAdminLiveTimer();
-    if(await startAdminServerMode())return;
-    /* Server keys abhi nahi lagi: panel purane mehfooz
-       Firestore raaste par chalega, band nahi hoga. */
-    adminUnsubs=[];
-  }
-  adminListenersStarting=true;
-  try{await withTimeout(ensureFirebase(),"sdk")}
-  catch(err){
-    var c=$("adminContent");
-    if(c)c.innerHTML='<div class="empty"><b>Firebase did not connect</b>'+esc(fbErrorMessage(err,"sdk"))
-      +'<br><br><button class="btn primary" onclick="startAdminListeners()">Try again</button></div>';
-    adminListenersStarting=false;
-    return;
-  }
-  adminListenersStarting=false;
-  if(!isAdmin()||adminUnsubs.length)return;
-  ["ads","users","chats","reports","support"].forEach(startAdminListener);
-  refreshAdminCounts();startAdminLiveTimer();
+  adminUnsubs=[function(){}]; /* panel khula hai nishani */
+  startAdminLiveTimer();
+  await startAdminServerMode();
 }
 function adminChatRow(d){var c=d.data()||{};
   return{id:d.id,adId:c.adId,adTitle:c.adTitle,adPrice:c.adPrice,
@@ -447,49 +407,11 @@ function adminChatRow(d){var c=d.data()||{};
     violationText:c.violationText,violationSenderUid:c.violationSenderUid,
     violationSenderName:c.violationSenderName,violationCount:c.violationCount,
     violationAtClient:c.violationAtClient}}
-function adminQueryFor(key){
-  var lim=adminLimits[key]||100;
-  if(key==="ads")return fbDb.collection("ads").orderBy("createdAt","desc").limit(lim);
-  if(key==="users")return fbDb.collection("profiles").limit(lim);
-  if(key==="chats")return fbDb.collection("chats").limit(lim);
-  if(key==="reports")return fbDb.collection("reports").limit(lim);
-  return fbDb.collection("support").limit(lim);
-}
 function startAdminListener(key){
-  if(adminServerMode()){
-    adminServerLoadKey(key).catch(function(err){
-      adminData.errors[key]=String(err&&err.message||err);
-      adminData.loaded[key]=true;renderAdminContent()});
-    return;
-  }
-  if(adminUnsubMap[key]){try{adminUnsubMap[key]()}catch(e){}delete adminUnsubMap[key]}
-  function onErr(err){
-    adminData.errors[key]=fbErrorMessage(err,"firestore");adminData.loaded[key]=true;renderAdminContent()}
-  var unsub=adminQueryFor(key).onSnapshot(function(snap){
-    if(key==="ads"){
-      adminAdsCache=[];snap.forEach(function(d){adminAdsCache.push(mapRealAd(d))});
-    }else if(key==="users"){
-      adminData.users=[];snap.forEach(function(d){var u=d.data()||{};u.uid=d.id;adminData.users.push(u)});
-      adminData.users.sort(function(a,b){return tsMillis(b.createdAt)-tsMillis(a.createdAt)});
-    }else if(key==="chats"){
-      adminData.chats=[];snap.forEach(function(d){adminData.chats.push(adminChatRow(d))});
-      adminData.chats.sort(function(a,b){return tsMillis(b.updatedAt)-tsMillis(a.updatedAt)});
-    }else if(key==="reports"){
-      adminData.reports=[];snap.forEach(function(d){var r=d.data()||{};r.id=d.id;adminData.reports.push(r)});
-      adminData.reports.sort(function(a,b){
-        return tsMillis(b.updatedAt||b.createdAt)-tsMillis(a.updatedAt||a.createdAt)});
-    }else{
-      adminData.support=[];snap.forEach(function(d){var t=d.data()||{};t.id=d.id;adminData.support.push(t)});
-      adminData.support.sort(function(a,b){return tsMillis(b.updatedAt)-tsMillis(a.updatedAt)});
-    }
-    adminData.loaded[key]=true;delete adminData.errors[key];
-    if(key==="chats"||key==="reports"||key==="support")adminAlertCheck(key);
-    refreshAdminCounts();renderAdminContent();
-  },onErr);
-  adminUnsubMap[key]=unsub;
-  adminUnsubs=Object.keys(adminUnsubMap).map(function(k){return adminUnsubMap[k]});
+  adminServerLoadKey(key).catch(function(err){
+    adminData.errors[key]=String(err&&err.message||err);
+    adminData.loaded[key]=true;renderAdminContent()});
 }
-/* Data */
 function adminShowMore(key){
   adminShown[key]=(adminShown[key]||100)+ADMIN_PAGE;
   var loaded={ads:adminAdsCache.length,users:adminData.users.length,
@@ -504,37 +426,31 @@ function adminShowMore(key){
 function adminServerSearch(){
   clearTimeout(adminSearchTimer);
   var q=String(adminSearchQ||"").trim();
-  if(q.length<3||!fbDb||!isAdmin())return;
-  adminSearchTimer=setTimeout(function(){
+  if(q.length<3||!isAdmin())return;
+  adminSearchTimer=setTimeout(async function(){
     if(String(adminSearchQ||"").trim()!==q)return;
-    var cap=q.charAt(0).toUpperCase()+q.slice(1),low=q.toLowerCase();
-    function prefix(col,field,val){
-      return fbDb.collection(col).where(field,">=",val).where(field,"<",val+"\uf8ff")
-        .limit(50).get().catch(function(){return null});
-    }
-    var jobs=[
-      prefix("profiles","email",low),prefix("profiles","name",cap),
-      prefix("ads","title",cap),prefix("chats","adTitle",cap)
-    ];
-    if(/^[0-9]{6,10}$/.test(q))
-      jobs.push(fbDb.collection("ads").where("adNo","==",q).limit(5).get().catch(function(){return null}));
-    Promise.all(jobs).then(function(snaps){
-      if(String(adminSearchQ||"").trim()!==q)return;
+    try{
+      if(!adminServerSession)await adminServerLogin();
+      var out=await adminServerPost("/admin/search",
+        {session:adminServerSession,query:q});
+      if(out&&out.status==="session_expired"){
+        await adminServerLogin();
+        out=await adminServerPost("/admin/search",
+          {session:adminServerSession,query:q});
+      }
+      if(!out||!out.ok||String(adminSearchQ||"").trim()!==q)return;
       function mergeInto(list,items,idOf){
         var seen={};list.forEach(function(x){seen[String(idOf(x))]=1});
         items.forEach(function(x){if(!seen[String(idOf(x))])list.push(x)});
       }
-      [0,1].forEach(function(i){if(snaps[i]){var us=[];
-        snaps[i].forEach(function(d){var u=d.data()||{};u.uid=d.id;us.push(u)});
-        mergeInto(adminSearchExtra.users,us,function(u){return u.uid})}});
-      [2,4].forEach(function(i){if(snaps[i]){var as=[];
-        snaps[i].forEach(function(d){as.push(mapRealAd(d))});
-        mergeInto(adminSearchExtra.ads,as,function(a){return a.id})}});
-      if(snaps[3]){var cs=[];
-        snaps[3].forEach(function(d){cs.push(adminChatRow(d))});
-        mergeInto(adminSearchExtra.chats,cs,function(c){return c.id})}
+      var us=(out.users||[]).map(function(u){u.uid=u.id;return u});
+      mergeInto(adminSearchExtra.users,us,function(u){return u.uid});
+      var as=(out.ads||[]).map(function(d){return mapRealAd(adminFakeDoc(d))});
+      mergeInto(adminSearchExtra.ads,as,function(a){return a.id});
+      var cs=(out.chats||[]).map(function(d){return adminChatRow(adminFakeDoc(d))});
+      mergeInto(adminSearchExtra.chats,cs,function(c){return c.id});
       renderAdminContent();
-    }).catch(function(){});
+    }catch(e){}
   },500);
 }
 function adminMatch(text){
@@ -585,15 +501,13 @@ function adminUserActionsHTML(u){
 }
 var adminTickBusy={};
 function adminToggleTick(uid){
-  if(!isAdmin()||!fbDb||adminTickBusy[uid])return;
+  if(!isAdmin()||adminTickBusy[uid])return;
   var u=adminUserByUid(uid);if(!u)return;
   var give=!(u.verifiedTick===true||u.adminGrantedTick===true);
   if(!give&&(u.subscriptionActive===true||u.subscription==="active")){
-    toast("Tick stays — this seller has an active subscription");return}
+    toast("Tick stays \u2014 this seller has an active subscription");return}
   adminTickBusy[uid]=true;
-  (adminServerMode()
-    ?adminServerAction("update","profiles",uid,{verifiedTick:give,adminGrantedTick:give})
-    :withTimeout(fbDb.collection("profiles").doc(uid).set({verifiedTick:give,adminGrantedTick:give},{merge:true}),"firestore"))
+  adminServerAction("update","profiles",uid,{verifiedTick:give,adminGrantedTick:give})
     .then(function(){
       u.verifiedTick=give;u.adminGrantedTick=give;
       if(state.sellerProfiles[uid]){state.sellerProfiles[uid].verifiedTick=give;state.sellerProfiles[uid].adminGrantedTick=give}
@@ -601,7 +515,7 @@ function adminToggleTick(uid){
       renderAdminContent();renderAds();
       if(currentRoute().name==="profile")showProfileScreen();
       toast(give?"Tick granted \u2713 The Verified by Trust Sell tick is now shown":"Tick removed")})
-    .catch(function(e){toast("Tick was not saved — Rules must allow admin verifiedTick write")})
+    .catch(function(e){toast("Tick was not saved \u2014 server se save nahi hua")})
     .finally(function(){delete adminTickBusy[uid]});
 }
 var pendingAdminAction=null,adminActionBusy=false;
@@ -646,71 +560,44 @@ async function confirmAdminAction(){
                                    :"Locked by admin for breaking Trust Sell rules";
   adminActionBusy=true;
   var yesBtn=$("adminActionYesBtn");
-  yesBtn.disabled=true;yesBtn.textContent="Working…";
+  yesBtn.disabled=true;yesBtn.textContent="Working\u2026";
   $("adminActionCancelBtn").disabled=true;
   showFormError("adminActionError","");
   try{
-    await withTimeout(ensureFirebase(),"sdk",30000);
-    var now=firebase.firestore.FieldValue.serverTimestamp();
-    var profileRef=fbDb.collection("profiles").doc(act.uid);
     if(act.action==="deleted"){
-      var failures=[],n=0;
-      try{
-        var adsSnap=await withTimeout(fbDb.collection("ads").where("sellerUid","==",act.uid).get(),"firestore",45000);
-        var refs=[];adsSnap.forEach(function(d){refs.push(d.ref)});
-        for(var bi=0;bi<refs.length;bi+=400){
-          var batch=fbDb.batch();
-          refs.slice(bi,bi+400).forEach(function(r){batch.delete(r)});
-          await withTimeout(batch.commit(),"firestore",45000);
-        }
-        n=refs.length;
-      }catch(e1){failures.push({step:"ads",err:e1})}
-      try{
-        await withTimeout(fbDb.collection("shops").doc(act.uid).delete(),"firestore",45000);
-      }catch(e2){failures.push({step:"shop",err:e2})}
-      try{
-        await withTimeout(profileRef.set({uid:act.uid,name:act.name||"",email:act.email||"",
-          status:"deleted",statusReason:reason||"Deleted by admin",
-          statusAt:now,statusBy:state.user.email,photoURL:"",mobile:"",addr:"",timing:"",pin:null,updatedAt:now},{merge:true}),"firestore",45000);
-      }catch(e3){failures.push({step:"account",err:e3})}
-      if(failures.length){
-        var f0=failures[0],ferr=new Error("Admin delete step failed: "+f0.step);
-        ferr.code=(f0.err&&f0.err.code)||"";ferr.step=f0.step;
-        throw ferr;
+      if(!adminServerSession)await adminServerLogin();
+      var out=await adminServerPost("/admin/delete-account",
+        {session:adminServerSession,uid:act.uid,name:act.name||"",
+         email:act.email||"",reason:reason});
+      if(out&&out.status==="session_expired"){
+        await adminServerLogin();
+        out=await adminServerPost("/admin/delete-account",
+          {session:adminServerSession,uid:act.uid,name:act.name||"",
+           email:act.email||"",reason:reason});
       }
-      toast(act.name+" deleted ✓ "+n+(n===1?" ad":" ads")+" and shop removed, login blocked");
+      if(!out||!out.ok)throw new Error(
+        (out&&out.message)||"Delete nahi hua");
+      toast(act.name+" deleted \u2713 "+(out.ads_deleted||0)
+        +" ads and shop removed, login blocked");
     }else if(act.action==="active"){
-      if(adminServerMode()){
-        await adminServerAction("update","profiles",act.uid,
-          {status:"active",statusReason:"",
-           statusAt:new Date().toISOString(),statusBy:state.user.email,
-           updatedAt:new Date().toISOString()});
-      }else{
-        await withTimeout(profileRef.set({status:"active",statusReason:"",
-          statusAt:now,statusBy:state.user.email,updatedAt:now},{merge:true}),"firestore",45000);
-      }
+      await adminServerAction("update","profiles",act.uid,
+        {status:"active",statusReason:"",
+         statusAt:new Date().toISOString(),statusBy:state.user.email,
+         updatedAt:new Date().toISOString()});
       toast(act.name+" is active again \u2713 Ad posting and chat are restored");
     }else{
-      if(adminServerMode()){
-        await adminServerAction("update","profiles",act.uid,
-          {status:act.action,statusReason:reason,
-           statusAt:new Date().toISOString(),statusBy:state.user.email,
-           updatedAt:new Date().toISOString()});
-      }else{
-        await withTimeout(profileRef.set({status:act.action,statusReason:reason,
-          statusAt:now,statusBy:state.user.email,updatedAt:now},{merge:true}),"firestore",45000);
-      }
+      await adminServerAction("update","profiles",act.uid,
+        {status:act.action,statusReason:reason,
+         statusAt:new Date().toISOString(),statusBy:state.user.email,
+         updatedAt:new Date().toISOString()});
       toast(act.name+" "+act.action+" \u2713 The user will see the reason; ads/chat are stopped");
     }
     adminActionBusy=false;closeAdminAction();
+    adminServerLoadAll().catch(function(){});
   }catch(err){
     adminActionBusy=false;
-    var message=fbErrorMessage(err,(err&&err.step)||"firestore");
-    if(act.action==="deleted"&&err&&err.step&&err.step!=="firestore"&&err.step!=="sdk")
-      message="Delete did not finish ("+err.step+" step"+(err.code?", "+err.code:"")+"). Check your internet and tap Try again \u2014 finished steps will not repeat.";
-    if(err&&(err.code==="permission-denied"||err.code==="firestore/permission-denied"))
-      message="Firestore Rules blocked the admin from changing another user account. In Firebase Console \u2192 Firestore Database \u2192 Rules, allow the admin to write profile status and delete ads/shops, then try again. (code: permission-denied)";
-    showFormError("adminActionError",message);setFbStatus(message,"err");
+    var message=String(err&&err.message||"Action nahi hua — server se nahi hua, dobara koshish karo");
+    showFormError("adminActionError",message);
     yesBtn.disabled=false;yesBtn.textContent="Try again";
     $("adminActionCancelBtn").disabled=false;
   }
@@ -731,23 +618,14 @@ async function markReportResolved(reportId,resolved,btn){
   if(!isAdmin())return;
   if(btn)btn.disabled=true;
   try{
-    if(adminServerMode()){
-      await adminServerAction("update","reports",reportId,{
-        status:resolved?"resolved":"open",
-        resolvedAt:resolved?new Date().toISOString():null,
-        resolvedBy:resolved?state.user.email:""});
-    }else{
-      await withTimeout(fbDb.collection("reports").doc(reportId).update({
-        status:resolved?"resolved":"open",
-        resolvedAt:resolved?firebase.firestore.FieldValue.serverTimestamp():null,
-        resolvedBy:resolved?state.user.email:""}),"firestore");
-    }
-    toast(resolved?"Report marked resolved ✓":"Report reopened");
+    await adminServerAction("update","reports",reportId,{
+      status:resolved?"resolved":"open",
+      resolvedAt:resolved?new Date().toISOString():null,
+      resolvedBy:resolved?state.user.email:""});
+    toast(resolved?"Report marked resolved \u2713":"Report reopened");
+    adminServerLoadKey("reports").catch(function(){});
   }catch(err){
-    var message=fbErrorMessage(err,"firestore");
-    if(err&&(err.code==="permission-denied"||err.code==="firestore/permission-denied"))
-      message="Firestore Rules do not allow the admin to update reports yet. Allow admin read/update on reports in Rules. (code: permission-denied)";
-    toast(message);setFbStatus(message,"err");
+    toast("Report update nahi hua — server se nahi hua, dobara koshish karo");
     if(btn)btn.disabled=false;
   }
 }
@@ -761,41 +639,22 @@ function toggleAdminChat(chatId){
 async function loadAdminChat(chatId){
   if(!isAdmin())return;
   adminChatLoading[chatId]=true;delete adminChatErr[chatId];
-  if(adminServerMode()){
-    try{
-      if(!adminServerSession)await adminServerLogin();
-      var out=await adminServerPost("/admin/messages",
-        {session:adminServerSession,chat_id:chatId,limit:100});
-      if(out&&out.status==="session_expired"){
-        await adminServerLogin();
-        out=await adminServerPost("/admin/messages",
-          {session:adminServerSession,chat_id:chatId,limit:100});
-      }
-      if(!out||!out.ok)throw new Error(
-        (out&&out.message)||"Messages nahi aaye");
-      var smsgs=out.docs||[];
-      smsgs.sort(function(a,b){return msgStampMs(a)-msgStampMs(b)});
-      adminChatMsgs[chatId]=smsgs;
-    }catch(serr){
-      adminChatErr[chatId]=String(serr&&serr.message||serr);
-    }
-    adminChatLoading[chatId]=false;
-    if(currentRoute().name==="admin")renderAdminContent();
-    return;
-  }
-  if(!fbDb){adminChatLoading[chatId]=false;return}
   try{
-    var snap=await withTimeout(fbDb.collection("chats").doc(chatId)
-      .collection("messages").orderBy("createdAt","desc").limit(100).get(),"firestore");
-    var msgs=[];
-    snap.forEach(function(doc){var m=doc.data({serverTimestamps:"estimate"})||{};m.id=doc.id;msgs.push(m)});
-    msgs.sort(function(a,b){return msgStampMs(a)-msgStampMs(b)});
-    adminChatMsgs[chatId]=msgs;
-  }catch(err){
-    var msg=fbErrorMessage(err,"firestore");
-    if(err&&(err.code==="permission-denied"||err.code==="firestore/permission-denied"))
-      msg="This chat cannot open yet — Firestore Rules must allow the admin to read chat messages. Once allowed, this same button will show the full chat. (code: permission-denied)";
-    adminChatErr[chatId]=msg;
+    if(!adminServerSession)await adminServerLogin();
+    var out=await adminServerPost("/admin/messages",
+      {session:adminServerSession,chat_id:chatId,limit:100});
+    if(out&&out.status==="session_expired"){
+      await adminServerLogin();
+      out=await adminServerPost("/admin/messages",
+        {session:adminServerSession,chat_id:chatId,limit:100});
+    }
+    if(!out||!out.ok)throw new Error(
+      (out&&out.message)||"Messages nahi aaye");
+    var smsgs=out.docs||[];
+    smsgs.sort(function(a,b){return msgStampMs(a)-msgStampMs(b)});
+    adminChatMsgs[chatId]=smsgs;
+  }catch(serr){
+    adminChatErr[chatId]=String(serr&&serr.message||serr);
   }
   adminChatLoading[chatId]=false;
   if(currentRoute().name==="admin")renderAdminContent();
@@ -908,10 +767,7 @@ function setLocalAdminRank(id,rank){
   syncAds();
 }
 function adminOrderError(err){
-  var code=(err&&err.code)||"";
-  if(code==="permission-denied"||code==="firestore/permission-denied")
-    return "Ad order was not saved — Firestore Rules do not allow the admin to update ads yet. Publish the ads rule (admin email allowed to update) in Firebase Console, then try again.";
-  return "Ad order was not saved: "+fbErrorMessage(err,"firestore")+" Please try again.";
+  return "Ad order was not saved — server se save nahi hua. Please try again.";
 }
 async function adminSaveAdRank(id,rank,successMsg){
   var ad=adminAllAds().filter(function(a){return String(a.id)===String(id)})[0];
@@ -921,14 +777,7 @@ async function adminSaveAdRank(id,rank,successMsg){
   setLocalAdminRank(id,rank);
   renderAds();renderAdminContent();
   try{
-    await withTimeout(ensureFirebase(),"sdk");
-    if(adminServerMode()){
-      await adminServerAction("update","ads",id,{adminRank:rank});
-    }else{
-      var data={adminRank:rank===null
-        ?firebase.firestore.FieldValue.delete():rank};
-      await withTimeout(fbDb.collection("ads").doc(String(id)).update(data),"admin-order");
-    }
+    await adminServerAction("update","ads",id,{adminRank:rank});
     adminOrderBusy=false;
     renderAds();renderAdminContent();
     toast(successMsg);
@@ -951,12 +800,8 @@ async function adminRenumberFeatured(orderedIds,targetId,successMsg){
   orderedIds.forEach(function(id,i){setLocalAdminRank(id,i+1)});
   renderAds();renderAdminContent();
   try{
-    await withTimeout(ensureFirebase(),"sdk");
-    var batch=fbDb.batch();
-    orderedIds.forEach(function(id,i){
-      batch.update(fbDb.collection("ads").doc(String(id)),{adminRank:i+1});
-    });
-    await withTimeout(batch.commit(),"admin-order");
+    for(var i=0;i<orderedIds.length;i++)
+      await adminServerAction("update","ads",orderedIds[i],{adminRank:i+1});
     adminOrderBusy=false;
     renderAds();renderAdminContent();
     toast(successMsg);

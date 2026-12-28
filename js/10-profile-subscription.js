@@ -885,9 +885,17 @@ function sanitizeSubCodes(d){
   return out;
 }
 async function fetchSubCodes(){
-  await withTimeout(ensureFirebase(),"sdk");
-  var doc=await withTimeout(fbDb.collection("settings").doc("subscriptionCodes").get(),"firestore");
-  return sanitizeSubCodes(doc.exists?(doc.data()||{}):{});
+  if(!adminServerSession)await adminServerLogin();
+  var out=await adminServerPost("/admin/promo-codes",
+    {session:adminServerSession});
+  if(out&&out.status==="session_expired"){
+    await adminServerLogin();
+    out=await adminServerPost("/admin/promo-codes",
+      {session:adminServerSession});
+  }
+  if(!out||!out.ok)throw new Error((out&&out.message)||"Promo codes nahi aaye");
+  subCodeCounts=out.counts||{};
+  return sanitizeSubCodes({codes:out.codes||[]});
 }
 var subPromoBusy=false;
 async function applyPromoCode(){
@@ -899,57 +907,29 @@ async function applyPromoCode(){
   if(code.length<4){fail("Please enter the promo code you were given.");return}
   if(u.promoCodeId){fail("A promo code has already been used on this account. One promo code per account.");return}
   subPromoBusy=true;
-  if(btn){btn.disabled=true;btn.textContent="Checking…"}
+  if(btn){btn.disabled=true;btn.textContent="Checking\u2026"}
   if(errBox){errBox.textContent="";errBox.classList.remove("on")}
   try{
-    if(serverMode()){
-      await withTimeout(ensureFirebase(),"sdk");
-      var fbUser=fbAuth&&fbAuth.currentUser;
-      if(!fbUser)throw new Error("login");
-      var idToken=await fbUser.getIdToken();
-      var sout=await serverPost("/promo/apply",{id_token:idToken,code:code});
-      if(sout&&sout.ok){
-        Object.keys(sout.fields||{}).forEach(function(k){u[k]=sout.fields[k]});
-        cacheUserProfile(u);
-        toast("Promo code applied ✓ "+sout.days+" free days added");
-        showSubscriptionScreen();subPromoBusy=false;return;
-      }
-      if(sout&&sout.status!=="not_configured"){
-        fail(sout.message||"This promo code is not correct.");
-        subPromoBusy=false;
-        if(btn){btn.disabled=false;btn.textContent="Apply code"}return;
-      }
+    await withTimeout(ensureFirebase(),"sdk");
+    var fbUser=fbAuth&&fbAuth.currentUser;
+    if(!fbUser)throw new Error("login");
+    var idToken=await fbUser.getIdToken();
+    var sout=await serverPost("/promo/apply",{id_token:idToken,code:code});
+    if(sout&&sout.ok){
+      Object.keys(sout.fields||{}).forEach(function(k){u[k]=sout.fields[k]});
+      cacheUserProfile(u);
+      toast("Promo code applied \u2713 "+sout.days+" free days added");
+      showSubscriptionScreen();
+      var ok=$("subPromoOk");
+      if(ok){ok.textContent="Promo code applied \u2014 "+sout.days+" free days added to your subscription.";ok.hidden=false}
+    }else{
+      fail((sout&&sout.message)||"This promo code is not correct.");
     }
-    var codes=await fetchSubCodes();
-    var hash=await promoCodeHash(code);
-    var match=null;
-    codes.forEach(function(c){if(c.active&&c.codeHash&&c.codeHash===hash)match=c});
-    if(!match){fail("This promo code is not correct or is no longer active. Please check the code and try again.");
-      subPromoBusy=false;
-      if(btn){btn.disabled=false;btn.textContent="Apply code"}return}
-    if(match.validUntil){
-      var until=new Date(match.validUntil+"T23:59:59").getTime();
-      if(isFinite(until)&&Date.now()>until){
-        fail("This promo code has expired. Please ask the Trust Sell team for a new code.");
-        subPromoBusy=false;
-        if(btn){btn.disabled=false;btn.textContent="Apply code"}return}
-    }
-    var now=Date.now(),info=subscriptionInfo(u);
-    var start=info.start||now;
-    var base=info.active?info.end:now;
-    await saveSubscriptionFields({subscriptionPlan:"shop",subscriptionSource:"promo",
-      subscriptionStartMs:start,subscriptionEndMs:base+match.days*86400000,
-      promoCodeId:match.id,promoMember:match.member||""});
-    toast("Promo code applied ✓ "+match.days+" free days added");
-    showSubscriptionScreen();
-    var ok=$("subPromoOk");
-    if(ok){ok.textContent="Promo code applied — "+match.days+" free days added to your subscription.";ok.hidden=false}
-    subPromoBusy=false;
   }catch(err){
-    subPromoBusy=false;
-    if(btn){btn.disabled=false;btn.textContent="Apply code"}
     fail("The code could not be checked right now. Check your internet and try again.");
   }
+  subPromoBusy=false;
+  if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Apply code"}
 }
 
 /* admin: 5 promo codes */
@@ -959,15 +939,6 @@ async function loadAdminPromoCodes(){
   subCodeBusy=true;
   try{
     subCodeState=await fetchSubCodes();subCodeLoaded=true;subCodeError="";
-    var counts={};
-    await Promise.all(subCodeState.map(async function(c){
-      try{
-        var q=fbDb.collection("profiles").where("promoCodeId","==",c.id);
-        if(q.count){var snap=await q.count().get();counts[c.id]=Number((snap.data()||{}).count)||0}
-        else{var s2=await q.limit(1000).get();counts[c.id]=s2.size}
-      }catch(e){counts[c.id]=null}
-    }));
-    subCodeCounts=counts;
   }catch(err){
     subCodeLoaded=true;
     subCodeError="Promo codes could not be loaded. Check internet, then reopen this tab.";
@@ -1063,9 +1034,8 @@ async function saveAdminPromoCodes(){
         if(btn){btn.disabled=false;btn.textContent="Save promo codes"}return}
       hashSeen[h]=1;
     }
-    await withTimeout(ensureFirebase(),"sdk");
-    await withTimeout(fbDb.collection("settings").doc("subscriptionCodes")
-      .set({codes:codes,updatedMs:Date.now()}),"firestore");
+    await adminServerAction("update","settings","subscriptionCodes",
+      {codes:codes,updatedMs:Date.now()});
     subCodeState=codes;subCodeDraft=null;subCodeLoaded=true;subCodeError="";
     subCodeSaving=false;
     toast("Promo codes saved ✓");

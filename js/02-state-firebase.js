@@ -19,9 +19,8 @@ var firebaseConfig={
   measurementId:"G-LS1EGC245T"
 };
 var fbAuth=null,fbDb=null;
-/* Python server (Railway) ka URL sirf yahan lagana hai. URL lagte hi
-   admin panel, email OTP aur promo code server se chalenge. URL
-   khaali hai to purana raasta chalta hai, kuch band nahi hota.
+/* Python server (Railway). Admin panel, email OTP aur promo code
+   sirf server se chalte hain, purana browser raasta hata diya hai.
    Continue with Google/Facebook Firebase mein hi rehta hai. */
 var SERVER_URL="https://trustsell-server-test-production.up.railway.app";
 function serverMode(){return !!SERVER_URL}
@@ -616,17 +615,13 @@ async function savePromo(){
   var btn=$("promoSaveBtn");
   if(btn){btn.disabled=true;btn.textContent="Saving…"}
   try{
-    await withTimeout(ensureFirebase(),"sdk");
-    await withTimeout(fbDb.collection("settings").doc("promo").set({
+    await adminServerAction("update","settings","promo",{
       enabled:p.enabled,title:p.title,text:p.text,cta:p.cta,link:p.link,image:p.image,
-      updatedBy:state.user.email||"",
-      updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}),"firestore");
+      updatedBy:state.user.email||"",updatedAt:new Date().toISOString()});
     promoState=p;promoDraft=null;renderPromoSlots();renderAdminContent();
     toast("Advertisement slot updated ✓");
   }catch(err){
-    toast("Ad slot was not saved — Firestore Rules do not allow the settings/promo document yet. "
-      +"Allow public read and admin write for settings/promo in Firebase Console → Firestore → Rules, then save again. "
-      +"Until then the Advertise here placeholder keeps showing. (code: "+((err&&err.code)||"error")+")");
+    toast("Ad slot was not saved — server se save nahi hua. Dobara koshish karo.");
   }finally{
     if(btn){btn.disabled=false;btn.textContent="Save advertisement"}
   }
@@ -645,7 +640,7 @@ function adminPromoHTML(){
   return '<div class="admin-sec"><h3>Advertisement Slot</h3>'
     +'<p class="admin-sub">This banner shows above the footer on the home and info pages and on every ad page below the seller card, labelled<b> Advertisement</b>. '
     +'This space is only for an outside brand, company or property advertisement (paid marketing) — never for Trust Sell own Post an ad promo. Link must be the advertiser website (https://…). '
-    +'Picture link must be https. Saving needs the Firestore Rules allowance for<b> settings/promo </b>(public read, admin write) — until a brand ad is saved, the Advertise here placeholder shows.</p>'
+    +'Picture link must be https. Saving server se hoti hai — until a brand ad is saved, the Advertise here placeholder shows.</p>'
     +'<div class="promo-form">'
     +field("promoTitle","Brand / company title",p.title,"Advertise here")
     +'<label class="promo-field"><span>Text</span><textarea id="promoText" rows="2" maxlength="220" '
@@ -739,18 +734,14 @@ async function saveHomeBanner(){
   var btn=$("bannerSaveBtn");
   if(btn){btn.disabled=true;btn.textContent="Saving…"}
   try{
-    await withTimeout(ensureFirebase(),"sdk");
-    await withTimeout(fbDb.collection("settings").doc("homeBanner").set({
+    await adminServerAction("update","settings","homeBanner",{
       enabled:b.enabled,title:b.title,text:b.text,image:b.image,
-      updatedBy:state.user.email||"",
-      updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}),"firestore");
+      updatedBy:state.user.email||"",updatedAt:new Date().toISOString()});
     bannerState=b;bannerDraft=null;bannerUploadData="";
     renderHomeBanner();renderAdminContent();
     toast("Home banner updated ✓");
   }catch(err){
-    toast("The banner could not be saved — the Firestore Rules do not allow settings/homeBanner yet. "
-      +"In Firebase Console → Firestore → Rules, allow public read and admin write for settings, then tap Save again. "
-      +"Until then the default poster keeps showing. (code: "+((err&&err.code)||"error")+")");
+    toast("The banner could not be saved — server se save nahi hua. Dobara koshish karo.");
   }finally{
     if(btn){btn.disabled=false;btn.textContent="Save banner"}
   }
@@ -767,8 +758,7 @@ function adminBannerHTML(){
     +'<p class="admin-sub">This is the large colourful poster at the top of the home page. Add your own picture — '
     +'choose one from your phone/PC or paste an https picture link — and edit the headline and short line. '
     +'Leave the picture empty to keep the 4 automatic Trust Sell branding banners. '
-    +'Saving needs Firestore Rules permission for<b> settings/homeBanner </b>(public read, admin write); '
-    +'without it, saving shows a clear message and the default poster keeps showing.</p>'
+    +'Saving server se hoti hai; server band ho to clear message aayega aur default poster chalta rahega.</p>'
     +'<div class="promo-form">'
     +'<label class="promo-field"><span>Banner picture (upload)</span>'
     +'<input type="file" accept="image/*" onchange="bannerPickPicture(this)"></label>'

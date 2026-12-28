@@ -218,34 +218,32 @@ async function adminReplySupport(id,btn){
   if(!text){toast("Please write a reply first");if(box)box.focus();return}
   var t=adminData.support.filter(function(x){return x.id===id})[0];
   if(!t)return;
-  btn.disabled=true;btn.textContent="Sending…";
+  btn.disabled=true;btn.textContent="Sending\u2026";
   try{
-    await withTimeout(ensureFirebase(),"sdk");
-    var fresh=await withTimeout(fbDb.collection("support").doc(id).get(),"firestore");
-    var cur=fresh.exists?(fresh.data()||{}):t;
-    var msgs=(cur.messages||[]).concat([{from:"admin",name:"Trust Sell Support",
+    var msgs=(t.messages||[]).concat([{from:"admin",name:"Trust Sell Support",
       text:text,createdMs:Date.now()}]).slice(-60);
-    await withTimeout(fbDb.collection("support").doc(id).update({
+    await adminServerAction("update","support",id,{
       messages:msgs,status:"replied",lastMessage:text,
       unreadAdmin:false,unreadUser:true,
-      updatedAt:firebase.firestore.FieldValue.serverTimestamp()}),"firestore");
+      updatedAt:new Date().toISOString()});
     delete adminSupportDrafts[id];
-    toast("Reply sent ✓");
+    toast("Reply sent \u2713");
+    adminServerLoadKey("support").catch(function(){});
   }catch(err){
-    toast("Reply was not sent: "+fbErrorMessage(err,(err&&err.step)||"firestore"));
+    toast("Reply was not sent \u2014 server se nahi gaya, dobara koshish karo");
     btn.disabled=false;btn.textContent="Send reply";
   }
 }
 async function adminResolveSupport(id,resolved,btn){
   btn.disabled=true;
   try{
-    await withTimeout(ensureFirebase(),"sdk");
-    await withTimeout(fbDb.collection("support").doc(id).update({
+    await adminServerAction("update","support",id,{
       status:resolved?"resolved":"open",unreadAdmin:false,
-      updatedAt:firebase.firestore.FieldValue.serverTimestamp()}),"firestore");
-    toast(resolved?"Support chat resolved ✓":"Support chat reopened");
+      updatedAt:new Date().toISOString()});
+    toast(resolved?"Support chat resolved \u2713":"Support chat reopened");
+    adminServerLoadKey("support").catch(function(){});
   }catch(err){
-    toast("Could not update: "+fbErrorMessage(err,(err&&err.step)||"firestore"));
+    toast("Could not update \u2014 server se nahi hua, dobara koshish karo");
     btn.disabled=false;
   }
 }
