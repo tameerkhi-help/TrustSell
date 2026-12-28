@@ -1529,9 +1529,9 @@ function openDeliveryChooser(source,adId){
   $("deliveryBody").innerHTML=
     '<p class="delivery-sub">'+esc(deliveryCtx.adTitle)+' · '+rs(deliveryCtx.adPrice||0)+'</p>'
     +'<div class="delivery-locs">'
-    +'<div class="delivery-loc"><span>Pickup — seller</span> <b>'+esc(pickup)+'</b>'
+    +'<div class="delivery-loc"><span>Pickup — seller </span><b>'+esc(pickup)+'</b>'
     +'<button type="button" onclick="copyDeliveryText(deliveryCtx.pickupCopy,\'Pickup location link copied \u2713\')">Copy</button></div>'
-    +'<div class="delivery-loc"><span>Drop — buyer</span> <b>'
+    +'<div class="delivery-loc"><span>Drop — buyer </span><b>'
     +(drop?esc(drop):"Not shared yet — buyer: tap the pin button in chat to share your location")
     +'</b>'+(drop?'<button type="button" onclick="copyDeliveryText(deliveryCtx.dropCopy,\'Drop location link copied \u2713\')">Copy</button>':"")
     +'</div></div>'

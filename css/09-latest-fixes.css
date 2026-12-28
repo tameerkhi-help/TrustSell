@@ -1265,3 +1265,27 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 /* 6. Copy chipke alfaaz: label/value ke beech saaf jagah. */
 .dt-table>div{gap:14px}
 .dt-adid{word-spacing:.12em}
+
+/* ===== 6 masle fix (Ahmed 2026-12-28) =====
+   Banner order/rang, category lines, theme, footer, bottom menu,
+   cards, login aur chat nahi chheda. */
+/* 3. Install toast banner likhai na dhake: toast ab neeche hai,
+   banner/header ke upar kabhi nahi aata. Desktop dayein neeche,
+   mobile bottom menu aur sticky Chat bar ke upar. */
+.toast{top:auto!important;bottom:calc(172px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
+  left:50%!important;right:auto!important;transform:translate(-50%,16px)!important;z-index:290!important}
+.toast.show{transform:translate(-50%,0)!important}
+@media(min-width:901px){
+  .toast{left:auto!important;right:26px!important;bottom:26px!important;transform:translateY(16px)!important}
+  .toast.show{transform:translateY(0)!important}
+}
+/* 4. Sticky Chat beech mein Location/Posted lines na dhake:
+   scroll karte waqt bar khud neeche chhup jata hai, rukne par
+   wapas aata hai; bar compact bhi hai. */
+.dt-stickybar{transition:transform .25s ease,opacity .25s ease}
+body.dt-scrolling .dt-stickybar{transform:translateY(160%);opacity:0;pointer-events:none}
+@media(max-width:900px){
+  .dt-stickybar .btn{min-height:46px!important}
+  body.detail-open{scroll-padding-bottom:200px}
+  #ovDetail .sheet{scroll-padding-bottom:200px}
+}

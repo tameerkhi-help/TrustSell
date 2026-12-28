@@ -872,6 +872,10 @@ function applyRoute(){
   setTimeout(reapply,140);
 }
 function applyRouteInner(){
+  /* Book Delivery box Back/route badalne par khud band ho jaye,
+     X dabana na pade (computer check 2026-12-28). */
+  if($("deliveryChooser")&&$("deliveryChooser").classList.contains("open")
+     &&typeof closeDeliveryChooser==="function")closeDeliveryChooser();
   /* Purana #/admin likha aaye to URL bhi home se badal do,
      Admin Login page bilkul na khule (Ahmed 2026-12-27). */
   if(/^#\/?admin(\/|$)/i.test(String(location.hash||""))){replaceHash("#/")}
@@ -923,6 +927,17 @@ function applyRouteInner(){
   replaceHash("#/");applyRoute();
 }
 window.addEventListener("hashchange",function(){navOnHashChange();applyRoute()});
+/* Ad page scroll karte waqt sticky Chat bar chhup jaye taake
+   beech wali Details lines (Location/Posted) na dhaken; scroll
+   rukne ke thodi der baad bar wapas aa jata hai. */
+var dtScrollHideTimer=null;
+window.addEventListener("scroll",function(){
+  if(!document.body.classList.contains("detail-open"))return;
+  document.body.classList.add("dt-scrolling");
+  clearTimeout(dtScrollHideTimer);
+  dtScrollHideTimer=setTimeout(function(){
+    document.body.classList.remove("dt-scrolling")},1600);
+},{passive:true});
 function closeOv(id){
   if(id==="ovAdmin"){goBackTo("#/");return}
   if(id==="ovSell")closeVideoRecorder();

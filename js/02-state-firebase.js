@@ -413,13 +413,9 @@ function normalizeUiWordSpacing(){
         var bt=(b.nodeType===3?b.nodeValue:(b.textContent||"")).trim();
         if(!at||!bt)continue;
         if(!/[A-Za-z0-9.!?\u2713\u2605]$/.test(at)||!/^[A-Za-z0-9(\u25cf\u25b6]/.test(bt))continue;
-        /* Inline hisse ke saath wala space copy layer mein bhi
-           pakka rakho: aam space extraction mein gir sakta hai,
-           is liye wahi ek space non-breaking kar do. */
-        if(a.nodeType===3&&/ $/.test(a.nodeValue)&&b.nodeType===1){
-          a.nodeValue=a.nodeValue.replace(/ $/,"\u00a0");continue}
-        if(b.nodeType===3&&/^ /.test(b.nodeValue)&&a.nodeType===1){
-          b.nodeValue=b.nodeValue.replace(/^ /,"\u00a0");continue}
+        /* Aam space hi rakho: non-breaking space copy extraction
+           mein gir jata tha aur alfaaz chipke lagte thay
+           (chipke alfaaz wali report 2026-12-28). */
         if(a.nodeType===3&&/\s$/.test(a.nodeValue))continue;
         if(b.nodeType===3&&/^\s/.test(b.nodeValue))continue;
         el.insertBefore(document.createTextNode(" "),b);
