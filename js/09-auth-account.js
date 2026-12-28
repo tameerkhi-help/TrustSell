@@ -789,7 +789,7 @@ function renderAuthWelcome(){
      ?'<p class="auth-welcome-alt">Already have an account? <button type="button" class="auth-link" onclick="openAuthChoice(\'login\')">Log in</button></p>'
      :'<p class="auth-welcome-alt">New to Trust Sell? <button type="button" class="auth-link" onclick="openAuthChoice(\'create\')">Create an account</button></p>')
    +'<button type="button" class="auth-guest" onclick="continueAsGuest()">Continue as Guest (browse only)</button>'
-   +'<p class="auth-terms">By continuing, you agree to our<a href="#" onclick="showPage(\'terms\');return false"> Terms of Use </a>and<a href="#" onclick="showPage(\'privacy\');return false"> Privacy Policy</a>.</p>'
+   +'<p class="auth-terms">By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a> and <a href="#" onclick="showPage(\'privacy\');return false">Privacy Policy</a>.</p>'
    +'</div>');
 }
 function setLoginIdType(t){
@@ -863,7 +863,7 @@ function renderLogin(){
    +'<button class="btn primary auth-main-btn" id="authBtn" type="submit">'
    +(creating?"Send 4-digit code":"Login")+'</button>'
    +(!creating?'<button class="btn auth-sub-btn" type="button" onclick="forgotPassword(this)">Forgot password?</button>':"")
-   +'<p class="auth-terms">By continuing, you agree to our<a href="#" onclick="showPage(\'terms\');return false"> Terms of Use </a>and<a href="#" onclick="showPage(\'privacy\');return false"> Privacy Policy</a>.</p>'
+   +'<p class="auth-terms">By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a> and <a href="#" onclick="showPage(\'privacy\');return false">Privacy Policy</a>.</p>'
    +'<button type="button" class="auth-guest" onclick="backToAuthChoices()">← All login options</button>'
    +'</form>');
 }

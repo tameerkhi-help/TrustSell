@@ -830,6 +830,9 @@ window.addEventListener("hashchange",function(){navOnHashChange();applyRoute()})
 var dtScrollHideTimer=null;
 window.addEventListener("scroll",function(){
   if(!document.body.classList.contains("detail-open"))return;
+  var det=document.querySelector(".dt-details");
+  if(det){var r=det.getBoundingClientRect();
+    document.body.classList.toggle("dt-over-details",r.top<window.innerHeight-70&&r.bottom>window.innerHeight-190)}
   document.body.classList.add("dt-scrolling");
   clearTimeout(dtScrollHideTimer);
   dtScrollHideTimer=setTimeout(function(){
