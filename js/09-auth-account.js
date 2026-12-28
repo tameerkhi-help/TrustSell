@@ -147,7 +147,7 @@ async function signInWithGoogle(context,btn){
   }
   if(btn){btn.disabled=true;btn.dataset.label=btn.innerHTML;btn.textContent="Opening Google\u2026"}
   /* Dialog */
-  var readyFast=!!(state.fbReady&&fbAuth&&fbDb);
+  var readyFast=!!(state.fbReady&&fbAuth&&fbDb&&fbCacheSettled);
   if(!readyFast){
     try{await withTimeout(ensureFirebase(),"sdk");await waitPersistence()}
     catch(loadErr){
@@ -170,6 +170,9 @@ async function signInWithGoogle(context,btn){
     ]);
     await finishGoogleLogin(cred.user,context);
   }catch(err){
+    if(recoverFirestoreCacheOnce(err)){
+      showFormError(errId,fbErrorMessage(err,"firestore"));return;
+    }
     var code=(err&&err.code)||"";
     if(code.indexOf("auth/popup-")===0||code==="auth/cancelled-popup-request"
        ||code==="auth/operation-not-supported-in-this-environment"
@@ -207,6 +210,7 @@ async function finishGoogleLogin(fbUser,context){
       runPendingAction();
     }
   }catch(err){
+    recoverFirestoreCacheOnce(err);
     var msg=fbErrorMessage(err,(err&&err.step)||"firestore");
     var errId=context==="admin"?"adminAuthError":"authError";
     showFormError(errId,msg);setFbStatus(msg,"err");
@@ -215,7 +219,8 @@ async function finishGoogleLogin(fbUser,context){
 async function loadOrCreateGoogleProfile(fbUser,context){
   var doc=null,docError="";
   try{doc=await withTimeout(fbDb.collection("profiles").doc(fbUser.uid).get(),"firestore")}
-  catch(docErr){docError=fbErrorMessage(docErr,"firestore");setFbStatus(docError,"err")}
+  catch(docErr){if(isFirestoreAssertion(docErr))throw docErr;
+    docError=fbErrorMessage(docErr,"firestore");setFbStatus(docError,"err")}
   if(doc&&doc.exists){
     var d=doc.data();
     return{uid:fbUser.uid,email:fbUser.email,type:d.type||"personal",
@@ -236,6 +241,7 @@ async function loadOrCreateGoogleProfile(fbUser,context){
   try{await saveProfileToFirebase(profile);
     if(type==="shop")profile.profileMissing=true;
   }catch(saveErr){
+    if(isFirestoreAssertion(saveErr))throw saveErr;
     profile.profileMissing=true;
     profile.profileError=fbErrorMessage(saveErr,"firestore");
     setFbStatus(profile.profileError,"err");

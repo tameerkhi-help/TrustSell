@@ -384,7 +384,8 @@ async function submitAuth(e){
       btn.textContent="Step 2/3: Loading profile from Firestore\u2026";
       var doc=null,docError="";
       try{doc=await withTimeout(fbDb.collection("profiles").doc(loginCred.user.uid).get(),"firestore")}
-      catch(docErr){docError=fbErrorMessage(docErr,"firestore");setFbStatus(docError,"err")}
+      catch(docErr){if(isFirestoreAssertion(docErr))throw docErr;
+        docError=fbErrorMessage(docErr,"firestore");setFbStatus(docError,"err")}
       if(!doc||!doc.exists){
         applyUser({uid:loginCred.user.uid,email:email,type:state.loginType,
           name:loginCred.user.displayName||email.split("@")[0],city:state.city,mobile:"",addr:"",timing:"",
@@ -412,8 +413,9 @@ async function submitAuth(e){
       }
     }
   }catch(err){
+    recoverFirestoreCacheOnce(err);
     var service=(err&&err.step)||(err&&String(err.code||"").indexOf("auth/")===0?"auth":"firestore");
-    var message=(err&&!err.code&&err.message)?err.message:fbErrorMessage(err,service);
+    var message=fbErrorMessage(err,service);
     showFormError("authError",message);setFbStatus(message,"err");
   }finally{
     state.authBusy=false;

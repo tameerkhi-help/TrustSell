@@ -416,8 +416,31 @@ function withTimeout(promise,step,ms){
       function(err){if(done)return;done=true;clearTimeout(timer);reject(err)});
   });
 }
+function isFirestoreAssertion(err){
+  return /INTERNAL ASSERTION FAILED/i.test(String((err&&err.message)||err||""));
+}
+function recoverFirestoreCacheOnce(err){
+  if(!isFirestoreAssertion(err))return false;
+  try{
+    if(sessionStorage.getItem("ts-firestore-cache-recovered"))return false;
+    sessionStorage.setItem("ts-firestore-cache-recovered","1");
+  }catch(e){return false}
+  var reload=function(){try{location.reload()}catch(e){}};
+  try{
+    if(fbDb&&fbDb.terminate){
+      fbDb.terminate().then(function(){
+        return fbDb.clearPersistence?fbDb.clearPersistence():null;
+      }).then(reload).catch(reload);
+      setTimeout(reload,2500);
+      return true;
+    }
+  }catch(e){}
+  reload();return true;
+}
 function fbErrorMessage(err,service){
   var code=(err&&err.code)||"",msg=(err&&err.message)||String(err||"Unknown error");
+  if(isFirestoreAssertion(err))
+    return "Your browser saved data caused a problem. Trust Sell is refreshing once to fix it \u2014 please log in again after the page reloads.";
   try{console.error("[TrustSell]",service,code,msg)}catch(e){}
   if(code==="trustsell/timeout"){
     var step=(err&&err.step)||service;
@@ -1024,11 +1047,12 @@ function listenRealShops(){
       setTimeout(function(){if(fbDb)listenRealShops()},3000*shopsRetryCount)}
   });
 }
-var fbPersistenceReady=null,fbPersistenceDone=false;
+var fbPersistenceReady=null,fbPersistenceDone=false,fbCacheReady=null,fbCacheSettled=false;
 function startFbListeners(){
   if(state.fbListeners)return;
   state.fbListeners=true;
   fbAuth.onAuthStateChanged(function(user){handleAuthState(user).catch(function(err){
+    if(recoverFirestoreCacheOnce(err))return;
     if(err&&(err.code==="already-exists"||err.code==="firestore/already-exists"))return;
     setFbStatus(fbErrorMessage(err,"firestore"),"err")})});
   if(fbAuth.getRedirectResult)fbAuth.getRedirectResult().then(function(result){
@@ -1068,18 +1092,21 @@ function initFirebase(){
         return fbAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION)}).catch(function(){});
     }else fbPersistenceReady=Promise.resolve();
     Promise.resolve(fbPersistenceReady).then(function(){fbPersistenceDone=true});
-    var cacheReady;
-    try{cacheReady=fbDb.enablePersistence({synchronizeTabs:true}).catch(function(){})}
-    catch(e){cacheReady=Promise.resolve()}
+    try{fbCacheReady=fbDb.enablePersistence({synchronizeTabs:true}).catch(function(){})}
+    catch(e){fbCacheReady=Promise.resolve()}
     var started=false;
     var startOnce=function(){if(started)return;started=true;startFbListeners()};
-    Promise.resolve(cacheReady).then(startOnce);
-    setTimeout(startOnce,150);
+    /* Offline cache must settle before any Firestore listener or login
+       profile read, otherwise Firestore can fail with an internal
+       assertion and block Google/email login. */
+    Promise.resolve(fbCacheReady).then(function(){fbCacheSettled=true;startOnce()});
+    setTimeout(startOnce,5000);
     return true;
   }catch(err){state.fbReady=false;state.authResolved=true;setFbStatus(fbErrorMessage(err,"firebase"),"err");return false}
 }
 async function waitPersistence(){
   if(fbPersistenceReady){try{await withTimeout(fbPersistenceReady,"auth")}catch(ignore){}}
+  if(fbCacheReady){try{await withTimeout(fbCacheReady,"firestore",5000)}catch(ignore){}}
 }
 var fbLoadPromise=null;
 function loadFbScript(src){
@@ -1092,7 +1119,7 @@ function loadFbScript(src){
   });
 }
 async function ensureFirebase(){
-  if(state.fbReady)return true;
+  if(state.fbReady){await waitPersistence();return true}
   if(initFirebase())return true;
   if(!fbLoadPromise){
     fbLoadPromise=(async function(){
