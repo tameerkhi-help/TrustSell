@@ -1,11 +1,5 @@
-/* Trust Sell — css/06-login-subscription-filters.css
-   Bottom menu, welcome login, subscription, banner, filters, search page.
-   Load order 06 of 9: baad wali file pehle wali ko override karti hai,
-   tartib mat badlo. Purani style.css lines 3543-4114 yahan hain. */
-/* ===== Menu Account/My Ads + saaf welcome login (Ahmed 2026-12-21) =====
-   Sirf neeche menu ke label aur login page. Har size par kuch kate
-   na: steps ke gol ab wrap ho sakte hain, "Set password" poora
-   dikhega; welcome button poori chaudi, text kabhi bahar nahi. */
+/* Trust Sell — css/06-login-subscription-filters.css Bottom menu, welcome login, subscription, banner, filters, search page. */
+/* Menu Account/My Ads + saaf welcome login. Sirf neeche menu ke label aur login page. */
 .bottom-nav button{white-space:nowrap}
 .auth-steps{flex-wrap:wrap}
 .auth-steps li{flex:1 1 auto;white-space:normal;overflow:visible;line-height:1.25}
@@ -62,7 +56,7 @@
   .auth-welcome .google-btn,.auth-choice-btn{min-height:48px}
 }
 
-/* ---------- Trust Sell Subscription (Ahmed 2026-12-22) ---------- */
+/* Trust Sell Subscription */
 #ovLogin .sheet:has(.sub-wrap){width:min(1080px,100%)}
 .sub-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
 .sub-hero{background:var(--grad);color:#fff;border-radius:20px;padding:24px;box-shadow:var(--shadow);min-width:0}
@@ -127,8 +121,7 @@
   .sub-code-row{grid-template-columns:minmax(0,1fr)}
 }
 
-/* My Ads Edit ad (Ahmed 2026-12-22): modal har screen par poora dikhe,
-   kuch kata hua na ho; Edited tareekh chhoti saaf line mein. */
+/* My Ads Edit ad: modal har screen par poora dikhe, kuch kata hua na ho; Edited tareekh chhoti saaf line mein. */
 .ad-edit-box{width:min(520px,100%);max-height:calc(100dvh - 40px);overflow-y:auto}
 .ad-edit-box .f{margin-top:14px}
 .ad-edit-desc{min-height:110px;resize:vertical;line-height:1.55}
@@ -142,12 +135,7 @@
 .pf-pill-btn{border:1px solid rgba(255,255,255,.45);cursor:pointer;font-family:inherit}
 .pf-pill-btn:active{transform:scale(.97)}
 
-/* ===== Front page 6 masle fix (Ahmed 2026-12-22) =====
-   Sirf front page PC view: 1) trust, comma gap 2) banner khaali
-   jagah + Mobiles tile 3) Fashion/Bikes crop 4) category tasveer
-   chhoti 5) poori size na aana + khaali bands/toolbar darmiyan
-   6) ads ki pehli row neeche katna. Mobile aur baaki page nahi
-   chheda. */
+/* Front page 6 masle fix. Sirf front page PC view: 1) trust, comma gap 2) banner khaali jagah + Mobiles tile 3) Fashion/Bikes crop 4) category tasveer chhoti 5) poori size… */
 @media(min-width:901px){
   header .wrap,#view-home .wrap,.footer-promo,footer .wrap{
     max-width:min(1760px,100%);
@@ -175,10 +163,7 @@
   header .wrap,#view-home .wrap,.footer-promo,footer .wrap{max-width:min(1840px,100%)}
 }
 
-/* ===== Banner design change: pictures crop nahi (Ahmed 2026-12-22) =====
-   Rang wahi violet/gold. Collage tiles ab saaf safed product card
-   jaisi hain, picture poori dikhti hai (contain), koi hissa kata
-   nahi. Baaki page bilkul nahi chheda. */
+/* Banner design change: pictures crop nahi. Rang wahi violet/gold. */
 .poster .pc{background:linear-gradient(160deg,#ffffff,#f4f1fb)}
 .poster .pc img{object-fit:contain;object-position:center;transform:none}
 .poster .pc:hover img{transform:scale(1.02)}
@@ -190,8 +175,7 @@
   .poster .pc-a:hover img{transform:scale(1.02)}
 }
 
-/* Banner tiles square: picture tile ko poora bhare, crop bhi na ho,
-   side par khaali safed jagah bhi na bane (Ahmed 2026-12-22). */
+/* Banner tiles square: picture tile ko poora bhare, crop bhi na ho, side par khaali safed jagah bhi na bane. */
 @media(min-width:901px){
   .poster{grid-template-columns:minmax(0,42%) minmax(0,58%);min-height:224px}
   .poster-collage{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:none;
@@ -210,10 +194,7 @@
   .poster h1{font-size:clamp(28px,2.7vw,40px)!important}
 }
 
-/* ===== Ad page poori width, comfortable (Ahmed 2026-12-22) =====
-   PC par ad page home jaisi chauraai par: darmiyan simta hua
-   1180px column khatam, gallery bara, side wala seller card bhi
-   comfortable chaura. Mobile bilkul waisa hi. */
+/* Ad page poori width, comfortable. PC par ad page home jaisi chauraai par: darmiyan simta hua 1180px column khatam, gallery bara, side wala seller card bhi comfortable chaura. */
 @media(min-width:901px){
   #ovDetail .sheet{width:min(1760px,100%);
     padding-left:clamp(20px,2vw,36px);padding-right:clamp(20px,2vw,36px)}
@@ -225,9 +206,7 @@
   #ovDetail .sheet{width:min(1840px,100%)}
 }
 
-/* ===== Profile page poori width, comfortable (Ahmed 2026-12-22) =====
-   PC par profile home/ad page jaisi chauraai par; stats aur
-   buttons comfortable bare. Login form aur mobile nahi chheda. */
+/* Profile page poori width, comfortable. PC par profile home/ad page jaisi chauraai par; stats aur buttons comfortable bare. */
 @media(min-width:901px){
   #ovLogin .sheet:has(.pf-hero){width:min(1760px,100%);
     padding-left:clamp(20px,2vw,36px);padding-right:clamp(20px,2vw,36px)}
@@ -238,11 +217,7 @@
   #ovLogin .sheet:has(.pf-hero){width:min(1840px,100%)}
 }
 
-/* ===== Profile professional layout (Ahmed 2026-12-22) =====
-   Poori width par phaila hua nahi — original professional websites
-   jaisa saaf darmiyani container, profile card balanced, buttons
-   poori chauraai, menu cards comfortable. Copy nahi, apna version.
-   Mobile aur login form nahi chheda. */
+/* Profile professional layout. Poori width par phaila hua nahi — original professional websites jaisa saaf darmiyani container, profile card balanced, buttons poori chauraai,… */
 @media(min-width:901px){
   #ovLogin .sheet:has(.pf-hero){width:min(1440px,100%);
     padding-left:clamp(20px,2vw,36px);padding-right:clamp(20px,2vw,36px)}
@@ -264,10 +239,7 @@
 }
 
 
-/* ===== Filter system + category extra detail + gallery dots
-   (Ahmed 2026-12-23) — apna violet/gold look, copy nahi.
-   Computer: category/search par side board. Mobile: Filters button
-   se side se khulne wala board. Upar active filter chips. ===== */
+/* ===== Filter system + category extra detail + gallery dots — apna violet/gold look, copy nahi. */
 .ads-toolbar{flex-wrap:wrap}
 .filter-btn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 14px;
   border:1.5px solid var(--violet);border-radius:999px;background:var(--soft);color:var(--violet);
@@ -362,8 +334,7 @@ body.filter-open{overflow:hidden}
 .sell-spec{min-width:0}
 .sell-spec label.f{margin:11px 0 6px;font-size:12.5px}
 .sell-spec .inp{min-height:46px;padding:10px 12px;font-size:14.5px;background:#fff}
-/* Gallery gol nishan: tap karne ke qaabil, video wala sona nishan.
-   Ginti upar-right taake neeche nishan aur Live pic chip na takrayen. */
+/* Gallery gol nishan: tap karne ke qaabil, video wala sona nishan. Ginti upar-right taake neeche nishan aur Live pic chip na takrayen. */
 .dt-count{top:10px;bottom:auto}
 .dt-dots{bottom:9px;gap:2px;pointer-events:auto;max-width:calc(100% - 16px);flex-wrap:nowrap}
 .dt-dot{position:relative;width:17px;height:24px;flex:none;border:0;background:transparent;
@@ -384,10 +355,7 @@ body.filter-open{overflow:hidden}
   .dt-dot.on::before{width:15px}
 }
 
-/* ===== Search/category ka poora alag page (Ahmed 2026-12-23) =====
-   Home se alag saaf page: upar search bar (likha hua saaf), neeche
-   title + kitne results, brand chips, Filters/Sort, computer par
-   side board, mobile par Filters drawer. Apna violet/gold look. */
+/* Search/category ka poora alag page. Home se alag saaf page: upar search bar (likha hua saaf), neeche title + kitne results, brand chips, Filters/Sort, computer par side board, mobile… */
 body.results-page header .hsearch{display:none!important}
 body.results-page .hbar .loc-btn{margin-right:auto}
 body.screen-open #view-results,html.route-results body.screen-open #view-results{display:none!important}
@@ -474,9 +442,7 @@ body.screen-open #view-results,html.route-results body.screen-open #view-results
   .results-head h1{font-size:23px}
 }
 
-/* ===== Popup / khaali patti / filter board fix (Ahmed 2026-12-23) =====
-   Google popup ab neeche-right chhota card hai: banner aur search bar
-   kabhi nahi dhakta. Search/category page par aata hi nahi. */
+/* Popup / khaali patti / filter board fix. Google popup ab neeche-right chhota card hai: banner aur search bar kabhi nahi dhakta. */
 .google-prompt{top:auto;bottom:22px;right:18px;width:min(302px,calc(100vw - 24px));
   padding:14px;border-radius:16px}
 .google-prompt-head b{font-size:15px}
@@ -491,15 +457,12 @@ body.results-page .google-prompt{display:none!important}
   .google-prompt-head small{display:none}
   .google-prompt-btn{margin-top:10px;min-height:42px}
 }
-/* Results page par active-search bari khaali patti nahi: sirf chhote
-   button right par, koi safed dabba nahi. */
+/* Results page par active-search bari khaali patti nahi: sirf chhote button right par, koi safed dabba nahi. */
 #view-results .active-search{background:none;border:0;padding:0;margin:8px 0 2px;
   justify-content:flex-end}
 #view-results .active-search button{margin-left:0}
 #view-results .active-search .save-search-btn{margin-right:auto}
-/* Filter board: computer par andar alag scroll khatam — board page ke
-   sath chalta hai, Condition/Verified/Sort kata hua nahi lagta.
-   Groups compact hain taake zyada cheezen ek nazar mein aayen. */
+/* Filter board: computer par andar alag scroll khatam — board page ke sath chalta hai, Condition/Verified/Sort kata hua nahi lagta. Groups compact hain taake zyada cheezen ek nazar mein aayen. */
 .filter-group{padding:10px 0}
 .filter-label{margin:0 0 7px}
 .filter-inp{min-height:42px;padding:8px 11px}
@@ -510,8 +473,7 @@ body.results-page .google-prompt{display:none!important}
   #adsSection.filters-on .filter-panel{position:static;max-height:none;overflow:visible}
   #view-results #adsSection.filters-on .filter-panel{position:static;max-height:none;overflow:visible}
 }
-/* Mobile drawer: upar Filters head aur neeche Show ads chipke rehte
-   hain, beech wala hissa scroll hota hai — board kata nahi lagta. */
+/* Mobile drawer: upar Filters head aur neeche Show ads chipke rehte hain, beech wala hissa scroll hota hai — board kata nahi lagta. */
 @media(max-width:1023px){
   .filter-head{position:sticky;top:-16px;z-index:2;background:#fff;
     margin:-16px -16px 2px;padding:16px 16px 8px;border-bottom:1px solid #f0ebfa}
@@ -519,13 +481,9 @@ body.results-page .google-prompt{display:none!important}
     z-index:2;box-shadow:0 -10px 24px rgba(255,255,255,.92)}
 }
 
-/* ===== Screen batch: saaf front page (Ahmed 2026-12-23) =====
-   Category cards chhotay professional, search wazeh, banner halka
-   auto-cycle, results list saaf. Rang wahi violet/gold, copy nahi.
-   Mobile layout nahi chheda. */
+/* Screen batch: saaf front page. Category cards chhotay professional, search wazeh, banner halka auto-cycle, results list saaf. */
 @media(min-width:901px){
-  /* Category cards: poori chauraai par phailay 185px dabbe khatam,
-     darmiyan mein saaf ~138px cards, picture/label balanced. */
+  /* Category cards: poori chauraai par phailay 185px dabbe khatam, darmiyan mein saaf ~138px cards, picture/label balanced. */
   #view-home .cats{max-width:1340px;margin-left:auto;margin-right:auto;gap:12px}
   #view-home .cat{min-height:104px;padding:10px 6px 9px;border-radius:16px}
   #view-home .cat .cic{width:66px;height:66px;margin-bottom:6px;border-radius:14px}

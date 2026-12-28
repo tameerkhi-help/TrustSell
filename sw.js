@@ -1,50 +1,37 @@
-/* Trust Sell service worker
-   Sirf site ki apni files cache hoti hain (HTML/CSS/JS/icons).
-   Firebase data, Google fonts aur koi bhi dusri website cache
-   NAHI hoti — ads/chat hamesha live network se aate hain.
-
-   Purana version chipakne se bachao:
-   - Page (navigation) hamesha network-first hai; net na ho tab
-     cached page khulta hai.
-   - css/js files par ?v= version number hai, naya upload =
-     naya URL = nayi file. Cache-first sirf in versioned files par.
-   - Naya service worker aate hi purane saare cache saaf ho jate
-     hain (activate) aur skipWaiting se foran lag jata hai. */
-var CACHE_NAME = "trustsell-v1812000092";
+/* Trust Sell service worker Sirf site ki apni files cache hoti hain (HTML/CSS/JS/icons). */
+var CACHE_NAME = "trustsell-v1812000093";
 var CORE_FILES = [
   "./",
   "./index.html",
-  "./css/01-base-layout.css?v=1812000092",
-  "./css/02-mobile-chat-cards.css?v=1812000092",
-  "./css/03-white-redesign.css?v=1812000092",
-  "./css/04-audit-home-chat.css?v=1812000092",
-  "./css/05-chat-banner-account.css?v=1812000092",
-  "./css/06-login-subscription-filters.css?v=1812000092",
-  "./css/07-banner-categories.css?v=1812000092",
-  "./css/08-theme-sheet-banners.css?v=1812000092",
-  "./css/09-latest-fixes.css?v=1812000092",
-  "./js/01-data-pages.js?v=1812000092",
-  "./js/02-state-firebase.js?v=1812000092",
-  "./js/03-home-render.js?v=1812000092",
-  "./js/04-filters-seller.js?v=1812000092",
-  "./js/05-location-search-routes.js?v=1812000092",
-  "./js/06-ad-detail.js?v=1812000092",
-  "./js/07-admin.js?v=1812000092",
-  "./js/08-support-reports.js?v=1812000092",
-  "./js/09-auth-account.js?v=1812000092",
-  "./js/10-profile-subscription.js?v=1812000092",
-  "./js/11-sell-media.js?v=1812000092",
-  "./js/12-chat.js?v=1812000092",
-  "./js/13-features-init.js?v=1812000092",
+  "./css/01-base-layout.css?v=1812000093",
+  "./css/02-mobile-chat-cards.css?v=1812000093",
+  "./css/03-white-redesign.css?v=1812000093",
+  "./css/04-audit-home-chat.css?v=1812000093",
+  "./css/05-chat-banner-account.css?v=1812000093",
+  "./css/06-login-subscription-filters.css?v=1812000093",
+  "./css/07-banner-categories.css?v=1812000093",
+  "./css/08-theme-sheet-banners.css?v=1812000093",
+  "./css/09-latest-fixes.css?v=1812000093",
+  "./js/01-data-pages.js?v=1812000093",
+  "./js/02-state-firebase.js?v=1812000093",
+  "./js/03-home-render.js?v=1812000093",
+  "./js/04-filters-seller.js?v=1812000093",
+  "./js/05-location-search-routes.js?v=1812000093",
+  "./js/06-ad-detail.js?v=1812000093",
+  "./js/07-admin.js?v=1812000093",
+  "./js/08-support-reports.js?v=1812000093",
+  "./js/09-auth-account.js?v=1812000093",
+  "./js/10-profile-subscription.js?v=1812000093",
+  "./js/11-sell-media.js?v=1812000093",
+  "./js/12-chat.js?v=1812000093",
+  "./js/13-features-init.js?v=1812000093",
   "./img/favicon.svg",
   "./manifest.json",
   "./img/icon-192.svg",
   "./img/icon-512.svg",
   "./img/icon-maskable-512.svg"
 ];
-/* Category pictures precache nahi hotin — pehli dafa istemal par
-   neeche wala stale-while-revalidate cache unhein save kar leta hai.
-   Is se pehli load par takreeban 250KB ki pictures ka bojh nahi padta. */
+/* Category pictures precache nahi hotin — pehli dafa istemal par neeche wala stale-while-revalidate cache unhein save kar leta hai. */
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
@@ -58,8 +45,7 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (names) {
       return Promise.all(names.map(function (name) {
-        /* Sirf TrustSell ke purane cache saaf karo — isi origin par
-           doosri site ke cache delete nahi honay chahiye. */
+        /* Sirf TrustSell ke purane cache saaf karo — isi origin par doosri site ke cache delete nahi honay chahiye. */
         return (name !== CACHE_NAME && name.indexOf("trustsell-") === 0)
           ? caches.delete(name) : null;
       }));
@@ -83,9 +69,7 @@ self.addEventListener("fetch", function (event) {
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req,{cache:"no-store"}).then(function (res) {
-        /* Sirf kamyab home page hi home cache mein save ho. Koi
-           missing/ghalat page (404) ya doosra path index.html ke
-           naam se cache ho jaye to offline home kharab ho jata hai. */
+        /* Sirf kamyab home page hi home cache mein save ho. Koi missing/ghalat page (404) ya doosra path index.html ke naam se cache ho jaye to offline home kharab ho jata hai. */
         var scopePath = new URL(self.registration.scope).pathname;
         var isHome = url.pathname === scopePath
           || url.pathname === scopePath + "index.html";
@@ -123,8 +107,7 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  /* Baaki apni files (pictures waghera):
-     pehle cache se foran, peeche network se taza kar do */
+  /* Baaki apni files (pictures waghera): pehle cache se foran, peeche network se taza kar do */
   event.respondWith(
     caches.match(req).then(function (cached) {
       var network = fetch(req).then(function (res) {
@@ -157,10 +140,7 @@ self.addEventListener("notificationclick", function (event) {
   );
 });
 
-/* Push notification (app / push server lagne par yahi chalega):
-   server jo title/body/url bheje, wahi notification dikhegi aur
-   tap par wahi chat khulegi. Abhi push server nahi hai, is liye
-   band website par notification nahi aati — ye sirf tayyari hai. */
+/* Push notification (app / push server lagne par yahi chalega): server jo title/body/url bheje, wahi notification dikhegi aur tap par wahi chat khulegi. */
 self.addEventListener("push", function (event) {
   var data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) {}

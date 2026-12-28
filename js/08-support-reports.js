@@ -1,17 +1,6 @@
-/* Trust Sell — js/08-support-reports.js
-   Contact/support chat, ad report, chat report, own-ad delete.
-   Load order 08 of 13: index.html mein isi tartib se load hota hai,
-   tartib mat badlo. Purani app.js lines 5802-6257 yahan hain. */
+/* Trust Sell — js/08-support-reports.js Contact/support chat, ad report, chat report, own-ad delete. */
 "use strict";
-/* ================= Contact / Support chat =================
-   Chhota, saaf support: Profile menu + footer + chhoti Help pill.
-   Message Firestore "support" collection mein thread ki surat jata hai;
-   admin panel se jawab aata hai aur wahi thread mein dikhta hai.
-   Privacy: thread sirf bhejne wale aur admin ke liye hai.
-   NOTE: nayi collection hai — Firestore Rules mein support ka rule
-   Ahmed ki ijazat se lagna baqi hai; tab tak write permission-denied
-   par saaf error + message copy karne ka option milta hai, jhooti
-   "sent" wali baat kabhi nahi hoti. */
+/* Contact / Support chat. Chhota, saaf support: Profile menu + footer + chhoti Help pill. */
 var supportUnsub=null,supportThread=null,supportBusy=false;
 function supportLocal(){
   try{return JSON.parse(localStorage.getItem("ts-support-v1")||"null")}catch(e){return null}
@@ -191,7 +180,7 @@ async function sendSupportFollowup(e){
   return false;
 }
 
-/* ---- admin: support inbox ---- */
+/* admin: support inbox */
 var adminSupportDrafts={};
 function adminSupportHTML(list,err,loaded){
   var html='<div class="admin-sec"><h3>Support messages ('+list.length+')</h3>'
@@ -262,7 +251,7 @@ async function adminResolveSupport(id,resolved,btn){
   }
 }
 
-/* ================= ad report (buyer ki taraf se) ================= */
+/* ad report (buyer ki taraf se) */
 var pendingReportAdId=null,reportingAd=false;
 function askReportAd(id){
   var ad=ADS.filter(function(a){return String(a.id)===String(id)})[0];
@@ -316,13 +305,7 @@ async function confirmReportAd(){
   }
 }
 
-/* ================= chat report (buyer/seller ki taraf se) =================
-   Privacy ka asool: aam chats ki baatein admin ko kabhi nahi dikhti.
-   Jab koi banda khud apni chat report karta hai, tab usi chat ke
-   messages ki copy (snapshot) report ke saath admin ko jati hai — video/
-   voice ka data nahi, sirf text aur "[Voice message]" jaisi nishani.
-   Isi liye admin reported chat parh kar faisla kar sakta hai, aur
-   Firestore Rules ko messages admin ke liye kholna bhi nahi padta. */
+/* chat report (buyer/seller ki taraf se). Privacy ka asool: aam chats ki baatein admin ko kabhi nahi dikhti. */
 var reportingChat=false;
 function askChatReport(){
   if(!state.user||!state.currentChat||!state.chatId){
@@ -390,7 +373,7 @@ async function confirmChatReport(){
   }
 }
 
-/* ================= apni ad delete (sirf owner) ================= */
+/* apni ad delete (sirf owner) */
 var pendingDeleteAdId=null,deletingAd=false;
 async function askDeleteAd(id){
   var ad=REAL_ADS.filter(function(a){return String(a.id)===String(id)})[0]

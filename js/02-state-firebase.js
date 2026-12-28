@@ -1,9 +1,6 @@
-/* Trust Sell — js/02-state-firebase.js
-   State, account status, Firebase load, banners, featured/promoted ads, paging.
-   Load order 02 of 13: index.html mein isi tartib se load hota hai,
-   tartib mat badlo. Purani app.js lines 116-1330 yahan hain. */
+/* Trust Sell — js/02-state-firebase.js State, account status, Firebase load, banners, featured/promoted ads, paging. */
 "use strict";
-/* ================= state ================= */
+/* state */
 var REAL_ADS=[],REAL_SHOPS=[],FEATURED_ADS=[],PROMO_ADS=[],EXTRA_ADS=[]; /* EXTRA: search/category par page-by-page aayi purani ads */
 var ADS_PAGE_SIZE=20; /* main page par ek dafa mein itni ads; Show More par agle 20 */
 var state={cat:"all",catFromSearch:false,q:"",sort:"near",city:"Karachi",area:"",lat:CITIES.Karachi[0],lng:CITIES.Karachi[1],located:false,
@@ -25,17 +22,13 @@ var fbAuth=null,fbDb=null;
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function jsArg(v){return esc(JSON.stringify(String(v==null?"":v)))}
-/* Qeemat OLX Pakistan jaisi (Ahmed 2026-12-20): 1 lakh se kam
-   "Rs 90,000", lakh mein "Rs 2.70 Lac", 10 lakh se upar
-   "Rs 42.90 Lacs", crore mein "Rs 1.55 Crore". Card, ad detail,
-   chat — sab jagah yehi ek function chalta hai. */
+/* Qeemat OLX Pakistan jaisi: 1 lakh se kam "Rs 90,000", lakh mein "Rs 2.70 Lac", 10 lakh se upar "Rs 42.90 Lacs", crore mein "Rs 1.55 Crore". */
 function rs(n){n=Number(n)||0;
   if(n>=100000){var lac=(n/100000).toFixed(2);
     if(lac>=100)return "Rs "+(n/10000000).toFixed(2)+" Crore";
     return "Rs "+lac+(lac>=10?" Lacs":" Lac")}
   return "Rs "+n.toLocaleString("en-IN")}
-/* Trust Score sirf buyer ratings se banta hai. Rating na ho to seller "New" hai,
-   khud se koi number nahi milta. Score = average stars / 5 * 100. */
+/* Trust Score sirf buyer ratings se banta hai. Rating na ho to seller "New" hai, khud se koi number nahi milta. Score = average stars / 5 * 100. */
 function trustFromRatings(sum,count){count=Number(count)||0;sum=Number(sum)||0;
   return count>0?Math.round((sum/count)/5*100):0}
 function sellerTrust(ad){var pr=state.sellerProfiles[ad.sellerUid];
@@ -43,9 +36,7 @@ function sellerTrust(ad){var pr=state.sellerProfiles[ad.sellerUid];
   if(state.user&&ad.sellerUid===state.user.uid)
     return{sum:state.user.ratingSum||0,count:state.user.ratingCount||0,score:trustFromRatings(state.user.ratingSum,state.user.ratingCount),photoURL:state.user.photoURL||ad.sellerPhotoURL||"",name:state.user.name||ad.seller,tick:hasVerifiedTick(state.user),memberMs:state.user.createdMs||0};
   return{sum:ad.ratingSum||0,count:ad.ratingCount||0,score:trustFromRatings(ad.ratingSum,ad.ratingCount),photoURL:ad.sellerPhotoURL||"",name:ad.seller,tick:ad.sellerVerifiedTick===true,memberMs:0}}
-/* Trust Score sirf SHOPS ke liye (Ahmed 2026-12-24): personal seller
-   par score/rating nahi dikhega. Sort mein shop ads score ki tartib
-   mein pehle, personal ads us ke baad. */
+/* Trust Score sirf SHOPS ke liye: personal seller par score/rating nahi dikhega. Sort mein shop ads score ki tartib mein pehle, personal ads us ke baad. */
 function isShopAd(ad){
   if(!ad||ad.accountType!=="shop")return false;
   var pr=state.sellerProfiles[ad.sellerUid];
@@ -54,9 +45,7 @@ function isShopAd(ad){
 function shopTrustScore(ad){
   if(!isShopAd(ad))return -1;
   return sellerTrust(ad).score}
-/* Shop rating (Ahmed 2026-12-26): logged-in user shop ko 1-5 star
-   rating de sakta hai, ek user ki ek rating. Personal seller par
-   rating nahi, sirf shop par. Guest ko login maanga jayega. */
+/* Shop rating: logged-in user shop ko 1-5 star rating de sakta hai, ek user ki ek rating. Personal seller par rating nahi, sirf shop par. Guest ko login maanga jayega. */
 function shopRateHTML(uid){
   if(!uid||(state.user&&state.user.uid===uid))return "";
   return '<div class="shop-rate"><span>'+(state.user?'Rate this shop':'Log in to rate this shop')+'</span>'
@@ -111,13 +100,7 @@ async function rateShop(uid,stars,btn){
     toast(fbErrorMessage(err,"firestore")||"Rating could not be saved — please try again");
   }finally{if(btn&&document.body.contains(btn))btn.disabled=false}
 }
-/* ================= account status: suspend / lock / delete =================
-   Admin profiles/{uid} par status likhta hai: "suspended" | "locked" |
-   "deleted" (+ statusReason). Suspended banda ad post aur chat nahi kar
-   sakta, locked ka sab band, deleted ka profile/ads/shop khatam.
-   Wajah har jagah user ko dikhti hai. User apna status khud nahi badal
-   sakta — saveProfileToFirebase status field likhta hi nahi, aur Firestore
-   Rules mein bhi status sirf admin ke liye rakha gaya hai. */
+/* account status: suspend / lock / delete. Admin profiles/{uid} par status likhta hai: "suspended" | "locked" | "deleted" (+ statusReason). */
 function accountStatusOf(x){
   var st=typeof x==="string"?x:(x&&x.status)||"";
   return (st==="suspended"||st==="locked"||st==="deleted")?st:"active";
@@ -167,16 +150,10 @@ function fmtDist(km){
   if(km<0.1)return "Here \u00b7 <100 m away";
   if(km<1)return Math.max(100,Math.round(km*1000/10)*10)+" m away";
   return km.toFixed(1)+" km away"}
-/* Maps pin hamesha exact coordinates par: label text query mein dalne se
-   Google Maps kabhi dusri jagah resolve kar deta tha (Ahmed ka test
-   2026-12-17: Agra Taj se share, pin kahin aur). Label param sirf purani
-   calls ki compatibility ke liye hai, query mein nahi jata. */
+/* Maps pin hamesha exact coordinates par: label text query mein dalne se Google Maps kabhi dusri jagah resolve kar deta tha. */
 function hasCoords(lat,lng){return lat!==null&&lat!==undefined&&lng!==null&&lng!==undefined&&lat!==""&&lng!==""&&isFinite(Number(lat))&&isFinite(Number(lng))&&(Number(lat)!==0||Number(lng)!==0)}
 function mapsLink(lat,lng,label){return "https://www.google.com/maps/search/?api=1&query="+Number(lat)+","+Number(lng)}
-/* City centre kabhi exact pin nahi hai (Ahmed ka test 2026-12-17: shop/ad
-   bina pin ke Karachi centre 24.8607,67.0011 Napier/Lee Market dikha raha
-   tha, Agra Taj nahi). Centre coords sirf nearest sorting ke liye hain;
-   UI/copy/share mein exact pin kabhi claim nahi hoga. */
+/* City centre kabhi exact pin nahi hai. Centre coords sirf nearest sorting ke liye hain; UI/copy/share mein exact pin kabhi claim nahi hoga. */
 function isCentreCoords(lat,lng,city){
   if(!hasCoords(lat,lng))return false;
   var keys=city&&CITIES[city]?[city]:Object.keys(CITIES);
@@ -190,11 +167,7 @@ function ownExactLatLng(o){
   if(!o||o.locApprox===true||o.pinSet===false)return null;
   return (hasCoords(o.lat,o.lng)&&!isCentreCoords(o.lat,o.lng,o.city))
     ?{lat:Number(o.lat),lng:Number(o.lng)}:null}
-/* Ad purani ho aur us par centre/approx coords hon, lekin seller ki shop
-   ka asal pin save ho chuka ho to wahi pin ad ki location hai (Ahmed:
-   shop pin karne ke baad bhi apni ad 2.1 km / exact-not-pinned dikha
-   rahi thi). Read-time join: shops list, seller profile pin, ya apna
-   cached pin — jo pehle mile. */
+/* Ad purani ho aur us par centre/approx coords hon, lekin seller ki shop ka asal pin save ho chuka ho to wahi pin ad ki location hai. */
 function shopPinForUid(uid,city){
   if(!uid)return null;
   var sh=(typeof SHOPS!=="undefined"?SHOPS:[]).filter(function(s){return s.uid===uid})[0];
@@ -211,9 +184,7 @@ function exactLatLng(o){
 function locIsApprox(o){return !exactLatLng(o)}
 function isOwnAd(ad){return !!(state.user&&ad&&ad.sellerUid&&ad.sellerUid===state.user.uid)}
 function isOwnShop(s){return !!(state.user&&s&&s.uid&&s.uid===state.user.uid)}
-/* Distance sirf viewer ki asal GPS se. Location on na ho to centre se
-   jhooti km kabhi nahi — khaali label, caller area/prompt dikhata hai.
-   Apni ad/shop par hamesha Your ad/Your shop, pin ke paas ho to Here. */
+/* Distance sirf viewer ki asal GPS se. Location on na ho to centre se jhooti km kabhi nahi — khaali label, caller area/prompt dikhata hai. */
 function distLabelFor(o,kind){
   var ex=exactLatLng(o);
   var own=kind==="shop"?isOwnShop(o):isOwnAd(o);
@@ -224,10 +195,7 @@ function distLabelFor(o,kind){
   if(!state.located)return "";
   if(!ex)return "exact location not pinned yet";
   return fmtDist(distKm(state.lat,state.lng,ex.lat,ex.lng))}
-/* Card par location badge overlay nahi (Ahmed 2026-12-18 03:54: badge
-   picture dhak raha tha, pehle nahi tha). Card par sirf chhota distance
-   text location line mein, wo bhi sirf viewer ki asal GPS + asal pin par.
-   "exact location not pinned yet" / "Your ad" card par kabhi nahi. */
+/* Card par location badge overlay nahi. Card par sirf chhota distance text location line mein, wo bhi sirf viewer ki asal GPS + asal pin par. */
 function cardDistText(ad){
   if(isOwnAd(ad)||!state.located)return "";
   var ex=exactLatLng(ad);
@@ -239,15 +207,11 @@ function adDist(ad){
 function approxAreaText(o){
   var city=(o&&o.city)||state.city||"Karachi";
   return "Area: "+locLabel({area:o&&o.area,city:city})+" (exact location not pinned yet)"}
-/* Personal ad aur shop, dono par area note ki ek hi professional
-   wording (Ahmed 2026-12-28) — pehle dono jagah alag likha tha. */
+/* Personal ad aur shop, dono par area note ki ek hi professional wording — pehle dono jagah alag likha tha. */
 function areaNoteText(o){
   var city=(o&&o.city)||state.city||"Karachi";
   return "Area only: "+locLabel({area:o&&o.area,city:city})+" — exact location is shared in chat."}
-/* Login instant dikhe: aakhri signed-in profile ka halka cache (password/
-   token kabhi nahi). App khulte hi header/profile cache se render hota
-   hai; Firebase auth peeche confirm karta hai, logout/no-user par cache
-   saaf. Cache sirf dikhawa hai — asal kaam Firebase auth/rules se hota hai. */
+/* Login instant dikhe: aakhri signed-in profile ka halka cache (password/ token kabhi nahi). */
 var USER_CACHE_KEY="ts-user-cache-v1";
 function cacheUserProfile(profile){
   try{
@@ -274,10 +238,7 @@ function readCachedUser(){
       status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",subscriptionPlan:d.subscriptionPlan||"",subscriptionSource:d.subscriptionSource||"",subscriptionStartMs:Number(d.subscriptionStartMs)||0,subscriptionEndMs:Number(d.subscriptionEndMs)||0,freeMonthUsedMs:Number(d.freeMonthUsedMs)||0,promoCodeId:d.promoCodeId||"",promoMember:d.promoMember||"",createdMs:Number(d.createdMs)||0,emailVerified:d.emailVerified===true,emailOtpVerified:d.emailOtpVerified===true,authProvider:d.authProvider||"",cachedUser:true};
   }catch(e){return null}}
 function clearCachedUser(){try{localStorage.removeItem(USER_CACHE_KEY)}catch(e){}}
-/* Profile stats instant: aakhri My ads / Sold / Chats / Rating ka halka
-   cache (per uid). Profile khulte hi yehi paint hota hai — 0/New ka
-   jhoota flash nahi — phir live listeners peeche reconcile kar dete hain.
-   Cache sirf dikhawa hai, asal data Firebase se aata hai. */
+/* Profile stats instant: aakhri My ads / Sold / Chats / Rating ka halka cache (per uid). */
 var PROFILE_STATS_KEY="ts-profile-stats-v1";
 function liteAdForCache(a){
   var img=a.thumb||a.img||"";
@@ -312,8 +273,7 @@ function writeProfileStatsCache(){
   }catch(e){}
 }
 function clearProfileStatsCache(){try{localStorage.removeItem(PROFILE_STATS_KEY)}catch(e){}}
-/* Profile khula ho to live data aate hi foran refresh — Edit Profile mein
-   likha hua draft pehle capture, taake typing na ude. */
+/* Profile khula ho to live data aate hi foran refresh — Edit Profile mein likha hua draft pehle capture, taake typing na ude. */
 function refreshProfileIfOpen(){
   var rn=currentRoute().name;
   if(!state.user||state.user.profileMissing||accountIncomplete(state.user))return;
@@ -324,8 +284,7 @@ function refreshProfileIfOpen(){
   if(state.profileEditOpen&&typeof captureProfileDraft==="function")captureProfileDraft();
   renderProfile();
 }
-/* Profile ke numbers: live data ho to live, warna cache — kabhi default 0
-   ka flash nahi jab asal data peeche load ho raha ho. */
+/* Profile ke numbers: live data ho to live, warna cache — kabhi default 0 ka flash nahi jab asal data peeche load ho raha ho. */
 function profileSnapshotData(u){
   var cache=readProfileStatsCache(u.uid);
   var liveAds=null;
@@ -355,8 +314,7 @@ function shopPinButtonHTML(u,context){
       :"Stand at your shop and tap this button \u2014 customers will see your exact shop pin and distance. Without it, only your area/city shows, never a fake pin.")
     +'</small>'}
 
-/* Desktop par mouse hai to "Click", mobile par "Tap" (Ahmed
-   2026-12-27). User ki apni ad/chat text nahi badalti. */
+/* Desktop par mouse hai to "Click", mobile par "Tap". User ki apni ad/chat text nahi badalti. */
 function isMouseDesktop(){
   try{return window.innerWidth>=901}catch(e){return false}
 }
@@ -386,19 +344,12 @@ function applyPointerWording(){
     });
   });
 }
-/* Chipke alfaaz pakke taur par alag (Ahmed 2026-12-27): button ke
-   andar ka text span mein rakho taake word-spacing flex item par
-   bhi lage, aur icon/label ya do inline hisso ke darmiyan copy /
-   screen-reader layer mein bhi asal space ho. User ki ad/chat
-   text aur TrustSell logo ko haath nahi lagta. */
+/* Chipke alfaaz pakke taur par alag: button ke andar ka text span mein rakho taake word-spacing flex item par bhi lage, aur icon/label ya do inline hisso ke darmiyan copy / screen-reader… */
 function normalizeUiWordSpacing(){
   if(!document.body||uiTextApplying)return;
   uiTextApplying=true;
   try{
-    /* Har element ke saath wale hisso ke darmiyan asal space text
-       node: copy / screen-reader layer mein alfaaz chipke nahi.
-       Flex/grid mein whitespace-only node dikhta nahi, block ke
-       darmiyan bhi nahi — sirf copy layer saaf hoti hai. */
+    /* Har element ke saath wale hisso ke darmiyan asal space text node: copy / screen-reader layer mein alfaaz chipke nahi. */
     document.querySelectorAll("body *").forEach(function(el){
       if(uiTextExcluded(el))return;
       if(el.closest("svg"))return;
@@ -413,9 +364,7 @@ function normalizeUiWordSpacing(){
         var bt=(b.nodeType===3?b.nodeValue:(b.textContent||"")).trim();
         if(!at||!bt)continue;
         if(!/[A-Za-z0-9.!?\u2713\u2605]$/.test(at)||!/^[A-Za-z0-9(\u25cf\u25b6]/.test(bt))continue;
-        /* Aam space hi rakho: non-breaking space copy extraction
-           mein gir jata tha aur alfaaz chipke lagte thay
-           (chipke alfaaz wali report 2026-12-28). */
+        /* Aam space hi rakho: non-breaking space copy extraction mein gir jata tha aur alfaaz chipke lagte thay (chipke alfaaz wali report). */
         if(a.nodeType===3&&/\s$/.test(a.nodeValue))continue;
         if(b.nodeType===3&&/^\s/.test(b.nodeValue))continue;
         el.insertBefore(document.createTextNode(" "),b);
@@ -428,8 +377,7 @@ var pointerWordingTimer=null;
 function schedulePointerWording(){
   clearTimeout(pointerWordingTimer);
   pointerWordingTimer=setTimeout(applyUiTextFixes,60);
-  /* Naya page/modal render hone ke baad bhi desktop Click aur
-     chipke alfaaz pakke hon, sirf pehle render par nahi. */
+  /* Naya page/modal render hone ke baad bhi desktop Click aur chipke alfaaz pakke hon, sirf pehle render par nahi. */
   setTimeout(applyUiTextFixes,350);
 }
 if(window.MutationObserver){
@@ -450,15 +398,13 @@ document.addEventListener("click",function(){setTimeout(schedulePointerWording,1
 var toastTimer;
 var toastShownAt=0;
 function hideToast(){var t=$("toast");clearTimeout(toastTimer);if(t){t.classList.remove("show");t.textContent=""}}
-function toast(msg){var t=$("toast");toastShownAt=Date.now();msg=pointerWording(String(msg||"")).replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");/* Lambi toast kaato mat — do line wrap ho kar poori parhi jaye (2026-12-27) */t.textContent=msg;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,2400)}
+function toast(msg){var t=$("toast");toastShownAt=Date.now();msg=pointerWording(String(msg||"")).replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");/* Lambi toast kaato mat — do line wrap ho kar poori parhi jaye */t.textContent=msg;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,2400)}
 var fbStatusTimer=null;
 function setFbStatus(msg,kind){var el=$("firebaseStatus");if(!el)return;msg=String(msg||"").replace(/Firebase|Firestore/g,"Trust Sell").replace(/\s*\(code:[^)]*\)/g,"");
-  /* already-exists internet ka masla nahi: peeche wala save pehle se
-     save tha. Pink box mein ye kabhi na dikhe (Ahmed 2026-12-28). */
+  /* already-exists internet ka masla nahi: peeche wala save pehle se save tha. Pink box mein ye kabhi na dikhe. */
   if(/already-exists|already saved/i.test(msg))msg="";
   if(msg.length>110)msg=msg.slice(0,107).trim()+"\u2026";el.textContent=msg;el.className="fb-status"+(msg?" on "+(kind||"ok"):"");
-  /* Purana error box chipka na rahe: 9 second baad khud saaf ho jaye,
-     refresh par majboor na ho banda. */
+  /* Purana error box chipka na rahe: 9 second baad khud saaf ho jaye, refresh par majboor na ho banda. */
   if(fbStatusTimer)clearTimeout(fbStatusTimer);
   if(msg)fbStatusTimer=setTimeout(function(){fbStatusTimer=null;
     var e2=$("firebaseStatus");if(e2&&e2.textContent===msg){e2.textContent="";e2.className="fb-status"}},9000)}
@@ -527,8 +473,7 @@ function fbErrorMessage(err,service){
     return "The service is not responding right now. You are logged in; do not create the account again. Please tap Save profile again in a little while. ("+code+")";
   if(service==="photo"||code==="trustsell/photo-read")
     return "Picture was not saved. Please choose another JPG/PNG picture and try again.";
-  /* already-exists: jo cheez save karne gaye wo pehle se save hai —
-     internet ka masla bilkul nahi, dobara karne ki zaroorat nahi. */
+  /* already-exists: jo cheez save karne gaye wo pehle se save hai — internet ka masla bilkul nahi, dobara karne ki zaroorat nahi. */
   if(code==="already-exists"||code==="firestore/already-exists")
     return "This was already saved \u2014 no need to do it again.";
   if(code==="not-found"||code==="firestore/not-found")
@@ -543,47 +488,32 @@ function fbErrorMessage(err,service){
     return "Something went wrong on our side. Please try again in a moment.";
   if(code==="invalid-argument"||code==="out-of-range"||code==="failed-precondition")
     return "This could not be saved as written. Please check the details and try again.";
-  /* Baaki har error ko internet mat kaho — asal wajah code mein hai,
-     banda ka net theek ho to jhoota message bharosa tor-ta hai. */
+  /* Baaki har error ko internet mat kaho — asal wajah code mein hai, banda ka net theek ho to jhoota message bharosa tor-ta hai. */
   return "Something went wrong on our side. Please try again in a moment."+(code?" ("+code+")":"");
 }
 function tsMillis(v){if(!v)return Date.now();if(typeof v.toMillis==="function")return v.toMillis();
   if(v.seconds)return v.seconds*1000;var n=Number(v);return isNaN(n)?Date.now():n}
 function hoursSince(v){return Math.max(0,Math.round((Date.now()-tsMillis(v))/3600000))}
-/* Andar ka test ad public list mein kabhi na dikhe (Ahmed 2026-12-24):
-   categories kaam ke dauran prompt wala title ad ban gaya tha aur har
-   visitor ko sab se upar nazar aa raha tha. Sirf ye exact test ad
-   chhupa hai — Ahmed ki My Ads / Admin list mein ye phir bhi rahega
-   taake wo wahan se permanent delete kar sake. Kisi seller ka asal
-   ad is se mutasir nahi hota. */
+/* Andar ka test ad public list mein kabhi na dikhe: categories kaam ke dauran prompt wala title ad ban gaya tha aur har visitor ko sab se upar nazar aa raha tha. */
 function isInternalTestAd(a){
   return !!(a&&String(a.title||"").trim().toUpperCase()==="FAINT PHOTOS REPLACE YA CROP KARO"
     &&String(a.seller||"")==="Ahmed Raza");
 }
 function syncAds(){
-  /* Newest 60 + admin ki upar ki hui (featured) ads mila kar ek list.
-     Ek hi ad dono mein ho to featured wali copy rakho (us ka adminRank
-     sab se taza hota hai). */
+  /* Newest 60 + admin ki upar ki hui (featured) ads mila kar ek list. Ek hi ad dono mein ho to featured wali copy rakho (us ka adminRank sab se taza hota hai). */
   var byId={};
   EXTRA_ADS.forEach(function(a){byId[String(a.id)]=a});
   REAL_ADS.forEach(function(a){byId[String(a.id)]=a});
   PROMO_ADS.forEach(function(a){byId[String(a.id)]=a});
   FEATURED_ADS.forEach(function(a){byId[String(a.id)]=a});
-  /* Apni ads newest-60 se bahar hon tab bhi My Ads / detail / actions
-     foran kaam karein — is liye dedicated my-ads list bhi merge hai. */
+  /* Apni ads newest-60 se bahar hon tab bhi My Ads / detail / actions foran kaam karein — is liye dedicated my-ads list bhi merge hai. */
   (state.myAds||[]).forEach(function(a){byId[String(a.id)]=a});
   ADS=Object.keys(byId).map(function(k){return byId[k]})
     .filter(function(a){return !isInternalTestAd(a)});
 }
 function syncShops(){SHOPS=REAL_SHOPS.slice()}
 
-/* ===== Numeric Ad ID (Ahmed 2026-12-18 01:33) =====
-   OLX ki tarah sirf number wali Ad ID: 1122390471 jaisi 10-digit.
-   Nayi ad par adNo save hota hai (timestamp se banta number, loaded
-   ads se takrao check karke). Purani ads jin mein adNo nahi, un ka
-   number un ki doc id se hamesha ek hi tareeqay se banta hai — har
-   dafa wahi number, badalta nahi. Search mein number likhne se ad
-   mil jati hai. */
+/* Numeric Ad ID. OLX ki tarah sirf number wali Ad ID: 1122390471 jaisi 10-digit. */
 function validAdNo(v){
   var s=String(v==null?"":v).trim();
   return /^[1-9][0-9]{9}$/.test(s)?s:"";
@@ -611,21 +541,11 @@ function adIdQuery(q){
   var raw=String(q||"").trim().toLowerCase();
   var explicit=/^ad\s*id[:#]?\s*/.test(raw)||/^#\s*/.test(raw);
   var s=raw.replace(/^ad\s*id[:#]?\s*/,"").replace(/^#\s*/,"").replace(/[\s-]/g,"");
-  /* Sirf number likha ho (5000, 2024) to wo qeemat/saal wali search hai,
-     Ad ID nahi. Ad ID 10 digit ki hoti hai — baghair "Ad ID" likhe
-     sirf 9-10 digit ko ID samjho. "Ad ID 123456" likha ho to pehle
-     6 digit se bhi ad mil jati hai. */
+  /* Sirf number likha ho (5000, 2024) to wo qeemat/saal wali search hai, Ad ID nahi. */
   return explicit?(/^[0-9]{6,10}$/.test(s)?s:""):(/^[0-9]{9,10}$/.test(s)?s:"");
 }
 
-/* ===== Advertisement slot (Ahmed 2026-12-18 01:33) =====
-   OLX ki tarah khaali jagah par advertisement ki jagah: ad page par
-   seller card ke neeche + home par sections ke darmiyan. Admin panel
-   "Ad Slot" se brand banner lagta hai (settings/promo doc). Ye jagah
-   SIRF bahar ki brand/company/property marketing ke liye hai — hamari
-   apni Post an ad promo yahan kabhi nahi. Brand ad na ho to
-   "Advertise here / Your brand here" placeholder, button Contact
-   support par jata hai. */
+/* Advertisement slot. OLX ki tarah khaali jagah par advertisement ki jagah: ad page par seller card ke neeche + home par sections ke darmiyan. */
 var DEFAULT_PROMO={enabled:true,title:"Advertise on Trust Sell",
   text:"Your company banner here — reach buyers and sellers across Pakistan. Monthly advertisement slots available.",
   cta:"Contact support",link:"#/contact",image:""};
@@ -760,11 +680,7 @@ function capturePromoDraft(){
   if(prev){var keep=promoState;promoState=promoDraft;prev.innerHTML=promoSlotHTML("admin");promoState=keep}
 }
 
-/* ===== Home poster banner (Ahmed 2026-12-19) =====
-   Admin "Home Banner" se Ahmed koi bhi picture laga sakta hai
-   (settings/homeBanner doc): picture upload ya https link, bara
-   title, chhoti line. Picture na ho to default colourful collage
-   poster dikhta hai. Save Rules se ruke to plain message. */
+/* Home poster banner. Admin "Home Banner" se koi bhi picture laga sakta hai (settings/homeBanner doc): picture upload ya https link, bara title, chhoti line. */
 var DEFAULT_BANNER={enabled:true,title:"",text:"",image:""};
 var bannerState=null,bannerDraft=null,bannerUploadData="";
 function sanitizeBanner(d){
@@ -933,9 +849,7 @@ function scheduleRenderAds(){
   renderAdsTimer=setTimeout(function(){renderAdsTimer=null;renderAds()},120);
 }
 function fetchSellerProfiles(){
-  /* Speed: sirf pehle 24 (screen par dikhne wale) ads ke seller profile.
-     Baaki ads ke profile ad khulne par aa jate hain — pehli load par
-     60 alag database reads ka bojh khatam. */
+  /* Speed: sirf pehle 24 (screen par dikhne wale) ads ke seller profile. Baaki ads ke profile ad khulne par aa jate hain — pehli load par 60 alag database reads ka bojh khatam. */
   REAL_ADS.slice(0,12).forEach(function(ad){
     ensureProfile(ad.sellerUid,{ratingSum:ad.ratingSum,ratingCount:ad.ratingCount,photoURL:ad.sellerPhotoURL,name:ad.seller});
   });
@@ -945,13 +859,7 @@ function expandAdsListener(){
   if(adsListenLimit>=60||!fbDb)return;
   adsListenLimit=60;listenRealAds();
 }
-/* ===== Purani ads page-by-page (Ahmed 2026-12-22) =====
-   Home listener sirf naye 60 ads rakhta hai taake pehli load halki
-   rahe. Search/category/Show-more par purani ads 120-120 ke page
-   mein cursor se aati hain — ek sath saara data kabhi nahi aata,
-   is liye lakhon ads hon tab bhi website slow nahi hoti. Aayi hui
-   ads EXTRA_ADS mein merge ho jati hain, search un par bhi chalta
-   hai. Asal full-text search server par launch ka kaam hai. */
+/* Purani ads page-by-page. Home listener sirf naye 60 ads rakhta hai taake pehli load halki rahe. */
 var olderAdsCursorMs=0,olderAdsDone=false,olderAdsLoading=false,olderAdsScanned=0,catAdsFetched={};
 function mergeExtraAds(list){
   var seen={};EXTRA_ADS.forEach(function(a){seen[String(a.id)]=1});
@@ -992,9 +900,7 @@ function searchMatchCount(){
     return state.q?searchScore(ad,state.q)>0:true;
   }).length;
 }
-/* Search/category par purane page khud laata hai jab tak kaafi
-   natije na mil jayen ya ads khatam na ho jayen (ek dafa mein
-   zyada se zyada 3 page = 360 ads, bojh mehdood). */
+/* Search/category par purane page khud laata hai jab tak kaafi natije na mil jayen ya ads khatam na ho jayen (ek dafa mein zyada se zyada 3 page = 360 ads, bojh mehdood). */
 function searchOlderAds(maxBatches){
   if(!fbDb||olderAdsDone||olderAdsLoading)return;
   var left=maxBatches||3;
@@ -1010,8 +916,7 @@ function searchOlderAds(maxBatches){
 function fetchCategoryAds(cat){
   if(!fbDb||!cat||cat==="all"||catAdsFetched[cat])return;
   catAdsFetched[cat]=1;
-  /* Category ki purani ads seedha database se (ek page, 120) —
-     newest-60 se bahar wali category ads bhi mil jati hain. */
+  /* Category ki purani ads seedha database se (ek page, 120) — newest-60 se bahar wali category ads bhi mil jati hain. */
   fbDb.collection("ads").where("cat","==",cat).limit(120).get()
   .then(function(snap){
     var batch=[];snap.forEach(function(doc){batch.push(mapRealAd(doc))});
@@ -1036,10 +941,7 @@ function olderAdsButtonHTML(){
 }
 function listenRealAds(){
   if(unsubRealAds){try{unsubRealAds()}catch(e){}unsubRealAds=null}
-  /* Speed: pehle sirf 24 ads (har ad ke saath poori pictures/video bhi
-     download hota hai, is liye 60 ek saath pehli load aur login dono
-     ko slow karta tha). Screen bhar jaye to baaki 60 tak background
-     mein khud aa jate hain — search/category pehle jaisi hi rehti hai. */
+  /* Speed: pehle sirf 24 ads (har ad ke saath poori pictures/video bhi download hota hai, is liye 60 ek saath pehli load aur login dono ko slow karta tha). */
   unsubRealAds=fbDb.collection("ads").orderBy("createdAt","desc").limit(adsListenLimit).onSnapshot(function(snap){
     var firstLoad=!state.adsLoaded;
     REAL_ADS=[];snap.forEach(function(doc){REAL_ADS.push(mapRealAd(doc))});
@@ -1048,24 +950,16 @@ function listenRealAds(){
     renderShops();fetchSellerProfiles();maybeShowRoutedAd();checkPriceDrops();checkSavedSearches();checkFollowedSellers();renderTrending();renderRecentSearches();
     writeProfileStatsCache();refreshProfileIfOpen();
     setFbStatus("");
-    /* Speed (2026-12-22): baaki ads foran khud-ba-khud nahi aate — har
-       ad ke saath poori pictures/video download hota hai. Scroll,
-       search, category ya Show more par expandAdsListener() chalega.
-       Tez internet ho to 10 second baad background mein khud aa jate
-       hain; slow internet / data-saver par nahi, taake pehli load aur
-       login slow na hon. */
+    /* Speed : baaki ads foran khud-ba-khud nahi aate — har ad ke saath poori pictures/video download hota hai. */
     if(adsListenLimit<60&&snap.size>=adsListenLimit&&!adsExpandTimer){
       var conn=navigator.connection||{},slowNet=conn.saveData||/2g|3g/.test(conn.effectiveType||"");
       if(!slowNet)adsExpandTimer=setTimeout(function(){adsExpandTimer=null;expandAdsListener()},10000);
     }
   },function(err){
-    /* Cache wali ads dikhti rahein, error grace ke baad hi aaye.
-       Khud dobara koshish bhi ho, banda refresh par majboor na ho. */
+    /* Cache wali ads dikhti rahein, error grace ke baad hi aaye. Khud dobara koshish bhi ho, banda refresh par majboor na ho. */
     showAdsConnectError(fbErrorMessage(err,"firestore"))});
 }
-/* Ads load grace: refresh ke pehle secondon mein koi error nahi —
-   skeleton (ya saved ads) dikhta hai, connection khud retry hota hai.
-   Error sirf tab jab ~10 second tak asal mein connect na ho. */
+/* Ads load grace: refresh ke pehle secondon mein koi error nahi — skeleton (ya saved ads) dikhta hai, connection khud retry hota hai. Error sirf tab jab ~10 second tak asal mein connect na ho. */
 var adsLoadStart=Date.now(),adsErrorTimer=null;
 function adsErrorVisible(){return Date.now()-adsLoadStart>10000||state.adsRetryCount>=3}
 function showAdsConnectError(msg){
@@ -1099,9 +993,7 @@ function retryAdsConnection(auto){
     showAdsConnectError("Could not connect. Check your internet and tap Retry.")});
 }
 function listenFeaturedAds(){
-  /* Admin ne jin ads ko upar kiya hai (adminRank) wo alag se bhi aati
-     hain, taake purani ad newest-60 se bahar ho tab bhi main page ke
-     upar dikhe. Hadd 20 hai — pehla page bharne ke liye kaafi hai. */
+  /* Admin ne jin ads ko upar kiya hai (adminRank) wo alag se bhi aati hain, taake purani ad newest-60 se bahar ho tab bhi main page ke upar dikhe. */
   fbDb.collection("ads").where("adminRank",">",0).orderBy("adminRank","asc").limit(12)
   .onSnapshot(function(snap){
     FEATURED_ADS=[];snap.forEach(function(doc){FEATURED_ADS.push(mapRealAd(doc))});
@@ -1113,16 +1005,8 @@ function listenFeaturedAds(){
   });
 }
 
-/* Apni ads ka dedicated listener: sellerUid == mera uid. Pehle My Ads
-   sirf newest-60 home ads mein se gine jate thay — profile pehle khul
-   jaye ya apni ad 60 se bahar ho to 0 dikhta tha, dair baad theek hota
-   tha. Ye query Firestore cache se foran aati hai, phir live rehti hai. */
-/* Promotion wali ads alag se bhi aati hain, taake purani ad
-   newest-60 se bahar ho tab bhi upar dikhe. Hadd 60 hai — ads ke
-   document mein picture bhi hoti hai, 300 ek saath laana phone
-   aur free quota dono par bhari padega. Jo promotion sab se pehle
-   khatam hone wala hai wo pehle aata hai, taake kisi ka waqt
-   zaya na ho. Asal bara system server par hoga. */
+/* Apni ads ka dedicated listener: sellerUid == mera uid. */
+/* Promotion wali ads alag se bhi aati hain, taake purani ad newest-60 se bahar ho tab bhi upar dikhe. */
 function listenPromoAds(){
   fbDb.collection("ads").where("promoUntilMs",">",Date.now())
     .orderBy("promoUntilMs","asc").limit(60)
@@ -1169,9 +1053,7 @@ function listenRealShops(){
     syncShops();renderShops();scheduleRenderAds();
     if(currentRoute().name==="ad")maybeShowRoutedAd();
   },function(err){
-    /* Peeche wala listener fail ho to ads wali screen par pink box
-       mat lagao — chup chaap dobara koshish karo. Ads/shops screen
-       par pehle se hain to banda ko tang karne ki zaroorat nahi. */
+    /* Peeche wala listener fail ho to ads wali screen par pink box mat lagao — chup chaap dobara koshish karo. Ads/shops screen par pehle se hain to banda ko tang karne ki zaroorat nahi. */
     try{console.error("[TrustSell] shops",err&&err.code)}catch(e){}
     if(shopsRetryCount<3){shopsRetryCount++;
       setTimeout(function(){if(fbDb)listenRealShops()},3000*shopsRetryCount)}
@@ -1185,13 +1067,10 @@ function startFbListeners(){
     /* already-exists = profile pehle se bana hai, ye error nahi hai. */
     if(err&&(err.code==="already-exists"||err.code==="firestore/already-exists"))return;
     setFbStatus(fbErrorMessage(err,"firestore"),"err")})});
-  /* Google redirect se wapas aaye hon to result yahin milta hai;
-     profile banana/panel kholna handleAuthState khud kar deta hai. */
+  /* Google redirect se wapas aaye hon to result yahin milta hai; profile banana/panel kholna handleAuthState khud kar deta hai. */
   if(fbAuth.getRedirectResult)fbAuth.getRedirectResult().then(function(result){
     if(result&&result.user){clearGoogleIntent();clearGoogleRedirectFailed();toast("Logged in with Google \u2713");return}
-    /* Google par bheja tha lekin wapas aakar login ka result nahi mila —
-       Samsung Internet / private mode / in-app browser mein browser
-       storage alag ho jata hai. Chup chaap fail na ho, wajah batao. */
+    /* Google par bheja tha lekin wapas aakar login ka result nahi mila — Samsung Internet / private mode / in-app browser mein browser storage alag ho jata hai. Chup chaap fail na ho, wajah batao. */
     if(!readGoogleIntent())return;
     var tries=0;
     var iv=setInterval(function(){
@@ -1214,29 +1093,23 @@ function startFbListeners(){
   });
   listenRealAds();listenPromo();listenHomeBanner();
   /* Chat ko pehle raasta mile: shops/featured thodi dair baad, home ads foran */
-  setTimeout(function(){listenRealShops();listenFeaturedAds()},1200); /* listenPromoAds band: promotion payment ke baad (Ahmed 2026-12-27) */
+  setTimeout(function(){listenRealShops();listenFeaturedAds()},1200); /* listenPromoAds band: promotion payment ke baad */
 }
 function initFirebase(){
   if(state.fbReady)return true;
   if(typeof firebase==="undefined"||!firebase.auth||!firebase.firestore){
-    /* SDK abhi load ho raha hai — ye error NAHI hai. Refresh par
-       "Could not connect" banner bilkul nahi aana chahiye (Ahmed
-       2026-12-19); asal fail ho to neeche grace ke baad dikhega. */
+    /* SDK abhi load ho raha hai — ye error NAHI hai. Refresh par "Could not connect" banner bilkul nahi aana chahiye; asal fail ho to neeche grace ke baad dikhega. */
     return false}
   try{
     if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
     fbAuth=firebase.auth();fbDb=firebase.firestore();state.fbReady=true;
-    /* Login yaad rahe: LOCAL persistence — Chrome band karke dobara kholne
-       par bhi login milega, sirf Log out dabane par login khatam hoga.
-       Har sign-in se pehle is promise ka intezar hota hai. */
+    /* Login yaad rahe: LOCAL persistence — Chrome band karke dobara kholne par bhi login milega, sirf Log out dabane par login khatam hoga. Har sign-in se pehle is promise ka intezar hota hai. */
     if(firebase.auth.Auth&&firebase.auth.Auth.Persistence){
       fbPersistenceReady=fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){
         return fbAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION)}).catch(function(){});
     }else fbPersistenceReady=Promise.resolve();
     Promise.resolve(fbPersistenceReady).then(function(){fbPersistenceDone=true});
-    /* Firestore offline cache: profile aur ads phone ke cache se foran
-       dikhte hain, network ka intezar nahi karna padta. Cache na mile
-       (private mode / doosra tab) to bhi website aam tareeqay se chalti hai. */
+    /* Firestore offline cache: profile aur ads phone ke cache se foran dikhte hain, network ka intezar nahi karna padta. */
     var cacheReady;
     try{cacheReady=fbDb.enablePersistence({synchronizeTabs:true}).catch(function(){})}
     catch(e){cacheReady=Promise.resolve()}
@@ -1275,11 +1148,7 @@ async function ensureFirebase(){
   return state.fbReady;
 }
 function verifiedBadge(size){return '<svg width="'+(size||15)+'" height="'+(size||15)+'" viewBox="0 0 24 24" fill="#16a34a" aria-label="Verified by Trust Sell" style="vertical-align:-2px"><title>Verified by Trust Sell</title><path d="M12 1.8 14.5 4l3.3-.3 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.3L12 22.2 9.5 20l-3.3.3-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.3z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="m8.8 12.2 2.2 2.2 4.2-4.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
-/* Tick rule (Ahmed 2026-12-18): tick sab ko NAHI. Sirf Trust Sell se properly
-   verified, admin ke diye hue (bare seller), ya subscription active wale ko.
-   Tick ka matlab: Verified by Trust Sell.
-   Tick ka rang green + safed kinara (Ahmed 2026-12-22): violet tick violet
-   profile card par chhup jata tha. Har jagah yehi ek verifiedBadge use hota hai. */
+/* Tick rule: tick sab ko NAHI. Sirf Trust Sell se properly verified, admin ke diye hue (bare seller), ya subscription active wale ko. */
 function hasVerifiedTick(x){return !!(x&&(x.verifiedTick===true||x.adminGrantedTick===true||x.subscriptionActive===true||x.subscription==="active"))}
 function tickHTML(x,size){return hasVerifiedTick(x)?" "+verifiedBadge(size||14):""}
 function avatarHTML(name,photoURL,style){
@@ -1287,10 +1156,7 @@ function avatarHTML(name,photoURL,style){
   return '<span class="avatar"'+(style?' style="'+style+'"':'')+'>'+initial
     +(photoURL?'<img loading="lazy" decoding="async" src="'+esc(photoURL)+'" alt="'+esc(name||"Profile picture")+'" onerror="this.remove()">':"")+'</span>';
 }
-/* Area ke andar sheher kahin bhi likha ho (Kharadar Karachi,
-   Karachi lyari, Agra Taj Colony Karachi) to sheher do dafa na aaye:
-   area se sheher ka lafz hata kar hamesha "Area, City" ek dafa.
-   Ahmed 2026-12-20: "Karachi lyari, Karachi" ghalat tha, "Lyari, Karachi" sahi. */
+/* Area ke andar sheher kahin bhi likha ho (Kharadar Karachi, Karachi lyari, Agra Taj Colony Karachi) to sheher do dafa na aaye: area se sheher ka lafz hata kar hamesha "Area, City" ek dafa. */
 function locLabel(ad){
   var area=String((ad&&ad.area)||"").trim(),city=String((ad&&ad.city)||"").trim();
   if(!area)return city;
@@ -1312,8 +1178,7 @@ function renderHeaderAvatar(){
     btn.setAttribute("aria-label",u?("Account: "+(u.name||"Profile")):"Account / Profile");
   }
   if(nav){
-    /* Bottom Account tab mein photo duplicate thi (header mein pehle
-       se hai) — yahan sirf saaf user icon, click/login waisa hi. */
+    /* Bottom Account tab mein photo duplicate thi (header mein pehle se hai) — yahan sirf saaf user icon, click/login waisa hi. */
     nav.classList.remove("has-initial");
     nav.innerHTML=person;
   }

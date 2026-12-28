@@ -1,14 +1,6 @@
-/* Trust Sell — js/04-filters-seller.js
-   Filters, deal options, category/title suggestion, price alert, seller edit/promote/share/sold.
-   Load order 04 of 13: index.html mein isi tartib se load hota hai,
-   tartib mat badlo. Purani app.js lines 2036-3274 yahan hain. */
+/* Trust Sell — js/04-filters-seller.js Filters, deal options, category/title suggestion, price alert, seller edit/promote/share/sold. */
 "use strict";
-/* ===== Filter system (Ahmed 2026-12-23) =====
-   Category/search par side board (computer) aur Filters button se
-   khulne wala board (mobile): brand ke naam, qeemat kitne se kitne
-   tak, sheher/area, condition, deal, verified/live pic/video, sort.
-   Upar active filter ke chips bhi aate hain, ek tap par hat jate hain.
-   Apna violet/gold look, kisi ki copy nahi. */
+/* Filter system. Category/search par side board (computer) aur Filters button se khulne wala board (mobile): brand ke naam, qeemat kitne se kitne tak, sheher/area,… */
 var FILTER_BRANDS={
  mobiles:["iPhone","Samsung","Infinix","Tecno","Vivo","Oppo","Xiaomi","Realme","Huawei","Nokia"],
  cars:["Toyota","Honda","Suzuki","Kia","Hyundai","Daihatsu","Nissan","Mitsubishi"],
@@ -41,9 +33,7 @@ function filterMatch(ad){
     var sp=adSpecs(ad);
     var brandHit=sp.brand&&normText(sp.brand)===normText(f.brand)
       ||(f.brand==="iPhone"&&normText(sp.brand)==="apple");
-    /* Brand filter sakht hai: fuzzy searchScore "Dell" ko "sell" se
-       mila kar hp laptop dikha deta tha. Ab brand ka lafz ad ke
-       title/tags/description mein bilkul waisa hi hona chahiye. */
+    /* Brand filter sakht hai: fuzzy searchScore "Dell" ko "sell" se mila kar hp laptop dikha deta tha. Ab brand ka lafz ad ke title/tags/description mein bilkul waisa hi hona chahiye. */
     if(!brandHit){
       var bw=normText(f.brand).split(" ").filter(Boolean);
       var hay=" "+normText((ad.title||"")+" "+((ad.tags||[]).join(" "))+" "+(ad.desc||ad.description||""))+" ";
@@ -73,8 +63,7 @@ function setFilter(key,value){
   state.filters[key]=value;
   if(key==="city")state.filters.area="";
   if(key==="verified"&&value){
-    /* Verified tick seller profile se aata hai — maujooda ads ke seller
-       profile mangwa lo, aate hi list khud taza ho jati hai. */
+    /* Verified tick seller profile se aata hai — maujooda ads ke seller profile mangwa lo, aate hi list khud taza ho jati hai. */
     var seen={};
     ADS.slice(0,80).forEach(function(ad){
       if(ad.sellerUid&&!seen[ad.sellerUid]){seen[ad.sellerUid]=1;
@@ -214,8 +203,7 @@ function renderFilterUI(){
         +'<button type="button" class="filter-chip clear" onclick="clearAllFilters()">Clear all</button>';
     }
   }
-  /* Board dobara tab bane jab asal cheez badle — qeemat likhte waqt
-     board dobara ban jaye to likha hua ur jata hai. */
+  /* Board dobara tab bane jab asal cheez badle — qeemat likhte waqt board dobara ban jaye to likha hua ur jata hai. */
   var panel=$("filterPanel");if(!panel)return;
   var chipData=resultsChipData();
   var sig=[state.cat,state.q,chipData.cat,f.brand,f.minPrice,f.maxPrice,f.city,f.area,f.cond,f.deal,f.verified,f.livePic,f.video,state.sort,searchOutsideCat?1:0].join("|");
@@ -285,9 +273,7 @@ function renderFilterUI(){
 function toggleFilterPanel(e){
   if(e)e.stopPropagation();
   var panel=$("filterPanel");if(!panel)return;
-  /* Home par Filters wahin khule, All Ads page par na le jaye
-     (Ahmed 2026-12-26). Mobile drawer / computer side board
-     dono isi page par khulte hain. */
+  /* Home par Filters wahin khule, All Ads page par na le jaye. Mobile drawer / computer side board dono isi page par khulte hain. */
   if(window.matchMedia&&window.matchMedia("(max-width:1023px)").matches){
     var open=panel.classList.toggle("open");
     var bd=$("filterBackdrop");if(bd)bd.classList.toggle("hidden",!open);
@@ -321,9 +307,7 @@ function cardTimeText(ad){
   if(d<30){var w=Math.round(d/7);return w+(w===1?" week ago":" weeks ago")}
   var m=Math.round(d/30);return m+(m===1?" month ago":" months ago");
 }
-/* ===== deal options: Face-to-face / Delivery / Pickup =====
-   Seller ad lagate waqt tick karta hai, ek ya zyada. Purani ads jin mein
-   ye field nahi, un par Face-to-face dikhta hai. */
+/* deal options: Face-to-face / Delivery / Pickup. Seller ad lagate waqt tick karta hai, ek ya zyada. */
 var DEAL_OPTS=[
  {id:"face",short:"Face-to-face",label:"Face-to-face deal"},
  {id:"delivery",short:"Delivery",label:"Delivery available"},
@@ -347,7 +331,7 @@ function resetDealOptions(){
   var boxes=document.querySelectorAll('input[name="dealOpt"]');
   for(var i=0;i<boxes.length;i++)boxes[i].checked=(boxes[i].value==="face");
 }
-/* ===== category mashware: keyword likho, category neeche aaye ===== */
+/* category mashware: keyword likho, category neeche aaye */
 function catSuggest(input,showAll){
   var box=$("sCatSuggest");if(!box)return;
   var q=normText(input.value);
@@ -393,7 +377,7 @@ function hideCatSuggest(){
   if(inp&&sel&&normText(inp.value)!==normText(catById(sel.value).name))
     inp.value=catById(sel.value).name;
 }
-/* ===== title mashware: chhota lafz likho, poora title neeche aaye ===== */
+/* title mashware: chhota lafz likho, poora title neeche aaye */
 var TITLE_IDEAS=[
  {k:"led tv smart television",cat:"electronics",t:["LED TV 32 Inch - Good Condition","Smart LED TV 43 Inch - Full HD, Remote Included","LED TV 40 Inch - Neat and Clean, Working Perfect"]},
  {k:"mobile phone iphone samsung infinix tecno vivo oppo xiaomi realme smartphone",cat:"mobiles",t:["Mobile Phone - PTA Approved, Good Condition","iPhone - PTA Approved, Full Box","Samsung Mobile - Neat Condition, All OK","Infinix Mobile - Good Battery, PTA Approved"]},
@@ -452,10 +436,7 @@ function titleSuggest(input){
   }).join("");
   box.classList.remove("hidden");
 }
-/* ===== Sell category suggestion (Ahmed 2026-12-26) =====
-   Title ya description likhte hi neeche category ka mashwara aaye:
-   "samsung" -> Mobiles, "corolla/gaari" -> Motors, "sofa" -> Furniture.
-   Tap karne se category select, zor nahi — user doosri bhi chun sakta hai. */
+/* Sell category suggestion. Title ya description likhte hi neeche category ka mashwara aaye: "samsung" -> Mobiles, "corolla/gaari" -> Motors, "sofa" -> Furniture. */
 var SELL_CAT_WORDS={
  mobiles:"mobile phone samsung iphone infinix tecno vivo oppo xiaomi redmi realme smartphone pta",
  cars:"car gaari gadi corolla civic mehran cultus alto wagon fortuner suzuki toyota honda city",
@@ -516,10 +497,7 @@ function pickTitle(btn){
 function hideTitleSuggest(){var b=$("sTitleSuggest");if(b)b.classList.add("hidden")}
 function fitCardImg(img){
   try{
-    /* Ahmed 2026-12-25: card par blur/black side patti khatam.
-       Card picture fixed square frame mein cover + centre — poora
-       card bhara, sharp, professional. Poori picture ad page par
-       contain mein dikhti hai, wahan kuch nahi katta. */
+    /* card par blur/black side patti khatam. Card picture fixed square frame mein cover + centre — poora card bhara, sharp, professional. */
     img.classList.remove("ph-contain");
     var ph=img.parentNode,bg=ph?ph.querySelector(".ph-bg"):null;
     if(bg)bg.remove();
@@ -533,8 +511,7 @@ function adCardHTML(ad){
     +'<div class="ph">'+((ad.thumb||ad.img)?'<img class="ph-main" onload="fitCardImg(this)" src="'+esc(ad.thumb||ad.img)+'" alt="'+esc(ad.title)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\''+(CAT_PHOTO[ad.cat]||"img/other.svg")+'\'}">':"")
     +(ad.videoURL?'<video class="card-video" muted loop playsinline preload="none"'+(ad.thumb?' poster="'+esc(ad.thumb)+'"':"")+' data-ad-id="'+esc(ad.id)+'" aria-hidden="true"></video>':"")
     +(ad.sold?'<span class="sold-tag">SOLD</span>':"")
-    /* Featured / Was / Price dropped: ek hi column stack — pehle teeno
-       top-left par ikatthe chadh jate thay aur ek dusre ko dhak dete thay. */
+    /* Featured / Was / Price dropped: ek hi column stack — pehle teeno top-left par ikatthe chadh jate thay aur ek dusre ko dhak dete thay. */
     +(isFeaturedAd(ad)||state.priceDropMarks[ad.id]||dropped||(deal>=8&&!dropped)
       ?'<span class="badge-stack">'
       +(isFeaturedAd(ad)?'<span class="badge featured-tag">★ Featured</span>':"")
@@ -545,11 +522,7 @@ function adCardHTML(ad){
     +(ad.videoURL?(ad.videoSource==="live"
         ?'<span class="badge live-video-tag"><i></i>LIVE VIDEO'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'
         :'<span class="badge video-tag">▶ Video'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'):"")
-    /* Live/Uploaded chip picture ke neeche-right glass pill par
-       (Ahmed 2026-12-20): qeemat wali line poori qeemat ki hai,
-       is liye qeemat kabhi kat-ti nahi — "Rs 5,0..." wala masla
-       khatam. Chip har card mein ek hi jagah, video badge
-       neeche-left par hai, dono takrate nahi. */
+    /* Live/Uploaded chip picture ke neeche-right glass pill par: qeemat wali line poori qeemat ki hai, is liye qeemat kabhi kat-ti nahi — "Rs 5,0..." wala masla khatam. */
     +(photoTagHTML(ad)?'<span class="ph-chip">'+photoTagHTML(ad)+'</span>':"")
     +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" data-fav-id="'+esc(ad.id)+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="17" height="17" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button>'
     +'</div>'
@@ -572,8 +545,7 @@ function renderAds(){
   renderResultsHead(list);
   var bar=$("activeSearch");
   if(isResultsRoute()&&!state.q&&!filtersActive()){
-    /* Category page par title/count pehle se hai — sirf "Show all ads"
-       wali khaali safed patti tooti hui lagti thi, ab nahi aati. */
+    /* Category page par title/count pehle se hai — sirf "Show all ads" wali khaali safed patti tooti hui lagti thi, ab nahi aati. */
     bar.className="active-search";bar.innerHTML="";
   }else if(state.q||state.cat!=="all"||filtersActive()){bar.className="active-search on";
     bar.innerHTML=(isResultsRoute()?"":'<span>'+(state.q?'Search:<b> "'+esc(state.q)+'"</b>':'')+((state.q||filtersActive())&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category:<b> '+esc(catById(state.cat).name)+'</b>':"")+(filtersActive()?(state.q||state.cat!=="all"?" · ":"")+'<b>'+filterCount()+(filterCount()===1?' filter':' filters')+' </b>on':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span>')+(state.q?'<button class="save-search-btn" onclick="toggleSavedSearch()">'+(isSearchSaved(state.q)?'✓ Search saved':'Save search alert')+'</button>':"")+((!isResultsRoute()&&(state.q||state.cat!=="all"))?'<button onclick="clearSearch()">× Show all ads</button>':"");
@@ -590,14 +562,10 @@ function renderAds(){
     +'<b>'+(filtersActive()?"No ads match these filters":state.q?('No ads yet for "'+esc(state.q)+'"'):state.cat!=="all"?('No ads yet in '+esc(catById(state.cat).name)):"No ads yet — post the first one")+'</b>'
     +(filtersActive()?"Try a wider price range, another city, or clear the filters to see every ad.":state.q&&state.cat!=="all"?"We searched all categories too and found nothing. Check the spelling, or post this item yourself — buyers will find you here.":searching?"Check the spelling, or post this item yourself — buyers will find you here.":"Post an ad with a live photo of your item — nearby buyers will chat with you here.")
     +'<br><br>'+(filtersActive()?'<button class="btn" onclick="clearAllFilters()">Clear filters</button> ':'')+((state.q||state.cat!=="all")?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>'+olderAdsButtonHTML();renderCatSections();renderTrending();return}
-  /* All Ads (home, computer): ek line mein 7 ad, 2 line = 14 ad,
-     neeche More button, More par aur mix ad (Ahmed 2026-12-27).
-     Neeche category wali linein waisi hi rehti hain. Mobile par
-     jaisa tha waisa hi, search/category page bhi waisa hi. */
+  /* All Ads (home, computer): ek line mein 7 ad, 2 line = 14 ad, neeche More button, More par aur mix ad. */
   var homeAll=!isResultsRoute()&&state.cat==="all"&&!state.q&&!filtersActive();
   var desktopAll=homeAll&&window.innerWidth>=901;
-  /* Ahmed 2026-12-28: computer 7-7 ki 2 line kul 14, mobile
-     shuru mein sirf 10, phir More dabane par aur aayen. */
+  /* computer 7-7 ki 2 line kul 14, mobile shuru mein sirf 10, phir More dabane par aur aayen. */
   var homeFirst=desktopAll?14:10;
   var shown=homeAll&&!state.allAdsMore?Math.min(state.adsShown,homeFirst):state.adsShown;
   $("adsGrid").innerHTML=list.slice(0,shown).map(adCardHTML).join("")
@@ -622,24 +590,18 @@ function showMoreAds(){
   expandAdsListener();
   if(state.adsShown>=filteredAds().length&&!olderAdsDone)searchOlderAds(2);
   renderAds()}
-/* Ad card par seller ka naam/avatar/Trust Score/New seller NAHI
-   (Ahmed 2026-12-18 01:29): card saaf — picture, price, title,
-   location/time, Live pic. Seller ki detail sirf ad khulne par. */
+/* Ad card par seller ka naam/avatar/Trust Score/New seller NAHI: card saaf — picture, price, title, location/time, Live pic. Seller ki detail sirf ad khulne par. */
 function saveFavs(){try{localStorage.setItem("ts-favs",JSON.stringify(state.favs));
   localStorage.setItem("ts-fav-prices",JSON.stringify(state.favPrices))}catch(e){}}
 function loadFavs(){try{var f=JSON.parse(localStorage.getItem("ts-favs")||"{}");if(f&&typeof f==="object")state.favs=f;
   var fp=JSON.parse(localStorage.getItem("ts-fav-prices")||"{}");if(fp&&typeof fp==="object")state.favPrices=fp}catch(e){}}
-/* Favourite = price alert bhi. Login ho to alert account mein save hota hai
-   (priceAlerts collection, wahi jo Set price-drop alert use karta hai);
-   guest ho to price isi phone par yaad rehti hai aur price girne par
-   yahin khabar + nishan milta hai. */
+/* Favourite = price alert bhi. Login ho to alert account mein save hota hai (priceAlerts collection, wahi jo Set price-drop alert use karta hai); guest ho to price isi phone par yaad rehti… */
 function toggleFav(id,btn){state.favs[id]=!state.favs[id];
   var ad=ADS.filter(function(a){return String(a.id)===String(id)})[0];
   if(state.favs[id]&&ad&&!state.favPrices[id])state.favPrices[id]=ad.price;
   if(!state.favs[id]){delete state.favPrices[id];delete state.priceDropMarks[id]}
   saveFavs();
-  /* Ek hi ad home/category/Trending mein kai jagah hai — saare
-     duplicate card ke heart ek saath sync hon. */
+  /* Ek hi ad home/category/Trending mein kai jagah hai — saare duplicate card ke heart ek saath sync hon. */
   document.querySelectorAll('[data-fav-id="'+String(id).replace(/"/g,"")+'"]').forEach(function(b){
     b.classList.toggle("on",!!state.favs[id]);
     var svg=b.querySelector("svg");if(svg)svg.setAttribute("fill",state.favs[id]?"currentColor":"none");
@@ -661,9 +623,7 @@ function toggleFav(id,btn){state.favs[id]=!state.favs[id];
     return;
   }
   toast(state.favs[id]?"Saved — we will tell you here if the price drops":"Removed from favourites")}
-/* Card par mouse/focus le jane se seller ki video wahin chalti hai (muted
-   preview). Video tab hi load hoti hai jab zaroorat ho — page slow nahi hota.
-   Phone par card tap karne se ad khulta hai, picture ke neeche video hai. */
+/* Card par mouse/focus le jane se seller ki video wahin chalti hai. */
 var cardVideoObserver=null;
 function observeCardVideos(){
   if(cardVideoObserver){cardVideoObserver.disconnect();cardVideoObserver=null}
@@ -671,8 +631,7 @@ function observeCardVideos(){
   if(!videos.length||typeof IntersectionObserver==="undefined")return;
   if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   if(navigator.connection&&navigator.connection.saveData)return;
-  /* Mobile par hover nahi hota: card screen par saaf dikhe to muted preview
-     khud chale, screen se hate to ruk jaye. */
+  /* Mobile par hover nahi hota: card screen par saaf dikhe to muted preview khud chale, screen se hate to ruk jaye. */
   cardVideoObserver=new IntersectionObserver(function(entries){
     entries.forEach(function(en){
       var card=en.target.closest?en.target.closest(".ad"):null;
@@ -684,8 +643,7 @@ function observeCardVideos(){
 function previewCardVideo(card,on){
   var v=card?card.querySelector("video.card-video"):null;if(!v)return;
   if(on){
-    /* Video ka poora data card HTML mein nahi hota (speed) — chalane
-       ke waqt ADS list se le kar lagta hai. */
+    /* Video ka poora data card HTML mein nahi hota (speed) — chalane ke waqt ADS list se le kar lagta hai. */
     if(!v.getAttribute("src")){
       var vid=v.getAttribute("data-ad-id"),vad=null;
       for(var vi=0;vi<ADS.length;vi++)if(String(ADS[vi].id)===String(vid)){vad=ADS[vi];break}
@@ -700,10 +658,7 @@ function previewCardVideo(card,on){
   }
 }
 
-/* ================= price alert — price girne par khabar =================
-   Buyer ad par alert lagata hai; alert uske account mein save hota hai.
-   Seller price kam kare to buyer ko yahin website par khabar milti hai
-   aur ad par "Price gira" badge lag jata hai. */
+/* price alert — price girne par khabar. Buyer ad par alert lagata hai; alert uske account mein save hota hai. */
 function listenPriceAlerts(){
   if(!state.user||!fbDb)return;
   if(state.unsubPriceAlerts)state.unsubPriceAlerts();
@@ -781,7 +736,7 @@ async function togglePriceAlert(adId,btn){
   }
 }
 
-/* ================= seller: apni ad ki price badlein ================= */
+/* seller: apni ad ki price badlein */
 var priceEditAdId="";
 function askPriceEdit(adId){
   var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
@@ -817,7 +772,7 @@ async function savePriceEdit(){
     showFormError("priceEditError",fbErrorMessage(err,"firestore"));
   }finally{btn.disabled=false;btn.textContent="Save price"}
 }
-/* ================= seller: apni ad ke deal options badlein ================= */
+/* seller: apni ad ke deal options badlein */
 var dealEditAdId="";
 function askDealEdit(adId){
   var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
@@ -857,11 +812,7 @@ async function saveDealEdit(){
   }finally{btn.disabled=false;btn.textContent="Save deal options"}
 }
 
-/* ================= seller: apni ad edit karein (Ahmed 2026-12-22) =================
-   Sirf title, description aur price badal sakte hain. Picture, category
-   aur sheher/address band hain taake ek ad dusra ad na ban jaye aur
-   ek subscription mein do ads na chalen. Customer par zor nahi:
-   mahine mein 2 edit, naram saaf message. Edit par "Edited" + tareekh. */
+/* seller: apni ad edit karein. Sirf title, description aur price badal sakte hain. */
 var AD_EDIT_LIMIT=2,AD_EDIT_WINDOW_MS=30*24*60*60*1000;
 var adEditId="",adEditFresh=null;
 function adEditTimesRecent(ad,now){
@@ -903,9 +854,7 @@ async function askAdEdit(adId){
   fillAdEdit(ad);
   showFormError("adEditError","");
   $("adEdit").classList.add("open");
-  /* Cache wali ad mein description/edit ginti nahi hoti — asal doc
-     la kar bharte hain taake purani cheez overwrite na ho aur
-     mahine wali had sahi gini jaye. */
+  /* Cache wali ad mein description/edit ginti nahi hoti — asal doc la kar bharte hain taake purani cheez overwrite na ho aur mahine wali had sahi gini jaye. */
   var btn=$("adEditSaveBtn"),wasDisabled=btn.disabled;
   btn.disabled=true;btn.textContent="Loading…";
   try{
@@ -952,8 +901,7 @@ async function saveAdEdit(){
   var btn=$("adEditSaveBtn");btn.disabled=true;btn.textContent="Saving…";
   try{
     await ensureFirebase();
-    /* Sirf ye teen cheezen + edit nishani. Picture/category/sheher
-       yahan bhejte hi nahi, is liye wo badal hi nahi sakte. */
+    /* Sirf ye teen cheezen + edit nishani. Picture/category/sheher yahan bhejte hi nahi, is liye wo badal hi nahi sakte. */
     await withTimeout(fbDb.collection("ads").doc(ad.id).update({
       title:title,desc:desc,price:price,
       prevPrice:price<ad.price?ad.price:(ad.prevPrice||0),
@@ -978,24 +926,14 @@ async function saveAdEdit(){
   }
 }
 
-/* ===== Promotion: seller apni ad upar kare (Ahmed 2026-12-24) =====
-   Free test khatam (Ahmed 2026-12-27): promotion sirf payment
-   milne par chalega, abhi button par coming soon hai aur koi
-   promotion start nahi hota. Neeche wala 3 / 7 / 30 din ka
-   system payment live honay par istemal hoga. Ek category + shehar
-   mein ek waqt mein PROMO_SLOT_LIMIT se zyada promotion nahi —
-   slot full ho to saaf message, paisa/waqt zaya nahi. Slot ki
-   ginti database se hoti hai (sirf is phone ki list se nahi),
-   taake 300 bande ek saath promotion lein tab bhi had na toote.
-   Promotion chal raha ho to extend karne par din aage judte hain,
-   peeche nahi jate. */
+/* Promotion: seller apni ad upar kare. Free test khatam: promotion sirf payment milne par chalega, abhi button par coming soon hai aur koi promotion start nahi hota. */
 var promoteAdId="",promoteDays=7,promoteBusy=false;
 function countAdContactById(id){
   var ad=ADS.filter(function(a){return String(a.id)===String(id)})[0];
   if(ad)countAdContact(ad);
 }
 function askPromoteAd(adId){
-  /* Payment live honay tak promotion band hai (Ahmed 2026-12-27) */
+  /* Payment live honay tak promotion band hai */
   toast("Promotion coming soon — it will start when payment is live");
 }
 function syncPromoteDays(){
@@ -1019,9 +957,7 @@ async function savePromoteAd(){
   try{
     await ensureFirebase();
     var now=Date.now();
-    /* Slot ginti: database mein chal rahe saare promotion la kar
-       isi category + shehar wale gino. Apni ad pehle se promotion
-       mein ho to wo apna slot khud nahi rokti. */
+    /* Slot ginti: database mein chal rahe saare promotion la kar isi category + shehar wale gino. Apni ad pehle se promotion mein ho to wo apna slot khud nahi rokti. */
     var snap=await withTimeout(
       fbDb.collection("ads").where("promoUntilMs",">",now).limit(500).get(),"firestore");
     var taken=0;
@@ -1065,19 +1001,7 @@ async function savePromoteAd(){
     promoteBusy=false;btn.disabled=false;btn.textContent="Promotion — coming soon";
   }
 }
-/* ================= share ad =================
-   Share dabane par ad ki picture wala professional card jata hai:
-   canvas par picture + title + price + location + Trust Sell naam
-   bana kar phone ke share menu se picture ke saath bhejte hain
-   (Web Share files). WhatsApp par ye picture caption ke saath jati
-   hai, caption mein title, price aur ad ka link hota hai.
-   Card detail page khulte hi peeche ban jata hai taake share
-   dabate hi foran menu khulay (der ho to browser share rok deta hai).
-   HAD: link paste karne par WhatsApp jo preview card khud banata
-   hai, us mein har ad ki alag picture nahi aa sakti — site ek hi
-   page hai (GitHub Pages), har ad ka alag server page nahi banta.
-   Wo card domain/app ke baad hoga. Jahan picture share support
-   nahi, wahan saaf text + link jata hai. */
+/* share ad. Share dabane par ad ki picture wala professional card jata hai: canvas par picture + title + price + location + Trust Sell naam bana kar phone ke… */
 function adShareURL(ad){return location.origin+location.pathname+"#/ad/"+encodeURIComponent(ad.id)}
 function adShareText(ad){
   var ex=state.user?exactLatLng(ad):null; /* guest ko exact pin nahi, sirf area */
@@ -1207,11 +1131,7 @@ function shareAdTextOnly(title,text){
   }
   copyShareLink(text);
 }
-/* ================= share poster system (Ahmed 2026-12-27) =================
-   Seller apna ad/shop khud share kare, automatic marketing ho.
-   Poster browser mein canvas se banta hai (server nahi hai):
-   tasveer + title + price + area + Trust Sell Deep Purple/Gold.
-   Download bhi hota hai, phone support kare to share bhi. */
+/* share poster system. Seller apna ad/shop khud share kare, automatic marketing ho. */
 var SHARE_PLATFORMS=[
  ["whatsapp","WhatsApp",'<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm4.9 12.6c-.2.6-1.2 1.1-1.7 1.2-.4 0-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/>'],
  ["facebook","Facebook",'<path d="M14 8h2.5V4.5H14A4.5 4.5 0 0 0 9.5 9v2H7v3.5h2.5V21H13v-6.5h2.6l.5-3.5H13V9c0-.6.4-1 1-1Z"/>'],
@@ -1223,8 +1143,7 @@ function sharePlatformIcon(path){
   return '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+path+'</svg>';
 }
 function shareBoxHTML(kind,id,own){
-  /* Ahmed 2026-12-28: bara share box sirf apni ad/shop par.
-     Doosre ki ad par sirf upar chhota share icon rahega. */
+  /* bara share box sirf apni ad/shop par. Doosre ki ad par sirf upar chhota share icon rahega. */
   if(!own)return "";
   var label=kind==="shop"?(own?"Share your shop":"Share this shop"):(own?"Share your ad":"Share this ad");
   var note=own
@@ -1292,12 +1211,7 @@ function shareToPlatform(kind,id,platform,btn){
   if(platform==="facebook"){
     window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(info.url),"_blank","noopener");return;
   }
-  /* Instagram/TikTok/YouTube: button dabate hi wo app/site seedha
-     khule (Ahmed 2026-12-27 — sirf poster options khulna theek
-     nahi tha). Saath poster download + link copy ho jata hai,
-     wahan poster post karke caption mein link paste karna hai.
-     window.open click ke foran baad hai taake popup blocker na
-     roke; poster banana baad mein hota hai. */
+  /* Instagram/TikTok/YouTube: button dabate hi wo app/site seedha khule. */
   var label=platform==="instagram"?"Instagram":platform==="tiktok"?"TikTok":"YouTube";
   var openUrl=platform==="instagram"?"https://www.instagram.com/"
     :platform==="tiktok"?"https://www.tiktok.com/upload"
@@ -1387,8 +1301,7 @@ function drawPoster(canvas,opts){
   }
   ctx.fillStyle="#6b7280";ctx.font="600 38px 'Plus Jakarta Sans',Arial,sans-serif";
   ctx.fillText(opts.area||"Pakistan",56,y+30);
-  /* Neeche bara link band — poster dekh kar hi pata chale kahan
-     jana hai, link alag se na bhi mile to poster kaam kare. */
+  /* Neeche bara link band — poster dekh kar hi pata chale kahan jana hai, link alag se na bhi mile to poster kaam kare. */
   var bandY=H-140;
   var bgrad=ctx.createLinearGradient(0,0,W,0);
   bgrad.addColorStop(0,"#3b0764");bgrad.addColorStop(1,"#6d28d9");
@@ -1447,10 +1360,7 @@ function downloadShopPoster(uid,btn){
     area:s.area,img:s.img,sold:false,url:shopShareURL(uid)},
     function(canvas){savePoster(canvas,"trust-sell-shop-poster.jpg",btn)});
 }
-/* ================= sold / available =================
-   Seller apni ad sold laga sakta hai; sold ad peeche jati hai, SOLD
-   nishan lagta hai aur chat band ho jata hai. Wahi owner-update rasta
-   jo Change price mein chalta hai. */
+/* sold / available. Seller apni ad sold laga sakta hai; sold ad peeche jati hai, SOLD nishan lagta hai aur chat band ho jata hai. */
 async function toggleSold(adId,btn){
   var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
   if(!state.user||ad.sellerUid!==state.user.uid){toast("Only the seller can mark this ad sold");return}
@@ -1477,20 +1387,14 @@ async function toggleSold(adId,btn){
   }
 }
 
-/* Category sections home par: Mobile Phones / Cars / Bikes waghaira,
-   har section mein us category ki ads + View all. Sirf tab jab koi
-   search/category filter na ho — warna clutter hoga. */
+/* Category sections home par: Mobile Phones / Cars / Bikes waghaira, har section mein us category ki ads + View all. Sirf tab jab koi search/category filter na ho — warna clutter hoga. */
 function scrollAdRow(btn,dir){var w=btn&&btn.parentElement;if(!w)return;var r=w.querySelector(".cat-row,.trending-row");if(r)r.scrollBy({left:dir*r.clientWidth*0.85,behavior:"smooth"})}
 function renderCatSections(){
   var box=$("catSections");if(!box)return;
   if(isResultsRoute()||state.q||state.cat!=="all"||filtersActive()){box.innerHTML="";return}
-  /* Ads abhi load ho rahe hon to purani category lines mat mitao —
-     ek reload par lines gayab hone ki wajah yahi thi. Asal data
-     aa jaye to neeche wali render khud taza lines bana degi. */
+  /* Ads abhi load ho rahe hon to purani category lines mat mitao — ek reload par lines gayab hone ki wajah yahi thi. Asal data aa jaye to neeche wali render khud taza lines bana degi. */
   if(!ADS.length){if(state.adsLoaded)box.innerHTML="";return}
-  /* Popular categories ki alag lines (Ahmed 2026-12-19): Mobiles, Cars,
-     Bikes waghaira har category ki apni line, sirf Trending nahi.
-     Jis category mein ad hai us ki line aayegi, ek ad ho tab bhi. */
+  /* Popular categories ki alag lines: Mobiles, Cars, Bikes waghaira har category ki apni line, sirf Trending nahi. Jis category mein ad hai us ki line aayegi, ek ad ho tab bhi. */
   var order=["cars","mobiles","bikes"].concat(CATS.map(function(c){return c.id})
     .filter(function(id){return id!=="all"&&["cars","mobiles","bikes"].indexOf(id)<0}));
   var names={mobiles:"Mobile Phones",cars:"Motors",bikes:"Bikes",fashion:"Fashion & Beauty"};
@@ -1498,9 +1402,7 @@ function renderCatSections(){
   var html="";
   order.forEach(function(id){
     var list=filteredAdsForCat(id);
-    /* Ahmed 2026-12-26: purana system wapas — jis category mein ad
-       hai us ki line zaroor aaye, 1 ad ho tab bhi, View all saamne.
-       Bilkul khaali category ki line na aaye. */
+    /* purana system wapas — jis category mein ad hai us ki line zaroor aaye, 1 ad ho tab bhi, View all saamne. Bilkul khaali category ki line na aaye. */
     if(list.length<1)return;
     html+='<section class="block cat-sec" aria-label="'+esc(names[id])+'"><div class="sec-head"><div><h2>'+esc(names[id])+'</h2></div>'
       +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'

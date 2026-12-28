@@ -1,15 +1,11 @@
-/* Trust Sell — css/02-mobile-chat-cards.css
-   Mobile polish, chat layers, cards, delivery, profile (early layers, later files override).
-   Load order 02 of 9: baad wali file pehle wali ko override karti hai,
-   tartib mat badlo. Purani style.css lines 502-1089 yahan hain. */
-/* ---------- mobile UI/UX polish ---------- */
+/* Trust Sell — css/02-mobile-chat-cards.css Mobile polish, chat layers, cards, delivery, profile (early layers, later files override). */
+/* mobile UI/UX polish */
 .ad .meta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 .ad .meta svg{vertical-align:-2px}
 .ad .meta .dist{white-space:nowrap}
 @media(max-width:1020px){.grid>.ad>.ph{height:185px}}
 @media(max-width:720px){
-  /* Mobile: har ad picture ki height fix 150px — pehli portrait ho ya
-     dusri landscape, dono card bilkul barabar, professional look. */
+  /* Mobile: har ad picture ki height fix 150px — pehli portrait ho ya dusri landscape, dono card bilkul barabar, professional look. */
   .grid>.ad>.ph{height:150px}
   .ad .meta{font-size:11.5px}
 }
@@ -45,7 +41,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
 
-/* ---------- review fixes 2026-12-15 ---------- */
+/* review fixes */
 input[type="search"]{-webkit-appearance:none;appearance:none}
 input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .ad.skel{pointer-events:none}
@@ -65,7 +61,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;displ
   .toast{bottom:24px}
 }
 
-/* ---------- 2026-12-16: professional chat + naam edit ---------- */
+/* professional chat + naam edit */
 #ovChat .sheet{padding-bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .msg{box-shadow:0 2px 8px rgba(76,29,149,.06);overflow-wrap:anywhere;white-space:pre-wrap}
 .msg .m-time{display:block;text-align:right;font-size:10.5px;font-weight:700;opacity:.62;margin-top:4px}
@@ -98,9 +94,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;displ
 .stars button:active{transform:scale(1.18)}
 @media(min-width:901px){#ovChat .sheet{padding-bottom:34px}}
 
-/* ---------- 2026-12-16: WhatsApp-style chat (Ahmed ke screenshot par) ----------
-   Sirf chat badla hai: poori screen, patli header, messages ko poori jagah,
-   rating/safety patli line, proof/report chhote ek-line button. */
+/* WhatsApp-style chat. Sirf chat badla hai: poori screen, patli header, messages ko poori jagah, rating/safety patli line, proof/report chhote ek-line button. */
 body.chat-open header,body.chat-open .bottom-nav{display:none!important}
 #ovChat.open{position:fixed;inset:0;z-index:80;background:var(--bg)}
 #ovChat .sheet.chat-sheet{width:min(780px,100%);height:100%;max-height:100%;min-height:0;margin:0 auto;
@@ -175,18 +169,13 @@ body.chat-single #chatTitle{display:none}
 #ovChat .chat-list .status-banner{margin:12px 16px}
 #ovChat .chat-list .vcall-incoming{margin:10px 16px}
 
-/* ---------- 2026-12-16: chat mein neeche wala gol round menu dikhta rahe
-   (Ahmed ki hidayat). Pehle body.chat-open par menu chhup jata tha. Ab menu
-   chat ke upar (z-index 90 > chat 80) rehta hai aur chat sheet ke neeche
-   menu jitni jagah chhod di hai, taake input bar menu se takraye nahi aur
-   messages/list ki jagah us hisab se chhoti ho jaye. Desktop par bottom
-   menu hota hi nahi, wahan koi extra jagah nahi. ---------- */
+/* chat mein neeche wala gol round menu dikhta rahe. */
 body.chat-open .bottom-nav{display:grid!important;z-index:90}
 @media(max-width:900px){
   #ovChat .sheet.chat-sheet{padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
 
-/* ===== 6 features: thumbnail / unread / scam shield / share / sold / price alert ===== */
+/* 6 features: thumbnail / unread / scam shield / share / sold / price alert */
 .sold-tag{position:absolute;top:10px;left:10px;background:#111827;color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em;padding:6px 12px;border-radius:999px;z-index:2}
 .ad.is-sold .ph img{filter:grayscale(.85);opacity:.75}
 .ad.is-sold .price{color:var(--muted);text-decoration:line-through}
@@ -205,12 +194,12 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
 .scam-warn{align-self:flex-start;max-width:82%;background:#fff7ed;border:1.5px solid #fdba74;color:#9a3412;font-size:13px;font-weight:700;line-height:1.5;border-radius:12px;padding:9px 12px;margin-top:-2px}
 @media(max-width:480px){.ci-thumb{width:40px;height:40px}.scam-warn{max-width:92%}}
 
-/* ---------- media fallback (2026-12-16) ---------- */
+/* media fallback () */
 .media-fallback{background:var(--soft);border:1.5px dashed var(--violet2);color:var(--ink);
   border-radius:14px;padding:14px 16px;font-weight:700;font-size:13.5px;line-height:1.55;margin:6px 0}
 .msg .media-fallback{margin:8px 0 2px}
 
-/* ===== Ads hadd (20 + Show More) aur admin Featured order ===== */
+/* Ads hadd (20 + Show More) aur admin Featured order */
 .ads-more{grid-column:1/-1;text-align:center;padding:14px 0 4px}
 .ads-more p{margin:0 0 10px;color:var(--muted);font-size:13px;font-weight:700}
 .ads-more .btn{padding:13px 34px;min-height:48px}
@@ -261,7 +250,7 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
 .upload .up-ico{width:20px;height:20px;margin:0 auto 2px}
 .media-hint{font-size:12px;margin-bottom:8px}
 
-/* ===== 2026-12-16 evening: delivery (Bykea + TCS/Leopards) + chat location ===== */
+/* evening: delivery (Bykea + TCS/Leopards) + chat location */
 .delivery-btn{background:#e7f8f1;color:#047857;border:1.5px solid #bfe9d6;font-weight:800}
 .delivery-btn:hover{background:#d3f2e3}
 .chat-loc-btn{width:50px;height:50px;border-radius:50%;flex:none;border:1px solid var(--line);
@@ -317,12 +306,7 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
   .delivery-loc span{max-width:none}
 }
 
-/* ===== 2026-12-18: chat wallpaper — Trust Sell logo pattern =====
-   WhatsApp-style halka pattern: wahi shield+tick logo jo header mein
-   hai, boht halki opacity mein repeat hota hai. Koi image download
-   nahi (inline SVG), bubbles opaque hain is liye text saaf parhta hai.
-   Pattern sheet par hai taake messages + tools + input ke peeche ek
-   hi musalsal background lage; chat list apni safed satah par rehti hai. */
+/* chat wallpaper — Trust Sell logo pattern. WhatsApp-style halka pattern: wahi shield+tick logo jo header mein hai, boht halki opacity mein repeat hota hai. */
 #ovChat .sheet.chat-sheet{
   background-color:#f4f0fc;
   background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27196%27%20height%3D%27196%27%20viewBox%3D%270%200%20196%20196%27%3E%3Cg%20transform%3D%27translate%2818%2016%29%20rotate%28-8%2017%2017%29%20scale%281.55%29%27%20fill%3D%27none%27%20stroke%3D%27%236d28d9%27%20stroke-opacity%3D%27.15%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5%204.5%205v6c0%204.8%203.2%208.4%207.5%2010.5C16.3%2019.4%2019.5%2015.8%2019.5%2011V5L12%202.5Z%27%2F%3E%3Cpath%20d%3D%27m8.6%2011.8%202.4%202.4%204.4-4.7%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28128%20108%29%20rotate%289%2017%2017%29%20scale%281.25%29%27%20fill%3D%27none%27%20stroke%3D%27%23f43f5e%27%20stroke-opacity%3D%27.11%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5%204.5%205v6c0%204.8%203.2%208.4%207.5%2010.5C16.3%2019.4%2019.5%2015.8%2019.5%2011V5L12%202.5Z%27%2F%3E%3Cpath%20d%3D%27m8.6%2011.8%202.4%202.4%204.4-4.7%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28140%2018%29%20rotate%286%2017%2017%29%20scale%280.85%29%27%20fill%3D%27none%27%20stroke%3D%27%238b5cf6%27%20stroke-opacity%3D%27.10%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5%204.5%205v6c0%204.8%203.2%208.4%207.5%2010.5C16.3%2019.4%2019.5%2015.8%2019.5%2011V5L12%202.5Z%27%2F%3E%3Cpath%20d%3D%27m8.6%2011.8%202.4%202.4%204.4-4.7%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%2826%20132%29%20rotate%28-6%2017%2017%29%20scale%280.8%29%27%20fill%3D%27none%27%20stroke%3D%27%23f43f5e%27%20stroke-opacity%3D%27.08%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5%204.5%205v6c0%204.8%203.2%208.4%207.5%2010.5C16.3%2019.4%2019.5%2015.8%2019.5%2011V5L12%202.5Z%27%2F%3E%3Cpath%20d%3D%27m8.6%2011.8%202.4%202.4%204.4-4.7%27%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%2798%27%20y%3D%27102%27%20text-anchor%3D%27middle%27%20transform%3D%27rotate%28-14%2098%2096%29%27%20font-family%3D%27Arial%2CHelvetica%2Csans-serif%27%20font-size%3D%2721%27%20font-weight%3D%27800%27%20letter-spacing%3D%27-.5%27%20fill%3D%27%236d28d9%27%20fill-opacity%3D%27.075%27%3ETrustSell%3C%2Ftext%3E%3Ctext%20x%3D%2798%27%20y%3D%27120%27%20text-anchor%3D%27middle%27%20transform%3D%27rotate%28-14%2098%2096%29%27%20font-family%3D%27Arial%2CHelvetica%2Csans-serif%27%20font-size%3D%278.5%27%20font-weight%3D%27700%27%20letter-spacing%3D%273.2%27%20fill%3D%27%23f43f5e%27%20fill-opacity%3D%27.09%27%3EBUY%20%C2%B7%20SELL%20%C2%B7%20TRUST%3C%2Ftext%3E%3Ccircle%20cx%3D%27112%27%20cy%3D%2742%27%20r%3D%272.4%27%20fill%3D%27%236d28d9%27%20fill-opacity%3D%27.10%27%2F%3E%3Ccircle%20cx%3D%2752%27%20cy%3D%2786%27%20r%3D%272.8%27%20fill%3D%27%23f43f5e%27%20fill-opacity%3D%27.08%27%2F%3E%3Ccircle%20cx%3D%27168%27%20cy%3D%27168%27%20r%3D%272.0%27%20fill%3D%27%236d28d9%27%20fill-opacity%3D%27.09%27%2F%3E%3Ccircle%20cx%3D%2784%27%20cy%3D%27172%27%20r%3D%271.8%27%20fill%3D%27%23f43f5e%27%20fill-opacity%3D%27.08%27%2F%3E%3C%2Fsvg%3E"),
@@ -347,11 +331,7 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
   .chat-empty-logo{width:66px;height:66px;border-radius:20px}
 }
 
-/* ===== 2026-12-18: My Chats list par bhi wahi premium wallpaper =====
-   Ahmed: dusre (list) mein bhi lagao, is se behtar lagao. List ki safed
-   satah hata di — sheet ka logo pattern + TrustSell wordmark watermark
-   peeche dikhta hai, har chat safed card ban kar upar tairti hai. Ek hi
-   chat ho to neeche ki khaali jagah safed blank nahi lagti. */
+/* My Chats list par bhi wahi premium wallpaper. dusre (list) mein bhi lagao, is se behtar lagao. */
 #ovChat .chat-list{background:transparent;padding:6px 0 18px}
 #ovChat .chat-list-note{margin:8px 14px 2px;padding:9px 14px;border-radius:999px;
   background:rgba(255,255,255,.78);border:1px solid rgba(231,225,245,.9);
@@ -374,20 +354,7 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
   #ovChat .chat-list-note{margin:8px 10px 2px}
 }
 
-/* ===== 2026-12-18: chat ka neeche wala hissa stable (Ahmed screenshot) =====
-   Masla: sheet ki height 100dvh thi. Installed app / Chrome mein 100dvh
-   kabhi fixed overlay (inset:0) ki asal dikhai dene wali height se zyada
-   ho jata hai (status bar / toolbar ka farq, takreeban 45-50px), to flex
-   column ka aakhri hissa — Type a message + tools — utna hi neeche dhakel
-   jata tha aur gol bottom menu ke peeche aadha chhup jata tha. Reload par
-   dvh dobara hisaab hota tha, is liye reload se theek lagta tha.
-   Hal: sheet ki height overlay ki 100% hai (upar wali rule mein bhi badal
-   diya), dvh par bharosa hi nahi. Neeche menu ke liye jagah ek hi hisaab
-   se reserve hai: menu ki kul unchai (pill ~75px + bottom 10px + Sell
-   gol button ka upar nikla hissa ~18px = ~103px) se zyada 118px padding
-   + input ka 8px margin = input ka neeche wala kinara menu ke sab se
-   upar wale hisse se ~23px upar rehta hai. Menu chat list aur khuli chat
-   dono mein dikhta hai (Ahmed ki hidayat), input hamesha us ke upar. */
+/* chat ka neeche wala hissa stable. Masla: sheet ki height 100dvh thi. */
 #ovChat .chat-box,#ovChat .chat-list{flex:1 1 auto;min-height:0}
 @media(max-width:900px){
   body.chat-open .bottom-nav{display:grid!important;z-index:90}
@@ -396,7 +363,7 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
   #ovChat .chat-tools,#ovChat .chat-send{flex:none}
 }
 
-/* ===== Profile page premium clean (2026-12-18) ===== */
+/* Profile page premium clean () */
 .pf-hero{background:var(--grad);border-radius:24px;padding:22px 20px 18px;color:#fff;box-shadow:0 16px 34px rgba(124,58,237,.28);overflow:hidden;position:relative}
 .pf-hero-top{display:flex;gap:16px;align-items:center;min-width:0}
 .pf-avatar-btn{position:relative;flex:none;background:none;border:0;padding:0;border-radius:50%;cursor:pointer}
@@ -469,10 +436,7 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
   .pf-actions{grid-template-columns:1fr}
 }
 
-/* ===== Compact professional ad cards (2026-12-18) =====
-   Ahmed: card bara, andar gap zyada, deal pills jagah gherte thay,
-   LIVE tag picture par bara tha. Ab: chhoti barabar picture, tight body,
-   deal ek line mein, Live pic / Uploaded pic price ke saath chhota chip. */
+/* Compact professional ad cards (). card bara, andar gap zyada, deal pills jagah gherte thay, LIVE tag picture par bara tha. */
 .grid{gap:12px}
 .ad{border-radius:16px}
 .grid>.ad>.ph{height:176px}
@@ -505,9 +469,7 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
   .pic-chip{font-size:9.5px;padding:3px 6px}
 }
 
-/* ===== Professional compact pass (Ahmed 2026-12-18) =====
-   Profile chhota/saaf, khaali space kam, cheezein zoomed na lagein.
-   Tap targets phir bhi aaram-dah rakhe hain. */
+/* Professional compact pass. Profile chhota/saaf, khaali space kam, cheezein zoomed na lagein. */
 .pf-hero{padding:14px 15px 12px;border-radius:18px;box-shadow:0 8px 22px rgba(124,58,237,.22)}
 .pf-hero-top{gap:12px}
 .pf-hero-main h3{font-size:19px;gap:6px}

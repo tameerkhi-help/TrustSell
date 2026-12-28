@@ -1,9 +1,6 @@
-/* Trust Sell — js/03-home-render.js
-   Home render, cards, category lines, views/contacts, promotion display, category detail.
-   Load order 03 of 13: index.html mein isi tartib se load hota hai,
-   tartib mat badlo. Purani app.js lines 1331-2035 yahan hain. */
+/* Trust Sell — js/03-home-render.js Home render, cards, category lines, views/contacts, promotion display, category detail. */
 "use strict";
-/* ================= home render ================= */
+/* home render */
 var TRUST_ITEMS=[
  ["Verified seller accounts","Personal and shop accounts for every seller",'<path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.4 7.5 10.5C16.3 19.4 19.5 15.8 19.5 11V5L12 2.5Z"/><path d="m8.8 11.8 2.3 2.3 4.2-4.5"/>'],
  ["Live photo & video ads","LIVE VIDEO badge ads, video preview on the card",'<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>'],
@@ -19,9 +16,7 @@ function renderTrust(){
 }
 function catById(id){for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)return CATS[i];
   for(var j=0;j<CATS.length;j++)if(CATS[j].id==="other")return CATS[j];return CATS[0]}
-/* Har ad kisi na kisi category mein lazmi aaye: purani/ghalat category
-   wali ad (breaker, fan waghaira) title se sahi category mein jaye,
-   pehchan na ho to Other — koi ad category filter se ghayab na ho. */
+/* Har ad kisi na kisi category mein lazmi aaye: purani/ghalat category wali ad (breaker, fan waghaira) title se sahi category mein jaye, pehchan na ho to Other — koi ad category filter se… */
 var CAT_ALIASES={mobile:"mobiles",phone:"mobiles",smartphone:"mobiles",car:"cars",vehicle:"cars",
  bike:"bikes",motorcycle:"bikes",home:"appliances",homeliving:"appliances","home-living":"appliances",
  appliance:"appliances",electronic:"electronics",electrical:"electronics",fashionbeauty:"fashion",
@@ -34,14 +29,10 @@ function normalizeCat(raw,title,desc,tags){
   var id=String(raw||"").trim().toLowerCase().replace(/\s+/g,"");
   if(CAT_ALIASES[id])id=CAT_ALIASES[id];
   var text=" "+normText([title||"",desc||"",Array.isArray(tags)?tags.join(" "):""].join(" "))+" ";
-  /* Mazboot pehchan: breaker hamesha Electronics, fan hamesha Home
-     Appliances — chahe seller ne koi aur category chuni ho. */
+  /* Mazboot pehchan: breaker hamesha Electronics, fan hamesha Home Appliances — chahe seller ne koi aur category chuni ho. */
   if(/ (breaker|mcb) /.test(text))return "electronics";
   if(/ (ceiling fan|pedestal fan|exhaust fan|fan) /.test(text))return "appliances";
-  /* Title mein laptop/macbook wazeh ho to Computers hi hai — "hp
-     laptop" Mobile Phones mein is liye aaya ke seller ki chuni
-     category ko title par tarjeeh milti thi (Ahmed 2026-12-23).
-     Sirf title dekha hai, description ka zikr category nahi badlega. */
+  /* Title mein laptop/macbook wazeh ho to Computers hi hai — "hp laptop" Mobile Phones mein is liye aaya ke seller ki chuni category ko title par tarjeeh milti thi. */
   var titleText=" "+normText(title||"")+" ";
   if(/ (laptop|macbook) /.test(titleText))return "computers";
   for(var i=0;i<CATS.length;i++)if(CATS[i].id===id&&id!=="all")return id;
@@ -57,13 +48,7 @@ function normalizeCat(raw,title,desc,tags){
   for(var r=0;r<rules.length;r++)if(rules[r][1].test(text))return rules[r][0];
   return "other";
 }
-/* Category gol purple VIP circle ke andar asal cheez ki chhoti picture
-   (Ahmed 2026-12-18: OLX se behtar, copy nahi — gol hamari pehchan,
-   picture se foran samajh). Har picture naam se milti hai: Jobs par
-   briefcase, Kids par khilonay, Property par Pakistani ghar, Services
-   par tools, Pets par billi/kutta, Books par kitab+cricket bat,
-   Business par dukaan, Other par ghar ki cheezein.
-   All Ads par bhi attractive collage picture (Ahmed 2026-12-19). */
+/* Category gol purple VIP circle ke andar asal cheez ki chhoti picture. */
 var CAT_PHOTO={all:"img/allads.svg",mobiles:"img/mobiles.svg",cars:"img/cars.svg",bikes:"img/bikes.svg",
  vehicleparts:"img/vehicleparts.svg",property:"img/property.svg",electronics:"img/electronics.svg",
  computers:"img/computers.svg",gaming:"img/gaming.svg",appliances:"img/appliances.svg",
@@ -77,20 +62,14 @@ function catBtn(c,full,extraClass,desktopIndex){
   var pic=CAT_PHOTO[c.id];
   var inner=pic?'<img src="'+esc(pic)+'" alt="" loading="eager" decoding="async" width="128" height="128" onerror="this.remove()">'
     :'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg>';
-  /* Naam hamesha chhota poora (Appliances/Fashion/Pets...) — kata hua
-     "Home Applia..." kabhi nahi. Neeche ads ki ginti NAHI (Ahmed
-     2026-12-18 23:02) — sirf category ka naam. */
+  /* Naam hamesha chhota poora (Appliances/Fashion/Pets...) — kata hua "Home Applia..." kabhi nahi. Neeche ads ki ginti NAHI — sirf category ka naam. */
   return '<button class="cat'+(state.cat===c.id?" active":"")+(extraClass?" "+extraClass:"")+'" data-cat="'+c.id+'"'+(desktopIndex!=null?' data-desktop-index="'+desktopIndex+'"':"")+' style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="setCat(\''+c.id+'\')" aria-label="'+esc(c.name)+'"><span class="cic'+(pic?" has-photo":"")+'">'+inner+'</span> <span class="cname">'+esc(c.name||c.s)+'</span></button>';
 }
 function renderCats(){
-  /* Home par sirf All Ads + 8 bari categories; baaki See all mein.
-     Chuni hui category bari list se bahar ho to wo bhi row mein dikhe. */
+  /* Home par sirf All Ads + 8 bari categories; baaki See all mein. Chuni hui category bari list se bahar ho to wo bhi row mein dikhe. */
   var mainIds=["all"].concat(MAIN_CATS);
   if(mainIds.indexOf(state.cat)<0)mainIds.splice(1,0,state.cat);
-  /* Desktop collapsed row CATS ki pehli 12 categories hai (All Ads
-     bhi baaki cards jitna ek hi size), expanded mein wahi order.
-     Mobile wali asal row alag rakhi hai taake mobile layout bilkul
-     waisa hi rahe; CSS screen ke hisaab se ek hi set dikhata hai. */
+  /* Desktop collapsed row CATS ki pehli 12 categories hai (All Ads bhi baaki cards jitna ek hi size), expanded mein wahi order. */
   var desktopIds=CATS.slice(0,12).map(function(c){return c.id});
   $("cats").innerHTML=mainIds.map(function(id){return catBtn(catById(id),false,"cat-mobile-main")}).join("")
     +desktopIds.map(function(id,i){return catBtn(catById(id),false,"cat-desktop-main",i)}).join("");
@@ -156,8 +135,7 @@ kursi:"chair",mez:"table",palang:"bed",charpai:"bed",cyclee:"cycle",saikal:"cycl
 naukari:"job",mulazmat:"job",karobar:"business",machineryy:"machinery",aitem:"item",cheez:"item",saman:"item",saaman:"item"};
 function normText(t){return String(t||"").toLowerCase().replace(/#/g," ").replace(/[^a-z0-9]+/g," ").trim()}
 var QUERY_FILLER={sasta:1,sasti:1,sastay:1,cheap:1,qareeb:1,qareebi:1,near:1,nearby:1,mujhe:1,mujhay:1,chahiye:1,chahye:1,chahie:1,dikhao:1,dikha:1,please:1,search:1,karo:1,kar:1,do:1,hai:1,hain:1,ka:1,ki:1,ke:1,ko:1,ek:1,koi:1,aur:1,mein:1,main:1,par:1,se:1,wala:1,wali:1,walay:1,buy:1,kharidna:1,khareedna:1,show:1,me:1,want:1,need:1,for:1,the:1,acha:1,achha:1,good:1,best:1};
-/* Urdu script mein likhi search bhi samjhe: موبائل -> mobile, گاڑی -> car.
-   URDU_WORDS neeche voice search mein hai, function chalne tak tayyar hota hai. */
+/* Urdu script mein likhi search bhi samjhe: موبائل -> mobile, گاڑی -> car. URDU_WORDS neeche voice search mein hai, function chalne tak tayyar hota hai. */
 function translateUrduQuery(t){
   var s=String(t||"");
   if(!/[\u0600-\u06FF]/.test(s))return s;
@@ -192,9 +170,7 @@ function normTokens(t){
   });
   return out;
 }
-/* Qeemat se search: "iphone 50000", "car 20 lakh tak", "mobile under 30000",
-   "sofa 20k-50k", "bike 1.5 lakh se kam". Saal (2019) aur kilometre wali
-   tadaad qeemat nahi samjhi jati. */
+/* Qeemat se search: "iphone 50000", "car 20 lakh tak", "mobile under 30000", "sofa 20k-50k", "bike 1.5 lakh se kam". Saal (2019) aur kilometre wali tadaad qeemat nahi samjhi jati. */
 var _priceQueryCache={q:null,val:null};
 function parsePriceQuery(q){
   if(_priceQueryCache.q===q)return _priceQueryCache.val;
@@ -274,8 +250,7 @@ function adHaystack(ad){
   if(ad.accountType==="shop")extra+=" shop dukaan store";
   var base=normText([ad.title,ad.desc,ad.area,ad.city,ad.cat,cat.name,cat.alias,ad.seller,ad.cond,adNumericId(ad),_specText,(ad.tags||[]).join(" "),
     (ad.tags||[]).join("").toLowerCase(),extra].join(" "));
-  /* "iphone13" likha ad "iphone 13" search se bhi mile, aur ulta bhi:
-     har lafz ke harf/number hisse bhi jod do. Apple<->iPhone, Galaxy<->Samsung. */
+  /* "iphone13" likha ad "iphone 13" search se bhi mile, aur ulta bhi: har lafz ke harf/number hisse bhi jod do. Apple<->iPhone, Galaxy<->Samsung. */
   var parts=[];
   base.split(" ").forEach(function(w){
     splitAlphaNum(w).forEach(function(x){parts.push(x)});
@@ -286,10 +261,7 @@ function adHaystack(ad){
   });
   return base+(parts.length?" "+parts.join(" "):"");
 }
-/* Fuzzy match: aadha lafz ("ca"), beech ke harf ghayab ("cr" -> car),
-   ya ek-do harf ki ghalti ("moble", "cra") — sab par ad milna chahiye.
-   Ahmed ne khaas kaha tha: Car hai to "CR" likhne par bhi foran mile.
-   Score jitna zyada, match utna pakka (exact sab se upar). */
+/* Fuzzy match: aadha lafz ("ca"), beech ke harf ghayab ("cr" -> car), ya ek-do harf ki ghalti ("moble", "cra") — sab par ad milna chahiye. */
 function editDist(a,b){
   var m=a.length,n=b.length;
   if(Math.abs(m-n)>2)return 99;
@@ -357,9 +329,7 @@ function searchScore(ad,q){
     if(wordMatch(tagW,t))score+=4;
     if(ad.cat===t||wordMatch(catW,t))score+=3;
   }
-  /* Teen ya zyada lafz hon to ek lafz na mile tab bhi qareebi ad dikhao,
-     lekin poori match wali ads hamesha upar rahengi. Ek-do lafz par
-     sakhti rehti hai taake ghalat ads na aayen. */
+  /* Teen ya zyada lafz hon to ek lafz na mile tab bhi qareebi ad dikhao, lekin poori match wali ads hamesha upar rahengi. Ek-do lafz par sakhti rehti hai taake ghalat ads na aayen. */
   if(missed){
     if(tokens.length>=3&&missed===1&&score>pScore)return Math.max(1,score-25);
     return 0;
@@ -367,38 +337,14 @@ function searchScore(ad,q){
   return score;
 }
 
-/* ===== Views / Contacts + Promotion (Ahmed 2026-12-24) =====
-   Views = ad khulna, Contacts = Chat / Show phone / Call dabana.
-   Sirf seller ko dikhta hai (My Ads, apni ad, apni shop), dusro ko
-   nahi — warna jhooti views badhane ka khel shuru ho jata hai.
-   Ek banda ek din mein ek hi dafa count: is phone par nishan lag
-   jata hai, refresh se views nahi badhte. Seller khud apni ad
-   khole to count nahi. Purani ads par views/contacts 0 se shuru.
-   Database mein count tabhi save hota hai jab Firestore Rules
-   stats-only update (+1) ki ijazat dein — Rules publish na hon to
-   count chup chaap ruk jata hai, website kabhi nahi tootti.
-   Promotion: promoUntilMs tak ad home/search/category mein upar,
-   "Featured" tag ke saath. Location on ho to qareeb tareen pehle
-   (Kharadar wale ko Kharadar, phir Lyari, phir Karachi), location
-   off ho to apna shehar pehle, phir naye. Barabar doori wale
-   promotion ads har refresh par bari bari upar aate hain
-   (rotation), taake 300 promotion hon tab bhi sab ko mauqa mile.
-   Ek category + shehar mein ek waqt mein had hai, slot full ho to
-   naya promotion nahi milta. Free test khatam (Ahmed
-   2026-12-27) — promotion sirf payment milne par chalega,
-   abhi coming soon hai. */
+/* Views / Contacts + Promotion. Views = ad khulna, Contacts = Chat / Show phone / Call dabana. */
 var PROMO_SLOT_LIMIT=20;
-/* Rotation seed din ke hisaab se pakka: reload par Ads near you
-   ki tartib nahi badlegi, agle din bari badal jayegi taake sab
-   promotion ads ko mauqa mile (Ahmed 2026-12-27). */
+/* Rotation seed din ke hisaab se pakka: reload par Ads near you ki tartib nahi badlegi, agle din bari badal jayegi taake sab promotion ads ko mauqa mile. */
 var promoSeed=(function(){
   var d=new Date();
   return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
 })();
-/* Promotion abhi band hai (Ahmed 2026-12-27): free test khatam,
-   promotion sirf payment milne par chalega. Payment live honay
-   tak koi ad promoUntilMs se Featured/upar nahi hoga — sirf
-   admin ki Featured (adminRank) chalti rahegi. */
+/* Promotion abhi band hai: free test khatam, promotion sirf payment milne par chalega. */
 function isPromoActive(ad,now){
   return false;
 }
@@ -421,9 +367,7 @@ function promoRotationKey(ad){
   for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
   return h>>>0;
 }
-/* Promotion ki doori wali patti: chhoti patti = zyada qareeb.
-   Asal pin ho to asal doori, pin na ho to area/shehar ka naam —
-   jhooti doori kabhi nahi banate. */
+/* Promotion ki doori wali patti: chhoti patti = zyada qareeb. Asal pin ho to asal doori, pin na ho to area/shehar ka naam — jhooti doori kabhi nahi banate. */
 function adTimeKey(ad){return Number(ad&&ad.createdMs)||0}
 function stableAdTie(a,b){
   return adTimeKey(b)-adTimeKey(a)||(a.hrs||0)-(b.hrs||0)
@@ -466,8 +410,7 @@ function comparePromoAds(x,y){
   if(state.q&&y.score!==x.score)return y.score-x.score;
   var tx=promoTier(x.ad),ty=promoTier(y.ad);
   if(tx!==ty)return tx-ty;
-  /* Ek hi patti mein asal doori, phir rotation (har refresh par
-     dusra upar), phir naya ad pehle */
+  /* Ek hi patti mein asal doori, phir rotation (har refresh par dusra upar), phir naya ad pehle */
   if(state.located){
     var ex=stableOwnPin(x.ad),ey=stableOwnPin(y.ad);
     if(!!ex!==!!ey)return ex?-1:1;
@@ -500,28 +443,19 @@ function countAdStat(ad,field){
     data.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
     return fbDb.collection("ads").doc(String(ad.id)).update(data);
   }).then(function(){done(true)}).catch(function(){
-    /* Rules abhi stats update nahi dete ya net band hai — count
-       ruk gaya, lekin ad/chat/call bilkul nahi rukega. Nishan
-       nahi lagta, taake Rules publish hone ke baad wahi banda
-       usi din count ho sake. */
+    /* Rules abhi stats update nahi dete ya net band hai — count ruk gaya, lekin ad/chat/call bilkul nahi rukega. */
   });
 }
 function countAdView(ad){countAdStat(ad,"views")}
 function countAdContact(ad){countAdStat(ad,"contacts")}
 var searchOutsideCat=false;
 function filteredAds(skipFilters){
-  /* Ahmed 2026-12-25: category ke andar search par us category mein
-     result na mile to poori site mein dhoondo — visitor ko 0 result
-     dekh kar ye na lage ke cheez site par hai hi nahi. Upar saaf
-     likha aayega ke result doosri category se hai. */
+  /* category ke andar search par us category mein result na mile to poori site mein dhoondo — visitor ko 0 result dekh kar ye na lage ke cheez site par hai hi nahi. */
   var list=collectFilteredAds(skipFilters,false);
   searchOutsideCat=false;
   if(!list.length&&state.q&&state.cat!=="all"){
     var outside=collectFilteredAds(skipFilters,true);
-    /* Ahmed 2026-12-26: price/filter user ne khud lagaya ho to
-       fallback usay kabhi saaf nahi karega — Max 2,000 par Rs 3,000
-       wala ad dikhana ghalat hai. Nayi search par purane filter
-       runSearch saaf karta hai, render nahi. */
+    /* price/filter user ne khud lagaya ho to fallback usay kabhi saaf nahi karega — Max 2,000 par Rs 3,000 wala ad dikhana ghalat hai. */
     if(outside.length){searchOutsideCat=true;return outside}
   }
   return list;
@@ -529,8 +463,7 @@ function filteredAds(skipFilters){
 function collectFilteredAds(skipFilters,ignoreCat){
   var scored=[];
   ADS.forEach(function(ad){
-    /* Suspended/locked/deleted seller ki ads home/search mein nahi aati.
-       Admin ko panel mein phir bhi dikhti hain (wahan alag list hai). */
+    /* Suspended/locked/deleted seller ki ads home/search mein nahi aati. Admin ko panel mein phir bhi dikhti hain (wahan alag list hai). */
     if(sellerBlocked(ad.sellerUid)&&!isAdmin())return;
     if(!ignoreCat&&state.cat!=="all"&&ad.cat!==state.cat&&!(state.cat==="cars"&&(ad.cat==="bikes"||ad.cat==="vehicleparts"))&&!adIdQuery(state.q))return;
     var sc=state.q?searchScore(ad,state.q):1;
@@ -549,16 +482,13 @@ function collectFilteredAds(skipFilters,ignoreCat){
     if(state.sort==="high")return b.price-a.price||stableAdTie(a,b);
     if(state.sort==="trust")return shopTrustScore(b)-shopTrustScore(a)||stableDistBucket(a)-stableDistBucket(b)||stableAdTie(a,b);
     if(state.sort==="new")return stableAdTie(a,b);
-    /* GPS on ho to asal pin wali ads pehle, exact doori ki tartib mein;
-       bina pin wali us ke baad (centre se jhooti doori ki tartib nahi). */
+    /* GPS on ho to asal pin wali ads pehle, exact doori ki tartib mein; bina pin wali us ke baad (centre se jhooti doori ki tartib nahi). */
     if(state.located){
       var ea=stableOwnPin(a),eb=stableOwnPin(b);
       if(!!ea!==!!eb)return ea?-1:1;
       if(ea&&eb)return stableDistBucket(a)-stableDistBucket(b)||stableAdTie(a,b);
       return stableAdTie(a,b)}
-    /* Reload par order pakka: GPS ki chhoti harkat aur seller
-       profile pin dair se aana tartib nahi badlega. Doori aadha
-       kilometre ki patti mein, phir asal created time aur id. */
+    /* Reload par order pakka: GPS ki chhoti harkat aur seller profile pin dair se aana tartib nahi badlega. Doori aadha kilometre ki patti mein, phir asal created time aur id. */
     return stableDistBucket(a)-stableDistBucket(b)||stableAdTie(a,b)});
   return scored.map(function(x){return x.ad});
 }
@@ -566,14 +496,7 @@ function photoTagHTML(ad){
   if(ad.photoSource==="live"||ad.live)return '<span class="pic-chip is-live" title="Live picture taken with the camera">● Live pic</span>';
   if(ad.photoSource==="upload")return '<span class="pic-chip" title="Picture uploaded from gallery/computer">Uploaded pic</span>';
   return ""}
-/* ===== Category ke hisaab se extra detail (Ahmed 2026-12-23) =====
-   Car: brand/model/saal/kilometre/fuel/gear. Bike: brand/model/saal/
-   kilometre. Mobile: brand/model/storage/RAM/PTA. Property: type/
-   size/kamre/bathroom. Seller Sell form mein bharta hai, ad ke saath
-   specs mein save hota hai, card aur ad page par dikhta hai. Purani
-   ads jin mein specs nahi, un par sirf wahi detail aati hai jo seller
-   ne title/description mein asal likhi ho — khaali jagah kabhi nahi,
-   jhooti detail kabhi nahi. Copy nahi, apna saaf system hai. */
+/* Category ke hisaab se extra detail. Car: brand/model/saal/kilometre/fuel/gear. */
 var SPEC_FIELDS={
  cars:[
   {k:"brand",label:"Brand",type:"select",opts:["Toyota","Honda","Suzuki","Kia","Hyundai","Daihatsu","Nissan","Mitsubishi","Changan","Other"]},
@@ -611,8 +534,7 @@ function sanitizeSpecs(d){
   });
   return out;
 }
-/* Ad ki asal detail: pehle seller ke bhare hue specs, purani ads par
-   legacy fields, phir title/description mein likhi hui saaf detail. */
+/* Ad ki asal detail: pehle seller ke bhare hue specs, purani ads par legacy fields, phir title/description mein likhi hui saaf detail. */
 function adSpecs(ad){
   var sp=sanitizeSpecs(ad&&ad.specs);
   if(!ad)return sp;
@@ -652,9 +574,7 @@ function specPairs(ad){
   });
   return out;
 }
-/* Card ki ek detail line: brand/model title mein hota hai, is liye card
-   par saal/kilometre/fuel/gear ya storage/RAM/PTA ya size/kamre.
-   Kuch na mile to line aati hi nahi — khaali jagah nahi. */
+/* Card ki ek detail line: brand/model title mein hota hai, is liye card par saal/kilometre/fuel/gear ya storage/RAM/PTA ya size/kamre. Kuch na mile to line aati hi nahi — khaali jagah nahi. */
 function cardDetailText(ad){
   if(!ad||!SPEC_FIELDS[ad.cat])return "";
   var sp=adSpecs(ad),keys;
@@ -668,8 +588,7 @@ function cardDetailText(ad){
     parts.push([sp.brand,sp.model].filter(Boolean).join(" "));
   return parts.slice(0,4).join(" · ");
 }
-/* Sell form mein category badalte hi usi category ke khane aa jate hain.
-   Likhi hui detail yaad rehti hai, category idhar udhar karne se nahi urti. */
+/* Sell form mein category badalte hi usi category ke khane aa jate hain. Likhi hui detail yaad rehti hai, category idhar udhar karne se nahi urti. */
 function renderSellSpecs(){
   var box=$("sellSpecs");if(!box)return;
   var cat=$("sCat")?$("sCat").value:"";
@@ -706,8 +625,7 @@ function sellSpecInput(el){
   state.sellSpecs=state.sellSpecs||{};
   state.sellSpecs[el.getAttribute("data-spec")]=el.value;
 }
-/* Publish ke waqt sirf maujooda category ke bhare hue khane jate hain.
-   Ghalat saal/kilometre par saaf error, ad ruk jata hai. */
+/* Publish ke waqt sirf maujooda category ke bhare hue khane jate hain. Ghalat saal/kilometre par saaf error, ad ruk jata hai. */
 function collectSellSpecs(){
   var cat=$("sCat")?$("sCat").value:"";
   var fields=SPEC_FIELDS[cat];if(!fields)return {};

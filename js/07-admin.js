@@ -1,52 +1,6 @@
-/* Trust Sell — js/07-admin.js
-   Admin panel (hidden #/ts-control-7k9x2): accounts, ads, reports, banner, ad slot.
-   Load order 07 of 13: index.html mein isi tartib se load hota hai,
-   tartib mat badlo. Purani app.js lines 4550-5801 yahan hain. */
+/* Trust Sell — js/07-admin.js Admin panel (hidden #/ts-control-7k9x2): accounts, ads, reports, banner, ad slot. */
 "use strict";
-/* ================= ADMIN PANEL (hidden #/ts-control-7k9x2) =================
-   Website par is panel ka koi link ya menu nahi hai.
-   Admin email code mein saaf nahi likha — sirf us ka hash hai, taake
-   page source dekhne wale ko admin ki login ID pata na chale.
-   Asal security Firestore Rules se hoti hai — ye UI check akela kaafi
-   nahi hai. Firebase Console → Firestore Database → Rules mein ye
-   lazmi publish karein (admin email wahan likha jata hai, page par nahi):
-   - profiles: poori list sirf admin (request.auth.token.email ==
-     admin email); ek profile get karna public hai (seller ki rating/
-     photo isi se aati hai); likhna sirf apna profile (uid match).
-   - chats: sirf participants parhen/likhen, masalan
-       match /chats/{chatId} {
-         allow get, list: if request.auth != null &&
-           (request.auth.uid in resource.data.participants ||
-            request.auth.token.email == "ADMIN_EMAIL_YAHAN");
-         allow create: if request.auth != null &&
-           request.auth.uid in request.resource.data.participants;
-         allow update: if request.auth != null &&
-           request.auth.uid in resource.data.participants;
-         match /messages/{msgId} {
-           allow read, create: if request.auth != null &&
-             request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
-         }
-       }
-     Admin ko chats ki list (kis kis ke darmiyan, kis ad par) dikhti hai,
-     messages ka private content nahi. Jab tak ye rules publish nahi
-     hote aur Firestore test mode mein hai, website par to har user ko
-     sirf apni chats dikhti hain, lekin database seedha parhne wale ko
-     rules hi rok sakte hain — launch se pehle publish lazmi hai.
-   - ads/shops: sab parhen; likhna/delete sirf owner ya admin.
-   - priceAlerts/ratings: sirf apna data.
-   - reports: reporter apni report banaye/update kare, admin saari parhe
-     aur status (resolved) badal sake. Chat report mein usi chat ke
-     messages ki copy hoti hai jo reporter khud bhejta hai — is liye
-     messages admin ke liye kholne ki zaroorat nahi, aam chats private
-     rehti hain, sirf reported chat admin ko dikhti hai.
-   - profiles status (suspend/lock/delete): sirf admin dusre user ke
-     profile par status/statusReason likh sake; user apne profile mein
-     status field kabhi na badal sake (warna suspended banda khud ko
-     active kar lega). Admin delete par user ki ads/shop bhi delete
-     karta hai, is liye ads/shops delete admin ko bhi allowed ho.
-   Jab tak rules publish nahi hote, panel ki hifazat sirf is UI check
-   par hai — launch se pehle rules lazmi hain.
-   ============================================================ */
+/* ADMIN PANEL (hidden #/ts-control-7k9x2). Website par is panel ka koi link ya menu nahi hai. */
 var ADMIN_EMAIL_HASH="99850e8b89e1c028";
 function adminEmailHash(email){
   var str=String(email||"").trim().toLowerCase();
@@ -136,8 +90,7 @@ async function submitAdminAuth(e){
   return false;
 }
 async function adminSwitchAccount(){
-  /* Ghalat account se login ho to logout karke admin login form wapas layen,
-     #/ts-control-7k9x2 par hi rahen — home par nahi bhejte. */
+  /* Ghalat account se login ho to logout karke admin login form wapas layen, #/ts-control-7k9x2 par hi rahen — home par nahi bhejte. */
   stopAdminListeners();
   try{await withTimeout(ensureFirebase(),"sdk");
     if(fbAuth)await withTimeout(fbAuth.signOut(),"auth")}catch(ignore){}
@@ -157,9 +110,7 @@ function showAdminScreen(){
   setActiveNav("");
   showScreen("ovAdmin");
   if(!state.user&&!state.authResolved){
-    /* Khaali safed page kabhi nahi: foran loading nishan, aur Firebase
-       login check atak jaye to 8 second baad login form khud aa jaye —
-       refresh karne ki zaroorat na pade (Ahmed 2026-12-22). */
+    /* Khaali safed page kabhi nahi: foran loading nishan, aur Firebase login check atak jaye to 8 second baad login form khud aa jaye — refresh karne ki zaroorat na pade. */
     $("adminBody").innerHTML=adminLoadingHTML("Opening admin panel…",
       "Checking your account and loading live data. No refresh needed.");
     ensureFirebase().catch(function(){});
@@ -174,8 +125,7 @@ function showAdminScreen(){
   }
   if(adminAuthWaitTimer){clearTimeout(adminAuthWaitTimer);adminAuthWaitTimer=null}
   if(!state.user){
-    /* Guest: seedha yahin admin email/password manga jata hai.
-       Pehle se admin login ho to auth resolve hote hi panel khud khul jayega. */
+    /* Guest: seedha yahin admin email/password manga jata hai. Pehle se admin login ho to auth resolve hote hi panel khud khul jayega. */
     renderAdminLogin();
     return;
   }
@@ -187,8 +137,7 @@ function showAdminScreen(){
       +'<button class="link-btn" type="button" onclick="goHome()">← Back to website</button></div>';
     return;
   }
-  /* Panel pehle se khula/live ho to toolbar dobara na banayen —
-     warna search likhte hue focus/text ur jayega. */
+  /* Panel pehle se khula/live ho to toolbar dobara na banayen — warna search likhte hue focus/text ur jayega. */
   if($("adminContent")&&adminUnsubs.length){renderAdminContent();return}
   startAdminPanel();
 }
@@ -198,10 +147,7 @@ var adminData={users:[],chats:[],reports:[],support:[],counts:{users:null,ads:nu
 var adminOpenReportId=null;
 var adminOpenChatId=null,adminChatMsgs={},adminChatErr={},adminChatLoading={};
 var adminUnsubs=[],adminSearchQ="",adminFilter="all",adminCountTimer=null;
-/* Unlimited admin (Ahmed 2026-12-22): pehle har list sirf 100 par
-   ruk jati thi. Ab Show more dabane par agla page aata hai (limit
-   dugni), aur search database se bhi dhoondti hai — lakhon hon
-   tab bhi sab milta hai, ek sath saara data kabhi nahi aata. */
+/* Unlimited admin: pehle har list sirf 100 par ruk jati thi. */
 var ADMIN_PAGE=100;
 var adminLimits={ads:100,users:100,chats:100,reports:100,support:100};
 var adminShown={ads:100,users:100,chats:100,reports:100,support:100,violations:100};
@@ -215,8 +161,7 @@ function stopAdminListeners(){
   if(adminCountTimer){clearTimeout(adminCountTimer);adminCountTimer=null}
   if(adminLiveTimer){clearInterval(adminLiveTimer);adminLiveTimer=null}
   adminSeen={viol:{},support:{},reports:{}};adminFirstLoad={chats:true,support:true,reports:true};
-  /* Panel band / logout / doosra account: sab users/chats ki list
-     memory mein bhi na rahe — sirf admin panel khulne par dobara aati hai. */
+  /* Panel band / logout / doosra account: sab users/chats ki list memory mein bhi na rahe — sirf admin panel khulne par dobara aati hai. */
   adminAdsCache=[];adminOpenReportId=null;adminOpenChatId=null;adminChatMsgs={};adminChatErr={};adminChatLoading={};
   adminData={users:[],chats:[],reports:[],support:[],counts:{users:null,ads:null,chats:null},
     loaded:{ads:false,users:false,chats:false,reports:false,support:false},errors:{}};
@@ -233,8 +178,7 @@ function adminNotify(title,body,tag){
     showTrustNotification(title,body,tag,"#/ts-control-7k9x2")}catch(e){}
 }
 function adminAlertCheck(kind){
-  /* Pehli load par purani cheezon ki notification nahi — sirf nayi par.
-     Violation / support / report / payment slip: sirf admin ko khabar. */
+  /* Pehli load par purani cheezon ki notification nahi — sirf nayi par. Violation / support / report / payment slip: sirf admin ko khabar. */
   if(!isAdmin())return;
   var first=adminFirstLoad[kind];
   if(kind==="chats"){
@@ -282,16 +226,12 @@ function updateAdminFilterBadges(){
 }
 function startAdminLiveTimer(){
   if(adminLiveTimer)return;
-  /* Har second halka check: panel khula ho to khud taaza, refresh nahi.
-     Asal data Firestore live listeners se aata hai; ye sirf safety hai
-     (tab wapas aane / listener atakne par counts + render taaza). */
+  /* Har second halka check: panel khula ho to khud taaza, refresh nahi. */
   adminLiveTimer=setInterval(function(){
     if(!isAdmin()){stopAdminListeners();return}
     if(currentRoute().name==="admin"){
       if(!adminUnsubs.length&&!adminListenersStarting)startAdminListeners();
-      /* Har second poora panel dobara mat banao — PC par wahi der aur
-         rukawat banta tha. Data aane par listeners khud render karte
-         hain; counts taaza hon to un ka render bhi ho jata hai. */
+      /* Har second poora panel dobara mat banao — PC par wahi der aur rukawat banta tha. Data aane par listeners khud render karte hain; counts taaza hon to un ka render bhi ho jata hai. */
       refreshAdminCounts();
     }
   },1000);
@@ -303,8 +243,7 @@ document.addEventListener("visibilitychange",function(){
   }
 });
 function startAdminPanel(){
-  /* Toolbar ek dafa banta hai — live updates sirf neeche wala hissa
-     badalte hain, is liye search likhte hue focus/text nahi urta. */
+  /* Toolbar ek dafa banta hai — live updates sirf neeche wala hissa badalte hain, is liye search likhte hue focus/text nahi urta. */
   $("adminBody").innerHTML=
     '<div class="admin-toolbar"><span class="admin-live"><i></i>LIVE — updates automatically</span>'
     +'<button class="btn" onclick="enableNotifications(this)">🔔 Admin alerts</button>'
@@ -328,8 +267,7 @@ function setAdminFilter(f){
   renderAdminContent();
 }
 function adminCount(name){
-  /* Sirf tadaad — documents download nahi hote. Chats ka content
-     admin ko bhi nahi milta, sirf un ki tadaad aati hai. */
+  /* Sirf tadaad — documents download nahi hote. Chats ka content admin ko bhi nahi milta, sirf un ki tadaad aati hai. */
   var col=fbDb.collection(name);
   if(col.count){
     return col.count().get().then(function(snap){
@@ -415,8 +353,7 @@ function startAdminListener(key){
   adminUnsubMap[key]=unsub;
   adminUnsubs=Object.keys(adminUnsubMap).map(function(k){return adminUnsubMap[k]});
 }
-/* Show more: agla page. Screen par 100 aur, database se limit
-   dugni — lakhon hon tab bhi page-by-page sab milta hai. */
+/* Show more: agla page. Screen par 100 aur, database se limit dugni — lakhon hon tab bhi page-by-page sab milta hai. */
 function adminShowMore(key){
   adminShown[key]=(adminShown[key]||100)+ADMIN_PAGE;
   var loaded={ads:adminAdsCache.length,users:adminData.users.length,
@@ -428,9 +365,7 @@ function adminShowMore(key){
   }
   renderAdminContent();
 }
-/* Search sirf loaded 100 mein nahi — database se bhi dhoondti hai:
-   email/name/ad title ke shuru ke harf, aur Ad ID number exact.
-   Jo mile wo list mein merge ho jata hai. */
+/* Search sirf loaded 100 mein nahi — database se bhi dhoondti hai: email/name/ad title ke shuru ke harf, aur Ad ID number exact. Jo mile wo list mein merge ho jata hai. */
 function adminServerSearch(){
   clearTimeout(adminSearchTimer);
   var q=String(adminSearchQ||"").trim();
@@ -484,7 +419,7 @@ function adminPerson(uid,names){
   var name=(names&&names[uid])||(u&&u.name)||"User";
   return{name:name,email:(u&&u.email)||""};
 }
-/* ---------- admin: suspend / lock / delete / activate ---------- */
+/* admin: suspend / lock / delete / activate */
 function adminStatusPill(u){
   var st=accountStatusOf(u);
   if(isAdminEmail(u.email))return '<span class="admin-status">Admin</span>';
@@ -492,7 +427,7 @@ function adminStatusPill(u){
 }
 function adminUserActionsHTML(u){
   if(isAdminEmail(u.email)||(state.user&&u.uid===state.user.uid))
-    /* Admin apne aap ko bhi tick de sakta hai (Ahmed 2026-12-22) */
+    /* Admin apne aap ko bhi tick de sakta hai */
     return '<span class="admin-acts"><span style="color:var(--muted);font-size:12.5px;font-weight:700">Admin account</span>'
       +'<button class="btn ghost-violet" onclick="adminToggleTick('+jsArg(u.uid)+')">'+(hasVerifiedTick(u)?"Remove tick":"Give tick")+'</button></span>';
   var st=accountStatusOf(u),id=jsArg(u.uid),out="";
@@ -524,8 +459,7 @@ function adminToggleTick(uid){
   adminTickBusy[uid]=true;
   withTimeout(fbDb.collection("profiles").doc(uid).set({verifiedTick:give,adminGrantedTick:give},{merge:true}),"firestore")
     .then(function(){
-      /* Foran dikhao: admin list, apna profile, seller cache — dobara
-         load ka intezaar nahi (Ahmed 2026-12-22: tick der se aata tha) */
+      /* Foran dikhao: admin list, apna profile, seller cache — dobara load ka intezaar nahi */
       u.verifiedTick=give;u.adminGrantedTick=give;
       if(state.sellerProfiles[uid]){state.sellerProfiles[uid].verifiedTick=give;state.sellerProfiles[uid].adminGrantedTick=give}
       if(state.user&&state.user.uid===uid){state.user.verifiedTick=give;state.user.adminGrantedTick=give;cacheUserProfile(state.user)}
@@ -585,15 +519,7 @@ async function confirmAdminAction(){
     var now=firebase.firestore.FieldValue.serverTimestamp();
     var profileRef=fbDb.collection("profiles").doc(act.uid);
     if(act.action==="deleted"){
-      /* Ads + shop delete, profile tombstone: login ID band rahe,
-         admin ko record bhi mile ke kis ko delete kiya tha.
-         Har step alag chalta hai (2026-12-22): ek step slow internet
-         par ruk jaye to baaki phir bhi ho jate hain, aur Try again
-         dabane se sirf bacha hua kaam dobara hota hai — pehle ek hi
-         batch tha, ek fail matlab poora delete fail. Profile par
-         set(merge) hai update ki jagah, taake doc na ho tab bhi
-         tombstone ban jaye. Timeout 15s ki jagah 45s hai kyunke ads
-         query ke saath pictures/video bhi download hota hai. */
+      /* Ads + shop delete, profile tombstone: login ID band rahe, admin ko record bhi mile ke kis ko delete kiya tha. */
       var failures=[],n=0;
       try{
         var adsSnap=await withTimeout(fbDb.collection("ads").where("sellerUid","==",act.uid).get(),"firestore",45000);
@@ -641,7 +567,7 @@ async function confirmAdminAction(){
     $("adminActionCancelBtn").disabled=false;
   }
 }
-/* ---------- admin: reports / reported chat ---------- */
+/* admin: reports / reported chat */
 function adminReportForChat(chatId){
   for(var i=0;i<adminData.reports.length;i++){
     var r=adminData.reports[i];
@@ -671,10 +597,7 @@ async function markReportResolved(reportId,resolved,btn){
   }
 }
 
-/* Admin saari chats dekh sakta hai (Ahmed authorised 2026-12-18):
-   har chat par View chat, andar ke messages/location/voice/video.
-   Messages subcollection read ke liye Firestore Rules mein admin
-   read lazmi hai — na ho to saaf permission error dikhta hai. */
+/* Admin saari chats dekh sakta hai: har chat par View chat, andar ke messages/location/voice/video. */
 function toggleAdminChat(chatId){
   if(adminOpenChatId===chatId){adminOpenChatId=null;renderAdminContent();return}
   adminOpenChatId=chatId;
@@ -762,15 +685,7 @@ function reportedChatHTML(report){
     +'<div class="rep-msgs">'+body+'</div></div>';
 }
 
-/* ===== Admin ad order: upar / neeche / number wali jagah =====
-   adminRank wala ad "Featured" hai aur main page par sab se pehle,
-   adminRank ki tartib mein dikhta hai. Baghair adminRank wali ads
-   aam tartib mein (nearby / search / sort) us ke baad aati hain.
-   Sold ad featured ho tab bhi sab se peeche rehta hai.
-   Payment/subscription abhi nahi hai — ye sirf admin ka order hai.
-   Firestore Rules mein admin ko ads update ki ijazat lazmi hai, aur
-   seller apni ad ka adminRank khud na badal sakay (warna har seller
-   khud ko Featured kar lega). */
+/* Admin ad order: upar / neeche / number wali jagah. adminRank wala ad "Featured" hai aur main page par sab se pehle, adminRank ki tartib mein dikhta hai. */
 var adminOrderBusy=false;
 function adminAllAds(){
   var byId={};
@@ -847,8 +762,7 @@ async function adminSaveAdRank(id,rank,successMsg){
   }
 }
 async function adminRenumberFeatured(orderedIds,targetId,successMsg){
-  /* Rank bohat qareeb ho jayein to saari featured ads ko 1,2,3… kar do.
-     Batch hai: ya sab save honge ya koi nahi, aadha order nahi bachega. */
+  /* Rank bohat qareeb ho jayein to saari featured ads ko 1,2,3… kar do. Batch hai: ya sab save honge ya koi nahi, aadha order nahi bachega. */
   var prev={};
   orderedIds.forEach(function(id){
     var a=adminAllAds().filter(function(x){return String(x.id)===String(id)})[0];
@@ -950,8 +864,7 @@ window.addEventListener("resize",function(){
   if(adminMobileMode!==null&&m!==adminMobileMode)renderAdminContent();
 });
 function renderAdminContent(){
-  /* Draft oninput se save hota hai; yahan sirf focused wala pakro,
-     warna reset/reply ke baad purana text draft mein wapas aa jata hai. */
+  /* Draft oninput se save hota hai; yahan sirf focused wala pakro, warna reset/reply ke baad purana text draft mein wapas aa jata hai. */
   var _ae=document.activeElement;
   if(_ae&&_ae.id&&_ae.id.indexOf("promo")===0)capturePromoDraft();
   if(_ae&&_ae.id&&_ae.id.indexOf("banner")===0)captureBannerDraft();
@@ -962,8 +875,7 @@ function renderAdminContent(){
   if(!box||currentRoute().name!=="admin"||!isAdmin())return;
   var mobile=adminIsMobile();adminMobileMode=mobile;
   var counts=adminData.counts;
-  /* Delete kiya account permanent: panel mein dobara samne nahi aata.
-     Suspend/Lock wale dikhte hain taake wapas active kar sakain. */
+  /* Delete kiya account permanent: panel mein dobara samne nahi aata. Suspend/Lock wale dikhte hain taake wapas active kar sakain. */
   var usersAll=adminData.users.slice();
   (adminSearchExtra.users||[]).forEach(function(u){
     if(!usersAll.some(function(x){return x.uid===u.uid}))usersAll.push(u)});

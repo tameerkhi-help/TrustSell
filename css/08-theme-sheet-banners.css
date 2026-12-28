@@ -1,16 +1,5 @@
-/* Trust Sell — css/08-theme-sheet-banners.css
-   Deep Purple/Gold theme FINAL, sheet banners, map, banner controls.
-   Load order 08 of 9: baad wali file pehle wali ko override karti hai,
-   tartib mat badlo. Purani style.css lines 4554-5388 yahan hain. */
-/* ===== Deep Purple / Gold theme FINAL (Ahmed 2026-12-23) =====
-   Ahmed ne 9 rang dekh kar Deep Purple/Gold final kiya.
-   Darmiyana gehra purple: zyada dark nahi, zyada halka nahi.
-   Sirf theme rang pakka kiya hai — layout, JS, Firebase,
-   search, login, ads loading bilkul nahi chhua.
-   Chaar banner ek rang ke NAHI: sirf purple wala (S2 Live
-   Proof) picture wale hisaab se behtar kiya, baaki teen
-   banner (orange, mint, peela) bilkul nahi chhede.
-   Verified tick green hi rahega. */
+/* Trust Sell — css/08-theme-sheet-banners.css Deep Purple/Gold theme FINAL, sheet banners, map, banner controls. */
+/* Deep Purple / Gold theme FINAL. Deep Purple/Gold final theme hai. */
 :root{
   --violet:#5b21b6; --violet2:#7c3aed; --deep:#4c1d95;
   --gold:#d4a437; --gold2:#fbbf24;
@@ -75,9 +64,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
     0 0 0 2px rgba(212,164,55,.90),
     inset 0 1px 0 rgba(255,255,255,.4)}
 .bottom-nav button.sell,.bottom-nav button.sell .nav-label{color:var(--violet)}
-/* Sirf purple banner (S2 Live Proof) picture wale hisaab se:
-   darmiyana deep purple, halki gold chamak, safed button.
-   Baaki teen banner bilkul nahi chhede. */
+/* Sirf purple banner (S2 Live Proof) picture wale hisaab se: darmiyana deep purple, halki gold chamak, safed button. Baaki teen banner bilkul nahi chhede. */
 .ts-s2{background:
   radial-gradient(560px 260px at 92% -10%,rgba(251,191,36,.28),transparent 60%),
   radial-gradient(520px 300px at -8% 110%,rgba(124,58,237,.55),transparent 62%),
@@ -92,12 +79,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .ts-s2 .ts-slide-brand .poster-mark{
   background:rgba(255,255,255,.14);border-color:rgba(212,164,55,.60)}
 
-/* ===== Purple banner preview look (Ahmed 2026-12-23) =====
-   Ahmed ne live aur preview picture mila kar kaha: preview wala
-   gehra deep purple, gold chamak wali lehar aur stylish design
-   live par nahi hai. Sirf S2 (Live Proof) badla hai, baaki teen
-   banner bilkul nahi chhede. Rang preview jaisa gehra premium,
-   zyada dark bhi nahi, zyada halka bhi nahi. */
+/* Purple banner preview look. Preview wala gehra deep purple, gold chamak wali lehar aur stylish design live par nahi hai. */
 .ts-s2{overflow:hidden;background:
   radial-gradient(460px 240px at 90% -24%,rgba(167,139,250,.55),transparent 62%),
   radial-gradient(560px 320px at 108% 118%,rgba(212,164,55,.36),transparent 58%),
@@ -127,16 +109,9 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .ts-s2 .ts-slide-brand .poster-mark{background:rgba(30,11,58,.45);
   border-color:rgba(212,164,55,.75);
   box-shadow:0 0 16px rgba(212,164,55,.30)}
-/* Dots sab banner par ek jaise chhote (Ahmed 2026-12-23):
-   purple banner par peela bada active dot nahi hoga,
-   baaki banneron wala chhota kaala active dot hi rahega. */
+/* Dots sab banner par ek jaise chhote: purple banner par peela bada active dot nahi hoga, baaki banneron wala chhota kaala active dot hi rahega. */
 
-/* ===== Teen banner premium, apne hisaab se (Ahmed 2026-12-23) =====
-   Dusre AI ki picture se sirf khayal liya, bilkul same nahi banaya.
-   Sach wali baat hi hai: rating nahi (band hai), 100+ cities nahi.
-   Purple S2 bilkul nahi chhua, dots chhote ek jaise hi hain.
-   S1 orange Pakistan poora map, S3 gehra emerald Verified,
-   S4 gehra amber Sell — har banner ka apna rang. */
+/* Teen banner premium, apne hisaab se. Original banner artwork. */
 .ts-s1,.ts-s3,.ts-s4{overflow:hidden}
 .ts-s1::before,.ts-s3::before,.ts-s4::before{content:"";position:absolute;
   right:-16%;bottom:-82%;width:80%;aspect-ratio:1;border-radius:50%;
@@ -226,9 +201,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 }
 
 
-/* ===== S1 Pakistan map design (Ahmed 2026-12-23 picture) =====
-   Mukammal Pakistan outline, narangi rang, shehar pins, aas paas
-   floating ad cards hare tick ke saath, Pakistan jhanda. */
+/* S1 Pakistan map design. Mukammal Pakistan outline, narangi rang, shehar pins, aas paas floating ad cards hare tick ke saath, Pakistan jhanda. */
 .ts-pk-visual{overflow:visible}
 .ts-pk-scene{position:relative;width:min(580px,100%);height:262px;justify-self:end}
 .ts-pk-svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
@@ -281,12 +254,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 }
 
 
-/* ===== Sheet banner design (Ahmed 2026-12-23, mobile + PC sheets) =====
-   Chaaron banner sheets jaise: 1 Live Proof royal purple phone
-   mockup, 2 Verified Shops emerald shop card (star rating NAHI),
-   3 Sell golden amber, button sirf "Sell", 4 Pakistan sunset
-   orange mukammal map. Rang bright, over-dark nahi. Dots chhote
-   ek jaise. Jhoota dawa nahi (100+ cities / reviews nahi). */
+/* Sheet banner design. Chaaron banner sheets jaise: 1 Live Proof royal purple phone mockup, 2 Verified Shops emerald shop card (star rating NAHI), 3 Sell golden amber,… */
 .ts-slide{border-radius:24px}
 .ts-slide-brand{color:#fff;letter-spacing:.08em}
 .ts-slide-tag{background:linear-gradient(120deg,#fde68a,#fbbf24 55%,#d4a437);
@@ -421,11 +389,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-s2 .ts-slide-visual::after,.ts-s3 .ts-slide-visual::after{content:none}
 }
 
-/* ===== Sheet banners fix2 (Ahmed 2026-12-23) =====
-   Sheets wali tarteeb pakki: 1 Live Proof purple, 2 Verified
-   Shops emerald, 3 Sell golden, 4 Pakistan orange mukammal map.
-   Rang sheet jaise, visual banner ke andar poora, kuch kata nahi.
-   Star rating / reviews / 100+ cities nahi, button sirf Sell. */
+/* Sheet banners fix2. Sheets wali tarteeb pakki: 1 Live Proof purple, 2 Verified Shops emerald, 3 Sell golden, 4 Pakistan orange mukammal map. */
 .poster.ts-banner,.ts-slides{min-height:300px}
 .ts-slide{grid-template-columns:minmax(0,52%) minmax(0,48%);gap:16px;
   padding:26px 48px 48px;overflow:hidden}
@@ -505,10 +469,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-pk-scene{width:122px}
 }
 
-/* ===== Other-AI banner fixes (Ahmed 2026-12-23) =====
-   Buttons/dots/controls safe zones, phone viewfinder, shop card
-   saaf, Sell mockup, mukammal official Pakistan map (AJK+GB),
-   sahi shehar pins/cards. Star rating NAHI, Sell arrow ke saath. */
+/* Banner fixes. Buttons/dots/controls safe zones, phone viewfinder, shop card saaf, Sell mockup, mukammal official Pakistan map (AJK+GB), sahi shehar pins/cards. */
 /* 1 Global: ek height, copy flex, buttons exact ek size */
 .poster.ts-banner,.ts-slides{height:316px;min-height:316px}
 .ts-slide{height:100%;align-items:stretch;padding:26px 48px 54px;overflow:hidden}
@@ -675,8 +636,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-slide-visual{width:130px}
   .ts-pk-scene{width:130px}
 }
-/* Pakistan banner 5 bugs fix (2026-12-23): official smooth map AJK/GB, card text fit,
-   Karachi card left/down, northern labels alag, flag map ke northern corner paas */
+/* Pakistan banner 5 bugs fix (): official smooth map AJK/GB, card text fit, Karachi card left/down, northern labels alag, flag map ke northern corner paas */
 .ts-pk-scene{width:min(520px,100%);height:236px;margin:0 auto}
 .ts-pk-svg{left:21%;top:0;transform:none;width:55%;height:100%}
 .ts-pk-land{fill:rgba(251,146,60,.60);stroke:#ffedd5;stroke-width:2.2;stroke-linejoin:round}
@@ -711,7 +671,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-pk-svg{left:6%;width:88%}
 }
 
-/* ===== Compact mobile + blend controls + map labels (Ahmed 2026-12-23) ===== */
+/* Compact mobile + blend controls + map labels */
 /* Desktop CTA exact ek bottom line */
 .ts-slide-copy{display:flex;flex-direction:column;justify-content:flex-start}
 .ts-slide .poster-acts{margin-top:auto}
@@ -810,9 +770,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-pk-scene{width:128px}
 }
 
-/* Official Pakistan map (Ahmed 2026-12-23): GADM accurate outline,
-   Balochistan/Sindh/Punjab/KPK + Gilgit-Baltistan + Azad Kashmir +
-   poora Jammu & Kashmir, Shutterstock official map wali shakal */
+/* Official Pakistan map: GADM accurate outline, Balochistan/Sindh/Punjab/KPK + Gilgit-Baltistan + Azad Kashmir + poora Jammu & Kashmir, Shutterstock official map wali shakal */
 .ts-pk-svg{left:19%;width:62%}
 .ts-pk-region{stroke:rgba(255,237,213,.55);stroke-width:1;stroke-dasharray:none}
 .ts-pk-link{left:62%;top:26%;width:20%;transform:rotate(-16deg)}
@@ -823,10 +781,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-pk-flag{left:46%;right:auto;top:0}
 }
 
-/* Card names hatao, flag side par, dots beech mein (Ahmed 2026-12-23):
-   map ke barabar pictures lagi rahen, un par shehar naam nahi;
-   flag Gilgit par nahi, scene ke top-left khaali side par;
-   chaar dots mobile/desktop banner ke bilkul beech mein. */
+/* Card names hatao, flag side par, dots beech mein: map ke barabar pictures lagi rahen, un par shehar naam nahi; flag Gilgit par nahi, scene ke top-left khaali side par; chaar dots… */
 .ts-pk-card figcaption{display:none!important}
 .ts-pk-flag{left:1%;right:auto;top:0}
 .ts-banner-nav{left:0;right:0}

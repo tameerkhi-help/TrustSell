@@ -1,10 +1,5 @@
-/* Trust Sell — css/03-white-redesign.css
-   White professional redesign, purple identity, categories, home, ad detail, footer.
-   Load order 03 of 9: baad wali file pehle wali ko override karti hai,
-   tartib mat badlo. Purani style.css lines 1090-2010 yahan hain. */
-/* ===== White professional redesign (Ahmed 2026-12-18, OLX-level, own identity) =====
-   White/light dominant, violet/coral sirf accents. Bara search, location
-   panel, saaf cards, koi purple hero clutter nahi. */
+/* Trust Sell — css/03-white-redesign.css White professional redesign, purple identity, categories, home, ad detail, footer. */
+/* White professional redesign. White/light dominant, violet/coral sirf accents. */
 :root{--bg:#ffffff;--line:#e3e3e3;--muted:#5f6368;--ink:#202124;--soft:#f3f0ff;--shadow:0 2px 10px rgba(32,33,36,.08)}
 body{background:#fff}
 .wrap{max-width:1280px}
@@ -103,11 +98,7 @@ footer{background:#f7f7f7;color:#3c4043;border-top:1px solid #e3e3e3;margin-top:
 }
 @media(max-width:380px){.grid>.ad>.ph{height:140px}.loc-btn #locLabel{max-width:70px}}
 
-/* ===== Purple VIP identity restored (Ahmed 2026-12-18 01:01) =====
-   Ahmed: purple design professional/VIP tha, poora look change nahi karna tha.
-   Balance: saaf white/lavender base + rich purple header/hero band + purple
-   accents. Clean structure barkarar: bara search, location selector, saaf
-   cards full picture, categories, footer. Purana clutter (pills/blocks) nahi. */
+/* Purple VIP identity restored. purple design professional/VIP tha, poora look change nahi karna tha. */
 :root{--bg:#faf9fe;--line:#e7e1f5;--muted:#6b6480;--ink:#1c1233;--soft:#efe9fd;--shadow:0 10px 30px rgba(76,29,149,.12)}
 body{background:var(--bg)}
 header{background:linear-gradient(120deg,#3b0764 0%,#5b21b6 42%,#7c3aed 78%,#9333ea 100%);border-bottom:0;box-shadow:0 10px 28px rgba(59,7,100,.35)}
@@ -154,10 +145,7 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
 .follow-row button{border-color:rgba(255,255,255,.5);color:#fff;background:rgba(255,255,255,.1)}
 .install-app-box{border-bottom:1px solid rgba(255,255,255,.16)}
 
-/* ===== Whole picture, no crop/stretch (Ahmed 2026-12-18 01:02) =====
-   Guitar/laptop card picture kat ti thi (cover). Ab poori picture contain,
-   peeche usi picture ka blurred soft fill, card heights barabar. Detail aur
-   full-screen viewer bhi poori picture, smooth professional transition. */
+/* Whole picture, no crop/stretch. Guitar/laptop card picture kat ti thi (cover). */
 .grid>.ad>.ph{background:linear-gradient(160deg,#efe9fd,#f7f5fd);isolation:isolate}
 .grid>.ad>.ph>img.ph-main{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;z-index:1}
 .grid>.ad>.ph>video.card-video{object-fit:contain;z-index:2}
@@ -176,8 +164,7 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
 @keyframes tsZoomIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.ad,.img-viewer,.img-viewer-stage img{animation:none;transition:none}}
 
-/* ===== Category purana nice system restored (Ahmed 2026-12-18 01:03) =====
-   Colourful chhote gol icon, ek line scroll, Sab dekhein = poori list. */
+/* Category purana nice system restored. Colourful chhote gol icon, ek line scroll, Sab dekhein = poori list. */
 .cats{border-bottom:0;padding-bottom:6px}
 .cat .cic{width:54px;height:54px;background:var(--tint,var(--soft))!important;color:var(--tintc,var(--violet))!important;box-shadow:inset 0 0 0 1px rgba(28,18,51,.05)}
 .cat.active .cic{background:var(--grad)!important;color:#fff!important;box-shadow:0 10px 20px rgba(147,51,234,.35)}
@@ -198,12 +185,7 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
   body.chat-open .help-pill{display:none!important}
 }
 
-/* ===== Professional picture treatment (Ahmed 2026-12-18 01:09) =====
-   No blurred fill anywhere. Cards: fixed 4:3 frame. New ads are captured
-   in 4:3, so they fill the frame fully and clearly (centre crop, no
-   distortion). Old portrait/very-wide pictures: whole picture on clean
-   white, so nothing is cut and nothing looks blurred.
-   Detail: whole picture on clean white, no blur bars. */
+/* Professional picture treatment. No blurred fill anywhere. */
 .grid>.ad>.ph{background:#fff}
 .grid>.ad>.ph>img.ph-main{object-fit:cover;object-position:center;background:#fff}
 .grid>.ad>.ph>img.ph-main.ph-contain{object-fit:contain;background:#fff}
@@ -212,9 +194,7 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
 .shop .ph img{object-fit:cover}
 .pf-ad img,.my-ad img{object-fit:cover;background:#fff}
 
-/* ===== Header hover + mobile professional compact (Ahmed 2026-12-18 01:10) =====
-   Desktop Chats hover turned violet on the purple header and faded away.
-   All header hovers now stay bright and clearly visible. */
+/* Header hover + mobile professional compact. Desktop Chats hover turned violet on the purple header and faded away. */
 @media(hover:hover){
   header .desk-nav:hover,header .desk-nav:focus-visible{color:#fff;background:rgba(255,255,255,.18);border-radius:10px}
   header .loc-btn:hover,header .btn.login-btn:hover,header .icon-btn:hover{background:rgba(255,255,255,.26);color:#fff;border-color:rgba(255,255,255,.7)}
@@ -260,10 +240,7 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
   .cat{flex-basis:56px}.cat .cic{width:44px;height:44px}
 }
 
-/* ===== Mobile ground-truth compact (Ahmed screenshots 2026-12-18 01:10) =====
-   Price was truncating (Rs 5...) because the Live pic chip ate the row.
-   Price now never truncates; chip is tiny. Hero slim, nearest bar one
-   line, sort chips scroll with full labels, Help pill small, nav compact. */
+/* Mobile ground-truth compact. Price was truncating (Rs 5...) because the Live pic chip ate the row. */
 @media(max-width:680px){
   .price-row{gap:5px;flex-wrap:nowrap}
   .price-row .price{flex:none;white-space:nowrap;overflow:visible;text-overflow:clip;font-size:14.5px;letter-spacing:-.02em}
@@ -285,10 +262,7 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
   .pic-chip{font-size:8px;padding:2px 4px}
 }
 
-/* ===== Compact ads toolbar: Near me + Sort menu (2026-12-18) =====
-   Bara Use-my-location block aur chips row khatam. Chrome khud
-   Allow/Block poochta hai; yahan sirf chhota Near me button aur
-   ek Sort button hai jo chhota menu kholta hai. */
+/* Compact ads toolbar: Near me + Sort menu (). Bara Use-my-location block aur chips row khatam. */
 .ads-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
 .loc-mini{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 13px;
   border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--violet);
@@ -317,10 +291,7 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
   .sort-menu{min-width:200px}
 }
 
-/* ===== Ad detail professional layout (Ahmed 2026-12-18 01:18) =====
-   OLX se behtar, copy nahi: purple VIP pehchan, bara gallery left,
-   sticky price+seller card right, saaf details table, related ads.
-   Mobile: picture, price/title, seller, details, sticky Chat/Call bar. */
+/* Ad detail professional layout. OLX se behtar, copy nahi: purple VIP pehchan, bara gallery left, sticky price+seller card right, saaf details table, related ads. */
 #ovDetail .sheet{width:min(1180px,100%);padding-top:14px}
 #ovDetail .sheet-head{margin-bottom:12px}
 #ovDetail .sheet-head h2{font-size:17px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -411,10 +382,7 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
   .dt-stickybar .btn.primary{flex:1.6}
 }
 
-/* ===== Desktop chats WhatsApp-Web style, better (Ahmed 2026-12-18 01:19) =====
-   Upar wala header/search desktop par gayab nahi hoga. Left chat list +
-   right conversation side by side, search chats, selected highlight,
-   empty right state logo ke saath. Mobile: list -> chat, back + home. */
+/* Desktop chats WhatsApp-Web style, better. Upar wala header/search desktop par gayab nahi hoga. */
 .chat-layout{display:flex;flex-direction:column;height:100%;min-height:0}
 .chat-left{display:flex;flex-direction:column;min-height:0;flex:1;background:var(--card)}
 .chat-right{display:flex;flex-direction:column;min-height:0;flex:1;min-width:0}
@@ -464,8 +432,7 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
 @media(max-width:680px){
   .loc-list{grid-template-columns:1fr}
 }
-/* Ad detail: stage picture ke apne size par — portrait guitar poora
-   lamba dikhe, landscape poora chaura. Fixed 4/3 zoom khatam. */
+/* Ad detail: stage picture ke apne size par — portrait guitar poora lamba dikhe, landscape poora chaura. Fixed 4/3 zoom khatam. */
 .dt-stage{aspect-ratio:auto;min-height:0}
 .dt-stage>img{width:auto;height:auto;max-width:100%;max-height:min(72dvh,640px);object-fit:contain;margin:0 auto}
 .dt-stage.dt-video{aspect-ratio:16/9}
@@ -475,7 +442,7 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
 .viol-card{border-color:#fda4af;background:#fff7f8}
 .rep-msg.viol-msg{border:1.5px solid #f43f5e;background:#fff1f2}
 
-/* ===== Advertisement slot (Ahmed 2026-12-18 01:33) ===== */
+/* Advertisement slot */
 .promo-slot{position:relative;background:linear-gradient(120deg,#f5f0ff,#fff1f2);border:1.5px dashed #c4b5fd;
   border-radius:16px;padding:16px 18px;margin:22px 0}
 .promo-label{position:absolute;top:-9px;left:14px;background:#fff;color:var(--muted);font-size:10px;
@@ -506,18 +473,14 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
 .promo-preview .promo-slot{margin:0}
 .dt-adid b{color:var(--violet);letter-spacing:.04em}
 
-/* ===== Hero EXACT first professional version (Ahmed screenshot 2026-12-18 01:38) =====
-   Purple full-width band, left copy + search pill, right teen overlapping
-   tilted photo cards (Cars bara left, Mobiles top-right, Bikes bottom-right),
-   neeche 5 white feature cards. Pictures poori (contain), overlap sirf
-   kinaron par — koi picture dusri ko nahi chhupati. */
+/* Hero EXACT first professional version. Purple full-width band, left copy + search pill, right teen overlapping tilted photo cards (Cars bara left, Mobiles top-right, Bikes… */
 .hero{padding-bottom:26px}
 @media(max-width:900px){
   .hero{padding-bottom:22px}
 }
 
 
-/* ===== Ad slot brand-only + Sell categories all visible (Ahmed 2026-12-18 01:41) ===== */
+/* Ad slot brand-only + Sell categories all visible */
 #sellForm .sell-cats-wrap{grid-column:1/-1;position:relative;min-width:0}
 #sellForm .sell-cats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;overflow:visible;padding:10px 0 4px}
 #sellForm .sell-cat{min-width:0;width:100%;padding:10px 4px}
@@ -552,10 +515,7 @@ footer{background:linear-gradient(180deg,#2e1065,#3b0764);color:#ddd6fe;border-t
   .help-pill-x{padding:4px 8px 4px 3px;min-height:28px;font-size:9.5px}
 }
 
-/* ===== Compact professional footer (Ahmed screenshot 2026-12-18 02:06) =====
-   Mobile footer huge dark purple, sparse, giant spacing tha. Ab chhota type,
-   tight spacing, mobile 2-column links, chhote social icon, compact Install,
-   copyright/delivery chhoti line. Saare links waisay hi kaam karte hain. */
+/* Compact professional footer. Mobile footer huge dark purple, sparse, giant spacing tha. */
 footer{margin-top:28px}
 .install-app-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:18px 0 14px;text-align:center}
 .install-app-btn{width:auto;max-width:none;min-height:44px;margin:0;padding:10px 22px;font-size:14.5px;box-shadow:0 8px 20px rgba(147,51,234,.32)}
@@ -587,11 +547,7 @@ footer{margin-top:28px}
   .foot-base{flex-direction:column;gap:3px;padding:10px 0;font-size:11px;line-height:1.45}
 }
 
-/* ===== Mobile home polish (Ahmed screenshot 2026-12-18 03:51) =====
-   Card picture narrow strip + huge white sides, Price-dropped banner
-   huge/clipped by heart, Help pill covering Live pic/title, category
-   row cut with no hint. Hero heading/purple VIP/clean cards unchanged.
-   Card frame fills (cover, centre) — detail page still whole picture. */
+/* Mobile home polish. Card picture narrow strip + huge white sides, Price-dropped banner huge/clipped by heart, Help pill covering Live pic/title, category row cut with… */
 .grid>.ad>.ph{aspect-ratio:4/3;height:auto;background:linear-gradient(160deg,#efe9fd,#f7f5fd)}
 .grid>.ad>.ph>img.ph-main{object-fit:cover;object-position:center 42%;background:transparent}
 .grid>.ad>.ph>img.ph-main.ph-contain{object-fit:contain;background:transparent}
@@ -621,20 +577,12 @@ footer{margin-top:28px}
   .hsearch input{font-size:14px}
 }
 
-/* ===== Card picture whole again, no crop (Ahmed 2026-12-18 03:53) =====
-   Ahmed: "pehle theek tha picture poori aa rahi thi" — cover crop revert.
-   Card par poori picture contain, kuch kata nahi. Peeche harsh white ki
-   jagah soft lavender tint, taake portrait picture ke side khaali na lagein.
-   Frame 4:3 reasonable height — card zyada lamba nahi, strip kam ajeeb.
-   Price pill / Help ? / search / category fixes upar waisay hi barkarar. */
+/* Card picture whole again, no crop. "pehle theek tha picture poori aa rahi thi" — cover crop revert. */
 .grid>.ad>.ph{aspect-ratio:4/3;height:auto;background:linear-gradient(160deg,#efe9fd,#f7f5fd)}
 .grid>.ad>.ph>img.ph-main,.grid>.ad>.ph>img.ph-main.ph-contain{object-fit:contain;object-position:center;background:transparent}
 .grid>.ad>.ph>video.card-video{object-fit:contain;object-position:center;background:transparent}
 
-/* ===== Categories asal picture + chat input alignment (Ahmed 2026-12-18 22:01-22:04) =====
-   Categories: gol purple VIP circle barkarar (hamari pehchan, OLX copy nahi),
-   andar asal cheez ki picture poora circle bhare, naam poora kata nahi,
-   ginti neeche. Home row: All Ads + 8 bari, baaki See all. */
+/* Categories asal picture + chat input alignment. Categories: gol purple VIP circle barkarar (hamari pehchan, OLX copy nahi), andar asal cheez ki picture poora circle bhare, naam poora kata nahi,… */
 .cat .cic{overflow:hidden;padding:0;box-shadow:inset 0 0 0 1.5px rgba(109,40,217,.16),0 4px 10px rgba(76,29,149,.08)}
 .cat .cic.has-photo{background:#fff!important}
 .cat .cic img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
@@ -647,22 +595,14 @@ footer{margin-top:28px}
   .cat .cic{width:52px;height:52px}
   .cats-all .cat{flex:none;width:100%}
 }
-/* Chat board: input row gol bottom nav ke bilkul upar perfect baithe.
-   Pehle sheet padding 118px + input margin 10px = nav top se ~62px gap,
-   input hawa mein floating tha. Ab kul 76+8=84px: nav top (~66px) se
-   ~18px gap, Sell fab ke ubhre hisse (~14px) se bhi saaf, overlap nahi. */
+/* Chat board: input row gol bottom nav ke bilkul upar perfect baithe. */
 @media(max-width:900px){
   #ovChat .sheet.chat-sheet{padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #ovChat .chat-send{margin-bottom:8px}
 }
 
-/* ===== Professional polish + 10 pictures (Ahmed 2026-12-18 22:23) =====
-   OLX/Daraz quality bar, copy nahi: purple VIP, full-width detail frame,
-   price/title/location saaf, heart/share, compact details, sticky
-   Call+Chat dono, home card poori picture soft bg par, chat welcome
-   chhota aur input nav ke perfect upar. Categories/hero/location/
-   deal-confirm-removed barkarar. */
-/* --- home cards --- */
+/* Professional polish + 10 pictures. OLX/Daraz quality bar, copy nahi: purple VIP, full-width detail frame, price/title/location saaf, heart/share, compact details, sticky Call+Chat… */
+/* home cards */
 .ad>.ph,.grid>.ad>.ph{position:relative;width:100%;aspect-ratio:1/1;height:auto;flex:0 0 auto;overflow:hidden;
   background:linear-gradient(160deg,#efe9fd,#f7f5fd)}
 .ad>.ph>img.ph-main,.grid>.ad>.ph>img.ph-main{position:absolute;inset:0;width:100%;height:100%;
@@ -675,7 +615,7 @@ footer{margin-top:28px}
 .ad .meta-loc{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis;font-size:12px;line-height:1.35}
 .ad .meta-loc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-/* --- ad detail --- */
+/* ad detail */
 .dt-layout{width:100%}
 .dt-gallery{padding:0;overflow:hidden}
 .dt-stage{width:100%;aspect-ratio:4/3;max-height:min(62dvh,640px);background:linear-gradient(160deg,#efe9fd,#f7f5fd)}
@@ -716,7 +656,7 @@ footer{margin-top:28px}
   .dt-stickybar .btn{min-height:50px}
   .dt-stickybar .btn.primary{flex:1.5}
 }
-/* --- sell: up to 10 pictures --- */
+/* sell: up to 10 pictures */
 .photo-preview{background:transparent;overflow:visible}
 .sell-photos-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:2px 0 9px}
 .sell-photos-head b{font-size:14px}
@@ -733,26 +673,19 @@ footer{margin-top:28px}
 .sell-photo-x{position:absolute;right:5px;top:5px;width:26px;height:26px;border-radius:50%;border:0;
   background:rgba(255,255,255,.95);color:#be123c;font-size:16px;font-weight:900;line-height:1;cursor:pointer;padding:0}
 @media(max-width:560px){.sell-photos{grid-template-columns:repeat(4,minmax(0,1fr))}}
-/* --- chat: welcome chhota, input nav ke perfect upar --- */
+/* chat: welcome chhota, input nav ke perfect upar */
 .chat-empty{max-width:340px;padding:18px 16px;font-size:13.5px;line-height:1.55;border-radius:18px}
 .chat-empty b{font-size:17px;margin-bottom:4px}
 .chat-empty-logo{width:52px;height:52px;border-radius:16px;margin:0 auto 10px}
 .chat-empty-logo svg{width:28px;height:28px}
 @media(max-width:900px){
-  /* nav top screen bottom se ~82px, Sell fab ~107px tak ubhra hai.
-     Sheet padding 104 + input margin 0 = input bottom edge 104px:
-     fab ko chhoota hai, side gap sirf ~22px, hawa mein floating nahi. */
+  /* nav top screen bottom se ~82px, Sell fab ~107px tak ubhra hai. Sheet padding 104 + input margin 0 = input bottom edge 104px: fab ko chhoota hai, side gap sirf ~22px, hawa mein floating nahi. */
   #ovChat .sheet.chat-sheet{padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #ovChat .chat-send{margin:4px 10px 0}
   #ovChat .chat-tools{padding:4px 10px 0}
 }
 
-/* ===== Ad detail alag page (Ahmed 2026-12-18 22:28) =====
-   OLX/Daraz quality bar, copy nahi: mobile par upar wala purple
-   header/search gayab, sirf back arrow + title, phir full-width
-   gallery, neeche price/title. Picture POORI — frame picture ki
-   asal shakl ke hisaab se (portrait lamba, landscape chaura),
-   crop/zoom bilkul nahi. Desktop par header barkarar. */
+/* Ad detail alag page. OLX/Daraz quality bar, copy nahi: mobile par upar wala purple header/search gayab, sirf back arrow + title, phir full-width gallery, neeche… */
 .dt-stage{aspect-ratio:auto;max-height:none;min-height:220px}
 .dt-stage>img{width:auto;height:auto;max-width:100%;max-height:min(72dvh,640px);
   object-fit:contain;object-position:center;margin:0 auto}
@@ -770,22 +703,13 @@ footer{margin-top:28px}
   .dt-thumbs{padding:9px 12px 4px;background:#fff}
 }
 
-/* Location picker tap fix (Ahmed 2026-12-18): bare tap target, panel sab se upar */
+/* Location picker tap fix: bare tap target, panel sab se upar */
 .loc-panel{position:relative;z-index:70}
 .loc-item{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(109,40,217,.12);width:100%}
 .loc-item:active{background:#f5f0ff;color:var(--violet)}
 
 
-/* ===== Chat welcome/input + detail picture side strips (Ahmed 2026-12-18 22:45) =====
-   1) Welcome card phir bara lag raha tha aur input gol nav se door
-      floating tha. Card pakka chhota (specific selector), input ka
-      neeche wala kinara nav pill top (~71px) se ~21px aur Sell fab
-      top (~84px) se ~8px upar: sheet padding 88 + send margin 4 = 92.
-   2) Ad picture ke side safed patti: gallery width:100% + margin -12
-      se kinara reh jata tha, aur lambi picture max-height par rukne
-      se side khaali safed dikhti thi. Ab gallery calc(100% + 24px)
-      edge-to-edge hai, peeche usi picture ka halka blurred rang hai,
-      picture poori contain — safed patti nahi, crop nahi. */
+/* Chat welcome/input + detail picture side strips. 1) Welcome card phir bara lag raha tha aur input gol nav se door floating tha. */
 #ovChat .chat-box .chat-empty{width:min(300px,86%);max-width:300px;margin:auto;
   padding:14px 16px;font-size:13px;line-height:1.5;border-radius:16px}
 #ovChat .chat-box .chat-empty b{font-size:16px;margin-bottom:3px}
@@ -811,13 +735,7 @@ footer{margin-top:28px}
   .dt-stage>img#dtStageImg{width:100%;height:auto;max-height:72dvh;object-fit:contain}
 }
 
-/* ===== Ad detail order (Ahmed 2026-12-18 22:48) =====
-   Mobile tartib: picture, price/title, Details, Description,
-   phir seller Chat/Show phone card. Description ki likhai dark
-   (muted halki thi). Sticky Call+Chat bar pehle bottom 108px par
-   bahut upar floating tha; ab 90px — Sell fab top (~84px) se ~6px
-   aur nav pill top (~71px) se ~19px upar, nav ke qareeb perfect,
-   overlap nahi. Sheet bottom padding usi hisab se 192 -> 176. */
+/* Ad detail order. Mobile tartib: picture, price/title, Details, Description, phir seller Chat/Show phone card. */
 .dt-desc p{color:var(--ink);font-weight:500}
 .dt-desc .dt-delivery-note{color:var(--ink)}
 @media(max-width:900px){
@@ -832,14 +750,7 @@ footer{margin-top:28px}
   #ovDetail .sheet{padding:0 12px calc(176px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
 
-/* ===== Card picture uniform size (Ahmed 2026-12-18 22:50) =====
-   OLX screenshot jaisa professional: har ad card ka picture frame
-   ek hi size (square 1/1), picture frame ko poora bharti hai —
-   centre crop SIRF card par, side par lavender patti nahi.
-   Ad detail par picture POORI (contain) barkarar hai, wahan koi
-   crop nahi. Nayi live/gallery picture bhi card par isi frame
-   mein aayegi; save asal shakl mein hoti hai taake detail poori
-   dikhe. Sell preview pehle hi square cover hai. */
+/* Card picture uniform size. OLX screenshot jaisa professional: har ad card ka picture frame ek hi size (square 1/1), picture frame ko poora bharti hai — centre crop SIRF card… */
 .ad>.ph,.grid>.ad>.ph{aspect-ratio:1/1;height:auto;background:#e9e1fc}
 .ad>.ph>img.ph-main,.grid>.ad>.ph>img.ph-main,.ad>.ph>img.ph-main.ph-contain,.grid>.ad>.ph>img.ph-main.ph-contain{
   position:absolute;inset:0;width:100%;height:100%;
@@ -848,17 +759,7 @@ footer{margin-top:28px}
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;object-position:center;background:#1c1233}
 
-/* ===== Chat input board nav ke bilkul upar (Ahmed 2026-12-18 23:00) =====
-   Screenshot mein message row gol nav se bahut upar floating thi, beech
-   mein bara khaali gap tha. Wajah: sheet padding-bottom + chat-layout
-   height:100% ka double hisaab column ko chhota kar deta tha.
-   Ab sheet padding 0, layout flex:1 (height:auto), aur neeche ki
-   clearance sirf ek jagah: chat-layout padding-bottom 84px.
-   Arithmetic (mobile <=680px nav): nav bottom 8 + height ~61 =
-   pill top screen bottom se ~69px; Sell fab top ~83px.
-   Input bottom edge 84px = fab se ~1px, pill se ~15px upar —
-   bilkul nav ke upar, overlap nahi, floating gap nahi.
-   Welcome card bhi aur chhota. Desktop unchanged. */
+/* Chat input board nav ke bilkul upar. Screenshot mein message row gol nav se bahut upar floating thi, beech mein bara khaali gap tha. */
 #ovChat .chat-box .chat-empty{width:min(280px,84%);max-width:280px;padding:12px 14px;font-size:12.5px}
 #ovChat .chat-box .chat-empty-logo{width:40px;height:40px;border-radius:13px;margin-bottom:7px}
 @media(max-width:900px){
@@ -869,14 +770,7 @@ footer{margin-top:28px}
   #ovChat .chat-tools{padding:4px 10px 0}
 }
 
-/* ===== Chat board pakka nav ke upar + har size responsive (Ahmed 2026-12-19 00:35) =====
-   Chat input ab flex height par nirbhar nahi: mobile par fixed hai,
-   gol nav ke bilkul upar (nav pill top ~69-71px, Sell fab top ~83px;
-   input bottom edge 86px = fab se ~3px, pill se ~15px upar — na zyada
-   upar, na overlap). Tools row us ke bilkul upar fixed, messages ke
-   neeche utni jagah chhodi hai taake aakhri message chhupe nahi.
-   Saath hi har screen size: chhota phone, bara phone, tablet, laptop,
-   bari PC screen — layout khud adjust hota hai, side scroll nahi. */
+/* Chat board pakka nav ke upar + har size responsive. Chat input ab flex height par nirbhar nahi: mobile par fixed hai, gol nav ke bilkul upar (nav pill top ~69-71px, Sell fab top ~83px; input bottom… */
 :root{--nav-clear:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 html,body{overflow-x:clip;max-width:100%}
 img,video,iframe{max-width:100%}

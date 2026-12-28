@@ -1,21 +1,6 @@
-/* Trust Sell — js/13-features-init.js
-   Install app, service worker, recent/saved search, follow, trending, seller page, offers, init.
-   Load order 13 of 13: index.html mein isi tartib se load hota hai,
-   tartib mat badlo. Purani app.js lines 10799-11501 yahan hain. */
+/* Trust Sell — js/13-features-init.js Install app, service worker, recent/saved search, follow, trending, seller page, offers, init. */
 "use strict";
-/* ================= install app + service worker =================
-   Ahmed ki hidayat (2026-12-16): install wala system wapas lagao,
-   lekin koi tang karne wala banner nahi — sirf page ke sab se
-   neeche, Founder links se bilkul upar, ek bara
-   "Install App" button hai. Jo chahe dabaye.
-   Android Chrome par browser ka asal install prompt aata hai;
-   iPhone Safari par Share -> Add to Home Screen ki hidayat aati
-   hai. Browser ka apna install/permission prompt website chhupa
-   nahi sakti — ye browser ki hifazat hai. Is ke ilawa koi extra
-   warning ya baar baar popup nahi hai.
-   Service worker sirf site ki apni files cache karta hai,
-   Firebase data cache NAHI hota. Page network-first hai aur
-   CSS/JS par ?v= version hai, is liye naya version chipakta nahi. */
+/* install app + service worker. the requirement : install wala system wapas lagao, lekin koi tang karne wala banner nahi — sirf page ke sab se neeche, Founder links se bilkul… */
 var deferredInstallPrompt=window.__tsInstallPrompt||null;
 window.addEventListener("beforeinstallprompt",function(e){
   e.preventDefault();
@@ -80,9 +65,7 @@ async function installTrustSellApp(btn){
     return;
   }
   if(isIOSDevice()){
-    /* iPhone par Apple website se direct install button nahi deta —
-       Safari se Add to Home Screen hi asal tareeqa hai. Saaf steps,
-       koi warning nahi. Chrome/in-app browser ho to pehle Safari. */
+    /* iPhone par Apple website se direct install button nahi deta — Safari se Add to Home Screen hi asal tareeqa hai. Saaf steps, koi warning nahi. Chrome/in-app browser ho to pehle Safari. */
     var ua=navigator.userAgent||"";
     var notSafari=/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram|Line\//.test(ua);
     setInstallHelp(notSafari
@@ -92,8 +75,7 @@ async function installTrustSellApp(btn){
     if(help)help.scrollIntoView({behavior:"smooth",block:"center"});
     return;
   }
-  /* Browser install prompt na de to ye browser ki limit hai —
-     jhoota prompt nahi, saaf tareeqa batao (Ahmed 2026-12-26). */
+  /* Browser install prompt na de to ye browser ki limit hai — jhoota prompt nahi, saaf tareeqa batao. */
   setInstallHelp("This browser did not show an install prompt. To install: open the browser menu (three dots, top right) and choose Install app or Add to Home screen. In Chrome/Edge you can also use the install icon in the address bar.");
   toast("Open the browser menu and tap Install app");
   var help2=document.getElementById("installHelp");
@@ -132,7 +114,7 @@ function initServiceWorker(){
     reg.addEventListener("updatefound",function(){
       var nw=reg.installing;if(!nw)return;
       nw.addEventListener("statechange",function(){
-        /* silent update: no long toast (Ahmed 2026-12-19) */
+        /* silent update: no long toast */
       });
     });
     reg.update().catch(function(){});
@@ -143,31 +125,20 @@ function initServiceWorker(){
 }
 
 
-/* ===== 2026-12-19 Ahmed approved features =====
-   Make Offer, Saved Search alert, Follow Seller, Recent searches,
-   Trending, Seller page, Google prompt card.
-   Delivery badge / Reserve NAHI banaye (Ahmed ne mana kiya tha).
-   Saved search/follow pehle isi phone par save hote hain; login ho to
-   account mein bhi save karne ki koshish hoti hai. Rules rok dein to
-   plain baat: is phone par save hai, jhooti kamyabi nahi. */
+/* Approved features. Make Offer, Saved Search alert, Follow Seller, Recent searches, Trending, Seller page, Google prompt card. */
 function tsStore(key,fallback){
   try{var v=JSON.parse(localStorage.getItem(key)||"null");
     return v==null?fallback:v}catch(e){return fallback}
 }
 function tsSave(key,val){try{localStorage.setItem(key,JSON.stringify(val))}catch(e){}}
 
-/* ---- Recent searches ----
-   Sirf isi browser aur isi user tak mehdood: guest aur har logged-in
-   account ki alag key hai, taake ek ki search doosre ko na dikhe.
-   Purani shared key "ts-recent-searches" saaf kar di jati hai, usi mein
-   test search "fan" phansa tha jo Clear/refresh par wapas aa raha tha. */
+/* Recent searches. Sirf isi browser aur isi user tak mehdood: guest aur har logged-in account ki alag key hai, taake ek ki search doosre ko na dikhe. */
 function recentSearchKey(){
   try{localStorage.removeItem("ts-recent-searches")}catch(e){}
   return "ts-recent-searches:"+((state.user&&state.user.uid)?state.user.uid:"guest");
 }
 function recentSearches(){
-  /* Guest se login ho jaye to purani recent search gayab na ho:
-     dono key mila kar, duplicate hata kar, zyada se zyada 10. */
+  /* Guest se login ho jaye to purani recent search gayab na ho: dono key mila kar, duplicate hata kar, zyada se zyada 10. */
   var lists=[tsStore(recentSearchKey(),[]),tsStore("ts-recent-searches:guest",[])];
   var seen={},out=[];
   lists.forEach(function(r){if(!Array.isArray(r))return;
@@ -175,8 +146,7 @@ function recentSearches(){
       var k=x.trim().toLowerCase();if(seen[k])return;seen[k]=1;out.push(x.trim())})});
   return out.slice(0,10)}
 function maybeRecordRecentSearch(q){
-  /* 0-result search Recent mein save nahi hoti. Ads load ho chuke hon
-     to foran check; load na hue hon to thodi der baad ek dafa check. */
+  /* 0-result search Recent mein save nahi hoti. Ads load ho chuke hon to foran check; load na hue hon to thodi der baad ek dafa check. */
   var check=function(){
     if(normText(state.q)!==normText(q))return;
     if(filteredAds().length)recordRecentSearch(q);
@@ -198,9 +168,7 @@ function removeRecentSearch(q){
   var left=recentSearches().filter(function(x){
     return x.toLowerCase()!==String(q||"").toLowerCase()});
   tsSave(recentSearchKey(),left);
-  /* Guest ki key bhi yahi hai — usay delete kiya to bachi hui
-     saari recent bhi hat jati theen (computer check 2026-12-27).
-     Guest wali purani key sirf logged-in user ke liye saaf karo. */
+  /* Guest ki key bhi yahi hai — usay delete kiya to bachi hui saari recent bhi hat jati theen. Guest wali purani key sirf logged-in user ke liye saaf karo. */
   if(state.user&&state.user.uid){try{localStorage.removeItem("ts-recent-searches:guest")}catch(e){}}
   renderRecentSearches();
 }
@@ -218,7 +186,7 @@ function renderRecentSearches(){
         +'<button type="button" class="recent-chip-x" aria-label="Remove recent search '+esc(q)+'" onclick="removeRecentSearch('+jsArg(q)+')">×</button></span>'}).join("")+'</div>';
 }
 
-/* ---- Saved Search alert ---- */
+/* Saved Search alert */
 function savedSearches(){var r=tsStore("ts-saved-searches",[]);
   return Array.isArray(r)?r.filter(function(x){return x&&x.q}):[]}
 function isSearchSaved(q){
@@ -281,12 +249,11 @@ function checkSavedSearches(){
   if(changed)tsSave("ts-saved-searches",list);
 }
 
-/* ---- Follow Seller ---- */
+/* Follow Seller */
 function followedSellers(){var r=tsStore("ts-follows",{});
   return r&&typeof r==="object"&&!Array.isArray(r)?r:{}}
 function isFollowingSeller(uid){
-  /* Follow sirf login par: guest ka local follow official nahi gina jata,
-     aur doosre account ka follow is account ka nahi dikhta. */
+  /* Follow sirf login par: guest ka local follow official nahi gina jata, aur doosre account ka follow is account ka nahi dikhta. */
   if(!uid||!state.user)return false;
   var f=followedSellers()[uid];
   return !!(f&&f.uid===state.user.uid);
@@ -297,9 +264,7 @@ function paintFollowerCount(uid,text){
   for(var i=0;i<els.length;i++)els[i].textContent=text;
 }
 async function loadFollowerCounts(uids){
-  /* Official count: sirf follows collection ke woh documents jin mein
-     login wale user ki uid hai. Rules rok dein to plain baat, jhoota
-     number kabhi nahi. */
+  /* Official count: sirf follows collection ke woh documents jin mein login wale user ki uid hai. Rules rok dein to plain baat, jhoota number kabhi nahi. */
   var todo=(uids||[]).filter(function(uid,i,a){return uid&&a.indexOf(uid)===i});
   if(!todo.length)return;
   var now=Date.now();
@@ -388,7 +353,7 @@ function checkFollowedSellers(){
   if(changed)tsSave("ts-follows",follows);
 }
 
-/* ---- Trending ---- */
+/* Trending */
 function recordAdView(id){
   if(!id)return;
   var views=tsStore("ts-ad-views",{});
@@ -402,10 +367,7 @@ function trendingAds(){
   var views=tsStore("ts-ad-views",{});
   return ADS.filter(function(ad){return !ad.sold&&!sellerBlocked(ad.sellerUid)})
     .map(function(ad){
-      /* Asal ranking shared Firestore counts se hai (ad.views /
-         ad.contacts — har device ke visitor ka count wahan jama
-         hota hai), taake Trending poori website ke liye ek jaisi
-         ho. Is device ke apne views sirf chhota sa ishara hain. */
+      /* Asal ranking shared Firestore counts se hai (ad.views / ad.contacts — har device ke visitor ka count wahan jama hota hai), taake Trending poori website ke liye ek jaisi ho. */
       var score=(Number(ad.views)||0)*10
         +(Number(ad.contacts)||0)*15
         +(Number(views[String(ad.id)])||0)*2
@@ -423,18 +385,14 @@ function renderTrending(){
   var box=$("trendingSection");if(!box)return;
   if(isResultsRoute()||state.q||state.cat!=="all"){box.classList.add("hidden");box.innerHTML="";return}
   var list=trendingAds();
-  /* Kam ads hon to wahi ad All Ads, category line aur Trending
-     teen jagah repeat hota hai. Category lines aur All Ads
-     7-7 waisay hi rahenge; Trending tab aayegi jab ads 14 se
-     zyada hon, taake repeat kam ho. */
+  /* Kam ads hon to wahi ad All Ads, category line aur Trending teen jagah repeat hota hai. */
   var eligible=ADS.filter(function(ad){
     return !ad.sold&&!sellerBlocked(ad.sellerUid)}).length;
   if(eligible<=14){
     if(state.adsLoaded){box.classList.add("hidden");box.innerHTML=""}
     return}
   if(list.length<2){
-    /* Load ke darmiyan Trending mat mitao; data aa kar dobara
-       render hoga aur har reload par line wapas aayegi. */
+    /* Load ke darmiyan Trending mat mitao; data aa kar dobara render hoga aur har reload par line wapas aayegi. */
     if(state.adsLoaded){box.classList.add("hidden");box.innerHTML=""}
     return}
   box.classList.remove("hidden");
@@ -444,7 +402,7 @@ function renderTrending(){
   observeCardVideos();
 }
 
-/* ---- Seller page: saare ads + member since + follow ---- */
+/* Seller page: saare ads + member since + follow */
 function openSeller(uid){
   if(!uid){toast("Seller page is not available for this ad");return}
   navigate("#/seller/"+encodeURIComponent(uid));
@@ -464,11 +422,11 @@ function showSellerPage(uid){
   var member=prof.memberMs?new Date(prof.memberMs).toLocaleDateString("en-GB",{month:"short",year:"numeric"}):"";
   var active=ads.filter(function(a){return !a.sold}).length;
   var own=state.user&&state.user.uid===uid;
-  /* Follow sirf Shop account ko (Ahmed 2026-12-23). */
+  /* Follow sirf Shop account ko. */
   var isShopSeller=!(prof.type==="personal"||prof.accountType==="personal")&&(!!shop||(first&&isShopAd(first)));
   var shopLine="";
   if(shop){
-    /* Guest ko street-level address nahi, sirf area (Ahmed 2026-12-27). */
+    /* Guest ko street-level address nahi, sirf area. */
     shopLine='<p class="seller-shop-line"><b>'+esc(shop.name)+'</b> · '+esc(state.user?(shop.addr||shop.area||shop.city):locLabel({area:shop.area,city:shop.city}))
       +(shop.timing?" · "+esc(shop.timing):"")+'</p>';
     if(state.user&&!locIsApprox(shop)){
@@ -516,7 +474,7 @@ function showSellerPage(uid){
   loadFollowerCounts([uid]);
 }
 
-/* ---- Make Offer ---- */
+/* Make Offer */
 var offerCtx=null;
 function askOffer(adId){
   var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
@@ -610,11 +568,7 @@ async function respondOffer(offerId,status,amount,btn){
   }
 }
 
-/* ---- Google prompt card (upar side par, band kar sakte hain) ----
-   Asal Google One Tap ke liye Google ka OAuth Client ID chahiye jo
-   is code mein nahi hai; ye card wahi kaam karta hai — ek tap par
-   maujooda Continue with Google login khulta hai. Band karne par
-   kuch din dobara nahi aata. */
+/* Google prompt card (upar side par, band kar sakte hain). Asal Google One Tap ke liye Google ka OAuth Client ID chahiye jo is code mein nahi hai; ye card wahi kaam karta hai — ek tap par maujooda Continue… */
 function hideGooglePrompt(){
   var box=$("googlePrompt");if(box){box.classList.add("hidden");box.innerHTML=""}
 }
@@ -623,8 +577,7 @@ function dismissGooglePrompt(){
   hideGooglePrompt();
 }
 function scheduleGooglePrompt(){
-  /* Ahmed 2026-12-28: guest par Google popup band. Login page par
-     Continue with Google button waisa hi hai. */
+  /* guest par Google popup band. Login page par Continue with Google button waisa hi hai. */
   return;
   setTimeout(function(){
     if(state.user||readCachedUser())return;
@@ -641,9 +594,7 @@ function scheduleGooglePrompt(){
       +'<button type="button" class="btn google-btn google-prompt-btn" onclick="hideGooglePrompt();signInWithGoogle(\'personal\',this)">Continue with Google</button>'
       +'<button type="button" class="google-prompt-later" onclick="dismissGooglePrompt()">Not now</button>';
     box.classList.remove("hidden");
-    /* Ahmed 2026-12-25: popup cards dhak kar khada na rahe —
-       14 second mein khud band, aur user neeche scroll kare to
-       foran band. Dobara tang nahi karta. */
+    /* popup cards dhak kar khada na rahe — 14 second mein khud band, aur user neeche scroll kare to foran band. Dobara tang nahi karta. */
     setTimeout(function(){hideGooglePrompt()},14000);
     var onScroll=function(){
       if(window.scrollY>520){hideGooglePrompt();window.removeEventListener("scroll",onScroll)}
@@ -656,7 +607,7 @@ document.addEventListener("click",function(e){
 });
 
 
-/* ================= init ================= */
+/* init */
 $("year").textContent=new Date().getFullYear();
 $("sCat").innerHTML=CATS.filter(function(c){return c.id!=="all"}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("");
 function syncCatSearch(){var i=$("sCatSearch"),s=$("sCat");if(i&&s)i.value=catById(s.value).name}
@@ -668,14 +619,10 @@ if(cachedUser){state.user=cachedUser;state.loginType=cachedUser.type||"personal"
   if(cachedUser.city&&CITIES[cachedUser.city])state.city=cachedUser.city;
   $("sellerBtn").textContent=((cachedUser.name||"Account").split(" ")[0]+" \u2713");}
 try{var __ac=JSON.parse(localStorage.getItem("ts-ads-cache-v1")||"[]");if(__ac&&__ac.length){REAL_ADS=__ac;syncAds()}}catch(e){}
-/* Admin seedha khule to panel PEHLE dikhao — home ki saari rendering
-   pehle karne se admin khaali/der se aata tha (Ahmed 2026-12-22). */
+/* Admin seedha khule to panel PEHLE dikhao — home ki saari rendering pehle karne se admin khaali/der se aata tha. */
 if(currentRoute().name==="admin"){applyRoute();ensureFirebase().catch(function(){})}
 renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();if(currentRoute().name!=="admin")applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();renderRecentSearches();renderTrending();scheduleGooglePrompt();initPosterCycle();
-/* Home banner 4 slides (Ahmed 2026-12-23): ek jagah automatic
-   badalte hain, har 5.5 second. Hover/touch/focus par pause, dots
-   aur arrows se khud bhi badal sakte hain. Admin custom banner ho
-   to slides nahi chalte. Reduced-motion par auto nahi chalta. */
+/* Home banner 4 slides: ek jagah automatic badalte hain, har 5.5 second. */
 var tsBannerIdx=0,tsBannerPaused=false,tsBannerUserPaused=false;
 function tsBannerShow(i){
   var slides=document.querySelectorAll("#tsSlides .ts-slide");
@@ -705,8 +652,7 @@ function initPosterCycle(){
       poster.addEventListener(ev,function(){tsBannerPaused=true},{passive:true})});
     ["mouseleave","touchend","focusout"].forEach(function(ev){
       poster.addEventListener(ev,function(){tsBannerPaused=false},{passive:true})});
-    /* Mobile swipe: ungli left/right ghaseeto to slide badle.
-       Sirf horizontal harkat par, page scroll nahi rukta. */
+    /* Mobile swipe: ungli left/right ghaseeto to slide badle. Sirf horizontal harkat par, page scroll nahi rukta. */
     var tsTouchX=null,tsTouchY=null;
     poster.addEventListener("touchstart",function(e){
       var t=e.changedTouches&&e.changedTouches[0];
@@ -741,9 +687,7 @@ function initPosterCycle(){
     applyRoute();
   }
 })();
-/* Home pehle render ho chuka hai; Firebase foran background mein load hota
-   hai (scripts head se preload bhi hote hain) taake yaad rakha hua login,
-   profile aur ads bina intezar ke aa jayen. */
+/* Home pehle render ho chuka hai; Firebase foran background mein load hota hai (scripts head se preload bhi hote hain) taake yaad rakha hua login, profile aur ads bina intezar ke aa jayen. */
 ensureFirebase().catch(function(err){
   state.authResolved=true;
   showAdsConnectError("Could not connect. Check your internet and tap Retry.");

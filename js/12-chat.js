@@ -1,18 +1,8 @@
-/* Trust Sell — js/12-chat.js
-   Chat notifications, video proof, voice messages, chat, scam shield, delivery booking.
-   Load order 12 of 13: index.html mein isi tartib se load hota hai,
-   tartib mat badlo. Purani app.js lines 9318-10798 yahan hain. */
+/* Trust Sell — js/12-chat.js Chat notifications, video proof, voice messages, chat, scam shield, delivery booking. */
 "use strict";
-/* ================= chat notifications =================
-   Website khuli ho ya background tab mein ho, naya message aane par
-   Chrome/browser notification aati hai: "Trust Sell — naya message",
-   kis ad par hai ye bhi likha hota hai, click karne se wahi chat khulti hai.
-   HAD: website bilkul band ho to notification nahi aayegi — uske liye
-   service worker + push server setup chahiye, jo baad ka kaam hai. */
+/* chat notifications. Website khuli ho ya background tab mein ho, naya message aane par Chrome/browser notification aati hai: "Trust Sell — naya message", kis ad par… */
 function notifSupported(){return "Notification" in window}
-/* Notification asal mein dikhana: Android/installed app par
-   new Notification() aksar fail ho jata hai, service worker ka
-   showNotification wahan sahi chalta hai. Pehle SW, phir aam tareeqa. */
+/* Notification asal mein dikhana: Android/installed app par new Notification aksar fail ho jata hai, service worker ka showNotification wahan sahi chalta hai. Pehle SW, phir aam tareeqa. */
 function showTrustNotification(title,body,tag,hash){
   var opts={body:body,tag:tag,renotify:true,vibrate:[120,60,120],
     icon:"img/icon-192.svg",badge:"img/icon-192.svg",
@@ -118,11 +108,7 @@ function testNotification(){
     "trustsell-test","#/chats");
 }
 function notifyNewMessages(){
-  /* Privacy pakki (Ahmed): notification SIRF usi ko jati hai jis ko
-     message aaya hai. Query sirf meri chats lati hai, phir bhi yahan
-     dobara check hai: main participant hoon aur bhejne wala main
-     nahi hoon — tab hi notification. Kisi aur ki chat ka message,
-     naam ya ad kabhi kisi aur ko nahi dikhta. */
+  /* Privacy pakki: notification SIRF usi ko jati hai jis ko message aaya hai. */
   if(!state.user)return;
   var first=state.chatsFirstLoad;
   myChats().forEach(function(chat){
@@ -148,12 +134,7 @@ function notifyNewMessages(){
 }
 
 
-/* ================= chat video proof =================
-   Buyer ko sirf "Request Video Proof" button milta hai; seller ko sirf
-   "Send Live Video Proof". Seller camera se live 5-10 second record karta
-   hai (gallery nahi), video browser mein chhoti/compress hokar data URL
-   ke tor par isi chat ke messages mein Firestore save hoti hai, taake
-   database heavy na ho (MAX_PROOF_VIDEO_BYTES limit ke andar). */
+/* chat video proof. Buyer ko sirf "Request Video Proof" button milta hai; seller ko sirf "Send Live Video Proof". */
 var proofStream=null,proofRecorder=null,proofChunks=[],proofTimerInt=null,
     proofStartAt=0,proofRaf=null,proofBusy=false,proofDiscard=false,proofOpening=false;
 function chatRole(chat){
@@ -360,20 +341,14 @@ async function finishProofRecording(mime){
   }
 }
 
-/* ================= chat voice message =================
-   Mic dabao, bolo, Send — 16 kbps par record hota hai is liye 1 minute ki
-   awaz bhi ~120 KB rehti hai aur data URL ke tor par isi chat ke messages
-   mein free Firestore mein save ho jati hai (koi paid storage nahi).
-   Dusra banda play button se wahin sun leta hai. */
+/* chat voice message. Mic dabao, bolo, Send — 16 kbps par record hota hai is liye 1 minute ki awaz bhi ~120 KB rehti hai aur data URL ke tor par isi chat ke messages… */
 var MAX_VOICE_SECONDS=60,MAX_VOICE_BYTES=340*1024; /* MP4/AAC ke liye jagah; base64 phir bhi 1MB doc ke andar */
 var voiceStream=null,voiceRecorder=null,voiceChunks=[],voiceTimerInt=null,
     voiceStartAt=0,voiceDiscard=false,voiceBusy=false,voiceOpening=false;
 var currentVoiceAudio=null,currentVoiceBtn=null;
 function audioMimeCandidates(){
   if(typeof MediaRecorder==="undefined")return [];
-  /* Voice bhi MP4 (AAC) pehle — iPhone Safari WebM/Opus awaz nahi
-     chala sakta. WebM/OGG sirf un purane browsers ke liye fallback
-     hai jin mein MP4 record nahi hota. */
+  /* Voice bhi MP4 (AAC) pehle — iPhone Safari WebM/Opus awaz nahi chala sakta. WebM/OGG sirf un purane browsers ke liye fallback hai jin mein MP4 record nahi hota. */
   var list=["audio/mp4","audio/mp4;codecs=mp4a.40.2",
             "audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/ogg"];
   return list.filter(function(t){
@@ -426,8 +401,7 @@ async function toggleVoiceRecord(){
       toast("Mic permission was not given, so voice message cannot be recorded. Allow the microphone in your browser settings and try again.");
       return;
     }
-    /* Kuch phones par echoCancellation wali setting mic kholne hi nahi
-       deti — seedhi saada setting se dobara koshish karo. */
+    /* Kuch phones par echoCancellation wali setting mic kholne hi nahi deti — seedhi saada setting se dobara koshish karo. */
     try{voiceStream=await navigator.mediaDevices.getUserMedia({audio:true})}
     catch(err2){
       voiceOpening=false;
@@ -543,13 +517,8 @@ function playVoiceMessage(btn){
   (function(){var pp=audio.play();if(pp&&pp.catch)pp.catch(function(){toast("Tap play again to listen")})})();
 }
 
-/* ================= chat / Firestore messages ================= */
-/* ================= unread messages =================
-   Chat document mein hi har bande ka unread count rehta hai
-   (unread.{uid}). Message bhejne wala dusre ka count +1 karta hai,
-   chat kholne par apna count 0 ho jata hai. Nayi collection nahi,
-   is liye chats wale maujooda rules (sirf participants update) se
-   hi chalta hai. Purani chats mein count nahi hoga — 0 se shuru. */
+/* chat / Firestore messages */
+/* unread messages. Chat document mein hi har bande ka unread count rehta hai (unread.{uid}). */
 function chatReadLocalKey(){return "ts-chat-read-"+(state.user?state.user.uid:"")}
 function chatReadLocal(){
   try{return JSON.parse(localStorage.getItem(chatReadLocalKey())||"{}")}catch(e){return{}}
@@ -559,9 +528,7 @@ function chatUnread(chat){
   var u=chat.unread||{};
   var n=Math.max(0,Number(u[state.user.uid])||0);
   if(!n)return 0;
-  /* Agar server par read save na ho saka ho (Rules), to is phone par
-     parhi hui chat refresh ke baad dobara unread na dikhe. Naya
-     message aaye (stamp bara) to unread wapas aa jata hai. */
+  /* Agar server par read save na ho saka ho (Rules), to is phone par parhi hui chat refresh ke baad dobara unread na dikhe. Naya message aaye (stamp bara) to unread wapas aa jata hai. */
   var local=chatReadLocal()[chat.id]||0;
   if(local&&local>=chatStampMs(chat))return 0;
   return n;
@@ -575,10 +542,7 @@ function otherReadMs(chat){
   return Math.max(c,t);
 }
 function totalUnread(){
-  /* Ahmed 2026-12-20: badge par unread CHATS ki ginti, messages ki
-     nahi — WhatsApp ki tarah. Saari chats parh li hon to 0, badge
-     bilkul nahi aayega. Naya message aaye aur chat na dekhi ho to
-     woh chat 1 gini jayegi, chahe us mein kitne hi message hon. */
+  /* badge par unread CHATS ki ginti, messages ki nahi — WhatsApp ki tarah. */
   return myChats().reduce(function(n,c){return n+(chatUnread(c)>0?1:0)},0);
 }
 function renderUnreadBadges(){
@@ -611,16 +575,12 @@ function markChatRead(chat){
   upd["readClientAt."+state.user.uid]=Date.now();
   try{upd["readAt."+state.user.uid]=firebase.firestore.FieldValue.serverTimestamp()}catch(e){}
   fbDb.collection("chats").doc(chat.id).update(upd).catch(function(){
-    /* Rules naye readAt fields na manen to sirf unread wala purana
-       update bhej do — read halat is phone par phir bhi save hai. */
+    /* Rules naye readAt fields na manen to sirf unread wala purana update bhej do — read halat is phone par phir bhi save hai. */
     var u2={};u2["unread."+state.user.uid]=0;
     fbDb.collection("chats").doc(chat.id).update(u2).catch(function(){});
   });
 }
-/* ================= Scam Shield =================
-   Aane wale message mein advance/OTP/bank wali baat ho to usi
-   message ke neeche warning. Sirf dekhne wale ko dikhti hai,
-   bhejne wale ko roka nahi jata. Aam message par nahi aati. */
+/* Scam Shield. Aane wale message mein advance/OTP/bank wali baat ho to usi message ke neeche warning. */
 var SCAM_PATTERNS=[
   /\badvance\s*(payment|paisay|paise|money|token|booking|bhejo|send|de\s*do|kar\s*do)\b/i,
   /\b(token|booking)\s*(money|amount|paisay|paise)\b/i,
@@ -644,13 +604,7 @@ function scamWarning(text){
   }
   return "";
 }
-/* ================= Chat violation detection =================
-   Ahmed 2026-12-18: abuse / sexual / illegal / scam / outside-contact
-   baat chat mein ho to auto-flag ho, admin panel Violations mein
-   notification badge ke saath aaye, bhejne wale ko warning mile.
-   Auto-ban NAHI hai — suspend/lock sirf admin karta hai.
-   Word list jaan boojh kar tang rakhi hai taake aam deal wali baat
-   (price, location, delivery) galti se flag na ho. */
+/* Chat violation detection. abuse / sexual / illegal / scam / outside-contact baat chat mein ho to auto-flag ho, admin panel Violations mein notification badge ke saath aaye,… */
 var VIOLATION_RULES=[
  {cat:"Abuse",re:/\b(fuck|fucking|bitch|bastard|motherfucker|madarchod|behenchod|bhenchod|chutiya|haramzada|haramzade|beghairat|kamina|kamine|randi|gaandu|gandu|lund|phudi|teri\s+maa|teri\s+behan|maa\s+chod|behan\s+chod)\b/i},
  {cat:"Sexual content",re:/\b(sex\s*(kar|karte|chahiye|chat|video)?|nude|nudes|naked|porn|kapray\s+utaro|kapde\s+utaro|video\s*call\s+par\s+(kapray|kapde|nude)|send\s+(nude|sexy)\s+(pic|photo|pics))\b/i},
@@ -699,8 +653,7 @@ function listenChats(){
   if(state.chatsOwnerUid!==uid){state.chats=[];state.currentChat=null;state.chatId=null}
   state.chatsOwnerUid=uid;state.chatsLoaded=false;
   state.chatsFirstLoad=true;state.chatSeen={};
-  /* Query hi sirf woh chats lati hai jin mein main participant hoon —
-     sab ki chats kabhi download hi nahi hotin. */
+  /* Query hi sirf woh chats lati hai jin mein main participant hoon — sab ki chats kabhi download hi nahi hotin. */
   state.unsubChats=fbDb.collection("chats").where("participants","array-contains",uid)
    .onSnapshot({includeMetadataChanges:true},function(snap){
      if(!state.user||state.user.uid!==uid)return; /* purana account, ignore */
@@ -779,8 +732,7 @@ function showChatRoute(chatId){
   $("chatTitle").textContent="Chat";
   if($("chatHead"))$("chatHead").innerHTML="";
   setChatMode(true);
-  /* Chats load ho chuki hain aur ye un mein nahi: ye meri chat nahi hai.
-     Messages seedha ID se kabhi nahi mangwaye jate. */
+  /* Chats load ho chuki hain aur ye un mein nahi: ye meri chat nahi hai. Messages seedha ID se kabhi nahi mangwaye jate. */
   _chatListHTML=null;
   $("chatList").innerHTML=state.chatsLoaded&&state.chatsOwnerUid===state.user.uid
     ?'<div class="empty"><b>This chat is not available</b>Only the buyer and seller in a chat can open it. Your own chats are in My Chats.<br><br><button class="btn primary" onclick="openChats()">My chats</button></div>'
@@ -796,10 +748,7 @@ function otherParticipant(chat){
 }
 var _chatListHTML=null;
 function setChatListHTML(html){
-  /* Har snapshot par innerHTML badal dene se, agar banda usi pal chat
-     par tap kar raha ho, ungli ke neeche wala button hi gayab ho jata
-     tha aur click gum — dusra tap karna padta tha (Ahmed, 2026-12-18).
-     Wahi HTML ho to DOM ko haath hi mat lagao. */
+  /* Har snapshot par innerHTML badal dene se, agar banda usi pal chat par tap kar raha ho, ungli ke neeche wala button hi gayab ho jata tha aur click gum — dusra tap karna padta tha. */
   if(html===_chatListHTML)return;
   _chatListHTML=html;$("chatList").innerHTML=html;
 }
@@ -853,15 +802,10 @@ function openChatById(chatId,el){
   if(el&&el.classList)el.classList.add("opening");
   var route="#/chat/"+encodeURIComponent(chatId);
   navigate(route);
-  /* hashchange ka intezaar kiye baghair usi pal chat kholo — pehla tap
-     hi kaam kare. Baad mein aane wala hashchange dobara nahi kholega,
-     openChatDoc mein same-chat guard hai. */
+  /* hashchange ka intezaar kiye baghair usi pal chat kholo — pehla tap hi kaam kare. Baad mein aane wala hashchange dobara nahi kholega, openChatDoc mein same-chat guard hai. */
   if(location.hash===route)applyRoute();
 }
-/* Ek tap pakka khule: list par delegation hai, is liye snapshot se list
-   dobara ban bhi jaye to tap gum nahi hota. pointerdown par chat yaad
-   rakho, pointerup par wahi chat kholo (scroll ho to nahi). Click
-   fallback bhi hai, guard double-open rokta hai. */
+/* Ek tap pakka khule: list par delegation hai, is liye snapshot se list dobara ban bhi jaye to tap gum nahi hota. */
 var _chatTap=null;
 function chatRowFromEvent(e){
   var t=e.target;
@@ -921,9 +865,7 @@ async function openChat(adId,offerAmount,wantProof){
   chat.participantPhotos[ad.sellerUid]=sellerTrust(ad).photoURL||"";
   try{
     await ensureFirebase();
-    /* Ahmed 2026-12-26: sirf Chat kholne se khaali chat list mein na
-       bane. Nayi chat ka record pehle message par banta hai; offer ya
-       video-proof request ho to message ja raha hai, record foran. */
+    /* sirf Chat kholne se khaali chat list mein na bane. Nayi chat ka record pehle message par banta hai; offer ya video-proof request ho to message ja raha hai, record foran. */
     if(existing||offerAmount||wantProof){
       await fbDb.collection("chats").doc(chatId).set({
         adId:ad.id,adTitle:ad.title,adPrice:ad.price,adThumb:ad.thumb||"",dealOptions:normalizeDealOptions(ad.dealOptions),buyerUid:chat.buyerUid,sellerUid:ad.sellerUid,
@@ -969,12 +911,7 @@ function fmtChatListTime(v){
   return day==="Today"?fmtChatTime(v):day;
 }
 function msgTickHTML(m,chat){
-  /* WhatsApp jaisa tick, sirf apne message par:
-     ghari = bhej raha hai, ek tick = save ho gaya,
-     do tick = dusre tak pohonch gaya (server par hai),
-     neelay do tick = dusre ne parh liya (readAt us se aage hai).
-     Purani chats mein readAt nahi hoga to neela tick nahi aayega —
-     jhoota "parha gaya" kabhi nahi dikhayenge. */
+  /* WhatsApp jaisa tick, sirf apne message par: ghari = bhej raha hai, ek tick = save ho gaya, do tick = dusre tak pohonch gaya (server par hai), neelay do tick = dusre ne parh liya (readAt… */
   if(!m||!state.user||m.senderUid!==state.user.uid)return "";
   if(m._pending)return ' <span class="m-tick" title="Sending">\u{1F550}</span>';
   var readMs=chat?otherReadMs(chat):0;
@@ -1129,9 +1066,7 @@ function renderChatMessages(){
     var d=fmtChatDay(v);
     return (d&&d!==lastDay)?{html:'<div class="chat-day">'+esc(d)+'</div>',day:d}:{html:"",day:lastDay};
   }
-  /* Incremental: purane messages waisay ke waisay hon aur sirf naye
-     aaye hon to sirf naye append karo — poori chat (videos/voice
-     samait) har message par dobara nahi banti, is liye foran dikhta hai. */
+  /* Incremental: purane messages waisay ke waisay hon aur sirf naye aaye hon to sirf naye append karo — poori chat (videos/voice samait) har message par dobara nahi banti, is liye foran… */
   var canAppend=prev&&prev.chatId===chat.id&&!pending.length&&!prev.pendingCount&&!msgs.some(function(m){return m.type==="offer"||m.type==="offer-response"})
     &&ids.length>prev.ids.length
     &&prev.ids.every(function(id,i){return ids[i]===id});
@@ -1167,9 +1102,7 @@ function msgStampMs(m){
 }
 function openChatDoc(chat,ad){
   if(!isMyChat(chat)){toast("Only the buyer and seller in a chat can open it");navigate("#/chats");return}
-  /* Wahi chat pehle se khuli hai (maslan pehle tap par khul gayi aur
-     hashchange baad mein aaya) to dobara mat kholo — messages reload
-     honge aur banda ko lagega pehla tap kaam nahi kiya. */
+  /* Wahi chat pehle se khuli hai (maslan pehle tap par khul gayi aur hashchange baad mein aaya) to dobara mat kholo — messages reload honge aur banda ko lagega pehla tap kaam nahi kiya. */
   if(state.chatId===chat.id&&document.body.classList.contains("chat-single")
      &&$("ovChat").classList.contains("open"))return;
   if(typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
@@ -1207,8 +1140,7 @@ function openChatDoc(chat,ad){
        var m=doc.data({serverTimestamps:"estimate"})||{};m.id=doc.id;
        m._pending=!!(doc.metadata&&doc.metadata.hasPendingWrites);
        state.currentMessages.push(m)});
-     /* Latest 100 aaye hain (purani query pehle 100 par atak jati thi);
-        client time se sahi tartib, pending bhi foran apni jagah par. */
+     /* Latest 100 aaye hain (purani query pehle 100 par atak jati thi); client time se sahi tartib, pending bhi foran apni jagah par. */
      state.currentMessages.sort(function(a,b){return msgStampMs(a)-msgStampMs(b)});
      var liveChat=myChats().filter(function(c){return c.id===chat.id})[0];
      if(liveChat)markChatRead(liveChat);
@@ -1243,8 +1175,7 @@ async function addChatMessage(data,lastMessage,extraUpd){
       participantNames:cc.participantNames||{},participantPhotos:cc.participantPhotos||{}},upd);
   }
   try{
-    /* Ek hi commit: message + chat list update saath pohonchte hain,
-       dusre phone par dono foran, do alag round-trips nahi. */
+    /* Ek hi commit: message + chat list update saath pohonchte hain, dusre phone par dono foran, do alag round-trips nahi. */
     var batch=fbDb.batch();
     batch.set(chatRef.collection("messages").doc(),data);
     if(unsavedChat)batch.set(chatRef,upd,{merge:true});
@@ -1252,8 +1183,7 @@ async function addChatMessage(data,lastMessage,extraUpd){
     await batch.commit();
     if(unsavedChat)state.currentChat._unsaved=false;
   }catch(e){
-    /* Rules naye violation fields na manen to message phir bhi jaye —
-       flag fields hata kar dobara koshish, message kabhi na ruke. */
+    /* Rules naye violation fields na manen to message phir bhi jaye — flag fields hata kar dobara koshish, message kabhi na ruke. */
     var cleanData=Object.assign({},data);
     delete cleanData.violation;delete cleanData.violationCategory;delete cleanData.violationReason;
     var cleanUpd=Object.assign({},upd);
@@ -1302,12 +1232,7 @@ async function sendMsg(e){
 }
 
 
-/* ================= number share + voice call (Ahmed 2026-12-28) =================
-   Number public nahi hai. Sirf chat mein, banda khud confirm karke
-   apna number bheje to doosre ko dikhta hai. Voice call app ke andar
-   internet call hogi (number chhupa rahega) — asal call server
-   signaling ke baad chalegi, abhi saaf "coming soon" hai, jhooti
-   call nahi dikhayi jati. */
+/* number share + voice call. Number public nahi hai. */
 var sharingNumber=false;
 function askShareMyNumber(){
   if(guardAccount("send messages"))return;
@@ -1353,17 +1278,7 @@ function askVoiceCall(){
 }
 function closeVoiceCall(){$("voiceCallBox").classList.remove("open")}
 
-/* ================= delivery: location share + Book Delivery =================
-   Ahmed ka asool (2026-12-16): Trust Sell sirf zariya hai. Paisay kabhi
-   Trust Sell/Ahmed ke paas nahi aate — buyer, seller aur Bykea rider /
-   TCS / Leopards courier aapas mein deal karte hain, COD rider/courier
-   seller ko deta hai. Do option Ahmed ne approve kiye:
-   (a) Bykea — sheher ke andar, app khulti hai (website booking nahi hai),
-       pickup/drop copy karke paste karna pad sakta hai, saaf likha hai.
-   (b) TCS / Leopards — dusre sheher ke liye website booking, app download
-       nahi karni padti, seller un ki website par khud book karta hai.
-   Location sirf chat ke dono bandon ko dikhti hai (messages participants-
-   only hain); type:"location" purani rendering/report mein pehle se tha. */
+/* delivery: location share + Book Delivery. the rule : Trust Sell sirf zariya hai. */
 var DELIVERY_DISCLAIMER="Delivery and payment are between the buyer, seller and rider/courier only. Trust Sell only connects you \u2014 it does not take, hold or guarantee any payment and is not responsible for delivery.";
 var deliveryCtx=null,locSharing=false;
 function nearestCityName(lat,lng){
@@ -1373,12 +1288,7 @@ function nearestCityName(lat,lng){
     if(d<bestD){bestD=d;best=c}});
   return best;
 }
-/* Exact location ke liye kuch seconds watch karo aur sab se achhi
-   (sab se chhoti accuracy wali) fix bhejo. Pehli fix aksar purani/
-   network wali hoti hai — Ahmed ke dost ke phone se Agra Taj ki
-   jagah galat pin gaya tha (2026-12-17). maximumAge:0 = cached
-   location kabhi nahi. Accuracy 30 m ya behtar milte hi foran bhej
-   do, warna ~9 second mein best fix bhej do. */
+/* Exact location ke liye kuch seconds watch karo aur sab se achhi (sab se chhoti accuracy wali) fix bhejo. */
 function bestPosition(onDone,onError,maxWaitMs){
   var settled=false,best=null,lastErr=null,watchId=null,timer=null;
   function finish(pos,err){
@@ -1466,18 +1376,14 @@ function latestChatLocation(fromUid){
   return null;
 }
 function locText(label,lat,lng){
-  /* Sirf screen par parhne ke liye label + coordinates. Copy karne ke liye
-     ye kabhi istemal na karo: Google/Bykea search label ke alfaaz resolve
-     karke galat jagah le jata hai (Ahmed ka test 2026-12-17). */
+  /* Sirf screen par parhne ke liye label + coordinates. Copy karne ke liye ye kabhi istemal na karo: Google/Bykea search label ke alfaaz resolve karke galat jagah le jata hai. */
   var t=label||"";
   if(hasCoords(lat,lng))
     t+=(t?" ":"")+"("+Number(lat).toFixed(5)+", "+Number(lng).toFixed(5)+")";
   return t;
 }
 function locCopyText(label,lat,lng){
-  /* Copy hamesha exact Maps link jab coordinates hon, taake paste/search
-     kahin bhi ho pin wahi khule jo Open in Maps dikhata hai. Coordinates
-     na hon to sirf area label copy hota hai. */
+  /* Copy hamesha exact Maps link jab coordinates hon, taake paste/search kahin bhi ho pin wahi khule jo Open in Maps dikhata hai. Coordinates na hon to sirf area label copy hota hai. */
   return hasCoords(lat,lng)?mapsLink(lat,lng):(label||"");
 }
 function openDeliveryChooser(source,adId){
@@ -1495,15 +1401,12 @@ function openDeliveryChooser(source,adId){
   var sellerName=ad?ad.seller:((chat&&chat.participantNames&&chat.participantNames[chat.sellerUid])||"Seller");
   var buyerName=chat?((chat.participantNames&&chat.participantNames[chat.buyerUid])||"Buyer"):"Buyer";
   var pickupLabel=ad?locLabel(ad):"Seller area";
-  /* Ad ke coordinates kabhi city-centre fallback hote hain (mapRealAd):
-     wo exact pin nahi, is liye unhein copy link na banao, area label hi
-     copy ho. Seller ki chat mein share ki hui location exact hoti hai. */
+  /* Ad ke coordinates kabhi city-centre fallback hote hain (mapRealAd): wo exact pin nahi, is liye unhein copy link na banao, area label hi copy ho. */
   var pickupLat=null,pickupLng=null,pickupDisplayLabel=pickupLabel;
   var adExact=ad?exactLatLng(ad):null;
   if(adExact){pickupLat=adExact.lat;pickupLng=adExact.lng}
   else if(ad)pickupDisplayLabel=approxAreaText(ad);
-  /* Privacy: guest ko seller ki exact location kabhi nahi — sirf
-     area. Exact pin login ke baad chat mein share hone par milta hai. */
+  /* Privacy: guest ko seller ki exact location kabhi nahi — sirf area. Exact pin login ke baad chat mein share hone par milta hai. */
   var guestView=!state.user;
   if(guestView){pickupLat=null;pickupLng=null;pickupDisplayLabel=ad?approxAreaText(ad):pickupLabel}
   var sellerLoc=chat?latestChatLocation(chat.sellerUid):null;

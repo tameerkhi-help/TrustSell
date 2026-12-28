@@ -1,5 +1,2 @@
-/* Trust Sell — style.css ab khaali hai, code alag file mein chala gaya hai.
-   Asal code css/01-base-layout.css se css/09-latest-fixes.css tak hai,
-   index.html mein tartib se load hota hai. Is file mein code mat likho.
-   Purana poora code backup mein hai:
-   trustsell-site-backup-2026-12-27-before-code-split/style.css */
+/* Styles live in css/01-base-layout.css through css/09-latest-fixes.css,
+   loaded in order from index.html. This file is kept for older links. */

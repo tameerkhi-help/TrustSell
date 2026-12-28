@@ -1,9 +1,6 @@
-/* Trust Sell — js/11-sell-media.js
-   Sell/post ad, picture compress, live video record and compress.
-   Load order 11 of 13: index.html mein isi tartib se load hota hai,
-   tartib mat badlo. Purani app.js lines 8694-9317 yahan hain. */
+/* Trust Sell — js/11-sell-media.js Sell/post ad, picture compress, live video record and compress. */
 "use strict";
-/* ================= sell / picture compress karke Firestore mein ================= */
+/* sell / picture compress karke Firestore mein */
 function openSell(){navigate("#/sell")}
 function showSellScreen(){
   if(pendingSignup()||accountIncomplete(state.user)){
@@ -27,8 +24,7 @@ function showSellScreen(){
   showScreen("ovSell");setActiveNav("sell");
 }
 var MAX_AD_PHOTOS=10;
-/* Ad frame ka ek hi size: camera guide, gallery crop, preview aur
-   ad page sab 4:3. Banda ko size chunna nahi padta. */
+/* Ad frame ka ek hi size: camera guide, gallery crop, preview aur ad page sab 4:3. Banda ko size chunna nahi padta. */
 function adFrameCropRect(iw,ih){
   var ratio=(typeof AD_PHOTO_RATIO!=="undefined"&&AD_PHOTO_RATIO)||4/3;
   if(iw/ih>ratio){var sw=Math.round(ih*ratio);return{x:Math.round((iw-sw)/2),y:0,w:sw,h:ih}}
@@ -89,11 +85,7 @@ async function previewFile(input,kind,source){
     handleVideoSelection(vf,source);input.value="";return;
   }
   if(kind!=="photo")return;
-  /* Computer par capture kaam nahi karta, file chooser se purani
-     gallery picture aa sakti hai — usay LIVE tag kabhi na mile.
-     Desktop live picture sirf andar wale camera se aati hai
-     (livePhotoTap). Ye hifazati rok hai agar file kisi aur
-     tareeqe se yahan aa jaye. */
+  /* Computer par capture kaam nahi karta, file chooser se purani gallery picture aa sakti hai — usay LIVE tag kabhi na mile. */
   if(source==="live"&&!isMobileCamera()){
     source="upload";
     toast("Gallery picture added without LIVE tag — on computer, use Live picture to open the camera");
@@ -109,9 +101,7 @@ async function previewFile(input,kind,source){
     if(f.type&&f.type.indexOf("image/")!==0){skipped++;continue}
     if(f.size>10*1024*1024){skipped++;continue}
     try{
-      /* Gallery/live-native picture bhi automatic ad frame (4:3)
-         centre-crop: preview mein wahi dikhega jo ad page par aayega,
-         side safed patti nahi. */
+      /* Gallery/live-native picture bhi automatic ad frame (4:3) centre-crop: preview mein wahi dikhega jo ad page par aayega, side safed patti nahi. */
       var fitted=await cropAdPhotoFile(f);
       state.photoFiles.push({file:fitted,url:URL.createObjectURL(fitted),source:(source==="live"?"live":"upload")});
       added++;
@@ -124,34 +114,18 @@ async function previewFile(input,kind,source){
   input.value="";
 }
 
-/* ================= live video: record + browser compress =================
-   Phone ki asal video kai MB hoti hai, free Firestore document sirf 1MB ka hota hai.
-   Is liye video yahin browser mein 720px/320kbps (ad) ya 854px/500kbps
-   (chat proof) par record/compress karke data URL ke tor par save hoti
-   hai — koi paid setup/card nahi chahiye, aur quality pehle wale
-   426px/200kbps se kahin saaf hai. */
+/* live video: record + browser compress. Phone ki asal video kai MB hoti hai, free Firestore document sirf 1MB ka hota hai. */
 var recStream=null,recRecorder=null,recChunks=[],recTimerInt=null,recStartAt=0,recRaf=null,recDiscard=false;
-/* Format ki tartib: MP4 PEHLE, WebM sirf fallback.
-   iPhone Safari WebM video chala hi nahi sakta, is liye Android se
-   record hui WebM video proof iPhone wale buyer ko kaala box dikhti
-   thi. Naya Chrome aur Safari dono MP4 record kar sakte hain, aur
-   MP4 har phone par chalta hai. Purana browser jis mein MP4 record
-   nahi hota, wahan WebM fallback hai (us ki video iPhone par nahi
-   chalegi, lekin recording rukegi nahi). Quality/timer settings
-   wahi hain, sirf format ki tartib badli hai. */
+/* Format ki tartib: MP4 PEHLE, WebM sirf fallback. */
 
-/* ===== media playback fallback =====
-   Purani WebM video/voice iPhone Safari par nahi chalti. Khaali
-   kaala box dikhane ke bajaye saaf message aaye. Nayi recording
-   MP4 hai jo sab jagah chalti hai; ye sirf purani media ke liye hai. */
+/* media playback fallback. Purani WebM video/voice iPhone Safari par nahi chalti. */
 function mediaMimeOf(src){
   var m=/^data:([^;,]+)/.exec(src||"");return m?m[1].toLowerCase():"";
 }
 function mediaPlayable(src){
   var mime=mediaMimeOf(src);
   if(!mime)return true;
-  /* Sirf WebM/OGG par shak karo: yehi iPhone par nahi chalte.
-     MP4 hamesha video tag mein jaye, browser khud sambhal lega. */
+  /* Sirf WebM/OGG par shak karo: yehi iPhone par nahi chalte. MP4 hamesha video tag mein jaye, browser khud sambhal lega. */
   if(!/webm|ogg/.test(mime))return true;
   try{
     var el=document.createElement(mime.indexOf("audio")===0?"audio":"video");
@@ -181,11 +155,7 @@ function videoMimeCandidates(){
   return types.filter(function(t){try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}});
 }
 function pickVideoMime(){var c=videoMimeCandidates();return c.length?c[0]:""}
-/* Kuch phones par isTypeSupported "haan" kehta hai lekin recorder
-   start karte hi error de deta hai — pehle ye khamoshi se fail hota
-   tha, banda ko pata hi nahi chalta tha voice/video kyun nahi gayi.
-   Ab har format ek ek karke asal mein start karke dekho, jo chal
-   jaye wahi istemal karo, aakhir mein browser ka apna default. */
+/* Kuch phones par isTypeSupported "haan" kehta hai lekin recorder start karte hi error de deta hai — pehle ye khamoshi se fail hota tha, banda ko pata hi nahi chalta tha voice/video kyun… */
 function tryStartRecorder(stream,candidates,options,onData,onStop){
   var list=(candidates||[]).concat([null]);
   for(var i=0;i<list.length;i++){
@@ -204,11 +174,7 @@ function tryStartRecorder(stream,candidates,options,onData,onStop){
   }
   return null;
 }
-/* Direct live video: mobile par capture wala input phone ka camera seedha
-   kholta hai (gallery nahi aati, phone mein pehle se video hona lazmi nahi).
-   Computer par capture kaam nahi karta, wahan yahin page ke andar camera
-   recorder khulta hai — dono surat mein video live record hoti hai, is liye
-   LIVE VIDEO tag milta hai. Gallery wali video ko sirf Video tag milta hai. */
+/* Direct live video: mobile par capture wala input phone ka camera seedha kholta hai (gallery nahi aati, phone mein pehle se video hona lazmi nahi). */
 function isMobileCamera(){
   return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
     ||(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches);
@@ -218,14 +184,7 @@ function liveVideoTap(ev){
   if(ev)ev.preventDefault();
   openVideoRecorder();
 }
-/* Live picture: mobile aur computer dono par yahin page ke andar
-   camera khulta hai, ad frame (4:3) guide ke saath — Ahmed
-   2026-12-28: camera khulte hi wahi size automatic aaye jo ad
-   page par set hai, banda size na chune. Phone ke asal camera app
-   par website guide nahi laga sakti, is liye wo raasta sirf tab
-   hai jab browser mein andar wala camera hi na ho; wahan bhi
-   picture preview par automatic frame-crop ho jati hai.
-   Gallery picture ko LIVE tag kabhi nahi milta. */
+/* Live picture: mobile aur computer dono par yahin page ke andar camera khulta hai, ad frame (4:3) guide ke saath — camera khulte hi wahi size automatic aaye jo ad page par set hai, banda… */
 var recMode="video";
 function livePhotoTap(ev){
   if(ev)ev.preventDefault();
@@ -238,8 +197,7 @@ async function openPhotoCamera(){
   if(recOpening)return;
   var panel=$("recPanel");
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    /* Andar wala camera is browser mein hai hi nahi: phone ka asal
-       camera kholo, picture aate hi automatic frame-crop ho jayegi. */
+    /* Andar wala camera is browser mein hai hi nahi: phone ka asal camera kholo, picture aate hi automatic frame-crop ho jayegi. */
     var liveInput=$("sPhotoLive");
     if(isMobileCamera()&&liveInput){liveInput.click();return}
     var noCam="Camera is not available in this browser, so a live picture cannot be taken here. "
@@ -278,8 +236,7 @@ function captureLivePhoto(){
   state.photoFiles=state.photoFiles||[];
   if(state.photoFiles.length>=MAX_AD_PHOTOS){
     toast("Maximum 10 pictures — remove one to add another");closeVideoRecorder();return}
-  /* Guide wala hissa hi capture ho: stream chahe lamba/chauda ho,
-     beech se 4:3 ad frame kat kar save hota hai. */
+  /* Guide wala hissa hi capture ho: stream chahe lamba/chauda ho, beech se 4:3 ad frame kat kar save hota hai. */
   var r=adFrameCropRect(preview.videoWidth,preview.videoHeight);
   var scale=Math.min(1,1600/r.w);
   var canvas=document.createElement("canvas");
@@ -342,12 +299,7 @@ function probeVideoDuration(blob){
   });
 }
 function evenDim(n){n=Math.max(2,Math.round(n));return n%2?n-1:n}
-/* Bari video ko canvas par resize karke budget ke hisab se bitrate par
-   dobara record karte hain. Chhoti video ko zyada bitrate milta hai
-   (5 second wali ~676kbps ad / ~1000kbps proof), 10 second wali ko
-   budget mein fit honay jitna. Ye realtime hota hai, is liye 5–10
-   second lagte hain — sirf tab chalta hai jab asal video budget se
-   bari ho. opts: {maxBytes,maxDim,maxBps} — na do to ad wali setting. */
+/* Bari video ko canvas par resize karke budget ke hisab se bitrate par dobara record karte hain. */
 function compressVideoBlob(blob,duration,onProgress,opts){
   opts=opts||{};
   var maxBytes=opts.maxBytes||MAX_VIDEO_BYTES;
@@ -362,14 +314,12 @@ function compressVideoBlob(blob,duration,onProgress,opts){
     var settled=false;
     function fail(msg){if(settled)return;settled=true;URL.revokeObjectURL(url);reject(new Error(msg))}
     v.onerror=function(){fail("video could not be read")};
-    /* Metadata hi na aaye to hamesha atke rehne ke bajaye saaf fail —
-       caller halki setting se dobara koshish karega. */
+    /* Metadata hi na aaye to hamesha atke rehne ke bajaye saaf fail — caller halki setting se dobara koshish karega. */
     setTimeout(function(){if(!settled&&!v.videoWidth)fail("video could not be read")},6000);
     v.onloadedmetadata=function(){
       var rawDur=duration||(isFinite(v.duration)?v.duration:0);
       if(!rawDur){fail("video could not be read");return}
-      /* Hadd se lambi video reject nahi — pehle 12 second le kar baaki
-         kaat dete hain, taake banda ki video har haal mein jaye. */
+      /* Hadd se lambi video reject nahi — pehle 12 second le kar baaki kaat dete hain, taake banda ki video har haal mein jaye. */
       var dur=Math.min(rawDur,MAX_VIDEO_SECONDS);
       var scale=Math.min(1,maxDim/Math.max(v.videoWidth||maxDim,v.videoHeight||240));
       var canvas=document.createElement("canvas");
@@ -386,8 +336,7 @@ function compressVideoBlob(blob,duration,onProgress,opts){
           if(ac.resume)ac.resume();
         }else v.muted=true;
       }catch(e){v.muted=true}
-      /* Budget ka 92% target rakho taake encoder ke thore overshoot ke
-         bawajood file hadd ke andar rahe aur dobara koshish na karni pade. */
+      /* Budget ka 92% target rakho taake encoder ke thore overshoot ke bawajood file hadd ke andar rahe aur dobara koshish na karni pade. */
       var targetBits=maxBytes*(opts.targetFrac||0.92)*8;
       var vbps=Math.max(120000,Math.min(maxBps,Math.round(targetBits/dur)-VIDEO_AUDIO_BPS));
       var recorder;
@@ -405,8 +354,7 @@ function compressVideoBlob(blob,duration,onProgress,opts){
       };
       var lastDraw=0;
       function draw(ts){
-        /* 24fps se zyada draw karna encoder ki taqat khata hai aur
-           quality girti hai, is liye draw ko ~25fps par rakho. */
+        /* 24fps se zyada draw karna encoder ki taqat khata hai aur quality girti hai, is liye draw ko ~25fps par rakho. */
         if(!ts||ts-lastDraw>=40){lastDraw=ts||0;ctx.drawImage(v,0,0,canvas.width,canvas.height)}
         if(onProgress)onProgress(Math.min(1,v.currentTime/dur));
         if(!v.ended&&v.currentTime<dur&&Date.now()-startedAt<(dur+3)*1000)raf=requestAnimationFrame(draw);
@@ -424,9 +372,7 @@ function compressVideoBlob(blob,duration,onProgress,opts){
     };
   });
 }
-/* Compress ek koshish mein fail ho jaye ya file phir bhi bari rahe to
-   halki setting (kam bitrate, chhota size) se dobara — video har haal
-   mein jani chahiye, khamoshi se fail nahi. */
+/* Compress ek koshish mein fail ho jaye ya file phir bhi bari rahe to halki setting (kam bitrate, chhota size) se dobara — video har haal mein jani chahiye, khamoshi se fail nahi. */
 async function compressVideoWithRetries(blob,duration,onProgress,opts){
   opts=opts||{};
   var maxBytes=opts.maxBytes||MAX_VIDEO_BYTES;
@@ -453,14 +399,9 @@ async function handleVideoSelection(file,source){
   state.videoBusy=true;
   try{
     var duration=await probeVideoDuration(file);
-    /* Hadd se lambi video reject nahi hoti — pehle 12 second le liye
-       jate hain (compress ke waqt kaat kar), baaki hissa chhoot jata
-       hai. Chhoti video (2-3 second) bhi bilkul chalegi. */
+    /* Hadd se lambi video reject nahi hoti — pehle 12 second le liye jate hain (compress ke waqt kaat kar), baaki hissa chhoot jata hai. Chhoti video (2-3 second) bhi bilkul chalegi. */
     var tooLong=duration>MAX_VIDEO_SECONDS+0.5;
-    /* Chhoti video bhi agar WebM/OGG hai aur ye browser MP4 record
-       kar sakta hai to convert karo, warna iPhone wale buyer ko ad
-       ki video nahi chalegi. Convert fail ho jaye to asal video hi
-       lag jati hai (catch mein), ad rukta nahi. */
+    /* Chhoti video bhi agar WebM/OGG hai aur ye browser MP4 record kar sakta hai to convert karo, warna iPhone wale buyer ko ad ki video nahi chalegi. */
     var needsConvert=/webm|ogg/i.test(file.type||"")&&pickVideoMime().indexOf("mp4")>=0;
     if(file.size<=MAX_VIDEO_BYTES&&!needsConvert&&!tooLong){
       attachVideo(file,src,duration,(src==="live"?"Live video":"Video")+" added ✓ ("+fmtKB(file.size)+") — "+tagNote+" Buyers can watch it below the ad picture.");
@@ -659,13 +600,10 @@ async function publishAd(e){
   var btn=$("publishBtn");btn.disabled=true;btn.textContent="Compressing picture…";
   showFormError("sellError","");
   try{
-    /* Picture compress karke data URL Firestore ad document mein save hoti hai,
-       is liye sab buyers ko dikhti hai aur koi paid setup/card nahi chahiye. */
+    /* Picture compress karke data URL Firestore ad document mein save hoti hai, is liye sab buyers ko dikhti hai aur koi paid setup/card nahi chahiye. */
     var photoList=(state.photoFiles&&state.photoFiles.length)?state.photoFiles.slice(0,MAX_AD_PHOTOS)
       :(state.photoFile?[{file:state.photoFile,source:state.photoSource||"upload"}]:[]);
-    /* Firestore doc 1MB: pictures ka kul budget mehdood rakho.
-       1 pic 95KB, 4 tak 75KB, 7 tak 55KB, 10 tak 42KB har picture —
-       10 pictures + thumb + seller photo bhi limit ke andar. */
+    /* Firestore doc 1MB: pictures ka kul budget mehdood rakho. 1 pic 95KB, 4 tak 75KB, 7 tak 55KB, 10 tak 42KB har picture — 10 pictures + thumb + seller photo bhi limit ke andar. */
     var perPicCap=photoList.length<=1?95*1024:photoList.length<=4?75*1024:photoList.length<=7?55*1024:42*1024;
     var photoURLs=[];
     for(var pi=0;pi<photoList.length;pi++){
@@ -687,10 +625,7 @@ async function publishAd(e){
     }
     btn.textContent="Publishing ad…";
     var cat=normalizeCat($("sCat").value,$("sTitle").value,$("sDesc").value,[]),city=state.user.city||state.city,center=CITIES[city]||CITIES.Karachi;
-    /* Exact pin sirf asal GPS/shop pin se. Na ho to centre sirf sorting
-       ke liye + locApprox flag; UI/copy/share exact pin claim nahi karega.
-       Shop bina pin ke ad laga sakti hai lekin area-only dikhega aur
-       pin button Sell/Profile par saaf maujood hai. */
+    /* Exact pin sirf asal GPS/shop pin se. Na ho to centre sirf sorting ke liye + locApprox flag; UI/copy/share exact pin claim nahi karega. */
     var exactPin=(state.located&&hasCoords(state.lat,state.lng)&&!isCentreCoords(state.lat,state.lng,city))
       ?{lat:state.lat,lng:state.lng}
       :(realPin(state.shopPin,city)||realPin(state.user.pin,city));
@@ -719,8 +654,7 @@ async function publishAd(e){
     var photosTrimmed=false;
     try{await fbDb.collection("ads").add(adDoc)}
     catch(pubErr){
-      /* Rules adNo field na dein to ad phir bhi lage — number doc id
-         se khud ban jata hai, wahi har jagah dikhta hai. */
+      /* Rules adNo field na dein to ad phir bhi lage — number doc id se khud ban jata hai, wahi har jagah dikhta hai. */
       if(pubErr&&(pubErr.code==="permission-denied"||pubErr.code==="firestore/permission-denied")){
         delete adDoc.adNo;delete adDoc.specs;
         delete adDoc.year;delete adDoc.km;delete adDoc.fuel;delete adDoc.transmission;

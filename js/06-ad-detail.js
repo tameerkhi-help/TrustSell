@@ -1,12 +1,8 @@
-/* Trust Sell — js/06-ad-detail.js
-   Ad detail page and gallery.
-   Load order 06 of 13: index.html mein isi tartib se load hota hai,
-   tartib mat badlo. Purani app.js lines 4214-4549 yahan hain. */
+/* Trust Sell — js/06-ad-detail.js Ad detail page and gallery. */
 "use strict";
-/* ================= ad detail ================= */
+/* ad detail */
 function openAd(id){navigate("#/ad/"+encodeURIComponent(id))}
-/* Full-screen picture: poori picture, kuch kata nahi. Back button,
-   bahar tap, X ya Escape — sab se band ho kar wapas ad par. */
+/* Full-screen picture: poori picture, kuch kata nahi. Back button, bahar tap, X ya Escape — sab se band ho kar wapas ad par. */
 var imgViewerPushed=false;
 function openImgViewer(adId,idx){
   var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];
@@ -35,21 +31,13 @@ window.addEventListener("popstate",function(){
 });
 function maybeShowRoutedAd(){var r=currentRoute();if(r.name==="ad")showAd(r.param)}
 
-/* ===== Ad detail professional layout (Ahmed 2026-12-18 01:18) =====
-   Desktop: big gallery + details/description left, sticky price+seller
-   card right. Mobile: picture, price/title, seller, details, related,
-   sticky Chat/Call bar above the round nav. Own identity, not a copy. */
-/* WhatsApp direct button removed (Ahmed 2026-12-18): buyers and
-   sellers talk inside Trust Sell chat only, so the deal, video proof
-   and safety checks stay on the website. */
+/* Ad detail professional layout. Desktop: big gallery + details/description left, sticky price+seller card right. */
+/* WhatsApp direct button removed: buyers and sellers talk inside Trust Sell chat only, so the deal, video proof and safety checks stay on the website. */
 function dtPosted(ad){
   if(ad.createdMs)return new Date(ad.createdMs).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
   return ad.hrs<24?ad.hrs+" hours ago":Math.round(ad.hrs/24)+" days ago";
 }
-/* Gallery ek hi tartib mein hai (Ahmed 2026-12-23): saari picture ek
-   ek karke — gol nishan (dots) par tap, swipe, teer ya neeche wali
-   chhoti picture, sab se wahi tartib — aur sab se aakhir mein video,
-   wahan pohnchte hi khud chal jati hai. 10 picture + video = 11 nishan. */
+/* Gallery ek hi tartib mein hai: saari picture ek ek karke — gol nishan (dots) par tap, swipe, teer ya neeche wali chhoti picture, sab se wahi tartib — aur sab se aakhir mein video, wahan… */
 var dtPhotos=[],dtPhotoIdx=0,dtMediaIdx=0,dtHasVideo=false,dtTouchX=null;
 function dtMediaTotal(){return dtPhotos.length+(dtHasVideo?1:0)}
 function dtPlayVideo(v){
@@ -57,8 +45,7 @@ function dtPlayVideo(v){
   try{
     var p=v.play();
     if(p&&p.catch)p.catch(function(){
-      /* Awaaz ke saath browser roke to khamosh chala do — video rukni
-         nahi chahiye, controls se awaaz khul jati hai. */
+      /* Awaaz ke saath browser roke to khamosh chala do — video rukni nahi chahiye, controls se awaaz khul jati hai. */
       try{v.muted=true;var p2=v.play();if(p2&&p2.catch)p2.catch(function(){})}catch(e){}
     });
   }catch(e){}
@@ -127,9 +114,7 @@ function detailHTML(ad,st,deal){
   var member=st.memberMs?new Date(st.memberMs).toLocaleDateString("en-GB",{month:"short",year:"numeric"}):"";
   var related=ADS.filter(function(a){return String(a.id)!==String(ad.id)&&a.cat===ad.cat&&!sellerBlocked(a.sellerUid)})
     .sort(function(a,b){return (a.sold?1:0)-(b.sold?1:0)||a.hrs-b.hrs}).slice(0,8);
-  /* Related ads sirf usi category ke — doosri category ke ad bharne
-     se mobile ad ke neeche fan/wallet aa jata tha. Kam hon to kam hi
-     dikhen, ghalat na dikhen. */
+  /* Related ads sirf usi category ke — doosri category ke ad bharne se mobile ad ke neeche fan/wallet aa jata tha. Kam hon to kam hi dikhen, ghalat na dikhen. */
   var priceNote=ad.prevPrice&&ad.price<ad.prevPrice
     ?'<span class="dt-drop">↓ Price dropped · was '+rs(ad.prevPrice)+'</span>'
     :state.priceDropMarks[ad.id]
@@ -203,8 +188,7 @@ function detailHTML(ad,st,deal){
     +(distLabelFor(ad,"ad")?' · '+esc(distLabelFor(ad,"ad")):"")
     +' · '+esc(dtPosted(ad))+'</span></div></section>';
   /* seller card */
-  /* Ahmed 2026-12-18 22:14: seller card compact. Trust Score bara
-     block/paragraph nahi — naam ke neeche sirf ek chhoti line. */
+  /* seller card compact. Trust Score bara block/paragraph nahi — naam ke neeche sirf ek chhoti line. */
   h+='<section class="dt-card dt-seller">'
     +'<div class="dt-seller-head"><button type="button" class="dt-seller-open" onclick="openSeller('+jsArg(ad.sellerUid)+')" aria-label="View seller page">'+avatarHTML(st.name,st.photoURL,"width:48px;height:48px;font-size:18px")
     +'<span class="dt-seller-id"><b>'+esc(st.name)+(st.tick?' '+verifiedBadge(16):'')+'</b>'
@@ -215,8 +199,7 @@ function detailHTML(ad,st,deal){
       ?'<small class="dt-trust-line">★ Shop Trust Score '+(st.count>0?'<b>'+st.score+'/100</b> · '+st.count+(st.count===1?" rating":" ratings"):'<b>New shop</b> — no ratings yet')+'</small>'
       :'')
     +'</span></button></div>'
-    /* Follow sirf Shop account ko (Ahmed 2026-12-23): aam personal
-       seller ko Follow nahi dikhna chahiye. */
+    /* Follow sirf Shop account ko: aam personal seller ko Follow nahi dikhna chahiye. */
     +(!own&&ad.sellerUid?'<div class="dt-seller-acts">'
       +(isShopAd(ad)?'<button type="button" class="btn ghost-violet" onclick="toggleFollowSeller('+jsArg(ad.sellerUid)+','+jsArg(st.name)+',this)">'+(isFollowingSeller(ad.sellerUid)?'✓ Following':'Follow shop')+'</button>':"")
       +(isShopAd(ad)?shopRateHTML(ad.sellerUid):"")
@@ -288,15 +271,12 @@ function showAd(id,force){
   var ad=ADS.filter(function(a){return String(a.id)===String(id)||adNumericId(a)===String(id)})[0];
   showScreen("ovDetail");setActiveNav("");
   if(!ad){
-    /* Ghalat/purana link: har snapshot par Loading dobara aur fetch dobara
-       hota tha, is liye "Loading ad…" kabhi khatam hi nahi hota tha.
-       Ab ek fetch; jawab aa jaye to wahi jawab rehta hai. */
+    /* Ghalat/purana link: har snapshot par Loading dobara aur fetch dobara hota tha, is liye "Loading ad…" kabhi khatam hi nahi hota tha. Ab ek fetch; jawab aa jaye to wahi jawab rehta hai. */
     if(!force&&adFetchState.id===String(id)&&adFetchState.status)return;
     adFetchState={id:String(id),status:"fetching"};
     state.shownAdId="";$("dTitle").textContent="Ad";
     $("detailBody").innerHTML='<div class="empty"><b>Loading ad… </b>Please wait a moment on a slow connection. If the ad does not appear, the seller may have removed it.<br><br><button class="btn primary" onclick="goHome()">Go to home</button></div>';
-    /* Admin panel / purana link: ad home list mein na ho to seedha
-       database se lao, warna Loading par atka rehta tha. */
+    /* Admin panel / purana link: ad home list mein na ho to seedha database se lao, warna Loading par atka rehta tha. */
     withTimeout(ensureFirebase(),"sdk").then(function(){
       return withTimeout(fbDb.collection("ads").doc(String(id)).get(),"firestore");
     }).then(function(doc){
@@ -333,9 +313,5 @@ function showAd(id,force){
   maybeBackfillThumb(ad);prepareShareCard(ad);
   $("detailBody").innerHTML=(ad.sold?'<div class="sold-banner">SOLD — this item has been sold. Please do not message the seller for it.</div>':"")+detailHTML(ad,st,deal);
 }
-
-
-
-
 
 

@@ -1,12 +1,5 @@
-/* Trust Sell — css/07-banner-categories.css
-   Home banner slides, category rows/cards, mobile compact, card photo square.
-   Load order 07 of 9: baad wali file pehle wali ko override karti hai,
-   tartib mat badlo. Purani style.css lines 4115-4553 yahan hain. */
-/* ===== Home banner: 4 branding slides (Ahmed 2026-12-23) =====
-   Purana collage poster khatam. Ek bara saaf banner, 4 slides
-   automatic badalte hain (~5.5s), dots + arrows, hover/touch pause.
-   Violet/gold apni branding, copy nahi. Admin custom banner set ho
-   to wahi dikhta hai, slides chhup jate hain. */
+/* Trust Sell — css/07-banner-categories.css Home banner slides, category rows/cards, mobile compact, card photo square. */
+/* Home banner: 4 branding slides. Purana collage poster khatam. */
 .poster.ts-banner{display:block;position:relative;min-height:248px;max-width:none;margin:0;
   border-radius:22px;overflow:hidden;color:#fff;
   background:linear-gradient(102deg,#3b0764 0%,#4c1d95 38%,#6d28d9 72%,#9333ea 100%);
@@ -79,8 +72,7 @@
   .ts-dot{transition:none}
 }
 
-/* Banner size eBay hero jaisa asar (Ahmed 2026-12-23): chauraai page
-   ke qareeb comfortable margins ke saath, unchaai munasib, play/pause. */
+/* Banner size eBay hero jaisa asar: chauraai page ke qareeb comfortable margins ke saath, unchaai munasib, play/pause. */
 .poster.ts-banner{width:100%}
 .ts-playpause{width:32px;height:32px;border-radius:999px;border:1px solid rgba(255,255,255,.55);
   background:rgba(255,255,255,.14);color:#fff;font-size:11px;line-height:1;cursor:pointer;
@@ -96,9 +88,7 @@
 }
 
 
-/* ===== Row/Motors batch (Ahmed 2026-12-23) =====
-   Banner chhota saaf, sab ek chaurai ek line, 7 cards row,
-   circle arrow, heart picture ke neeche, badge chhota. */
+/* Row/Motors batch. Banner chhota saaf, sab ek chaurai ek line, 7 cards row, circle arrow, heart picture ke neeche, badge chhota. */
 .poster.ts-banner,.ts-slides{min-height:212px}
 .ts-slide{grid-template-columns:minmax(0,1fr);padding:20px 48px 42px}
 .ts-slide-visual{display:none}
@@ -139,9 +129,7 @@
 .ph-chip .pic-chip,.pic-chip{font-size:8.5px!important;padding:2px 6px!important;letter-spacing:.01em}
 .opt-word{color:var(--muted);font-weight:600;font-size:11px}
 
-/* ===== Lines/Banner/Sell PC fix (Ahmed 2026-12-23) =====
-   Banner aur patla professional, category lines wapas,
-   Sell page PC par chaura comfortable. */
+/* Lines/Banner/Sell PC fix. Banner aur patla professional, category lines wapas, Sell page PC par chaura comfortable. */
 .poster.ts-banner,.ts-slides{min-height:182px}
 .poster.ts-banner.has-custom{min-height:182px}
 .ts-slide{padding:16px 48px 38px}
@@ -164,9 +152,7 @@
   #sellForm .upload-grid{grid-template-columns:1fr 1fr}
 }
 
-/* ===== Colorful 4 banner (Ahmed 2026-12-23, eBay pictures ke rang) =====
-   Har slide alag rang, gol kone, copy nahi apni branding.
-   S1 poori photo asar, S2 gehra rang, S3 halka mint grid, S4 sunehra trio. */
+/* Colorful 4 banner. Har slide alag rang, gol kone, copy nahi apni branding. */
 .poster.ts-banner{border-radius:24px;background:#f4f4f5;box-shadow:0 14px 34px rgba(28,18,51,.16)}
 .poster.ts-banner,.ts-slides{min-height:320px}
 .poster.ts-banner.has-custom{min-height:320px}
@@ -233,11 +219,7 @@
   .ts-arrow,.ts-playpause{width:32px;height:32px}
 }
 
-/* ===== Banner mobile thoda chhota + picture kata nahi (Ahmed 2026-12-23) =====
-   PC/laptop perfect hai, waisa hi — ye sirf 760px se neeche mobile hai.
-   Wajah: trio/grid cards shrink nahi ho rahe thay (grid item ki
-   min-width), is liye Property card right kinare se kat jata tha.
-   Ab cards apni jagah ke andar fit hain aur banner thoda chhota hai. */
+/* Banner mobile thoda chhota + picture kata nahi. PC/laptop perfect hai, waisa hi — ye sirf 760px se neeche mobile hai. */
 @media(max-width:760px){
   .poster.ts-banner,.ts-slides{min-height:260px}
   .poster.ts-banner.has-custom{min-height:260px}
@@ -266,11 +248,7 @@
 }
 
 
-/* ===== Banner dots/controls overlap fix (Ahmed 2026-12-23) =====
-   Poster ka size Ahmed ko sahi tha, size nahi ghataaya.
-   Asal masla: dots nav dabbe ke darmiyan absolute thay, is liye
-   circle arrows/pause ke upar chadh jate thay — mobile aur PC dono.
-   Ab dots banner ke darmiyan saaf, controls alag right par. */
+/* Banner dots/controls overlap fix. Poster ka size waisa hi rakha hai. */
 .ts-s3 .ts-slide-brand .poster-mark svg path:first-child{stroke:#065f46}
 .ts-s4 .ts-slide-brand .poster-mark svg path:first-child{stroke:#451a03}
 .ts-banner-nav{left:0;right:0;bottom:14px;height:38px;justify-content:center;gap:0}
@@ -299,12 +277,7 @@
   #view-home .cat .cic{width:62px;height:62px}
 }
 
-/* ===== Mobile home compact: heading saaf, categories chhoti,
-   ads upar (Ahmed 2026-12-23) =====
-   Sirf 760px se neeche mobile. PC/laptop banner size theek tha,
-   waisa hi hai. Masle: "Buy" ka y peele trust dabbe mein dub
-   raha tha (line-height bohat kam), category cards lambay aur
-   khaali jagah zyada, ads bohat neeche thay. */
+/* Mobile home compact: heading saaf, categories chhoti, ads upar. Sirf 760px se neeche mobile. */
 @media(max-width:760px){
   /* Banner thoda aur chhota, sirf mobile */
   .poster.ts-banner,.ts-slides{min-height:208px}
@@ -346,14 +319,7 @@
   #view-home .cat .cic{width:50px;height:50px}
 }
 
-/* ===== Ad card report fixes (Ahmed 2026-12-23) =====
-   Dusre AI ki report check karke sirf sahi wale:
-   heart picture top-right safed gol, price ko poori width;
-   specs na hon to condition line (khaali hole nahi);
-   price-drop badge amber (green sirf Live/Verified);
-   time ke saath orange dot khatam; location ek line;
-   picture 4:3 compact, halka border. Banner rang waisay hi
-   colourful — Ahmed ko pasand hain, nahi badlay. */
+/* Ad card report fixes. Reviewed fixes: heart picture top-right safed gol, price ko poori width; specs na hon to condition line (khaali hole nahi); price-drop badge amber… */
 .ad{border:1px solid #ECEAF3}
 .ad>.ph,.grid>.ad>.ph,.cat-row>.ad>.ph{aspect-ratio:4/3;height:auto}
 .ad .ph .fav{position:absolute;top:8px;right:8px;z-index:4;width:32px;height:32px;
@@ -376,14 +342,7 @@
   .ad .ph .fav{width:30px;height:30px;top:7px;right:7px}
 }
 
-/* ===== Ad card photo square wapas (Ahmed 2026-12-23) =====
-   4:3 karne se guitar/fan jaisi photo upar-neeche se kat rahi thi.
-   Ahmed ka asal faisla square filled look tha, wahi wapas hai.
-   Banner/categories compact hone se ads upar hi rahenge, pehli
-   2 ad pictures poori dikhengi. Baaki card layout nahi chhua:
-   heart top-right, condition line, location ek line, grey date.
-   Heart 28px chhota, Live/Uploaded pill bhi chhota taake photo
-   kam chhupe. Koi overlay/blur/filter photo par nahi hai. */
+/* Ad card photo square wapas. 4:3 karne se guitar/fan jaisi photo upar-neeche se kat rahi thi. */
 .ad>.ph,.grid>.ad>.ph,.cat-row>.ad>.ph{position:relative;width:100%;
   aspect-ratio:1/1;height:auto;max-height:none;flex:0 0 auto;overflow:hidden}
 .ad>.ph>img.ph-main,.grid>.ad>.ph>img.ph-main,.cat-row>.ad>.ph>img.ph-main{
@@ -399,19 +358,7 @@
   .ad .ph .fav{width:28px;height:28px;top:7px;right:7px}
 }
 
-/* ===== Ad card patti khatam + barabar unchaai (Ahmed 2026-12-23) =====
-   Screenshot ke masle: bohat lambi photo par dono taraf halki
-   purple patti, title/location ki lambai alag alag, aakhri card
-   neeche wale menu ke peeche.
-   1) Lambi/chauri photo poori dikhegi (contain, zyada kate nahi)
-      lekin peeche usi photo ka halka blur bhara hoga — purple
-      patti khatam, card poora bhara, sab card ek jaise.
-      Aam photo pehle ki tarah cover filled hai.
-   2) Title hamesha 2 line ki pakki jagah, location poora naam
-      2 line tak wrap (aadha kata "Ka..." nahi) — har card ki
-      unchaai aur andar ki lines barabar.
-   3) Neeche menu ke liye scroll ke aakhir mein aur pakki jagah,
-      aakhri card poora menu ke upar dikhega. */
+/* Ad card patti khatam + barabar unchaai. Screenshot ke masle: bohat lambi photo par dono taraf halki purple patti, title/location ki lambai alag alag, aakhri card neeche wale menu ke peeche. */
 .ad>.ph,.grid>.ad>.ph,.cat-row>.ad>.ph{background:#f4f2f8}
 .ad>.ph>img.ph-bg,.grid>.ad>.ph>img.ph-bg,.cat-row>.ad>.ph>img.ph-bg{
   position:absolute;inset:-14px;width:calc(100% + 28px);

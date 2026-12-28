@@ -1,7 +1,4 @@
-/* Trust Sell — css/01-base-layout.css
-   Base, header, admin list, hero, shops/banners, footer/bottom nav, full pages, viewer.
-   Load order 01 of 9: baad wali file pehle wali ko override karti hai,
-   tartib mat badlo. Purani style.css lines 1-501 yahan hain. */
+/* Trust Sell — css/01-base-layout.css Base, header, admin list, hero, shops/banners, footer/bottom nav, full pages, viewer. */
 
 :root{color-scheme:light;
   --violet:#6d28d9; --violet2:#8b5cf6; --coral:#f43f5e; --coral2:#fb7185;
@@ -23,7 +20,7 @@ a{color:var(--violet)}
 @media(max-width:760px){.wrap{padding-left:20px;padding-right:20px}.hbar{padding-left:16px;padding-right:16px}}
 .hidden{display:none!important}
 
-/* ---------- header ---------- */
+/* header */
 header{position:sticky;top:0;z-index:60;background:var(--card);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 @supports (background:color-mix(in srgb,red 50%,blue)){header{background:color-mix(in srgb,var(--card) 92%,transparent)}}
 .hbar{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px;min-width:0}
@@ -49,10 +46,7 @@ header{position:sticky;top:0;z-index:60;background:var(--card);backdrop-filter:b
 .btn.danger{background:#fff1f2;color:#be123c;border-color:#fecdd3}
 .btn.danger:hover{background:#ffe4e6;border-color:#fda4af}
 .btn.danger-solid{background:#e11d48;color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(225,29,72,.28)}
-/* My ads / favourites: picture + info upar, buttons HAMESHA neeche
-   poori width mein — mobile par kuch katay nahi, kuch bahar na jaye
-   (Pixel screenshot wala masla: buttons ek line mein screen se bahar
-   ja rahe thay aur price/location tang column mein kat rahi thi). */
+/* My ads / favourites: picture + info upar, buttons HAMESHA neeche poori width mein — mobile par kuch katay nahi, kuch bahar na jaye (Pixel screenshot wala masla: buttons ek line mein… */
 .my-ad{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px 12px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line);min-width:0;max-width:100%}
 .my-ad:last-child{border-bottom:0}
 .my-ad img{width:64px;height:64px;border-radius:13px;object-fit:cover;background:var(--soft)}
@@ -64,7 +58,7 @@ header{position:sticky;top:0;z-index:60;background:var(--card);backdrop-filter:b
 .admin-sec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
 .admin-sec h3{margin:0 0 6px;font-size:17px}
 .admin-sec .admin-sub{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 12px}
-/* ---------- admin panel: saaf list wala, koi picture/sajawat nahi ---------- */
+/* admin panel: saaf list wala, koi picture/sajawat nahi */
 html.route-admin body{background:var(--bg)}
 html.route-admin header,html.route-admin .bottom-nav,html.route-admin #view-home,html.route-admin #view-page,html.route-admin footer{display:none!important}
 html.route-admin #ovAdmin{display:block}
@@ -102,9 +96,7 @@ html.route-admin #ovAdmin{display:block}
 .admin-table .t-sub{color:var(--muted);font-size:12px;display:block;margin-top:2px;line-height:1.45;overflow-wrap:anywhere}
 .admin-table .btn{min-height:38px;padding:7px 13px;font-size:12.5px;white-space:nowrap}
 .admin-table .t-acts{display:flex;gap:7px;flex-wrap:wrap}
-/* Mobile: table ki jagah card list — lambi email table ko side se
-   bahar dhakel deti thi aur TYPE column kat jata tha. Card mein naam
-   upar, email neeche wrap, type/city chhoti pills mein; kuch kata nahi. */
+/* Mobile: table ki jagah card list — lambi email table ko side se bahar dhakel deti thi aur TYPE column kat jata tha. */
 .admin-cards{display:none}
 @media(max-width:680px){
   .admin-table{display:none}
@@ -138,7 +130,7 @@ html.route-admin #ovAdmin{display:block}
 @media(max-width:700px){.sell-btn{display:none}.hbar{gap:12px}}
 @media(max-width:560px){.loc-btn{padding:8px 11px;gap:5px;font-size:13px;min-height:40px;margin-left:0}.loc-btn span{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.btn.login-btn{display:none}.logo{gap:8px}.logo-mark{width:44px;height:44px;border-radius:13px}.logo-name{font-size:20.5px}.icon-btn{width:44px;height:44px}.hbar{gap:8px;padding-left:14px;padding-right:14px}}@media(max-width:360px){.hbar{gap:6px;padding-left:10px;padding-right:10px}.loc-btn{padding:8px 8px}.loc-btn span{max-width:50px}.logo{gap:6px}.logo-mark{width:40px;height:40px}.logo-name{font-size:18.5px}.icon-btn{width:40px;height:40px}}
 
-/* ---------- hero ---------- */
+/* hero */
 .hero{background:radial-gradient(900px 480px at 85% -10%,rgba(244,63,94,.55),transparent 60%),radial-gradient(800px 500px at 0% 110%,rgba(139,92,246,.7),transparent 55%),linear-gradient(125deg,#2a1060,#4c1d95 55%,#7e22ce);color:#fff;overflow:hidden}
 .hero h1{font-size:clamp(26px,4vw,44px);overflow-wrap:break-word;line-height:1.08;margin:0 0 10px;letter-spacing:-.025em;font-weight:800}
 .hero h1 em{font-style:normal;background:linear-gradient(90deg,#fda4af,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -160,9 +152,7 @@ section.block{padding:42px 0 6px}
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
 .sec-head h2{font-size:clamp(22px,3.4vw,30px);margin:0;letter-spacing:-.02em;font-weight:800}
 .sec-head p{margin:5px 0 0;color:var(--muted);font-size:14.5px}
-/* Categories: bari international apps jaisi ek halki scroll row —
-   chhota gol icon, neeche chhota naam, pehli screen par kam jagah.
-   Poori list "Sab dekhein" se neeche khulti hai. */
+/* Categories: bari international apps jaisi ek halki scroll row — chhota gol icon, neeche chhota naam, pehli screen par kam jagah. Poori list "Sab dekhein" se neeche khulti hai. */
 section.block.cat-block{padding:20px 0 0}
 #adsSection{padding-top:24px}
 .cat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
@@ -232,9 +222,7 @@ section.block.cat-block{padding:20px 0 0}
 @media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}}
 .ad{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;text-align:left;padding:0;box-shadow:0 4px 16px rgba(76,29,149,.06);display:flex;flex-direction:column;width:100%;height:100%;min-width:0;transition:box-shadow .18s ease,transform .18s ease;}
 .ad:hover{box-shadow:var(--shadow)}
-/* Fixed picture height on every card — portrait ya landscape, sab pictures
-   bilkul barabar height ki dikhti hain (aspect-ratio par bharosa nahi,
-   kuch phones par woh ignore ho jata tha aur card lamba ho jata tha). */
+/* Fixed picture height on every card — portrait ya landscape, sab pictures bilkul barabar height ki dikhti hain (aspect-ratio par bharosa nahi, kuch phones par woh ignore ho jata tha aur… */
 .grid>.ad>.ph{position:relative;width:100%;height:205px;flex:0 0 auto;overflow:hidden;background:var(--soft)}
 .grid>.ad>.ph>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;display:block}
 .badge{position:absolute;top:10px;left:10px;background:var(--grad);color:#fff;font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px}
@@ -268,7 +256,7 @@ section.block.cat-block{padding:20px 0 0}
 .empty b{color:var(--ink);font-size:19px;display:block;margin-bottom:7px;letter-spacing:-.01em}
 @media(max-width:430px){.price{font-size:15.5px}.ad h3{font-size:13px}.ad .bd{padding:10px 11px 12px}.meter{width:44px}}
 
-/* ---------- shops / banners ---------- */
+/* shops / banners */
 .shops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media(max-width:900px){.shops{grid-template-columns:1fr}}
 .shop{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
@@ -301,7 +289,7 @@ section.block.cat-block{padding:20px 0 0}
 .cta p{margin:0 auto 22px;color:#e6defc;max-width:560px;line-height:1.6}
 .cta .btn{background:#fff;color:#4c1d95;border:0;font-size:15.5px;padding:14px 30px}
 
-/* ---------- footer / bottom nav ---------- */
+/* footer / bottom nav */
 footer{margin-top:52px;background:#1c1233;color:#cfc3f5;padding-bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .foot{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:28px;padding-top:42px;padding-bottom:30px}
 .foot h4{color:#fff;margin:0 0 13px;font-size:15px}
@@ -341,7 +329,7 @@ footer{margin-top:52px;background:#1c1233;color:#cfc3f5;padding-bottom:calc(122p
   margin:-24px auto 0;box-shadow:0 14px 28px rgba(147,51,234,.45);border:4px solid var(--card);flex:none}
 .bottom-nav button.sell{color:var(--coral)}
 .bottom-nav button.sell.active .sell-fab{box-shadow:0 14px 28px rgba(244,63,94,.5),inset 0 0 0 2px #fff}
-/* ---------- full pages (chat / sell / profile / ad) ---------- */
+/* full pages (chat / sell / profile / ad) */
 .overlay{display:none}
 .overlay.open{display:block}
 body.screen-open{overflow:hidden}
@@ -406,9 +394,7 @@ textarea.inp{min-height:96px;resize:vertical}
 .video-note{margin-top:13px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--muted);font-size:13px;font-weight:600;line-height:1.6;text-align:center}
 .rec-panel{margin-top:13px;background:#1c1233;border-radius:16px;padding:12px;text-align:center}
 .rec-panel video{width:100%;max-height:280px;border-radius:12px;background:#000;display:block}
-/* Recording timer video ke upar bara saaf dikhta hai — pehle neeche 13px
-   mein tha, nazar hi nahi padti thi. Kaali patti ki wajah se roshni aur
-   andhere dono mein parha jata hai, laal nishan recording mein blink karta hai. */
+/* Recording timer video ke upar bara saaf dikhta hai — pehle neeche 13px mein tha, nazar hi nahi padti thi. */
 .rec-stage{position:relative}
 .rec-clock{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;background:rgba(10,6,24,.74);color:#fff;padding:7px 18px;border-radius:99px;font-size:28px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px;text-shadow:0 1px 3px rgba(0,0,0,.65);box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none;z-index:2;white-space:nowrap}
 .rec-clock small{font-size:15px;opacity:.78;font-weight:700}
