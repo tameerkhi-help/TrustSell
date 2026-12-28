@@ -1,6 +1,6 @@
-/* Trust Sell — js/07-admin.js Admin panel (hidden #/ts-control-7k9x2): accounts, ads, reports, banner, ad slot. */
+/* Home banner */
 "use strict";
-/* ADMIN PANEL (hidden #/ts-control-7k9x2). Website par is panel ka koi link ya menu nahi hai. */
+/* Admin */
 var ADMIN_EMAIL_HASH="99850e8b89e1c028";
 function adminEmailHash(email){
   var str=String(email||"").trim().toLowerCase();
@@ -22,7 +22,7 @@ function isAdmin(){
   return !!(state.user&&state.user.email&&isAdminEmail(state.user.email));
 }
 function renderAdminLogin(){
-  /* Form pehle se khula ho to dobara na banayen — likha email/password na ure. */
+  /* Login */
   if($("adminLoginForm"))return;
   $("adminBody").innerHTML=
     '<div class="admin-login"><h3>Admin Login</h3>'
@@ -90,7 +90,6 @@ async function submitAdminAuth(e){
   return false;
 }
 async function adminSwitchAccount(){
-  /* Ghalat account se login ho to logout karke admin login form wapas layen, #/ts-control-7k9x2 par hi rahen — home par nahi bhejte. */
   stopAdminListeners();
   try{await withTimeout(ensureFirebase(),"sdk");
     if(fbAuth)await withTimeout(fbAuth.signOut(),"auth")}catch(ignore){}
@@ -110,7 +109,6 @@ function showAdminScreen(){
   setActiveNav("");
   showScreen("ovAdmin");
   if(!state.user&&!state.authResolved){
-    /* Khaali safed page kabhi nahi: foran loading nishan, aur Firebase login check atak jaye to 8 second baad login form khud aa jaye — refresh karne ki zaroorat na pade. */
     $("adminBody").innerHTML=adminLoadingHTML("Opening admin panel…",
       "Checking your account and loading live data. No refresh needed.");
     ensureFirebase().catch(function(){});
@@ -125,7 +123,6 @@ function showAdminScreen(){
   }
   if(adminAuthWaitTimer){clearTimeout(adminAuthWaitTimer);adminAuthWaitTimer=null}
   if(!state.user){
-    /* Guest: seedha yahin admin email/password manga jata hai. Pehle se admin login ho to auth resolve hote hi panel khud khul jayega. */
     renderAdminLogin();
     return;
   }
@@ -137,7 +134,7 @@ function showAdminScreen(){
       +'<button class="link-btn" type="button" onclick="goHome()">← Back to website</button></div>';
     return;
   }
-  /* Panel pehle se khula/live ho to toolbar dobara na banayen — warna search likhte hue focus/text ur jayega. */
+  /* Search */
   if($("adminContent")&&adminUnsubs.length){renderAdminContent();return}
   startAdminPanel();
 }
@@ -147,7 +144,7 @@ var adminData={users:[],chats:[],reports:[],support:[],counts:{users:null,ads:nu
 var adminOpenReportId=null;
 var adminOpenChatId=null,adminChatMsgs={},adminChatErr={},adminChatLoading={};
 var adminUnsubs=[],adminSearchQ="",adminFilter="all",adminCountTimer=null;
-/* Unlimited admin: pehle har list sirf 100 par ruk jati thi. */
+/* Admin */
 var ADMIN_PAGE=100;
 var adminLimits={ads:100,users:100,chats:100,reports:100,support:100};
 var adminShown={ads:100,users:100,chats:100,reports:100,support:100,violations:100};
@@ -161,7 +158,7 @@ function stopAdminListeners(){
   if(adminCountTimer){clearTimeout(adminCountTimer);adminCountTimer=null}
   if(adminLiveTimer){clearInterval(adminLiveTimer);adminLiveTimer=null}
   adminSeen={viol:{},support:{},reports:{}};adminFirstLoad={chats:true,support:true,reports:true};
-  /* Panel band / logout / doosra account: sab users/chats ki list memory mein bhi na rahe — sirf admin panel khulne par dobara aati hai. */
+  /* Chat */
   adminAdsCache=[];adminOpenReportId=null;adminOpenChatId=null;adminChatMsgs={};adminChatErr={};adminChatLoading={};
   adminData={users:[],chats:[],reports:[],support:[],counts:{users:null,ads:null,chats:null},
     loaded:{ads:false,users:false,chats:false,reports:false,support:false},errors:{}};
@@ -178,7 +175,6 @@ function adminNotify(title,body,tag){
     showTrustNotification(title,body,tag,"#/ts-control-7k9x2")}catch(e){}
 }
 function adminAlertCheck(kind){
-  /* Pehli load par purani cheezon ki notification nahi — sirf nayi par. Violation / support / report / payment slip: sirf admin ko khabar. */
   if(!isAdmin())return;
   var first=adminFirstLoad[kind];
   if(kind==="chats"){
@@ -226,12 +222,10 @@ function updateAdminFilterBadges(){
 }
 function startAdminLiveTimer(){
   if(adminLiveTimer)return;
-  /* Har second halka check: panel khula ho to khud taaza, refresh nahi. */
   adminLiveTimer=setInterval(function(){
     if(!isAdmin()){stopAdminListeners();return}
     if(currentRoute().name==="admin"){
       if(!adminUnsubs.length&&!adminListenersStarting)startAdminListeners();
-      /* Har second poora panel dobara mat banao — PC par wahi der aur rukawat banta tha. Data aane par listeners khud render karte hain; counts taaza hon to un ka render bhi ho jata hai. */
       refreshAdminCounts();
     }
   },1000);
@@ -243,7 +237,7 @@ document.addEventListener("visibilitychange",function(){
   }
 });
 function startAdminPanel(){
-  /* Toolbar ek dafa banta hai — live updates sirf neeche wala hissa badalte hain, is liye search likhte hue focus/text nahi urta. */
+  /* Search */
   $("adminBody").innerHTML=
     '<div class="admin-toolbar"><span class="admin-live"><i></i>LIVE — updates automatically</span>'
     +'<button class="btn" onclick="enableNotifications(this)">🔔 Admin alerts</button>'
@@ -267,7 +261,7 @@ function setAdminFilter(f){
   renderAdminContent();
 }
 function adminCount(name){
-  /* Sirf tadaad — documents download nahi hote. Chats ka content admin ko bhi nahi milta, sirf un ki tadaad aati hai. */
+  /* Chat */
   var col=fbDb.collection(name);
   if(col.count){
     return col.count().get().then(function(snap){
@@ -353,7 +347,7 @@ function startAdminListener(key){
   adminUnsubMap[key]=unsub;
   adminUnsubs=Object.keys(adminUnsubMap).map(function(k){return adminUnsubMap[k]});
 }
-/* Show more: agla page. Screen par 100 aur, database se limit dugni — lakhon hon tab bhi page-by-page sab milta hai. */
+/* Data */
 function adminShowMore(key){
   adminShown[key]=(adminShown[key]||100)+ADMIN_PAGE;
   var loaded={ads:adminAdsCache.length,users:adminData.users.length,
@@ -365,7 +359,6 @@ function adminShowMore(key){
   }
   renderAdminContent();
 }
-/* Search sirf loaded 100 mein nahi — database se bhi dhoondti hai: email/name/ad title ke shuru ke harf, aur Ad ID number exact. Jo mile wo list mein merge ho jata hai. */
 function adminServerSearch(){
   clearTimeout(adminSearchTimer);
   var q=String(adminSearchQ||"").trim();
@@ -427,7 +420,6 @@ function adminStatusPill(u){
 }
 function adminUserActionsHTML(u){
   if(isAdminEmail(u.email)||(state.user&&u.uid===state.user.uid))
-    /* Admin apne aap ko bhi tick de sakta hai */
     return '<span class="admin-acts"><span style="color:var(--muted);font-size:12.5px;font-weight:700">Admin account</span>'
       +'<button class="btn ghost-violet" onclick="adminToggleTick('+jsArg(u.uid)+')">'+(hasVerifiedTick(u)?"Remove tick":"Give tick")+'</button></span>';
   var st=accountStatusOf(u),id=jsArg(u.uid),out="";
@@ -459,7 +451,6 @@ function adminToggleTick(uid){
   adminTickBusy[uid]=true;
   withTimeout(fbDb.collection("profiles").doc(uid).set({verifiedTick:give,adminGrantedTick:give},{merge:true}),"firestore")
     .then(function(){
-      /* Foran dikhao: admin list, apna profile, seller cache — dobara load ka intezaar nahi */
       u.verifiedTick=give;u.adminGrantedTick=give;
       if(state.sellerProfiles[uid]){state.sellerProfiles[uid].verifiedTick=give;state.sellerProfiles[uid].adminGrantedTick=give}
       if(state.user&&state.user.uid===uid){state.user.verifiedTick=give;state.user.adminGrantedTick=give;cacheUserProfile(state.user)}
@@ -519,7 +510,6 @@ async function confirmAdminAction(){
     var now=firebase.firestore.FieldValue.serverTimestamp();
     var profileRef=fbDb.collection("profiles").doc(act.uid);
     if(act.action==="deleted"){
-      /* Ads + shop delete, profile tombstone: login ID band rahe, admin ko record bhi mile ke kis ko delete kiya tha. */
       var failures=[],n=0;
       try{
         var adsSnap=await withTimeout(fbDb.collection("ads").where("sellerUid","==",act.uid).get(),"firestore",45000);
@@ -597,7 +587,6 @@ async function markReportResolved(reportId,resolved,btn){
   }
 }
 
-/* Admin saari chats dekh sakta hai: har chat par View chat, andar ke messages/location/voice/video. */
 function toggleAdminChat(chatId){
   if(adminOpenChatId===chatId){adminOpenChatId=null;renderAdminContent();return}
   adminOpenChatId=chatId;
@@ -685,7 +674,6 @@ function reportedChatHTML(report){
     +'<div class="rep-msgs">'+body+'</div></div>';
 }
 
-/* Admin ad order: upar / neeche / number wali jagah. adminRank wala ad "Featured" hai aur main page par sab se pehle, adminRank ki tartib mein dikhta hai. */
 var adminOrderBusy=false;
 function adminAllAds(){
   var byId={};
@@ -720,7 +708,6 @@ function setLocalAdminRank(id,rank){
     list.forEach(function(a){if(String(a.id)===String(id))a.adminRank=rank});
   });
   if(rank===null){
-    /* Sirf featured query se aayi purani ad ab main list se bhi hat jaye */
     var inReal=REAL_ADS.some(function(a){return String(a.id)===String(id)});
     if(!inReal)FEATURED_ADS=FEATURED_ADS.filter(function(a){return String(a.id)!==String(id)});
   }else{
@@ -762,7 +749,6 @@ async function adminSaveAdRank(id,rank,successMsg){
   }
 }
 async function adminRenumberFeatured(orderedIds,targetId,successMsg){
-  /* Rank bohat qareeb ho jayein to saari featured ads ko 1,2,3… kar do. Batch hai: ya sab save honge ya koi nahi, aadha order nahi bachega. */
   var prev={};
   orderedIds.forEach(function(id){
     var a=adminAllAds().filter(function(x){return String(x.id)===String(id)})[0];
@@ -823,7 +809,6 @@ function adminMoveAd(id,action){
   }
   if(action==="up"){
     if(pos===1){toast("This ad is already at the top");return}
-    /* Normal ad upar karo to Featured ke aakhir mein aa jata hai */
     adminMoveAdToPosition(id,pos?pos-1:ranked.length+1);return;
   }
   if(action==="down"){
@@ -864,7 +849,6 @@ window.addEventListener("resize",function(){
   if(adminMobileMode!==null&&m!==adminMobileMode)renderAdminContent();
 });
 function renderAdminContent(){
-  /* Draft oninput se save hota hai; yahan sirf focused wala pakro, warna reset/reply ke baad purana text draft mein wapas aa jata hai. */
   var _ae=document.activeElement;
   if(_ae&&_ae.id&&_ae.id.indexOf("promo")===0)capturePromoDraft();
   if(_ae&&_ae.id&&_ae.id.indexOf("banner")===0)captureBannerDraft();
@@ -875,7 +859,6 @@ function renderAdminContent(){
   if(!box||currentRoute().name!=="admin"||!isAdmin())return;
   var mobile=adminIsMobile();adminMobileMode=mobile;
   var counts=adminData.counts;
-  /* Delete kiya account permanent: panel mein dobara samne nahi aata. Suspend/Lock wale dikhte hain taake wapas active kar sakain. */
   var usersAll=adminData.users.slice();
   (adminSearchExtra.users||[]).forEach(function(u){
     if(!usersAll.some(function(x){return x.uid===u.uid}))usersAll.push(u)});
@@ -989,7 +972,6 @@ function renderAdminContent(){
           +'<td>'+myCount+'</td>'
           +'<td>'+adminUserActionsHTML(u)+'</td></tr>';
       }).join("")+'</tbody></table>';
-      /* Mobile card list: naam upar, email wrap, type/city/ads pills */
       if(mobile)html+='<div class="admin-cards">'+users.slice(0,adminShown.users).map(function(u){
         var myCount=adminAdsCache.filter(function(a){return a.sellerUid===u.uid}).length;
         var st=accountStatusOf(u);
@@ -1081,7 +1063,6 @@ function renderAdminContent(){
           row+='<tr><td colspan="4">'+reportedChatHTML(rep1)+'</td></tr>';
         return row;
       }).join("")+'</tbody></table>';
-      /* Mobile card list: dono naam, dono email alag line par wrap */
       if(mobile)html+='<div class="admin-cards">'+chats.slice(0,adminShown.chats).map(function(c){
         var names=c.participantNames||{};
         var buyer=adminPerson(c.buyerUid,names),seller=adminPerson(c.sellerUid,names);

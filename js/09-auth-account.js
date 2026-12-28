@@ -1,4 +1,4 @@
-/* Trust Sell — js/09-auth-account.js Account, Firebase Auth, Google/email/phone login, email OTP, signup, welcome login. */
+/* Login */
 "use strict";
 /* account / Firebase Auth / profile */
 function cityOptions(selected){return Object.keys(CITIES).map(function(c){
@@ -16,7 +16,6 @@ function openShopSignup(){
   state.authMode="create";state.authView="email";state.authStep="";
   if(pendingSignup()||accountIncomplete(state.user)){navigate("#/profile");return}
   navigate("#/signup/shop");
-  /* Route pehle se wahi ho to hash change nahi hota, is liye shop signup form yahin se bhi seedha render kar do. */
   setTimeout(function(){
     if(currentRoute().name==="signup")showLoginScreen("create","shop")},0);
 }
@@ -76,7 +75,6 @@ function profilePhotoField(u){
    +'<span class="pick-cta" id="lPhotoCta">'+(preview?"Change":"Add photo")+'</span></button>'
    +'<input type="file" id="lPhoto" accept="image/*" hidden onchange="previewProfilePhoto(this)"></div>';
 }
-/* Continue with Google. Login/signup aur admin login dono par hai. */
 function googleBtnHTML(context,plain){
   return (plain?"":'<div class="auth-divider">or</div>')
    +'<button type="button" class="btn google-btn" onclick="signInWithGoogle(\''+context+'\',this)">'
@@ -89,7 +87,6 @@ function saveGoogleIntent(context,persistent){
     pendingAction:state.pendingAction||null,ts:Date.now(),
     redirect:!!persistent});
   try{sessionStorage.setItem("ts-google-intent",payload)}catch(e){}
-  /* Asal redirect par localStorage mein bhi: Samsung Internet aur kuch browsers wapas aane par sessionStorage kho dete hain, phir login ka result mil bhi jaye to pehchan nahi hoti thi. */
   if(persistent){try{localStorage.setItem("ts-google-intent",payload)}catch(e){}}
 }
 function readGoogleIntent(){
@@ -144,13 +141,12 @@ async function googleRedirect(provider,context,btn,errId){
 async function signInWithGoogle(context,btn){
   var errId=context==="admin"?"adminAuthError":"authError";
   showFormError(errId,"");
-  /* WhatsApp/Facebook jaisi in-app browser mein Google login Google ki taraf se band hai — wahan try karke "Firebase error" dikhane ke bajaye saaf wajah aur doosra rasta batao. */
   if(isInAppBrowser()){
     var inAppMsg="Google login does not work in this app browser. Open Trust Sell in Chrome, or log in with email here.";
     showFormError(errId,inAppMsg);setFbStatus(inAppMsg,"err");toast(inAppMsg);return;
   }
   if(btn){btn.disabled=true;btn.dataset.label=btn.innerHTML;btn.textContent="Opening Google\u2026"}
-  /* Firebase pehle se tayyar ho to koi await nahi — warna phone par tap ka "user gesture" khatam ho jata hai aur Chrome/Samsung Google popup block ya band kar deta hai (S23 wala masla). */
+  /* Dialog */
   var readyFast=!!(state.fbReady&&fbAuth&&fbDb);
   if(!readyFast){
     try{await withTimeout(ensureFirebase(),"sdk");await waitPersistence()}
@@ -165,7 +161,7 @@ async function signInWithGoogle(context,btn){
   var provider=new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({prompt:"select_account"});
   state.authBusy=true;
-  /* Popup PEHLE, har phone/computer par. Wajah: website github.io par hai aur Firebase ka auth page dusri domain (firebaseapp.com) par — naye Chrome mein redirect wala login wapas aakar… */
+  /* Login */
   try{
     var cred=await Promise.race([
       fbAuth.signInWithPopup(provider),
@@ -179,7 +175,6 @@ async function signInWithGoogle(context,btn){
        ||code==="auth/operation-not-supported-in-this-environment"
        ||code==="auth/web-storage-unsupported"||code==="auth/internal-error"
        ||code==="auth/cors-unsupported"||code==="trustsell/popup-timeout"){
-      /* Popup fail = redirect khud chal jaye. Lekin redirect abhi abhi fail hua ho to dobara redirect loop nahi — saaf short error, banda popup dobara try kare ya email se login kare. */
       if(googleRedirectFailedRecently()){
         state.authBusy=false;clearGoogleIntent();
         var retryMsg="Google login did not finish in this browser. Please open Trust Sell in Chrome, or log in with email.";
@@ -230,7 +225,7 @@ async function loadOrCreateGoogleProfile(fbUser,context){
       ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
       profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",subscriptionPlan:d.subscriptionPlan||"",subscriptionSource:d.subscriptionSource||"",subscriptionStartMs:Number(d.subscriptionStartMs)||0,subscriptionEndMs:Number(d.subscriptionEndMs)||0,freeMonthUsedMs:Number(d.freeMonthUsedMs)||0,promoCodeId:d.promoCodeId||"",promoMember:d.promoMember||"",emailOtpVerified:d.emailOtpVerified===true,emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)};
   }
-  /* Profile nahi hai — Google ke naam/email/picture se khud bana dein. Shop account choose kiya tha to type shop rahega, address/timing complete-profile form mein bharne honge. */
+  /* Account */
   var intent=readGoogleIntent();
   var type=(context!=="admin"&&intent&&intent.loginType==="shop")?"shop":"personal";
   var profile={uid:fbUser.uid,email:fbUser.email,type:type,
@@ -248,10 +243,9 @@ async function loadOrCreateGoogleProfile(fbUser,context){
   return profile;
 }
 
-/* Email verification (naram, tang nahi). Account bante hi Firebase verification link bhejta hai, lekin browsing, chat aur ad lagana rukta NAHI. */
+/* Chat */
 function authProviderOf(fbUser){
   if(!fbUser||!fbUser.providerData)return "";
-  /* Google/Facebook se login hua ho to wahi asal provider hai, chahe account pehle email se bana ho — warna 4-digit code phir mangta tha. */
   for(var j=0;j<fbUser.providerData.length;j++){
     var q=fbUser.providerData[j];
     if(q&&(q.providerId==="google.com"||q.providerId==="facebook.com"))return q.providerId;
@@ -268,7 +262,6 @@ function authEmailVerified(fbUser){
 function isEmailVerified(u){
   return !!(u&&(u.emailVerified===true||u.emailOtpVerified===true||isSocialProfile(u)));
 }
-/* Email OTP (4 digit). link ki jagah 4 digit code, asani ke liye. */
 var EMAIL_OTP_CONFIG={serviceId:"service_nzn1y7a",templateId:"template_5ew5678",publicKey:"_KnkqS0dm2Dp98acs"};
 function emailOtpConfigured(){
   return !!(EMAIL_OTP_CONFIG.serviceId&&EMAIL_OTP_CONFIG.templateId&&EMAIL_OTP_CONFIG.publicKey);
@@ -283,7 +276,6 @@ async function otpHash(uid,code){
   return "fallback-"+h;
 }
 
-/* Pending signup: account/profile OTP ke BAAD. reload par profile khud ban jati thi aur sirf Verify email reh jata tha. */
 var PENDING_SIGNUP_KEY="ts-pending-signup-v1";
 function savePendingSignup(p){
   state.pendingSignup=p||null;
@@ -366,7 +358,6 @@ async function sendEmailOtp(fbUser){
   await withTimeout(fbDb.collection("profiles").doc(fbUser.uid).set({
     emailOtpHash:hash,emailOtpExp:Date.now()+10*60*1000,emailOtpAttempts:0
   },{merge:true}),"firestore");
-  /* EmailJS ka ready-made "One Time Password" template chuna tha — us mein code ka variable {{passcode}} hai, expiry {{time}} aur email {{email}} (EmailJS docs). */
   await sendOtpEmail(fbUser.email,fbUser.displayName||"Trust Sell user",code);
   try{localStorage.setItem("ts-email-otp-sent-"+fbUser.uid,String(Date.now()));localStorage.setItem("ts-email-verify-sent-"+fbUser.uid,String(Date.now()))}catch(e){}
   return true;
@@ -402,7 +393,7 @@ async function verifyEmailOtp(btn){
     var ref=fbDb.collection("profiles").doc(fbUser.uid);
     var doc=await withTimeout(ref.get(),"firestore");
     var d=doc.exists?doc.data():{};
-    if(d.emailOtpVerified===true){/* pehle se verified */}
+    if(d.emailOtpVerified===true){ }
     else{
       if(!d.emailOtpHash||!d.emailOtpExp||Date.now()>Number(d.emailOtpExp)){
         toast("Code expired — tap Resend code for a new one");return;
@@ -560,7 +551,6 @@ function togglePasswordVisibility(btn){
   inp.focus();
 }
 
-/* Account page layout + signup steps. PC par chaura do-hissa layout (left Trust Sell panel, right form do column), mobile par ek column compact. */
 function authSideHTML(){
   return '<aside class="auth-side" aria-hidden="true">'
    +'<div class="auth-side-brand"><span class="auth-side-mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4" stroke="#fbbf24"/></svg></span><b> Trust Sell</b></div>'
@@ -596,7 +586,6 @@ function setNeedsPassword(uid,on){
 
 function authStepLater(){
   if(pendingSignup()&&!state.user){cancelPendingSignup("create");return}
-  /* Adhoora purana account: profile nahi khulega, banda guest ki tarah browse kar sakta hai aur Profile dabate hi yehi step wapas aayega. */
   state.authStep="";goHome();
 }
 function renderOtpStep(){
@@ -678,7 +667,6 @@ async function submitSetPassword(e){
     await withTimeout(ensureFirebase(),"sdk");await waitPersistence();
     if(pending&&!state.user){
       if(!pending.verified)throw new Error("Verify your 4-digit email code first.");
-      /* Account aur profile SIRF ab bante hain — OTP + password ke baad. */
       var cred=await withTimeout(fbAuth.createUserWithEmailAndPassword(pending.email,pw),"auth");
       var profile={uid:cred.user.uid,email:pending.email,type:pending.type||"personal",
         name:pending.name,city:pending.city||state.city,mobile:pending.mobile||"",
@@ -734,7 +722,6 @@ async function submitSetPassword(e){
   return false;
 }
 
-/* Saaf welcome login page. Pehle sirf logo + bare button: Google, Facebook, Email, Phone, neeche Continue as Guest. */
 function facebookBtnHTML(){
   return '<button type="button" class="btn auth-choice-btn fb-btn" aria-disabled="true" title="Facebook login is coming soon" onclick="facebookLoginSoon()">'
    +'<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1877f2"/><path fill="#fff" d="M15.6 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H10v3h2.8v7h2.8z"/></svg>'
@@ -750,7 +737,6 @@ function phoneLoginSoon(){
 }
 function openAuthChoice(kind){
   state.authView="email";
-  /* Aam "Create an account" hamesha Personal se shuru ho — pichli dafa Shop chuna tha to personal seller shop form par na jaye. Shop sirf "Shop account / Open your shop" se aata hai. */
   if(kind==="login"){state.shopSignupContext=false;state.loginType="personal"}
   if(kind==="create"&&state.authMode!=="create")state.loginType=state.shopSignupContext?"shop":"personal";
   if(kind==="phone"){state.authMode="login";state.loginIdType="email";setTimeout(phoneLoginSoon,0)}
@@ -811,7 +797,6 @@ function setLoginIdType(t){
   state.loginIdType="email";
   renderLogin();showScreen("ovLogin");setActiveNav("profile");
 }
-/* Phone number + password login: SMS OTP mehnga hai, is liye asal SMS nahi. */
 function phoneVariants(raw){
   var digits=String(raw||"").replace(/\D/g,"");
   var local="";
@@ -830,7 +815,6 @@ function normalizeMobile(raw){
   return v.length?v[1]:String(raw||"").trim();
 }
 async function emailForPhone(raw){
-  /* Security: number se email lookup band hai — warna koi bhi number daal kar account ki email nikaal sakta tha. Phone login server ke saath aayega, tab tak coming soon. */
   throw new Error("Phone login is coming soon — please log in with Google or Email for now.");
 }
 
@@ -912,10 +896,8 @@ function pinShopLocation(btn){
     state.shopPin=pin;
     if(state.user){state.user.pin=pin;cacheUserProfile(state.user)}
     var saved=false,saveErr=null;
-    /* Profile/Sell se pin kiya hai aur login hai to foran profiles+shops mein save karo. Signup form mein account bante hi save hoga. */
     if(state.user&&state.user.uid&&state.user.type==="shop"&&!state.user.profileMissing){
       try{await ensureFirebase();await saveProfileToFirebase(state.user);saved=true;
-        /* Purani apni ads par bhi naya shop pin lagao, taake wo centre/ approx na rahein. Rules mana kare to bhi read-time shop-pin join display theek rakhta hai — pin save fail nahi hota. */
         try{await updateOwnAdsPin(pin)}catch(ignore){}
         renderAds();renderShops();if(currentRoute().name==="profile")renderProfile();
         if(currentRoute().name==="sell")renderSellPinBox();
@@ -972,20 +954,17 @@ function clearPendingProfilePhoto(){
   if(state.pendingProfilePhotoURL)URL.revokeObjectURL(state.pendingProfilePhotoURL);
   state.pendingProfilePhotoURL="";
 }
-/* Picture browser mein compress karke Firestore document mein data URL save hoti hai. Is liye koi paid file-hosting/Blaze/card nahi chahiye — free Firestore hi kaafi hai. */
-var MAX_PHOTO_DATAURL=95*1024;   /* halki picture = ads list tez load hoti hai, scroll par rukti nahi */
-/* Video quality: pehle 426px + 200kbps tha, is liye video proof bekaar dhundli aati thi. */
-var MAX_VIDEO_BYTES=470*1024;        /* ad video: picture ke saath 1MB doc ke andar */
-var MAX_PROOF_VIDEO_BYTES=720*1024;  /* chat proof: base64 ~960KB chars, 1MB doc ke andar */
+var MAX_PHOTO_DATAURL=95*1024;    
+var MAX_VIDEO_BYTES=470*1024;         
+var MAX_PROOF_VIDEO_BYTES=720*1024;   
 var AD_VIDEO_MAX_DIM=720,PROOF_VIDEO_MAX_DIM=854;
-/* Video ki hadd: zyada se zyada 12 second, kam se kam koi majboori nahi — banda 2, 3, 5, 10 second par khud rok kar bhej sakta hai. */
 var MAX_VIDEO_SECONDS=12;
 var AD_VIDEO_BPS=272000,PROOF_VIDEO_BPS=420000,VIDEO_AUDIO_BPS=24000;
 var MAX_AD_DOC_CHARS=950*1024;
 function loadImageBitmap(file){
   if(window.createImageBitmap){
     try{return createImageBitmap(file,{imageOrientation:"from-image"}).catch(function(){return createImageBitmap(file)})}
-    catch(e){/* purana browser — neeche Image wala tareeqa */}
+    catch(e){ }
   }
   return new Promise(function(resolve,reject){
     var url=URL.createObjectURL(file),img=new Image();
@@ -995,7 +974,7 @@ function loadImageBitmap(file){
     img.src=url;
   });
 }
-var AD_PHOTO_RATIO=4/3; /* ad frame: camera, gallery crop aur ad page teeno isi size par */
+var AD_PHOTO_RATIO=4/3;  
 async function compressImageToDataURL(file,maxChars,frameRatio){
   var bmp;
   try{bmp=await loadImageBitmap(file)}
@@ -1003,8 +982,6 @@ async function compressImageToDataURL(file,maxChars,frameRatio){
     var e=new Error("Picture could not be read");e.code="trustsell/photo-read";throw e}
   var iw=bmp.width||bmp.naturalWidth,ih=bmp.height||bmp.naturalHeight;
   if(!iw||!ih){var e2=new Error("Picture could not be read");e2.code="trustsell/photo-read";throw e2}
-  /* Pehli koshish: max 1080px, WebP/JPEG quality 0.72. Agar phir bhi bari ho to quality/size thora thora kam karke 200KB se neeche lao. */
-  /* Ad picture (frameRatio diya jaye to) automatic 4:3 frame mein centre-crop hoti hai — safed patti khatam, camera/gallery/ad page ek hi size. */
   var sx=0,sy=0,sw=iw,sh=ih;
   if(frameRatio&&frameRatio>0){
     if(iw/ih>frameRatio){sw=Math.round(ih*frameRatio);sx=Math.round((iw-sw)/2)}
@@ -1021,14 +998,13 @@ async function compressImageToDataURL(file,maxChars,frameRatio){
     ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
     ctx.drawImage(bmp,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
-    /* WebP pehle (halki tasveer, tez load); browser support na kare to toDataURL PNG deta hai, tab JPEG fallback. Dono mein se chhoti wali rakho taake Firestore jagah bhi bache. */
     var jpegURL=canvas.toDataURL("image/jpeg",quality);
     var dataURL=jpegURL;
     try{
       var webpURL=canvas.toDataURL("image/webp",quality);
       if(webpURL.indexOf("data:image/webp")===0&&webpURL.length<jpegURL.length)
         dataURL=webpURL;
-    }catch(e){/* purana browser — JPEG hi chalega */}
+    }catch(e){ }
     best=dataURL;
     if(dataURL.length<=(maxChars||MAX_PHOTO_DATAURL))break;
   }

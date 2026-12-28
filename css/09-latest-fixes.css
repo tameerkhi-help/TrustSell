@@ -1,5 +1,4 @@
-/* Trust Sell — css/09-latest-fixes.css Desktop categories, picture whole, card fill, footer premium, latest check fixes. */
-/* Desktop Categories: See all / Show less ek hi size. Mobile bilkul nahi chhera: desktop wale extra cards chhoti screen par hidden hain aur saari nayi layout sirf min-width:901px mein hai. */
+/* Categories */
 #view-home .cat-desktop-main{display:none!important}
 @media(min-width:901px){
   #view-home .cat-mobile-main{display:none!important}
@@ -32,7 +31,7 @@
     width:100%;height:100%;object-fit:cover;object-position:center;
     border-radius:9px;transform:none}
   #view-home .cat-block .cat[data-cat="all"] .cic img{object-fit:contain}
-  /* Electronics living-room ki jagah TV wala hissa qareeb se; Fashion full-body ki jagah upper-body close crop. Asal photos wahi hain, koi fake/replacement photo nahi lagayi. */
+  /* Pictures */
   #view-home .cat-block .cat[data-cat="electronics"] .cic img{
     object-position:27% 50%;transform:scale(1.65)}
   #view-home .cat-block .cat[data-cat="fashion"] .cic img{
@@ -45,10 +44,8 @@
     font-size:12px;font-weight:600;line-height:1.25;text-align:center;
     overflow-wrap:break-word}
   #view-home .cat-block .cat.active .cname{font-weight:800}
-  /* Show less par arrow upar; See all par right arrow waisa hi. */
   #view-home .cat-all-btn.open svg{transform:rotate(-90deg)}
 }
-/* Chhoti laptop par 12 columns tang hote hain: dono states mein ek hi 8-column grid. */
 @media(min-width:901px) and (max-width:1179px){
   #view-home .cat-block .cats,
   #view-home .cat-block .cats-all{grid-template-columns:repeat(8,minmax(0,1fr))}
@@ -58,13 +55,13 @@
   #view-home .cat-block .cats .cat-desktop-main[data-desktop-index="10"]{display:none!important}
 }
 
-/* Home Appliances safed fridge saaf dikhe: photo wahi asal hai, sirf halka neela backdrop + contrast taake safed fridge safed card mein gayab na lage. Layout nahi chhera. */
+/* Ad cards */
 #view-home .cat-block .cat[data-cat="appliances"] .cic{
   background:#e1edf5!important;border:1px solid #c7dde8}
 #view-home .cat-block .cat[data-cat="appliances"] .cic img{
   filter:contrast(1.12) saturate(1.18)}
 
-/* Picture/video POORI, beech mein. Shikayat: uploaded picture ka sirf upar wala hissa aa raha tha, poori picture beech se nahi aa rahi thi; video bhi poori nahi aa rahi thi. */
+/* Pictures */
 .ad>.ph>img.ph-main,.grid>.ad>.ph>img.ph-main,.cat-row>.ad>.ph>img.ph-main,
 .ad>.ph>img.ph-main.ph-contain,.grid>.ad>.ph>img.ph-main.ph-contain,
 .cat-row>.ad>.ph>img.ph-main.ph-contain{
@@ -88,7 +85,7 @@
   .dt-stage.dt-video video{max-height:72dvh}
 }
 
-/* Views/Contacts + Promotion: sirf seller ko dikhta hai. Mobile aur PC dono par ek hi saaf line, koi kata hua lafz nahi. */
+/* Shops */
 .pf-ad-stats{color:var(--violet)!important;font-weight:800!important}
 .dt-stats{margin:10px 0 8px;font-size:13.5px;font-weight:800;color:var(--violet);line-height:1.45}
 .promote-days{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
@@ -96,7 +93,7 @@
   color:var(--ink);border-radius:999px;font:inherit;font-weight:800;cursor:pointer;padding:9px 10px}
 .promote-days button.on{background:var(--grad);color:#fff;border-color:transparent}
 
-/* Card picture clean fill, blur patti khatam. Screenshot ka masla: card picture ke peeche blurred duplicate se black/black side patti aa rahi thi, computer par bhi waisa hi tha. */
+/* Ad cards */
 .ad>.ph,.grid>.ad>.ph,.cat-row>.ad>.ph{position:relative;width:100%;
   aspect-ratio:1/1;height:auto;max-height:none;flex:0 0 auto;
   overflow:hidden;background:#f3f4f6}
@@ -127,7 +124,7 @@
   .dt-stage>img#dtStageImg{width:100%;height:auto;max-height:72dvh}
 }
 
-/* lafzon ke darmiyan space dab raha tha ("realitem", "SellerLogin", "youraccount", "0results" jaisa lagta tha) — headings ki negative letter-spacing space ko kha jati thi. */
+/* Login */
 h1,h2,h3,.sheet-head h2,.sec-head h2,.cat-head h2,.hero h1,
 .banner h2,.cta h2,.page h1,#chatTitle,.empty b{
   letter-spacing:-.01em;word-spacing:.05em}
@@ -135,7 +132,7 @@ h1,h2,h3,.sheet-head h2,.sec-head h2,.cat-head h2,.hero h1,
 .results-head h1,.results-head #resultsMeta,.results-count,
 #adsTitle,#adsSub,button,.btn{word-spacing:.03em}
 
-/* ad page video/proof button saaf, Facebook coming soon */
+/* Chat */
 .dt-watch-video{width:100%;margin:10px 0 2px}
 .dt-proof-btn{margin-top:8px}
 .fb-soon{margin-left:auto;background:#eef2ff;color:#3730a3;border-radius:999px;
@@ -147,25 +144,23 @@ h1,h2,h3,.sheet-head h2,.sec-head h2,.cat-head h2,.hero h1,
 .sell-cat-hint-btn{border:1.5px solid var(--violet,#6d28d9);color:var(--violet,#6d28d9);background:#f3efff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;min-height:36px}
 .sell-cat-hint-btn:active{transform:scale(.98)}
 
-/* Saare bugs fix. Kuch kharab nahi karna: banner order/colours, theme, category lines, card square cover, bottom menu waisa hi. */
-/* 2. Search/category cards poori width stretch na hon: ek result ho tab bhi card sahi size mein, photo cover-filled. */
+/* Home banner */
+/* Categories */
 @media(min-width:721px){
   #view-results .grid>.ad{max-width:860px;width:100%;justify-self:start}
   #view-results .grid>.empty,#view-results .grid>.ads-more{grid-column:1/-1;max-width:none}
 }
-/* 3. All Ads collage poora bhare, side khaali na rahe (desktop). */
+/* Home */
 @media(min-width:901px){
   #view-home .cat-block .cat[data-cat="all"] .cic{
     width:calc(100% - 14px);max-width:none}
   #view-home .cat-block .cat[data-cat="all"] .cic img{object-fit:cover}
 }
-/* 9. Banner controls thode zyada saaf, translucent design waisa hi, dots chhote barabar centre mein. */
 .ts-arrow,.ts-playpause{background:rgba(255,255,255,.92)!important;
   color:#1c1233!important;border:1px solid rgba(28,18,51,.18)!important;
   box-shadow:0 4px 14px rgba(28,18,51,.28)!important;opacity:1!important}
 .ts-dot{background:rgba(255,255,255,.75);box-shadow:0 1px 5px rgba(28,18,51,.35)}
 .ts-dot.active{background:#fff}
-/* 11. Category naam kata na ho: poora naam, do line mein aa jaye. */
 #view-home .cat .cname,#view-home .cats .cat .cname,.cat .cname{
   white-space:normal!important;overflow:visible!important;
   text-overflow:clip!important;overflow-wrap:break-word;line-height:1.18}
@@ -173,14 +168,11 @@ h1,h2,h3,.sheet-head h2,.sec-head h2,.cat-head h2,.hero h1,
   #view-home .cats .cat{height:auto;min-height:92px;max-height:none}
   #view-home .cat .cname{font-size:11px}
 }
-/* 12. Ad page sticky Call/Chat bar koi button na dhake: neeche zyada jagah. */
 @media(max-width:900px){
   #ovDetail .sheet{padding-bottom:calc(230px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
-/* 7. Sell guest: Log in / Create account dono saaf. */
 .auth-sell-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
 .auth-sell-choice .btn{min-height:48px}
-/* 14. Shop rating stars. */
 .shop-rate{display:flex;align-items:center;gap:2px;flex-wrap:wrap;margin-top:10px;
   font-size:13px;font-weight:700;color:var(--muted)}
 .shop-rate>span{margin-right:6px}
@@ -188,7 +180,6 @@ h1,h2,h3,.sheet-head h2,.sec-head h2,.cat-head h2,.hero h1,
   color:#d6cdea;padding:4px 2px;min-width:36px;min-height:40px}
 .shop-rate-star:hover,.shop-rate-star:focus-visible{color:#f59e0b}
 
-/* 2-hour check fix: chipke alfaaz saaf, results card text kata nahi (photo 264px + detail ko jagah). */
 body p,body span,body li,.step span,.banner p,.how-card p{word-spacing:.04em}
 @media(min-width:901px){
   #view-results .grid>.ad>.bd{min-width:240px}
@@ -196,18 +187,14 @@ body p,body span,body li,.step span,.banner p,.how-card p{word-spacing:.04em}
   #view-results .grid>.ad .card-meta{overflow-wrap:break-word}
 }
 
-/* Asal bugs fix */
-/* 2. Follow button lamba oval na ho, stars ek line mein */
 .dt-seller-acts .btn{border-radius:12px}
 .dt-seller-acts .shop-rate{grid-column:1/-1;margin-top:2px}
 .shop-rate{flex-wrap:nowrap}
 .shop-rate>span{flex:none;white-space:nowrap}
 .shop-rate-star{flex:none;min-width:32px;padding:4px 1px}
 .seller-hero-acts .btn{flex:none;width:auto}
-/* 3. Toast content kam dhake, tap par band ho jaye */
 .toast{pointer-events:none}
 .toast.show{pointer-events:auto;cursor:pointer}
-/* 4. Desktop par filter board khula ho to brand chips do jagah nahi; single result card poori width, right khaali nahi */
 @media(min-width:1024px){
   #adsSection.filters-on .results-brand-row{display:none}
 }
@@ -215,7 +202,6 @@ body p,body span,body li,.step span,.banner p,.how-card p{word-spacing:.04em}
   #view-results .grid>.ad{max-width:none}
 }
 
-/* Footer premium. Sirf footer: upar safed brand card (logo + tagline + social), neeche halki purple heading patti + icon/arrow wale link column, peeche halki purple… */
 footer{position:relative;overflow:hidden;background:
   radial-gradient(720px 300px at 88% 108%,rgba(147,51,234,.20),transparent 62%),
   radial-gradient(620px 280px at 4% 112%,rgba(251,191,36,.16),transparent 60%),
@@ -282,7 +268,6 @@ footer .foot-base{justify-content:center;text-align:center;gap:3px 18px;
   footer .foot-col>button{font-size:12.5px;gap:6px}
 }
 
-/* Footer neeche gap khatam: purani 156px wali jagah © line aur bottom menu ke beech khaali gap banati thi. */
 footer{padding-bottom:14px}
 @media(max-width:900px){
   footer{padding-bottom:calc(110px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -292,29 +277,22 @@ footer{padding-bottom:14px}
 }
 
 
-/* 22 masle fix. Category lines ko haath nahi lagaya. */
-/* 7. Search/category card: ek card poori width nahi, home grid jaisa size, right khaali patti nahi, card kata bhi nahi. */
 @media(min-width:721px){
   #view-results .grid{grid-template-columns:repeat(auto-fill,minmax(202px,272px));justify-content:start}
   #view-results #adsSection.filters-on .grid{grid-template-columns:repeat(auto-fill,minmax(202px,272px))}
 }
-/* 9. Chipke alfaaz: word spacing saaf har jagah */
 body,body p,body span,body li,body b,body small,body button,body a{word-spacing:.06em}
 .foot-tagline,.card-meta,.dt-safety,.banner p,.poster p{word-spacing:.08em}
-/* 12. Uploaded/Live pic badge kabhi na toote */
 .pic-chip{white-space:nowrap!important;flex:none!important}
 .dt-picchip .pic-chip{white-space:nowrap}
-/* 1. Book Delivery modal: upar sticky close X, modal screen se lamba nahi */
 .delivery-box{max-height:88dvh;overflow-y:auto;position:relative}
 .delivery-head{position:sticky;top:-4px;display:flex;align-items:center;justify-content:space-between;
   gap:12px;background:#fff;padding:6px 0 10px;z-index:2}
 .delivery-head h3{margin:0}
 .delivery-x{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:#f1ebfe;
   color:#4c1d95;font-size:22px;line-height:1;cursor:pointer}
-/* 10. Icon font fallback taake nishan dabba na bane */
 .loc-chev,.cats-arrow,.sell-cats-arrow,.foot-arrow{display:inline-flex;align-items:center}
 
-/* Category card purana chhota size wapas: pehle wale fix mein sab card lambai mein bare (112px) ho gaye thay. */
 @media(max-width:900px){
   #view-home .cats{align-items:stretch}
   #view-home .cats .cat,#view-home .cats-all .cat{
@@ -337,24 +315,18 @@ body,body p,body span,body li,body b,body small,body button,body a{word-spacing:
   #view-home .cats .cat .cname,#view-home .cats-all .cat .cname{font-size:9.5px}
 }
 
-/* Chaar masle fix. Category lines aur category card size ko haath nahi lagaya. */
-/* 2. Chipke alfaaz: har jagah saaf word spacing, chhote text par negative letter-spacing bhi khatam taake "8 ads", "Near me", "0 results", "Uploaded pic", "Report ad", "Follow shop",… */
 body,body p,body span,body li,body b,body small,body button,body a,
 body h1,body h2,body h3,body h4,body label{word-spacing:.1em}
 #adsSub,.loc-mini,.pic-chip,.dt-report,.dt-seller-acts .btn,
 .results-meta,.auth-choice-btn,.auth-guest{letter-spacing:0;word-spacing:.12em}
-/* 3. Toast kabhi chipke na, button kabhi na dhake: tap toast ke paar jata hai, aur 2 second baad khud gayab ho jata hai chahe timer kisi wajah se reset ho jaye. */
 .toast,.toast.show{pointer-events:none!important;cursor:default}
 .toast.show{animation:tsToastGone .3s ease 2s forwards}
 @keyframes tsToastGone{to{opacity:0;visibility:hidden}}
 
 
-/* Chipke alfaaz baaki + toast jagah. Category lines/card size/banner/theme/footer/bottom menu nahi chheda. */
-/* 1. Label ke (optional) hisse aur rating wali line mein pakki jagah, alfaaz chipke hue na lagen. */
 label.f>span,.sup-opt,.opt-word{margin-left:.15em}
 .meta,.seller-hero p,.dist{letter-spacing:0;word-spacing:.14em}
 .shop .meta,.seller-hero-main p{line-height:1.55}
-/* 2. Toast upar ki taraf: login par Terms/Privacy line aur Continue as Guest kabhi na dhake. 2 second band aur click paar waisa hi hai. */
 .toast{top:calc(84px + env(safe-area-inset-top,0px))!important;
   bottom:auto!important;transform:translate(-50%,-16px)!important}
 .toast.show{transform:translate(-50%,0)!important}
@@ -362,23 +334,16 @@ label.f>span,.sup-opt,.opt-word{margin-left:.15em}
   .toast{top:calc(154px + env(safe-area-inset-top,0px))!important}
 }
 
-/* Saare check masle fix. Banner/theme/category lines/card size/footer/bottom menu nahi chheda. */
-/* Lambi toast do line wrap, poori parhi jaye, upar hi rahe taake login Terms/Privacy na dhake. */
 .toast{max-width:min(520px,calc(100vw - 32px))!important;width:max-content;
   white-space:normal!important;overflow-wrap:anywhere;text-align:center;
   line-height:1.45;height:auto}
-/* Facebook coming soon saaf dikhe, enabled jaisa na lage. */
 .fb-btn{opacity:.78}
 .fb-btn .fb-soon{font-weight:800}
-/* Install hidayat button ke bilkul neeche/paas, door right nahi. */
 .install-app-box{justify-content:center!important;text-align:center}
 .install-help{flex:1 1 100%!important;max-width:560px!important;
   margin:4px auto 0!important;text-align:center!important}
-/* Recent searches label saaf. */
 .recent-sub{font-size:12px;font-weight:600;color:var(--muted)}
 
-/* Install/Facebook/toast pakka fix. Banner/theme/category lines/card size/footer/bottom menu nahi chheda. */
-/* 1. Install hidayat button ke bilkul neeche centre, door right chhoti text nahi. Dabane par saaf box ban jati hai. */
 footer .install-app-box{display:flex!important;flex-wrap:wrap;
   justify-content:center!important;align-items:center!important;
   text-align:center!important}
@@ -389,13 +354,11 @@ footer .install-help{order:3;flex:0 0 100%!important;
 footer .install-help.install-help-show{background:#f3efff;
   border:1px solid #ddd3f5;border-radius:14px;
   padding:10px 14px;color:#3b1470!important;font-weight:600}
-/* 2. Facebook Coming soon halka/disabled saaf, click par message phir bhi aata hai. */
 .fb-btn{opacity:.55!important;filter:grayscale(.45);
   background:#f4f4f6!important;color:#6b7280!important;
   cursor:not-allowed!important;box-shadow:none!important}
 .fb-btn .fb-soon{background:#e5e7eb!important;color:#4b5563!important;
   font-weight:800}
-/* 7. Har toast ek hi jagah upar centre — price-drop bhi. Login Terms/Privacy kabhi na dhake. */
 .toast{position:fixed!important;left:50%!important;right:auto!important;
   top:calc(84px + env(safe-area-inset-top,0px))!important;
   bottom:auto!important;transform:translate(-50%,-16px)!important}
@@ -404,15 +367,12 @@ footer .install-help.install-help-show{background:#f3efff;
   .toast{top:calc(154px + env(safe-area-inset-top,0px))!important}
 }
 
-/* All Ads 7-7 + unslop audit fix. Category lines, banner order, Deep Purple/Gold theme, category card size, footer aur bottom menu nahi chheda. */
-/* All Ads computer par: ek line 7 ad, 2 line, neeche More. Category wali linein neeche waisi hi rehti hain. */
 @media(min-width:901px){
   #view-home #adsSection:not(.filters-on) .grid{
     grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
 }
 .ads-more{grid-column:1/-1;text-align:center;padding:14px 0 4px}
 .ads-more .btn{min-width:180px}
-/* Right khaali jagah kam: ek/do ad wali category line ke card thode chaure, search card poori chaurai mein phailen, shop/ login/Advertise/footer brand right tak bharein. */
 @media(min-width:901px){
   .cat-row:has(>.ad:only-child){grid-auto-columns:minmax(280px,360px)}
   .cat-row:has(>.ad:nth-child(2):last-child){
@@ -428,16 +388,13 @@ footer .install-help.install-help-show{background:#f3efff;
   footer .follow-row{margin-left:auto}
   .shops:has(>.shop:only-child){grid-template-columns:minmax(0,1fr)}
 }
-/* Chipke alfaaz: heading, results title aur search placeholder mein bhi saaf jagah, "in Motors" judaa na lage. */
 #resultsTitle,.results-meta,.results-eyebrow,#adsTitle,#adsSub{
   letter-spacing:0;word-spacing:.1em}
 input::placeholder,textarea::placeholder{
   letter-spacing:0;word-spacing:.08em}
-/* Khaali dabba icon khatam: pause, footer X aur flag asal SVG. */
 .ts-playpause svg,footer .follow-row button svg{display:block;margin:auto}
 .ts-pk-flag{display:inline-block;line-height:0}
 .ts-pk-flag svg{display:block;width:100%;height:100%}
-/* Gradient/glow kam: sirf logo, main button aur banner par rahe, baaki badge/avatar/icon saada Deep Purple ya Gold. Theme wahi. */
 .badge,.pic-chip,.trust-item .ic,.how-card .ic,footer .foot-h-ic{
   background-image:none!important;box-shadow:none!important}
 .badge{background-color:#4c1d95;color:#fff}
@@ -448,9 +405,7 @@ input::placeholder,textarea::placeholder{
   background-image:none!important;background-color:#4c1d95!important;
   box-shadow:none!important}
 .ad{box-shadow:0 2px 10px rgba(28,18,51,.06)}
-/* "First month free" naram professional, chillana band. */
 .sub-status-tag{letter-spacing:.01em;font-weight:700;text-transform:none}
-/* Chhoti likhai thodi bari, bold sirf heading/price par. */
 .ad h3{font-size:14.5px;font-weight:600;line-height:1.35}
 .ad .price{font-weight:800}
 .card-detail{font-size:12.5px;font-weight:500}
@@ -460,8 +415,6 @@ body small{font-size:12px}
 .btn,button{font-weight:700}
 h1,h2,h3{font-weight:800}
 
-/* 12 masle fix. Category lines, banner order, Deep Purple/Gold theme, category card size, footer look, bottom menu aur All Ads 7-7 + More nahi chheda. */
-/* 1. Chipke alfaaz har jagah saaf: negative letter-spacing khatam, word-spacing pakki. Logo ka TrustSell naam waisa hi rahega. */
 body,body p,body span,body li,body b,body small,body button,body a,
 body h1,body h2,body h3,body h4,body label,body input,body textarea{
   letter-spacing:0!important;word-spacing:.12em}
@@ -472,7 +425,6 @@ button,.btn,.auth-choice-btn,.google-btn,.fb-btn,.filter-brand,
 .logo-name,.logo-name span{letter-spacing:-.02em!important;word-spacing:0!important}
 input::placeholder,textarea::placeholder{letter-spacing:0!important;word-spacing:.12em!important}
 
-/* 5. Login/signup computer par poori width ke hisaab se, beech mein tang column aur dono taraf khaali jagah nahi. */
 @media(min-width:901px){
   #ovLogin .sheet:has(.auth-layout){
     width:min(1520px,100%)!important;max-width:1520px!important;
@@ -487,7 +439,6 @@ input::placeholder,textarea::placeholder{letter-spacing:0!important;word-spacing
   .auth-main{padding:30px 30px 34px}
 }
 
-/* 6. Install button, notifications button aur hidayat sab centre mein ek ke neeche ek — footer right par kuch nahi. */
 footer .install-app-box{
   display:grid!important;grid-template-columns:minmax(0,1fr);
   justify-items:center!important;align-items:center!important;
@@ -498,7 +449,6 @@ footer .install-help{
   order:3;width:min(560px,100%)!important;max-width:560px!important;
   margin:2px auto 0!important;text-align:center!important}
 
-/* 7. Secondary button saada rang; gradient sirf logo, banner aur main/primary button par rahe. */
 .btn:not(.primary),.btn.ghost-violet,.auth-choice-btn,.google-btn,
 .install-notif-btn,.filter-brand.on,.promote-days button.on,
 .auth-steps li.active span,.cat.active .cic,.sell-cat.active .cic,
@@ -513,7 +463,6 @@ footer .install-help{
 .admin-filters button.active{background-color:#4c1d95!important;color:#fff!important}
 .cat.active .cic.has-photo{background-color:#fff!important;color:inherit!important}
 
-/* 8. Bold kam: card title, button aur footer heading halke; bold sirf asal heading aur price par. */
 .ad h3{font-weight:600!important}
 .btn,button{font-weight:600!important}
 .btn.primary,.install-app-btn,.sell-btn{font-weight:700!important}
@@ -524,7 +473,6 @@ footer .foot-col>button{font-weight:500!important}
 h1,h2,h3,.price,.dt-price{font-weight:800!important}
 label.f,.badge,.pic-chip{font-weight:700!important}
 
-/* 9. All Ads tile baaki category cards jitna hi ek size, double-width nahi. Desktop par 12 cards ek line mein. */
 @media(min-width:901px){
   #view-home .cat-block .cat[data-cat="all"]{
     grid-column:auto!important;background:#fff;border-color:var(--line)}
@@ -544,7 +492,6 @@ label.f,.badge,.pic-chip{font-weight:700!important}
     display:none!important}
 }
 
-/* 10. Fashion sar kata nahi; portrait ad photo poori dikhe aur side ki grey patti kam se kam ho. */
 #view-home .cat-block .cat[data-cat="fashion"] .cic img{
   object-fit:cover!important;object-position:50% 14%!important;
   transform:scale(1.04)!important}
@@ -562,7 +509,6 @@ label.f,.badge,.pic-chip{font-weight:700!important}
   .dt-stage>img#dtStageImg{width:auto!important;max-width:100%!important;max-height:72dvh!important}
 }
 
-/* 11. Ek hi result ho to card poori screen jitna lamba nahi. */
 @media(min-width:901px){
   #view-results .grid:has(>.ad:only-of-type)>.ad{
     width:min(920px,100%)!important;max-width:920px!important}
@@ -570,7 +516,6 @@ label.f,.badge,.pic-chip{font-weight:700!important}
     flex-basis:300px!important;width:300px!important}
 }
 
-/* 12. Terms/Privacy aur baaki info pages: line parhne ke hisaab se chhoti, saaf spacing. */
 #view-page .page{width:100%;max-width:900px!important;margin:0 auto}
 #pageBody{max-width:76ch;margin:0 auto}
 #pageBody h1{line-height:1.2;margin-bottom:14px}
@@ -583,7 +528,6 @@ label.f,.badge,.pic-chip{font-weight:700!important}
   #pageBody p,#pageBody li{font-size:15.5px;line-height:1.72}
 }
 
-/* Search/category card home card jaisa. Wajah: purani desktop list-row (photo left 264px, detail saath) baad wali auto-fill grid ke saath reh gayi thi — tang column mein photo poora card… */
 #view-results .grid>.ad{
   display:flex!important;flex-direction:column!important;
   align-items:stretch!important;width:100%!important;
@@ -633,7 +577,6 @@ label.f,.badge,.pic-chip{font-weight:700!important}
     grid-template-columns:repeat(auto-fill,minmax(202px,1fr))!important;
     gap:14px!important;align-items:stretch!important;
     justify-content:stretch!important}
-  /* Ek hi result ho to bhi home jaisa card, lambi patti nahi. */
   #view-results .grid:has(>.ad:only-of-type){
     grid-template-columns:minmax(202px,272px)!important;
     justify-content:start!important}
@@ -648,7 +591,6 @@ label.f,.badge,.pic-chip{font-weight:700!important}
   #view-results .grid>.ad>.bd{padding:10px 11px 11px!important}
 }
 
-/* Copy layer / Tap-Click / gradient / bold. Follow/Pin/Install saada rang, gradient sirf logo/banner/main button. */
 .btn.ghost-violet,.pin-btn,.install-app-btn,footer .install-app-btn{
   background-image:none!important;box-shadow:none!important}
 .pin-btn{background-color:#fff!important;color:var(--violet)!important;
@@ -660,13 +602,10 @@ label.f,.badge,.pic-chip{font-weight:700!important}
 h1,h2,.price,.dt-price{font-weight:800!important}
 .recent-chips{display:flex!important;flex-wrap:wrap!important;gap:8px}
 
-/* 10 masle fix. Category lines, banner order, Deep Purple/Gold theme, category card size, footer, bottom menu, All Ads 7-7 + More aur home/ search/category cards… */
-/* 3. Shop page Follow saada, gradient nahi. */
 .follow-shop-btn,.seller-hero-acts .btn.ghost-violet{
   background-image:none!important;background-color:#fff!important;
   color:var(--violet)!important;box-shadow:none!important;
   border:1.5px solid #ddd3f5!important}
-/* 4. Recent search har entry ka apna ×, Clear all bhi rahe. */
 .recent-chip{display:inline-flex;align-items:stretch;overflow:hidden;
   background:#fff;border:1.5px solid var(--line);border-radius:999px}
 .recent-chip .recent-chip-main{display:inline-flex;align-items:center;gap:7px;
@@ -677,9 +616,7 @@ h1,h2,.price,.dt-price{font-weight:800!important}
   min-width:34px;min-height:38px;cursor:pointer}
 .recent-chip:hover{border-color:#c9b8f2}
 .recent-chip-x:hover{color:#be123c}
-/* 5. Toast waqt par poora hat jaye, page layer mein text na rahe. */
 .toast.show{animation:tsToastGone .3s ease 2.4s forwards!important}
-/* 8. Single-ad category line right khaali kam: card chaura, mobile par bhi screen ke hisaab se bhara hua. */
 @media(min-width:901px){
   .cat-row:has(>.ad:only-child){
     grid-auto-columns:minmax(340px,460px)!important}
@@ -690,7 +627,6 @@ h1,h2,.price,.dt-price{font-weight:800!important}
   .cat-row:has(>.ad:only-child){
     grid-auto-columns:minmax(240px,88vw)!important}
 }
-/* 9. Ad page alag Call button aur sticky Call+Chat mobile/PC dono. */
 .dt-offer-row{display:grid!important;grid-template-columns:1fr 1fr 1fr;
   gap:9px}
 .dt-offer-row .btn{display:inline-flex;align-items:center;
@@ -712,17 +648,14 @@ h1,h2,.price,.dt-price{font-weight:800!important}
   .dt-stickybar .btn.primary{flex:1.6}
   #ovDetail .sheet{padding-bottom:118px}
 }
-/* 10. First month free guest ko saaf, naram professional likhai. */
 .shop-first-month{margin-top:5px!important;color:var(--violet)!important;
   font-weight:600!important}
 
-/* iPhone safe area: header notch ke neeche na chhupe, filter panel bhi. Bottom menu par inset pehle se hai (css/03), toast/chat header par bhi — yahan sirf baaki jagah. */
 header{padding-top:env(safe-area-inset-top,0px)}
 @media(max-width:900px){
   .filter-panel{padding-top:calc(16px + env(safe-area-inset-top,0px))}
 }
 
-/* Audit: zaroori likhai kam se kam 12px, focus nishan saaf. Badge/chip jaisi sajawati chhoti likhai waisi hi hai. */
 .ad .meta,.meta,.dist,.num-note,.field-hint,.auth-terms,.dt-locnote,
 .dt-adid,.loc-note,.cat,.bottom-nav button,.msg .m-time,
 .chat-item .ci-time,.pf-stats small,.loc-item small,.upload small,
@@ -734,8 +667,6 @@ header{padding-top:env(safe-area-inset-top,0px)}
 input:focus-visible,textarea:focus-visible,select:focus-visible{
   outline:3px solid var(--violet2,#7c3aed)!important;outline-offset:1px}
 
-/* Desktop check fixes. Banner order/rang, category lines, theme, footer, bottom menu aur All Ads 7-7 + More nahi chheda. */
-/* 4. Banner 1 aur 4 ka Browse ads button neeche se kata tha: lambi heading/line copy ko dhakel kar button banner se bahar kar deti thi. */
 .ts-slide-copy{min-height:0}
 .ts-slide .poster-acts{flex:none}
 @media(min-width:768px){
@@ -746,7 +677,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 @media(max-width:767px){
   .ts-b1 h2,.ts-b4 h2{font-size:clamp(16px,4.8vw,20px)!important;line-height:1.12}
 }
-/* 5. Card location ek hi line: lambi location 2 line mein nahi jayegi, poora naam title par rehta hai. */
 .ad .meta-loc{display:flex!important;align-items:center!important;
   flex-wrap:nowrap!important;white-space:nowrap!important;
   overflow:hidden!important;min-height:1.35em!important;min-width:0}
@@ -755,7 +685,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   white-space:nowrap!important;overflow:hidden!important;
   text-overflow:ellipsis!important}
 .ad .meta-loc .loc-dist{flex:none;white-space:nowrap!important}
-/* 6. Category line ke card Ads near you jitne: ek/do ad wali line ke card bhi bare nahi, har line ek hi size. Lines rehti hain, sirf card chauraai barabar ki hai. */
 @media(min-width:901px){
   .cat-row,.cat-row:has(>.ad:only-child),
   .cat-row:has(>.ad:nth-child(2):last-child){
@@ -766,7 +695,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   .cat-row:has(>.ad:nth-child(2):last-child){
     grid-auto-columns:calc((100% - 11px)/2)!important;gap:11px}
 }
-/* Share poster system: seller apna ad/shop share kare, automatic marketing ho. */
 .share-box{margin-top:14px;padding:14px;border:1px solid #e9e2fb;
   border-radius:14px;background:linear-gradient(135deg,#faf7ff,#fff8e6)}
 .share-box h4{margin:0 0 4px;font-size:15px;color:#2e1065}
@@ -777,7 +705,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 .share-btns .btn.fb{background:#1877f2;border-color:#1877f2;color:#fff}
 @media(max-width:560px){.share-btns .btn{flex:1 1 100%}}
 
-/* Share poster 5 platform: Shopify jaisa share, har platform icon ke saath, Khud ad lagao wala hissa. */
 .share-plats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 8px}
 .share-plat{display:flex;flex-direction:column;align-items:center;gap:5px;
   min-height:64px;padding:10px 4px;border:1px solid #e9e2fb;border-radius:12px;
@@ -801,12 +728,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   .share-plat{font-size:10.5px;padding:8px 2px;min-height:60px}
   .sp-ic{width:34px;height:34px}
 }
-/* Skeleton loader: card wali shakal, tasveer wali jagah square, layout na hile. */
 .ad.skel .skel-ph{aspect-ratio:1/1;height:auto;width:100%}
 .ad.skel .bd{padding:10px 12px 12px}
 @media(prefers-reduced-motion:reduce){.skel-ph{animation:none}}
 
-/* Share/og fix: Price dropped apni line par, price ke saath chipak kar bottom menu ke peeche na chhupe. */
 .dt-drop-row{margin:8px 0 4px}
 .dt-drop{display:inline-block}
 @media(max-width:900px){
@@ -814,26 +739,20 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   .dt-pricecard{scroll-margin-bottom:130px}
 }
 
-/* 7 masle fix */
-/* 1. All Ads computer: har haal mein ek line 7 ad. */
 @media(min-width:901px){
   #view-home #adsGrid{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:12px}
 }
-/* 2. More share options: dabane par saaf options khulen. */
 .share-more{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .share-more.hidden{display:none}
 .share-more .btn{flex:1 1 110px;min-height:44px}
-/* 4. Price dropped ad detail par saaf alag line. */
 .dt-drop-row{display:block;margin:10px 0 6px}
 .dt-drop{display:inline-block;font-size:13.5px;font-weight:800;
   color:#166534;background:#dcfce7;border:1px solid #86efac;
   padding:6px 12px;border-radius:999px}
-/* 7. Khud ad lagao hissa apni ad/shop par saaf dikhe. */
 .share-own-ad{border:2px dashed #a78bfa;background:#faf7ff}
 .share-own-ad h5{font-size:15.5px}
 
 /* Number private + chat call */
-/* Ad page par Call/Show phone nahi — sirf Chat. Chat mein apna number khud confirm karke bhejna, aur voice call (coming soon). */
 .chat-tools .num-share-btn,.chat-tools .voice-call-btn{
   display:inline-flex;align-items:center;gap:6px;min-height:38px;
   padding:8px 13px;border-radius:999px;font-size:13px;font-weight:800;
@@ -853,7 +772,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   .chat-tools .num-share-btn,.chat-tools .voice-call-btn{padding:7px 10px;font-size:12px}
 }
 
-/* Ad tasveer size pakka. Wajah: stage width:fit-content + img width:auto tha, tasveer load honay se pehle frame chhota, load ke baad bara ho jata tha — refresh/pull par… */
 .dt-layout section.dt-gallery{width:100%!important;max-width:100%!important;
   margin-left:0!important;margin-right:0!important}
 .dt-stage,.dt-stage:not(.dt-video),.dt-stage.dt-video{
@@ -872,12 +790,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
     height:clamp(270px,44dvh,420px)!important;border-radius:0!important}
 }
 
-/* Ad page professional tasveer. Competitor copy nahi: apni Deep Purple/Gold pehchan, saaf frame, chhote barabar dots, camera count badge, chhote button/badge. */
 .dt-gallery{background:#f6f4fa!important}
 .dt-stage,.dt-stage:not(.dt-video){
   background:linear-gradient(180deg,#faf9fc,#efecf6)!important}
 .dt-stage.dt-video{background:#17122a!important}
-/* Dots: chhote, barabar, beech mein; gold dot aakhri video wala. */
 .dt-dots{left:50%!important;right:auto!important;bottom:10px!important;
   transform:translateX(-50%)!important;display:flex!important;
   align-items:center!important;gap:2px!important;z-index:4!important;
@@ -897,7 +813,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 .dt-dot-vid span{font-size:6px!important;line-height:1!important;color:#3b0764!important}
 .dt-dot-vid.on span{color:#3b0764!important}
 .dt-video .dt-dots{bottom:46px!important}
-/* Picture count: camera icon ke saath chhota saaf badge, dayein neeche. */
 .dt-count{position:absolute!important;right:10px!important;bottom:10px!important;
   top:auto!important;z-index:4!important;display:inline-flex!important;
   align-items:center!important;gap:5px!important;min-height:26px!important;
@@ -907,17 +822,14 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   box-shadow:0 3px 12px rgba(28,18,51,.22)!important;pointer-events:none}
 .dt-count svg{flex:none}
 .dt-video .dt-count{bottom:46px!important}
-/* Live pic badge chhota professional, bayein neeche. */
 .dt-picchip{left:10px!important;bottom:10px!important;z-index:4!important}
 .dt-picchip .pic-chip{font-size:10px!important;font-weight:800!important;
   padding:4px 8px!important;border-radius:999px!important;line-height:1.2!important;
   background:rgba(255,255,255,.95)!important;box-shadow:0 3px 12px rgba(28,18,51,.18)!important}
 .dt-picchip .pic-chip.is-live{color:#047857!important}
-/* Teer chhote saaf gol button. */
 .dt-arrow{width:36px!important;height:36px!important;font-size:22px!important;
   background:rgba(255,255,255,.94)!important;color:#2e1065!important;
   box-shadow:0 3px 12px rgba(28,18,51,.22)!important;z-index:4!important}
-/* Heart/share: bare gole nahi, chhote saaf professional. */
 .dt-actions{gap:7px!important;align-items:center!important}
 .dt-iconbtn{width:36px!important;height:36px!important;min-width:36px!important;
   border-radius:50%!important;background:#fff!important;
@@ -928,7 +840,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 .dt-iconbtn:hover{background:#f5f0ff!important}
 .dt-iconbtn.fav-dt.on{color:#e11d48!important;background:#fff1f2!important;
   border-color:#fecdd3!important}
-/* Price dropped: bara button nahi, chhota saaf badge. */
 .dt-drop-row{display:block!important;margin:7px 0 5px!important}
 .dt-drop{display:inline-flex!important;align-items:center!important;
   font-size:11.5px!important;font-weight:800!important;line-height:1.25!important;
@@ -943,7 +854,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   .dt-arrow{width:34px!important;height:34px!important}
 }
 
-/* Camera/ad frame ek size. Ad page, live camera guide, gallery crop aur sell preview sab 4:3. */
 .dt-stage:not(.dt-video){
   aspect-ratio:4/3!important;height:auto!important;
   min-height:0!important;max-height:none!important}
@@ -953,10 +863,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   .dt-stage:not(.dt-video){
     aspect-ratio:4/3!important;height:auto!important;max-height:none!important}
 }
-/* Sell preview mein wahi frame jo ad page par aayega. */
 .sell-photo{aspect-ratio:4/3!important}
 .sell-photo img{object-fit:cover!important;object-position:center!important}
-/* Live picture camera: stage khud ad frame hai, guide lakeer saaf. */
 .rec-panel.photo-mode .rec-clock,.rec-panel.photo-mode .rec-bar{display:none!important}
 .rec-panel.photo-mode .rec-stage{
   aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:#000}
@@ -973,7 +881,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   background:rgba(10,6,24,.72);color:#fff;font-size:11.5px;font-weight:800;
   line-height:1.2;padding:5px 10px;border-radius:999px}
 
-/* Ad tasveer frame poora bhara, zoom kam. Wajah: gallery ke gird halki patti thi aur 4:3 frame mein lambi tasveer cover se zyada zoom ho kar kat jati thi, phir bhi side khaali lagti thi. */
 .dt-layout section.dt-gallery{padding:0!important;border:0!important;
   border-radius:0!important;box-shadow:none!important;
   background:#17122a!important;overflow:hidden!important}
@@ -991,13 +898,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
     max-width:none!important;margin-left:-12px!important;
     margin-right:-12px!important}
 }
-/* Live/Uploaded badge: chhota gehra professional chip, count jaisa. */
 .dt-picchip .pic-chip{font-size:10px!important;font-weight:700!important;
   letter-spacing:.02em!important;padding:4px 8px!important;
   background:rgba(23,18,42,.62)!important;color:#fff!important;
   box-shadow:none!important;backdrop-filter:blur(4px)}
 .dt-picchip .pic-chip.is-live{color:#6ee7b7!important}
-/* Details/price frame: real website jaisa saaf, gol shakal kam, barabar line aur jagah, likhai professional. */
 .dt-card{border:1px solid #e8e3f4!important;border-radius:12px!important;
   box-shadow:0 1px 3px rgba(46,16,101,.05)!important;padding:16px!important}
 .dt-card h3{font-size:15px!important;font-weight:700!important;
@@ -1013,7 +918,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   .dt-card{border-radius:10px!important;padding:14px!important}
 }
 
-/* Back button professional: chhota gol teer wala button left par, title saaf. */
 .ts-back{width:38px;height:38px;border-radius:50%;flex:none;
   display:grid!important;place-items:center;cursor:pointer;
   border:1px solid var(--line);background:#fff;color:var(--ink);
@@ -1032,13 +936,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   #view-page .back-btn{display:inline-flex!important}
 }
 
-/* Sab masle fix. Category lines, banner, theme, footer, bottom menu, cards, login aur chat nahi chheda. */
-/* 1. Make Offer tang pill tha: Call hatne ke baad offer row mein akela button 3 hisso wale grid ke ek hisse mein phansa tha, alfaaz do line mein toot jate thay. */
 .dt-offer-row{grid-template-columns:1fr!important}
 .dt-offer-row .offer-btn{grid-column:1/-1;width:100%}
 .dt-chatbtn,.dt-offer-row .offer-btn,.dt-proof-btn,.delivery-btn{
   white-space:nowrap!important;min-height:50px}
-/* 3. Ad pehli load par sticky Chat bar tasveer ke neeche wale dots/count/badge dhak deta tha. */
 @media(min-width:901px){
   .dt-stage:not(.dt-video),.dt-stage.dt-video{
     max-height:min(540px,calc(100dvh - 250px))!important}
@@ -1047,30 +948,21 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   .dt-stage:not(.dt-video),.dt-stage.dt-video{
     max-height:calc(100dvh - 330px)!important;min-height:220px!important}
 }
-/* 2. Back par category title sticky header ke neeche aadha na dhake: title ke upar saaf jagah pakki. */
 .results-head,.results-crumb{scroll-margin-top:110px}
-/* 14 masle batch */
-/* 3 badge gap: alfaaz ek saath, letter-spacing band */
 .pic-chip,.dt-picchip .pic-chip{letter-spacing:0!important;word-spacing:normal!important;white-space:nowrap!important;font-kerning:normal}
-/* 5 Filters heading par line cross band */
 .filter-head{position:static!important;border:0!important;box-shadow:none!important;padding-top:2px}
 .filter-head b{text-decoration:none!important;border:0!important}
-/* 9 sticky Chat Details/related na dhake: neeche jagah */
 @media(max-width:900px){#detailBody{padding-bottom:190px!important}}
-/* 10 lamba area card par poora, 2 line tak wrap */
 .ad .meta-loc{align-items:flex-start!important;min-height:2.7em}
 .ad .meta-loc .loc-txt{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35;overflow-wrap:anywhere}
-/* 14 banner thumbnails saaf, map labels bare */
 .ts-float-card img,.ts-shop-products img,.ts-pk-card img{filter:none!important;opacity:1!important;image-rendering:auto}
 .ts-pk-svg text{font-size:13.5px!important;font-weight:800;paint-order:stroke;stroke:rgba(76,29,149,.55);stroke-width:2.5px}
 .ts-pk-svg text.ts-pk-minor{font-size:12px!important}
 @media(max-width:640px){.ts-pk-svg text{font-size:14px!important}.ts-pk-svg text.ts-pk-minor{font-size:12.5px!important}}
-/* 14 shops directory */
 .shops-head-acts{display:inline-flex;gap:8px;flex-wrap:wrap}
 .shops-directory{margin-top:14px}
 .page-back{background:none;border:0;color:var(--violet);font-weight:800;min-height:44px;padding:8px 4px;cursor:pointer}
 
-/* Banner rang pakke: 1 purple Live Proof, 2 emerald Verified Shops, 3 golden Sell, 4 orange Pakistan. */
 .ts-slide.ts-b1{background:radial-gradient(560px 300px at 96% -20%,rgba(192,132,252,.55),transparent 62%),linear-gradient(112deg,#2e1065 0%,#4c1d95 38%,#6d28d9 72%,#9333ea 100%)!important}
 .ts-slide.ts-b2{background:radial-gradient(560px 300px at 96% -20%,rgba(45,212,191,.50),transparent 62%),linear-gradient(112deg,#064e3b 0%,#047857 42%,#0d9488 76%,#14b8a6 100%)!important}
 .ts-slide.ts-b3{background:radial-gradient(560px 300px at 96% -20%,rgba(255,255,255,.55),transparent 62%),linear-gradient(112deg,#f59e0b 0%,#fbbf24 55%,#fcd34d 100%)!important}
@@ -1078,24 +970,17 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 .ts-dots .ts-dot{width:8px!important;height:8px!important;min-width:8px!important;border-radius:999px!important}
 .ts-dots .ts-dot.active{width:8px!important}
 
-/* Aadha + naye masle fix. Banner order/rang, category lines, theme, bottom menu, cards, login aur chat nahi chheda. */
-/* 3. Shop card banner patli/kati thi: unchai pakki, tasveer centre cover, badge andar saaf. */
 .shop .ph{height:190px!important;min-height:190px}
 .shop .ph img{object-fit:cover!important;object-position:center!important}
 @media(max-width:900px){.shop .ph{height:200px!important;min-height:200px}}
-/* 4. Install toast header na dhake: toast header ke neeche pakki jagah par, desktop aur mobile dono. */
 .toast{top:calc(96px + env(safe-area-inset-top,0px))!important;bottom:auto!important;z-index:290!important}
 @media(max-width:900px){.toast{top:calc(168px + env(safe-area-inset-top,0px))!important}}
-/* 5. Sticky Chat beech mein Details lines na dhake: detail page ke neeche sticky bar jitni jagah + scroll margin, taake aakhri lines bhi bar ke upar aa jayen. */
 #detailBody{padding-bottom:150px!important}
 .dt-details,.dt-desc,.dt-related,.dt-card{scroll-margin-bottom:150px}
 @media(max-width:900px){#detailBody{padding-bottom:210px!important}.dt-details,.dt-desc,.dt-related,.dt-card{scroll-margin-bottom:210px}}
-/* 6. Copy chipke alfaaz: label/value ke beech saaf jagah. */
 .dt-table>div{gap:14px}
 .dt-adid{word-spacing:.12em}
 
-/* 6 masle fix. Banner order/rang, category lines, theme, footer, bottom menu, cards, login aur chat nahi chheda. */
-/* 3. Install toast banner likhai na dhake: toast ab neeche hai, banner/header ke upar kabhi nahi aata. Desktop dayein neeche, mobile bottom menu aur sticky Chat bar ke upar. */
 .toast{top:auto!important;bottom:calc(172px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
   left:50%!important;right:auto!important;transform:translate(-50%,16px)!important;z-index:290!important}
 .toast.show{transform:translate(-50%,0)!important}
@@ -1103,7 +988,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   .toast{left:auto!important;right:26px!important;bottom:26px!important;transform:translateY(16px)!important}
   .toast.show{transform:translateY(0)!important}
 }
-/* 4. Sticky Chat beech mein Location/Posted lines na dhake: scroll karte waqt bar khud neeche chhup jata hai, rukne par wapas aata hai; bar compact bhi hai. */
 .dt-stickybar{transition:transform .25s ease,opacity .25s ease}
 body.dt-scrolling .dt-stickybar{transform:translateY(160%);opacity:0;pointer-events:none}
 @media(max-width:900px){
@@ -1112,10 +996,8 @@ body.dt-scrolling .dt-stickybar{transform:translateY(160%);opacity:0;pointer-eve
   #ovDetail .sheet{scroll-padding-bottom:200px}
 }
 
-/* delivery steps chipke alfaaz na hon, Ad ID space saaf. */
 .step span,.banner.safe p{word-spacing:.09em}
 .dt-adid b{margin-left:2px}
 
-/* copy spacing: space ab inline element ke andar hai taake copy mein alfaaz chipke na hon (real item, with trust in, Recent searches on, Ad ID, Delivery available. */
 .ts-slide h2 .poster-hl{padding-left:.02em!important;padding-right:.02em!important}
 .fb-soon{padding-left:5px}

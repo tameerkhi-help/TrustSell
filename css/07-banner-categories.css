@@ -1,5 +1,4 @@
-/* Trust Sell — css/07-banner-categories.css Home banner slides, category rows/cards, mobile compact, card photo square. */
-/* Home banner: 4 branding slides. Purana collage poster khatam. */
+/* Home banner */
 .poster.ts-banner{display:block;position:relative;min-height:248px;max-width:none;margin:0;
   border-radius:22px;overflow:hidden;color:#fff;
   background:linear-gradient(102deg,#3b0764 0%,#4c1d95 38%,#6d28d9 72%,#9333ea 100%);
@@ -72,7 +71,6 @@
   .ts-dot{transition:none}
 }
 
-/* Banner size eBay hero jaisa asar: chauraai page ke qareeb comfortable margins ke saath, unchaai munasib, play/pause. */
 .poster.ts-banner{width:100%}
 .ts-playpause{width:32px;height:32px;border-radius:999px;border:1px solid rgba(255,255,255,.55);
   background:rgba(255,255,255,.14);color:#fff;font-size:11px;line-height:1;cursor:pointer;
@@ -88,7 +86,6 @@
 }
 
 
-/* Row/Motors batch. Banner chhota saaf, sab ek chaurai ek line, 7 cards row, circle arrow, heart picture ke neeche, badge chhota. */
 .poster.ts-banner,.ts-slides{min-height:212px}
 .ts-slide{grid-template-columns:minmax(0,1fr);padding:20px 48px 42px}
 .ts-slide-visual{display:none}
@@ -104,7 +101,6 @@
   .ts-slide h2{font-size:clamp(21px,6vw,27px)!important}
   .ts-slide p{font-size:12.5px}
 }
-/* Alignment: banner, categories, ads ek hi chaurai, kinare ek line */
 #view-home .cats{max-width:none;margin-left:0;margin-right:0}
 #view-home .cats-all{max-width:none;margin-left:0;margin-right:0;justify-content:stretch}
 @media(min-width:901px){
@@ -120,16 +116,16 @@
 .row-arrow:hover{background:#f5f0ff}
 .row-prev{left:-14px}.row-next{right:-14px}
 @media(max-width:760px){.row-arrow{width:36px;height:36px;font-size:22px}.row-prev{left:-4px}.row-next{right:-4px}}
-/* Heart picture ke neeche price wali line mein, picture saaf */
+/* Pictures */
 .ad .price-row{justify-content:space-between}
 .ad .price-row .fav{position:static;flex:none;width:34px;height:34px;top:auto;right:auto;
   background:#f5f0ff;color:#6b6480}
 .ad .price-row .fav.on{color:var(--coral);background:#fff1f2}
-/* Live/Uploaded badge chhota */
+/* Trust score */
 .ph-chip .pic-chip,.pic-chip{font-size:8.5px!important;padding:2px 6px!important;letter-spacing:.01em}
 .opt-word{color:var(--muted);font-weight:600;font-size:11px}
 
-/* Lines/Banner/Sell PC fix. Banner aur patla professional, category lines wapas, Sell page PC par chaura comfortable. */
+/* Home banner */
 .poster.ts-banner,.ts-slides{min-height:182px}
 .poster.ts-banner.has-custom{min-height:182px}
 .ts-slide{padding:16px 48px 38px}
@@ -143,7 +139,7 @@
   .ts-slide{padding:13px 16px 36px}
   .ts-slide h2{font-size:clamp(20px,5.6vw,25px)!important}
 }
-/* Category line mein kam ads hon to khaali jagah saaf lage */
+/* Categories */
 .cat-sec .cat-row{justify-content:flex-start}
 @media(min-width:901px){
   #ovSell .sheet{width:min(1120px,100%)}
@@ -152,7 +148,6 @@
   #sellForm .upload-grid{grid-template-columns:1fr 1fr}
 }
 
-/* Colorful 4 banner. Har slide alag rang, gol kone, copy nahi apni branding. */
 .poster.ts-banner{border-radius:24px;background:#f4f4f5;box-shadow:0 14px 34px rgba(28,18,51,.16)}
 .poster.ts-banner,.ts-slides{min-height:320px}
 .poster.ts-banner.has-custom{min-height:320px}
@@ -162,12 +157,11 @@
 .ts-slide p{font-size:15.5px}
 .ts-slide .poster-sell{border-radius:999px;padding:12px 26px;font-weight:800;white-space:nowrap}
 .ts-slide-visual img{width:min(380px,100%);max-height:240px;padding:14px;border-radius:20px}
-/* S1: photo background asar, halki dark shade left, safed text/button */
+/* Pictures */
 .ts-s1{background:linear-gradient(90deg,rgba(20,12,40,.78) 0%,rgba(20,12,40,.45) 46%,rgba(20,12,40,.05) 78%),linear-gradient(120deg,#7c2d12,#ea580c 55%,#f59e0b)}
 .ts-s1 .ts-slide-visual img{background:rgba(255,255,255,.96)}
-/* S2: gehra violet/neela, safed text, gol safed button */
+/* Buttons */
 .ts-s2{background:linear-gradient(115deg,#1e1b4b 0%,#4c1d95 55%,#7c3aed 100%)}
-/* S3: halka safed/mint, gehra text, kala gol button, product grid */
 .ts-s3{background:linear-gradient(115deg,#f7f7f5 0%,#ecfdf5 60%,#d1fae5 100%)}
 .ts-s3 h2{color:#111827!important}
 .ts-s3 p{color:#374151!important}
@@ -177,7 +171,6 @@
 .ts-s3 .poster-sell:hover{background:#065f46;color:#fff}
 .ts-visual-grid{grid-template-columns:1fr 1fr;gap:12px;max-width:430px;justify-self:end;width:100%}
 .ts-visual-grid img{width:100%;height:112px;max-height:112px;object-fit:contain;padding:10px;border:0;border-radius:18px;background:#fff;box-shadow:0 8px 20px rgba(6,78,59,.14)}
-/* S4: sunehra/peela, gehra text, gehra button, 3 pictures labels ke saath */
 .ts-s4{background:linear-gradient(115deg,#f59e0b 0%,#fbbf24 55%,#facc15 100%)}
 .ts-s4 h2{color:#451a03!important}
 .ts-s4 p{color:#78350f!important}
@@ -189,7 +182,6 @@
 .ts-visual-trio figure{margin:0;text-align:center}
 .ts-visual-trio img{width:100%;height:150px;max-height:150px;object-fit:contain;padding:12px;border:0;border-radius:20px;background:rgba(255,255,255,.92);box-shadow:0 10px 24px rgba(69,26,3,.20)}
 .ts-visual-trio figcaption{margin-top:10px;font-weight:800;font-size:16px;color:#451a03}
-/* Nav: neeche dots darmiyan, gol arrows + pause right neeche eBay asar */
 .ts-banner-nav{left:auto;right:22px;bottom:18px;justify-content:flex-end;gap:10px}
 .ts-dots{position:absolute;left:50%;transform:translateX(-50%);bottom:6px}
 .ts-dot{background:rgba(120,120,130,.45)}
@@ -219,7 +211,6 @@
   .ts-arrow,.ts-playpause{width:32px;height:32px}
 }
 
-/* Banner mobile thoda chhota + picture kata nahi. PC/laptop perfect hai, waisa hi — ye sirf 760px se neeche mobile hai. */
 @media(max-width:760px){
   .poster.ts-banner,.ts-slides{min-height:260px}
   .poster.ts-banner.has-custom{min-height:260px}
@@ -248,7 +239,6 @@
 }
 
 
-/* Banner dots/controls overlap fix. Poster ka size waisa hi rakha hai. */
 .ts-s3 .ts-slide-brand .poster-mark svg path:first-child{stroke:#065f46}
 .ts-s4 .ts-slide-brand .poster-mark svg path:first-child{stroke:#451a03}
 .ts-banner-nav{left:0;right:0;bottom:14px;height:38px;justify-content:center;gap:0}
@@ -261,7 +251,6 @@
 .ts-banner-nav>*:nth-child(4){right:24px}
 @media(max-width:760px){
   .ts-s1 .ts-slide-visual img{border-width:1px}
-  /* Mobile par arrows band (swipe + dots tap), pause alag right */
   .ts-banner-nav{bottom:10px;height:32px}
   .ts-banner-nav .ts-arrow{display:none}
   .ts-banner-nav>*:nth-child(4){right:14px}
@@ -271,20 +260,16 @@
   .ts-s3 .ts-slide-visual::after{content:"\2713 Verified";position:absolute;top:2px;right:2px;z-index:3;
     background:#059669;color:#fff;font-size:9px;font-weight:900;letter-spacing:.04em;
     padding:3px 8px;border-radius:999px;box-shadow:0 4px 12px rgba(6,78,59,.30)}
-  /* Categories: 5th card ka kinara dikhe, swipe ka pata chale */
   #view-home .cats{gap:10px}
   #view-home .cats .cat{flex:0 0 calc((100% - 40px)/4.4);min-height:98px}
   #view-home .cat .cic{width:62px;height:62px}
 }
 
-/* Mobile home compact: heading saaf, categories chhoti, ads upar. Sirf 760px se neeche mobile. */
 @media(max-width:760px){
-  /* Banner thoda aur chhota, sirf mobile */
   .poster.ts-banner,.ts-slides{min-height:208px}
   .poster.ts-banner.has-custom{min-height:208px}
   .ts-slide{padding:12px 14px 38px;align-items:center}
   .ts-slide-copy{gap:4px}
-  /* Heading: har lafz poora, y ka neeche wala hissa kata/duba nahi */
   .ts-slide h2{line-height:1.22!important;padding-bottom:2px;overflow:visible}
   .ts-slide h2 .poster-hl{padding:.01em .16em .05em;
     -webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -293,7 +278,6 @@
   .ts-visual-grid img{height:50px;max-height:50px}
   .ts-visual-trio img{height:62px;max-height:62px}
   .ts-banner-nav{bottom:8px}
-  /* Categories compact: lambai kam, picture card ke andar fit */
   #view-home section.block.cat-block{padding-top:10px}
   #view-home .cat-head{margin-bottom:6px}
   #view-home .cats{align-items:flex-start;padding:2px 2px 2px}
@@ -306,7 +290,6 @@
     object-fit:cover;transform:none}
   #view-home .cat .cname{max-width:100%;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;line-height:1.2}
-  /* Ads upar: darmiyan ki faltu jagah kam, 2 ad pictures dikhein */
   #view-home #adsSection{padding-top:10px}
   #view-home #adsSection .sec-head{margin-bottom:6px}
   #view-home #adsSection .sec-head p{margin-top:2px}
@@ -319,7 +302,6 @@
   #view-home .cat .cic{width:50px;height:50px}
 }
 
-/* Ad card report fixes. Reviewed fixes: heart picture top-right safed gol, price ko poori width; specs na hon to condition line (khaali hole nahi); price-drop badge amber… */
 .ad{border:1px solid #ECEAF3}
 .ad>.ph,.grid>.ad>.ph,.cat-row>.ad>.ph{aspect-ratio:4/3;height:auto}
 .ad .ph .fav{position:absolute;top:8px;right:8px;z-index:4;width:32px;height:32px;
@@ -342,7 +324,6 @@
   .ad .ph .fav{width:30px;height:30px;top:7px;right:7px}
 }
 
-/* Ad card photo square wapas. 4:3 karne se guitar/fan jaisi photo upar-neeche se kat rahi thi. */
 .ad>.ph,.grid>.ad>.ph,.cat-row>.ad>.ph{position:relative;width:100%;
   aspect-ratio:1/1;height:auto;max-height:none;flex:0 0 auto;overflow:hidden}
 .ad>.ph>img.ph-main,.grid>.ad>.ph>img.ph-main,.cat-row>.ad>.ph>img.ph-main{
@@ -358,7 +339,6 @@
   .ad .ph .fav{width:28px;height:28px;top:7px;right:7px}
 }
 
-/* Ad card patti khatam + barabar unchaai. Screenshot ke masle: bohat lambi photo par dono taraf halki purple patti, title/location ki lambai alag alag, aakhri card neeche wale menu ke peeche. */
 .ad>.ph,.grid>.ad>.ph,.cat-row>.ad>.ph{background:#f4f2f8}
 .ad>.ph>img.ph-bg,.grid>.ad>.ph>img.ph-bg,.cat-row>.ad>.ph>img.ph-bg{
   position:absolute;inset:-14px;width:calc(100% + 28px);

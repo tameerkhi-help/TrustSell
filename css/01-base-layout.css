@@ -1,4 +1,4 @@
-/* Trust Sell — css/01-base-layout.css Base, header, admin list, hero, shops/banners, footer/bottom nav, full pages, viewer. */
+/* Home banner */
 
 :root{color-scheme:light;
   --violet:#6d28d9; --violet2:#8b5cf6; --coral:#f43f5e; --coral2:#fb7185;
@@ -46,7 +46,7 @@ header{position:sticky;top:0;z-index:60;background:var(--card);backdrop-filter:b
 .btn.danger{background:#fff1f2;color:#be123c;border-color:#fecdd3}
 .btn.danger:hover{background:#ffe4e6;border-color:#fda4af}
 .btn.danger-solid{background:#e11d48;color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(225,29,72,.28)}
-/* My ads / favourites: picture + info upar, buttons HAMESHA neeche poori width mein — mobile par kuch katay nahi, kuch bahar na jaye (Pixel screenshot wala masla: buttons ek line mein… */
+/* Account */
 .my-ad{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px 12px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line);min-width:0;max-width:100%}
 .my-ad:last-child{border-bottom:0}
 .my-ad img{width:64px;height:64px;border-radius:13px;object-fit:cover;background:var(--soft)}
@@ -58,7 +58,7 @@ header{position:sticky;top:0;z-index:60;background:var(--card);backdrop-filter:b
 .admin-sec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
 .admin-sec h3{margin:0 0 6px;font-size:17px}
 .admin-sec .admin-sub{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 12px}
-/* admin panel: saaf list wala, koi picture/sajawat nahi */
+/* Admin */
 html.route-admin body{background:var(--bg)}
 html.route-admin header,html.route-admin .bottom-nav,html.route-admin #view-home,html.route-admin #view-page,html.route-admin footer{display:none!important}
 html.route-admin #ovAdmin{display:block}
@@ -96,7 +96,7 @@ html.route-admin #ovAdmin{display:block}
 .admin-table .t-sub{color:var(--muted);font-size:12px;display:block;margin-top:2px;line-height:1.45;overflow-wrap:anywhere}
 .admin-table .btn{min-height:38px;padding:7px 13px;font-size:12.5px;white-space:nowrap}
 .admin-table .t-acts{display:flex;gap:7px;flex-wrap:wrap}
-/* Mobile: table ki jagah card list — lambi email table ko side se bahar dhakel deti thi aur TYPE column kat jata tha. */
+/* Ad cards */
 .admin-cards{display:none}
 @media(max-width:680px){
   .admin-table{display:none}
@@ -152,7 +152,7 @@ section.block{padding:42px 0 6px}
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
 .sec-head h2{font-size:clamp(22px,3.4vw,30px);margin:0;letter-spacing:-.02em;font-weight:800}
 .sec-head p{margin:5px 0 0;color:var(--muted);font-size:14.5px}
-/* Categories: bari international apps jaisi ek halki scroll row — chhota gol icon, neeche chhota naam, pehli screen par kam jagah. Poori list "Sab dekhein" se neeche khulti hai. */
+/* Categories */
 section.block.cat-block{padding:20px 0 0}
 #adsSection{padding-top:24px}
 .cat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
@@ -198,7 +198,7 @@ section.block.cat-block{padding:20px 0 0}
 .google-btn svg{flex:none}
 .admin-login .google-btn{margin-top:2px}
 @media(max-width:760px){
-  /* Halke phone par blur scroll ko slow karta hai — mobile par solid rakho */
+  /* Layout */
   header{background:var(--card);backdrop-filter:none}
   .bottom-nav{background:var(--card);backdrop-filter:none}
 }
@@ -222,7 +222,7 @@ section.block.cat-block{padding:20px 0 0}
 @media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}}
 .ad{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;text-align:left;padding:0;box-shadow:0 4px 16px rgba(76,29,149,.06);display:flex;flex-direction:column;width:100%;height:100%;min-width:0;transition:box-shadow .18s ease,transform .18s ease;}
 .ad:hover{box-shadow:var(--shadow)}
-/* Fixed picture height on every card — portrait ya landscape, sab pictures bilkul barabar height ki dikhti hain (aspect-ratio par bharosa nahi, kuch phones par woh ignore ho jata tha aur… */
+/* Ad cards */
 .grid>.ad>.ph{position:relative;width:100%;height:205px;flex:0 0 auto;overflow:hidden;background:var(--soft)}
 .grid>.ad>.ph>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;display:block}
 .badge{position:absolute;top:10px;left:10px;background:var(--grad);color:#fff;font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px}
@@ -394,7 +394,7 @@ textarea.inp{min-height:96px;resize:vertical}
 .video-note{margin-top:13px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--muted);font-size:13px;font-weight:600;line-height:1.6;text-align:center}
 .rec-panel{margin-top:13px;background:#1c1233;border-radius:16px;padding:12px;text-align:center}
 .rec-panel video{width:100%;max-height:280px;border-radius:12px;background:#000;display:block}
-/* Recording timer video ke upar bara saaf dikhta hai — pehle neeche 13px mein tha, nazar hi nahi padti thi. */
+/* Video */
 .rec-stage{position:relative}
 .rec-clock{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;background:rgba(10,6,24,.74);color:#fff;padding:7px 18px;border-radius:99px;font-size:28px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px;text-shadow:0 1px 3px rgba(0,0,0,.65);box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none;z-index:2;white-space:nowrap}
 .rec-clock small{font-size:15px;opacity:.78;font-weight:700}

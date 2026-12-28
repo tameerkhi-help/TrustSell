@@ -1,6 +1,5 @@
-/* Trust Sell — js/08-support-reports.js Contact/support chat, ad report, chat report, own-ad delete. */
+/* Chat */
 "use strict";
-/* Contact / Support chat. Chhota, saaf support: Profile menu + footer + chhoti Help pill. */
 var supportUnsub=null,supportThread=null,supportBusy=false;
 function supportLocal(){
   try{return JSON.parse(localStorage.getItem("ts-support-v1")||"null")}catch(e){return null}
@@ -104,8 +103,8 @@ async function listenSupportThread(){
       var box=$("supThreadBox");
       if(box&&(currentRoute().name==="contact"||currentRoute().name==="support"))
         box.innerHTML=supportThreadHTML(d);
-    },function(){/* Rules abhi na hon to form phir bhi saaf rahe */});
-  }catch(e){/* form phir bhi dikhta rahe, error bhejne par saaf aayega */}
+    },function(){ });
+  }catch(e){ }
 }
 async function sendSupportMessage(e){
   e.preventDefault();
@@ -251,7 +250,6 @@ async function adminResolveSupport(id,resolved,btn){
   }
 }
 
-/* ad report (buyer ki taraf se) */
 var pendingReportAdId=null,reportingAd=false;
 function askReportAd(id){
   var ad=ADS.filter(function(a){return String(a.id)===String(id)})[0];
@@ -305,7 +303,6 @@ async function confirmReportAd(){
   }
 }
 
-/* chat report (buyer/seller ki taraf se). Privacy ka asool: aam chats ki baatein admin ko kabhi nahi dikhti. */
 var reportingChat=false;
 function askChatReport(){
   if(!state.user||!state.currentChat||!state.chatId){
@@ -339,7 +336,6 @@ async function confirmChatReport(){
   showFormError("chatReportError","");
   try{
     await withTimeout(ensureFirebase(),"sdk");
-    /* Taaza messages seedha database se — snapshot adhoora na ho. */
     var snap=await withTimeout(fbDb.collection("chats").doc(chat.id)
       .collection("messages").orderBy("createdAt","desc").limit(60).get(),"firestore");
     var msgs=[];
@@ -373,7 +369,6 @@ async function confirmChatReport(){
   }
 }
 
-/* apni ad delete (sirf owner) */
 var pendingDeleteAdId=null,deletingAd=false;
 async function askDeleteAd(id){
   var ad=REAL_ADS.filter(function(a){return String(a.id)===String(id)})[0]
@@ -410,7 +405,7 @@ async function confirmDeleteAd(){
   try{
     await withTimeout(ensureFirebase(),"sdk");
     await withTimeout(fbDb.collection("ads").doc(id).delete(),"delete-ad");
-    /* Firestore snapshot ka wait kiye baghair foran home/profile se hatao */
+    /* Account */
     REAL_ADS=REAL_ADS.filter(function(a){return String(a.id)!==id});
     state.myAds=state.myAds.filter(function(a){return String(a.id)!==id});
     writeProfileStatsCache();

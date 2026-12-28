@@ -1,6 +1,6 @@
-/* Trust Sell — js/01-data-pages.js Data: cities, categories, title ideas, static pages (Terms, Privacy, Safety, Delivery, Founder, About). */
+/* Categories */
 "use strict";
-/* Admin ka mushkil route seedha khule to pehle paint se hi home chhupa rahe — website flash na ho */
+/* Admin */
 try{if(/^#\/?ts-control-7k9x2(\/|$)/i.test(location.hash))document.documentElement.classList.add("route-admin")}catch(e){}
 /* data */
 var CITIES={Karachi:[24.8607,67.0011],Lahore:[31.5497,74.3436],Islamabad:[33.7294,73.0931],Rawalpindi:[33.5651,73.0169],
@@ -56,7 +56,7 @@ var SUBCATS={
  watches:["Watch","Smart Watch","Gold Ring","Gold Chain","Bracelet","Sunglasses"],
  other:["Other Items","General Items"]
 };
-/* Sirf asal seller ads/shops (Firebase) dikhte hain. */
+/* Shops */
 var ADS=[];
 var SHOPS=[];var shopsLoaded=false;
 var PAGES={

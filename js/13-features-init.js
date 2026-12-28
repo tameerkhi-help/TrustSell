@@ -1,6 +1,6 @@
-/* Trust Sell — js/13-features-init.js Install app, service worker, recent/saved search, follow, trending, seller page, offers, init. */
+/* Search */
 "use strict";
-/* install app + service worker. the requirement : install wala system wapas lagao, lekin koi tang karne wala banner nahi — sirf page ke sab se neeche, Founder links se bilkul… */
+/* Home banner */
 var deferredInstallPrompt=window.__tsInstallPrompt||null;
 window.addEventListener("beforeinstallprompt",function(e){
   e.preventDefault();
@@ -51,7 +51,7 @@ async function installTrustSellApp(btn){
       if(choice&&choice.outcome==="accepted"){
         toast("Installing Trust Sell…");
         setInstallHelp("Trust Sell is being installed. After it finishes, open it from your home screen icon.");
-        /* Install ke saath notification permission bhi maango */
+        /* Toast */
         if(notifSupported()&&Notification.permission==="default")
           enableNotifications(document.getElementById("footerNotifBtn"));
       }else{
@@ -65,7 +65,6 @@ async function installTrustSellApp(btn){
     return;
   }
   if(isIOSDevice()){
-    /* iPhone par Apple website se direct install button nahi deta — Safari se Add to Home Screen hi asal tareeqa hai. Saaf steps, koi warning nahi. Chrome/in-app browser ho to pehle Safari. */
     var ua=navigator.userAgent||"";
     var notSafari=/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram|Line\//.test(ua);
     setInstallHelp(notSafari
@@ -75,7 +74,6 @@ async function installTrustSellApp(btn){
     if(help)help.scrollIntoView({behavior:"smooth",block:"center"});
     return;
   }
-  /* Browser install prompt na de to ye browser ki limit hai — jhoota prompt nahi, saaf tareeqa batao. */
   setInstallHelp("This browser did not show an install prompt. To install: open the browser menu (three dots, top right) and choose Install app or Add to Home screen. In Chrome/Edge you can also use the install icon in the address bar.");
   toast("Open the browser menu and tap Install app");
   var help2=document.getElementById("installHelp");
@@ -83,7 +81,7 @@ async function installTrustSellApp(btn){
 }
 function initInstallApp(){
   updateInstallUI();
-  /* iPhone home-screen icon ke liye manifest ke andar wali PNG */
+  /* Home */
   if(isIOSDevice()&&window.fetch){
     fetch("manifest.json").then(function(r){return r.json()}).then(function(m){
       var icons=(m&&m.icons)||[],png=null;
@@ -121,24 +119,22 @@ function initServiceWorker(){
     document.addEventListener("visibilitychange",function(){
       if(!document.hidden)reg.update().catch(function(){});
     });
-  }).catch(function(){/* SW na chale to website aam tarah chalti rahe */});
+  }).catch(function(){ });
 }
 
 
-/* Approved features. Make Offer, Saved Search alert, Follow Seller, Recent searches, Trending, Seller page, Google prompt card. */
+/* Search */
 function tsStore(key,fallback){
   try{var v=JSON.parse(localStorage.getItem(key)||"null");
     return v==null?fallback:v}catch(e){return fallback}
 }
 function tsSave(key,val){try{localStorage.setItem(key,JSON.stringify(val))}catch(e){}}
 
-/* Recent searches. Sirf isi browser aur isi user tak mehdood: guest aur har logged-in account ki alag key hai, taake ek ki search doosre ko na dikhe. */
 function recentSearchKey(){
   try{localStorage.removeItem("ts-recent-searches")}catch(e){}
   return "ts-recent-searches:"+((state.user&&state.user.uid)?state.user.uid:"guest");
 }
 function recentSearches(){
-  /* Guest se login ho jaye to purani recent search gayab na ho: dono key mila kar, duplicate hata kar, zyada se zyada 10. */
   var lists=[tsStore(recentSearchKey(),[]),tsStore("ts-recent-searches:guest",[])];
   var seen={},out=[];
   lists.forEach(function(r){if(!Array.isArray(r))return;
@@ -146,7 +142,6 @@ function recentSearches(){
       var k=x.trim().toLowerCase();if(seen[k])return;seen[k]=1;out.push(x.trim())})});
   return out.slice(0,10)}
 function maybeRecordRecentSearch(q){
-  /* 0-result search Recent mein save nahi hoti. Ads load ho chuke hon to foran check; load na hue hon to thodi der baad ek dafa check. */
   var check=function(){
     if(normText(state.q)!==normText(q))return;
     if(filteredAds().length)recordRecentSearch(q);
@@ -168,7 +163,7 @@ function removeRecentSearch(q){
   var left=recentSearches().filter(function(x){
     return x.toLowerCase()!==String(q||"").toLowerCase()});
   tsSave(recentSearchKey(),left);
-  /* Guest ki key bhi yahi hai — usay delete kiya to bachi hui saari recent bhi hat jati theen. Guest wali purani key sirf logged-in user ke liye saaf karo. */
+  /* Login */
   if(state.user&&state.user.uid){try{localStorage.removeItem("ts-recent-searches:guest")}catch(e){}}
   renderRecentSearches();
 }
@@ -220,7 +215,7 @@ async function toggleSavedSearch(){
         .set({uid:state.user.uid,q:q,cat:state.cat,
           createdAt:firebase.firestore.FieldValue.serverTimestamp()});
       accountSaved=true;
-    }catch(e){/* Rules rok dein to phone wali copy phir bhi kaam karegi */}
+    }catch(e){ }
   }
   toast(accountSaved
     ?"Search saved — new matching ads will be shown to you here"
@@ -242,7 +237,6 @@ function checkSavedSearches(){
         showTrustNotification("Trust Sell — saved search",msg,"trustsell-search-"+s.q,"#/");
     }
     fresh.forEach(function(ad){s.seen[String(ad.id)]=1;changed=true});
-    /* seen list phoolay nahi: sirf aakhri 200 ids */
     var keys=Object.keys(s.seen);
     if(keys.length>200){keys.slice(0,keys.length-200).forEach(function(k){delete s.seen[k]});changed=true}
   });
@@ -253,7 +247,6 @@ function checkSavedSearches(){
 function followedSellers(){var r=tsStore("ts-follows",{});
   return r&&typeof r==="object"&&!Array.isArray(r)?r:{}}
 function isFollowingSeller(uid){
-  /* Follow sirf login par: guest ka local follow official nahi gina jata, aur doosre account ka follow is account ka nahi dikhta. */
   if(!uid||!state.user)return false;
   var f=followedSellers()[uid];
   return !!(f&&f.uid===state.user.uid);
@@ -264,7 +257,6 @@ function paintFollowerCount(uid,text){
   for(var i=0;i<els.length;i++)els[i].textContent=text;
 }
 async function loadFollowerCounts(uids){
-  /* Official count: sirf follows collection ke woh documents jin mein login wale user ki uid hai. Rules rok dein to plain baat, jhoota number kabhi nahi. */
   var todo=(uids||[]).filter(function(uid,i,a){return uid&&a.indexOf(uid)===i});
   if(!todo.length)return;
   var now=Date.now();
@@ -321,7 +313,7 @@ async function toggleFollowSeller(uid,name,btn){
           .set({uid:state.user.uid,sellerUid:uid,sellerName:name||"Seller",
             createdAt:firebase.firestore.FieldValue.serverTimestamp()});
         accountSaved=true;
-      }catch(e){/* Rules rok dein to plain baat, count ka jhoota dawa nahi */}
+      }catch(e){ }
     }
     toast(accountSaved
       ?"Following "+(name||"seller")+" — new ads will be shown to you here"
@@ -367,7 +359,6 @@ function trendingAds(){
   var views=tsStore("ts-ad-views",{});
   return ADS.filter(function(ad){return !ad.sold&&!sellerBlocked(ad.sellerUid)})
     .map(function(ad){
-      /* Asal ranking shared Firestore counts se hai (ad.views / ad.contacts — har device ke visitor ka count wahan jama hota hai), taake Trending poori website ke liye ek jaisi ho. */
       var score=(Number(ad.views)||0)*10
         +(Number(ad.contacts)||0)*15
         +(Number(views[String(ad.id)])||0)*2
@@ -385,14 +376,12 @@ function renderTrending(){
   var box=$("trendingSection");if(!box)return;
   if(isResultsRoute()||state.q||state.cat!=="all"){box.classList.add("hidden");box.innerHTML="";return}
   var list=trendingAds();
-  /* Kam ads hon to wahi ad All Ads, category line aur Trending teen jagah repeat hota hai. */
   var eligible=ADS.filter(function(ad){
     return !ad.sold&&!sellerBlocked(ad.sellerUid)}).length;
   if(eligible<=14){
     if(state.adsLoaded){box.classList.add("hidden");box.innerHTML=""}
     return}
   if(list.length<2){
-    /* Load ke darmiyan Trending mat mitao; data aa kar dobara render hoga aur har reload par line wapas aayegi. */
     if(state.adsLoaded){box.classList.add("hidden");box.innerHTML=""}
     return}
   box.classList.remove("hidden");
@@ -402,7 +391,6 @@ function renderTrending(){
   observeCardVideos();
 }
 
-/* Seller page: saare ads + member since + follow */
 function openSeller(uid){
   if(!uid){toast("Seller page is not available for this ad");return}
   navigate("#/seller/"+encodeURIComponent(uid));
@@ -422,11 +410,9 @@ function showSellerPage(uid){
   var member=prof.memberMs?new Date(prof.memberMs).toLocaleDateString("en-GB",{month:"short",year:"numeric"}):"";
   var active=ads.filter(function(a){return !a.sold}).length;
   var own=state.user&&state.user.uid===uid;
-  /* Follow sirf Shop account ko. */
   var isShopSeller=!(prof.type==="personal"||prof.accountType==="personal")&&(!!shop||(first&&isShopAd(first)));
   var shopLine="";
   if(shop){
-    /* Guest ko street-level address nahi, sirf area. */
     shopLine='<p class="seller-shop-line"><b>'+esc(shop.name)+'</b> · '+esc(state.user?(shop.addr||shop.area||shop.city):locLabel({area:shop.area,city:shop.city}))
       +(shop.timing?" · "+esc(shop.timing):"")+'</p>';
     if(state.user&&!locIsApprox(shop)){
@@ -568,7 +554,6 @@ async function respondOffer(offerId,status,amount,btn){
   }
 }
 
-/* Google prompt card (upar side par, band kar sakte hain). Asal Google One Tap ke liye Google ka OAuth Client ID chahiye jo is code mein nahi hai; ye card wahi kaam karta hai — ek tap par maujooda Continue… */
 function hideGooglePrompt(){
   var box=$("googlePrompt");if(box){box.classList.add("hidden");box.innerHTML=""}
 }
@@ -577,7 +562,6 @@ function dismissGooglePrompt(){
   hideGooglePrompt();
 }
 function scheduleGooglePrompt(){
-  /* guest par Google popup band. Login page par Continue with Google button waisa hi hai. */
   return;
   setTimeout(function(){
     if(state.user||readCachedUser())return;
@@ -594,7 +578,6 @@ function scheduleGooglePrompt(){
       +'<button type="button" class="btn google-btn google-prompt-btn" onclick="hideGooglePrompt();signInWithGoogle(\'personal\',this)">Continue with Google</button>'
       +'<button type="button" class="google-prompt-later" onclick="dismissGooglePrompt()">Not now</button>';
     box.classList.remove("hidden");
-    /* popup cards dhak kar khada na rahe — 14 second mein khud band, aur user neeche scroll kare to foran band. Dobara tang nahi karta. */
     setTimeout(function(){hideGooglePrompt()},14000);
     var onScroll=function(){
       if(window.scrollY>520){hideGooglePrompt();window.removeEventListener("scroll",onScroll)}
@@ -619,10 +602,8 @@ if(cachedUser){state.user=cachedUser;state.loginType=cachedUser.type||"personal"
   if(cachedUser.city&&CITIES[cachedUser.city])state.city=cachedUser.city;
   $("sellerBtn").textContent=((cachedUser.name||"Account").split(" ")[0]+" \u2713");}
 try{var __ac=JSON.parse(localStorage.getItem("ts-ads-cache-v1")||"[]");if(__ac&&__ac.length){REAL_ADS=__ac;syncAds()}}catch(e){}
-/* Admin seedha khule to panel PEHLE dikhao — home ki saari rendering pehle karne se admin khaali/der se aata tha. */
 if(currentRoute().name==="admin"){applyRoute();ensureFirebase().catch(function(){})}
 renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();if(currentRoute().name!=="admin")applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();renderRecentSearches();renderTrending();scheduleGooglePrompt();initPosterCycle();
-/* Home banner 4 slides: ek jagah automatic badalte hain, har 5.5 second. */
 var tsBannerIdx=0,tsBannerPaused=false,tsBannerUserPaused=false;
 function tsBannerShow(i){
   var slides=document.querySelectorAll("#tsSlides .ts-slide");
@@ -652,7 +633,6 @@ function initPosterCycle(){
       poster.addEventListener(ev,function(){tsBannerPaused=true},{passive:true})});
     ["mouseleave","touchend","focusout"].forEach(function(ev){
       poster.addEventListener(ev,function(){tsBannerPaused=false},{passive:true})});
-    /* Mobile swipe: ungli left/right ghaseeto to slide badle. Sirf horizontal harkat par, page scroll nahi rukta. */
     var tsTouchX=null,tsTouchY=null;
     poster.addEventListener("touchstart",function(e){
       var t=e.changedTouches&&e.changedTouches[0];
@@ -675,7 +655,6 @@ function initPosterCycle(){
     },5500);
   }catch(e){}
 }
-/* SEO SearchAction / shared search link: #/?q=mobile ya ?q=mobile */
 (function(){
   var q="";
   try{
@@ -687,7 +666,6 @@ function initPosterCycle(){
     applyRoute();
   }
 })();
-/* Home pehle render ho chuka hai; Firebase foran background mein load hota hai (scripts head se preload bhi hote hain) taake yaad rakha hua login, profile aur ads bina intezar ke aa jayen. */
 ensureFirebase().catch(function(err){
   state.authResolved=true;
   showAdsConnectError("Could not connect. Check your internet and tap Retry.");

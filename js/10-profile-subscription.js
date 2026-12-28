@@ -1,6 +1,6 @@
-/* Trust Sell — js/10-profile-subscription.js Thumbnail helpers, profile page, subscription, promo codes, edit profile. */
+/* Account */
 "use strict";
-/* thumbnail. Ad post karte waqt bari picture ke saath thumbnail (480px, saaf) bhi banti hai. */
+/* Pictures */
 var MAX_THUMB_DATAURL=18*1024;
 async function makeThumbDataURL(file){
   try{
@@ -43,7 +43,7 @@ function thumbFromDataURL(dataURL){
     img.src=dataURL;
   });
 }
-/* Purani ad (thumbnail nahi) seller khud khole to thumbnail ban kar save ho jati hai — ek ad par ek hi koshish, chup chaap peeche. */
+/* Shops */
 function maybeBackfillThumb(ad){
   if(!ad||ad.thumb||!state.user||!fbDb)return;
   if(ad.sellerUid!==state.user.uid&&!isAdmin())return;
@@ -58,7 +58,7 @@ function maybeBackfillThumb(ad){
   }).catch(function(){});
 }
 async function makeProfilePhotoDataURL(file){
-  /* Profile/shop picture: beech se square crop karke chhoti (384px) JPEG banti hai, phir Firestore profile/shop document mein save hoti hai. */
+  /* Account */
   return await withTimeout(compressProfilePhoto(file),"photo");
 }
 async function compressProfilePhoto(file){
@@ -118,7 +118,7 @@ async function saveProfileToFirebase(profile){
   await withTimeout(fbDb.collection("profiles").doc(profile.uid).set(data,{merge:true}),"firestore");
   if(profile.type==="shop"){
     var centre=CITIES[profile.city]||CITIES.Karachi;
-    /* lat/lng centre sirf nearest sorting ke liye; pinSet/locApprox saaf batata hai ke exact pin nahi hai, UI/copy kabhi centre nahi dikhayega. */
+    /* Filters */
     var shop={uid:profile.uid,name:profile.name,cat:"Shop",area:profile.city,addr:profile.addr||profile.city,
       city:profile.city,lat:realP?realP.lat:centre[0],lng:realP?realP.lng:centre[1],
       pinSet:!!realP,locApprox:!realP,timing:profile.timing||"",ratingSum:Number(profile.ratingSum)||0,ratingCount:Number(profile.ratingCount)||0,trust:trustFromRatings(profile.ratingSum,profile.ratingCount),
@@ -182,9 +182,9 @@ function listenMyProfile(uid){
     if(statusChanged&&currentRoute().name==="sell")showSellScreen();
     if(currentRoute().name==="profile"&&!u.profileMissing)showProfileScreen();
     if(currentRoute().name==="subscription"&&!u.profileMissing)showSubscriptionScreen();
-  },function(){/* listener error par purana profile hi dikhta rahega */});
+  },function(){ });
 }
-/* Chats privacy: ek chat sirf usi ko dikhe jo us mein buyer ya seller hai. */
+/* Chat */
 function isMyChat(chat){
   if(!chat||!state.user||!state.user.uid)return false;
   var uid=state.user.uid;
@@ -203,7 +203,6 @@ function clearMyChats(){
 }
 function applyUser(profile){
   var prevStatus=state.user?accountStatusOf(state.user):"active";
-  /* Account badla ya logout: pehle wale user ki chats foran saaf, taake naye user ko ek lamhe ke liye bhi woh na dikhen. */
   if(!profile||!profile.uid||state.chatsOwnerUid!==profile.uid)clearMyChats();
   if(!profile||!profile.uid||state.myAdsOwnerUid!==profile.uid)clearMyAds();
   if(!profile||!profile.uid)clearProfileStatsCache();
@@ -225,7 +224,7 @@ function applyUser(profile){
   if(profile&&profile.uid)cacheUserProfile(profile);else clearCachedUser();
   $("sellerBtn").textContent=profile?(accountIncomplete(profile)?"Finish signup":((profile.name||"Account").split(" ")[0]+" ✓")):"Seller Login";
   renderHeaderAvatar();renderNotifPrompt();if(profile)hideGooglePrompt();
-  if(profile){listenChats();listenMyAds()} /* chat + apni ads pehle, render baad mein */
+  if(profile){listenChats();listenMyAds()}  
   renderAds();
   if(profile){syncMyPhotoToAds();listenPriceAlerts()}
   else{if(state.unsubPriceAlerts){state.unsubPriceAlerts();state.unsubPriceAlerts=null}state.priceAlerts={}}
@@ -244,13 +243,11 @@ async function handleAuthState(fbUser){
   state.authResolved=true;
   if(state.authBusy)return;
   if(!fbUser){clearMyChats();applyUser(null);return}
-  /* Chat listener profile fetch se PEHLE: uid milte hi chats live. Cached profile ho to wahi rehta hai, warna provisional uid wala. */
   if(!state.user||state.user.uid!==fbUser.uid)
     state.user={uid:fbUser.uid,email:fbUser.email||"",
       name:fbUser.displayName||"",type:"personal",city:state.city,pin:null,photoURL:fbUser.photoURL||"",emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)};
   listenChats();listenMyAds();
   if(state.user&&state.user.uid===fbUser.uid&&!state.user.profileMissing){
-    /* Cache se instant dikhaya tha; auth confirm hote hi asal listeners shuru karo (profile taza, chats, price alerts). */
     var wasCached=state.user.cachedUser;state.user.cachedUser=false;withAuthState(state.user,fbUser);cacheUserProfile(state.user);
     if(wasCached){listenMyProfile(fbUser.uid);listenChats();listenMyAds();listenPriceAlerts();syncMyPhotoToAds();
       var rn=currentRoute().name;
@@ -260,7 +257,6 @@ async function handleAuthState(fbUser){
     return;}
   var intent=readGoogleIntent();
   var profile=null,profileError="";
-  /* Pehle phone ke cache se profile — foran dikhta hai, network ka intezar nahi. Baad mein listenMyProfile taza profile khud le aata hai. */
   try{
     var cached=await fbDb.collection("profiles").doc(fbUser.uid).get({source:"cache"});
     if(cached.exists){var cd=cached.data();profile={uid:fbUser.uid,email:fbUser.email,type:cd.type||"personal",
@@ -277,7 +273,6 @@ async function handleAuthState(fbUser){
   }
   if(isSocialUser(fbUser)){clearPendingSignup();setNeedsPassword(fbUser.uid,false)}
   if(!profile&&isSocialUser(fbUser)){
-    /* Google se aaya hai aur profile nahi — khud bana dein (redirect wapas aane par bhi yahi hota hai, admin panel bhi khud khulta hai). */
     profile=await loadOrCreateGoogleProfile(fbUser,intent?intent.context:"user");
   }
   if(!profile)profile={uid:fbUser.uid,email:fbUser.email,type:state.loginType,
@@ -319,7 +314,7 @@ function goExistingAccountLogin(){
 }
 async function submitAuth(e){
   e.preventDefault();
-  var byPhone=false; /* phone login coming soon — lookup band */
+  var byPhone=false;  
   var email=$("lEmail")?$("lEmail").value.trim().toLowerCase():"";
   var phone=$("lPhone")?$("lPhone").value.trim():"";
   var password=$("lPassword")?$("lPassword").value:"",btn=$("authBtn");
@@ -334,7 +329,7 @@ async function submitAuth(e){
   state.authBusy=true;
   try{
     if(state.authMode==="create"){
-      /* account/profile pehle NAHI bane ga. Pehle pending details + 4-digit code, phir password, us ke baad hi Firebase account aur profile banein ge. */
+      /* Login */
       btn.textContent="Sending 4-digit code…";
       var photoURL="";
       if(state.pendingProfilePhotoFile){
@@ -342,7 +337,6 @@ async function submitAuth(e){
         catch(photoErr){toast("Picture could not be read — you can add it later from your profile")}
       }
       var pending=collectPendingSignup(email,photoURL);
-      /* Email pehle se registered ho to OTP bhejne se pehle bata do, EmailJS quota zaya na ho. */
       btn.textContent="Checking email…";
       var existingMethods=null,existingProfile=false;
       try{
@@ -530,7 +524,7 @@ function openMyAds(){
   navigate("#/login");
   toast("Log in to see your ads");
 }
-/* Profile page ke upar back button + "Your Profile" wali row jagah gherti thi, professional nahi lagti thi: profile par poori head row chhupa do, hero card seedha upar aaye. */
+/* Home banner */
 function setLoginHeadVisible(v){var h=$("loginSheetHead");if(h)h.classList.toggle("hidden-head",!v)}
 function showAuthLoading(title,nav){
   $("loginTitle").textContent=title;setLoginHeadVisible(true);
@@ -538,7 +532,6 @@ function showAuthLoading(title,nav){
   showScreen("ovLogin");setActiveNav(nav||"");
 }
 function showProfileScreen(){
-  /* sign out / guest halat mein darmiyani "Your Profile / Continue with Google / Create new account" wala page NAHI aayega. */
   if(pendingSignup()||accountIncomplete(state.user)){
     renderLogin();showScreen("ovLogin");setActiveNav("profile");return;
   }
@@ -563,7 +556,6 @@ function favouritesHTML(noTitle){
        +'<div class="pf-ad-acts"><button class="btn ghost-violet" onclick="openAd('+jsArg(a.id)+')">View ad</button></div></div>';
     }).join("")+'</div>';
 }
-/* profile page (premium clean,) */
 function pfIcon(name){
   var p={
     ads:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
@@ -645,7 +637,6 @@ async function saveProfileEdit(){
   renderHeaderAvatar();renderAds();renderShops();
   try{
     await withTimeout(ensureFirebase(),"sdk");
-    /* profiles/{uid} merge write; shop ho to shops/{uid} bhi wahi rasta. Rules owner-write allow karte hain; whitelist ho to error yahin saaf dikhega, purani values wapas aa jayengi. */
     await saveProfileToFirebase(u);
     var doc=await withTimeout(fbDb.collection("profiles").doc(u.uid).get(),"firestore");
     var saved=doc.exists?(doc.data()||{}):{};
@@ -677,7 +668,6 @@ async function saveProfileEdit(){
   }
 }
 
-/* My Ads / Favourites alag page par: profile page lamba ho gaya tha, Log out ke liye bohat neeche jana padta tha. Profile par sirf menu rows hain, click par ye pages khulte hain. */
 function myAdsListHTML(snap){
   var myAds=snap.myAds;
   if(!myAds.length)return snap.loading
@@ -723,9 +713,7 @@ function showFavouritesScreen(){
   $("loginBody").innerHTML=statusBannerHTML()+favouritesHTML(true);
   showScreen("ovLogin");setActiveNav("profile");
 }
-/* Trust Sell Subscription. Tayyari mukammal, asal payment baad mein: company registration ke baad Easypaisa/JazzCash/card ka code inhi buttonon ke peeche lagega. */
 var SUB_FREE_DAYS=30;
-/* Payment integration tayyar: company registration aur Easypaisa/JazzCash/bank merchant account milte hi yahan enabled:true, merchantId aur apne server ka endpoint lagega. */
 var PAYMENT_CONFIG={
   enabled:false,
   serverEndpoint:"",
@@ -744,7 +732,6 @@ function subscriptionInfo(u){
   var start=Number(u.subscriptionStartMs)||0,end=Number(u.subscriptionEndMs)||0;
   var now=Date.now();
   var source=u.subscriptionSource||"";
-  /* Promo pehle lag jaye to free month band nahi hona chahiye. Purane free-month user: source hi nishani hai. */
   var freeUsed=Number(u.freeMonthUsedMs)||0;
   var freeAvailable=!freeUsed&&source!=="free-first-month"
     &&!(start&&!u.promoCodeId&&source!=="promo"&&source!=="payment");
@@ -838,7 +825,6 @@ function showSubscriptionScreen(){
 }
 function subscriptionPaySoon(method){
   if(paymentReady(method)){
-    /* Merchant account lagne ke baad asal flow yahan server se shuru hoga: server order banayega, user apne account se approve karega, server confirm karke subscription on karega. */
     toast("Opening secure payment…");
     return;
   }
@@ -864,7 +850,6 @@ async function startFreeMonth(btn){
   if(btn){btn.disabled=true;btn.textContent="Starting…"}
   var now=Date.now();
   try{
-    /* Promo/payment pehle se chalu ho to free din us ke aage judte hain, muddat kabhi peeche nahi jati. */
     var base=info.active?info.end:now;
     await saveSubscriptionFields({subscriptionPlan:"shop",
       subscriptionSource:info.active?(info.source||"free-first-month"):"free-first-month",
@@ -956,7 +941,6 @@ async function loadAdminPromoCodes(){
   subCodeBusy=true;
   try{
     subCodeState=await fetchSubCodes();subCodeLoaded=true;subCodeError="";
-    /* Kis code se kitne user: profiles se ginti (sirf admin parh sakta hai) */
     var counts={};
     await Promise.all(subCodeState.map(async function(c){
       try{
@@ -1053,7 +1037,6 @@ async function saveAdminPromoCodes(){
         days:Math.round(Number(d.days)||30),validUntil:d.validUntil||"",
         active:d.active===true});
     }
-    /* Naya code kisi purane (na badle hue) code jaisa bhi nahi ho sakta, warna user ka code ghalat member ke naam lag jayega. */
     var hashSeen={};
     for(var k=0;k<codes.length;k++){
       var h=codes[k].codeHash;if(!h)continue;
@@ -1187,7 +1170,6 @@ function renderProfile(){
    +pfRow("lock","Privacy Policy","","showPage('privacy')","")
    +pfRow("user","Founder","Meet the person behind Trust Sell","showPage('founder')","")
    +'</div>'
-   /* Admin Panel sirf admin account ko — aam user ko na button, na link. */
    +(isAdmin()?'<h3 class="pf-group-title">Admin</h3><div class="pf-menu pf-menu-admin">'
      +pfRow("admin","Admin Panel","Accounts, ads, chats and reports","navigate('#/ts-control-7k9x2')","")+'</div>':"")
    +'<div class="pf-menu pf-menu-logout">'
@@ -1206,14 +1188,12 @@ async function saveProfilePhotoFile(f){
   if(currentRoute().name==="profile")renderProfile();
   try{
     var url=await makeProfilePhotoDataURL(f);
-    /* Foran dikhao: header corner, bottom nav, profile aur ads — save se pehle hi */
     state.user.photoURL=url;state.user.photoError="";
     state.sellerProfiles[state.user.uid]={ratingSum:state.user.ratingSum||0,ratingCount:state.user.ratingCount||0,photoURL:url,name:state.user.name||"",verifiedTick:state.user.verifiedTick===true,adminGrantedTick:state.user.adminGrantedTick===true,subscriptionActive:state.user.subscriptionActive===true,subscription:state.user.subscription||"",pin:realPin(state.user.pin,state.user.city)};
     renderHeaderAvatar();renderAds();
     if(currentRoute().name==="profile")renderProfile();
     await withTimeout(ensureFirebase(),"sdk");
     await saveProfileToFirebase(state.user);
-    /* Firestore se wapas parh kar confirm karo ke picture waqai save hui hai, taake refresh ke baad bhi wahi picture aaye. */
     var doc=await withTimeout(fbDb.collection("profiles").doc(state.user.uid).get(),"firestore");
     if(!doc.exists||(doc.data()||{}).photoURL!==url){
       var ve=new Error("Picture save could not be confirmed");ve.code="trustsell/photo-verify";throw ve}

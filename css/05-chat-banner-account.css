@@ -1,6 +1,4 @@
-/* Trust Sell — css/05-chat-banner-account.css Chat final system, home poster banner, ad slot, admin PC, account page, cards. */
-/* Chat final system (moved from index.html inline, same rules) */
-/* CHAT REBUILD FROM SCRATCH. Purani saari chat layers ke upar ek hi saaf system: - Single chat: gol menu chhupa, input screen ke BILKUL neeche PIN (fixed bottom), tools us ke… */
+/* Chat */
 #ovChat .chat-box{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;max-height:none!important;outline:0!important}
 #ovChat .chat-right,#ovChat .chat-layout{border:0!important;box-shadow:none!important;outline:0!important}
 @media(max-width:900px){
@@ -46,7 +44,6 @@
   #ovChat .chat-box{padding-bottom:14px!important}
 }
 
-/* chat WhatsApp jaisa size + read rang + tick. PC par chat tang column mein tha (1280px hadd, dono taraf safed khaali). */
 @media(min-width:901px){
   #ovChat.open{left:0!important;right:0!important;width:100%!important}
   #ovChat .sheet.chat-sheet{width:100%!important;max-width:none!important;
@@ -61,7 +58,6 @@
   #ovChat .chat-tools,#ovChat .chat-send{margin-left:clamp(18px,5vw,72px)!important;
     margin-right:clamp(18px,5vw,72px)!important}
 }
-/* Chuni hui / parhi hui chat ka rang refresh ke baad bhi rahe; unread par gulabi rang + laal ginti wala nishan saaf dikhe. */
 #ovChat .chat-item.selected{background:#ede9fe!important;
   box-shadow:inset 4px 0 0 var(--violet),0 6px 20px rgba(76,29,149,.10)!important}
 #ovChat .chat-item.selected:hover{background:#e6defc!important}
@@ -69,12 +65,11 @@
 #ovChat .chat-item.has-unread .ci-time{color:#e11d48!important}
 #ovChat .chat-item.has-unread .ci-top b{font-weight:900}
 #ovChat .ci-unread{background:#e11d48!important;color:#fff!important}
-/* Message tick: do tick halke, parha gaya to neelay (WhatsApp jaisa) */
 #ovChat .m-tick{font-size:11px;font-weight:900;letter-spacing:-2px;
   color:rgba(255,255,255,.75);vertical-align:-1px}
 #ovChat .m-tick.read{color:#7dd3fc}
 
-/* ===== Home poster banner: poora chaura poster, half par bara likha, baaki colourful product collage. Mobile par bhi perfect size. ===== */
+/* Home banner */
 .hero{background:#fff!important;padding:14px 0 4px!important;border-bottom:0!important}
 .poster{position:relative;display:grid;grid-template-columns:minmax(0,52%) minmax(0,48%);
   border-radius:22px;overflow:hidden;min-height:300px;color:#fff;
@@ -131,7 +126,6 @@
   .poster.has-custom::before{background:linear-gradient(180deg,rgba(59,7,100,.86),rgba(76,29,149,.35) 75%,rgba(76,29,149,.12))}
 }
 
-/* Banner v2 + naya TS logo. Banner chauraai/oonchaai kam, zyada premium: gehra indigo-teal, saaf 3-tile collage, bara headline. */
 .logo-mark{background:linear-gradient(135deg,#4c1d95,#6d28d9 58%,#0f766e)!important;
   box-shadow:0 8px 18px rgba(76,29,149,.30)!important}
 .logo-mark svg{display:block}
@@ -187,7 +181,6 @@
   .poster.has-custom{min-height:262px}
 }
 
-/* Banner v3 + shield logo wapas + ek theme. Banner: chauraai pehle wali (poori wrap), lambai kam. */
 :root{--violet:#6d28d9;--violet2:#7c3aed;--deep:#4c1d95;--gold:#fbbf24;
   --ink:#171321;--muted:#667085;--line:#e5e7eb;--soft:#f4f1fb;
   --grad:linear-gradient(120deg,#4c1d95,#6d28d9 58%,#9333ea)}
@@ -245,7 +238,6 @@
   .poster.has-custom{min-height:230px}
 }
 
-/* Footer company advertisement banner. Footer/about se thoda upar, poori chauraai, lambai chhoti lekin bohat chhota nahi. */
 .footer-promo{margin-top:30px}
 .footer-slot{border:0;border-radius:20px;margin:0;overflow:hidden;color:#fff;
   padding:36px 30px 24px;min-height:140px;display:flex;align-items:center;
@@ -281,7 +273,7 @@
   .footer-slot .promo-img{display:none}
 }
 
-/* Admin Panel PC chaura + saaf. Pehle sheet 880px par atki thi, PC par mobile jaisa tang column. */
+/* Admin */
 #ovAdmin .sheet{width:min(1440px,100%)!important;max-width:1440px!important;
   padding-left:28px;padding-right:28px}
 @media(min-width:1600px){#ovAdmin .sheet{width:min(1560px,100%)!important;max-width:1560px!important}}
@@ -298,7 +290,7 @@
   .admin-toolbar{gap:12px}
 }
 
-/* Pictures poori + har LCD responsive. Main pictures zoom lag rahi theen: card square cover crop, banner collage cover crop, category cover. */
+/* Home banner */
 .wrap{max-width:min(1440px,100%)}
 @media(min-width:1700px){.wrap{max-width:1560px}}
 @media(min-width:901px){
@@ -308,9 +300,7 @@
 @media(min-width:721px) and (max-width:900px){
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-/* Picture system pehle wala wapas: card/category/banner/detail bhari hui picture, side white nahi. Nayi upload compressImageToDataURL se automatic comfortable size (max 1080px) hoti hai. */
 
-/* Har screen perfect automatic size: PC/laptop/mobile, koi button/cheez chhupe nahi, sab comfortable fit. Chat nahi chheda. */
 img,video{max-width:100%}
 .hbar{flex-wrap:wrap;row-gap:8px}
 .hbar>*{min-width:0}
@@ -335,7 +325,6 @@ img,video{max-width:100%}
 }
 button{max-width:100%}
 
-/* Category card ek size + mobile banner chhota. Category lines ke card mobile par 72vw thay — ek ad wala section (Home Appliances) bohat bara dikhta tha, Electronics se size alag. */
 .cat-row{grid-auto-columns:232px}
 @media(max-width:680px){
   .cat-row{grid-auto-columns:calc((100% - 11px)/2);gap:11px}
@@ -353,10 +342,8 @@ button{max-width:100%}
   .poster.has-custom{min-height:190px}
 }
 
-/* Mobile par Download App button nahi, PC par rahega */
 @media(max-width:900px){.download-app-btn{display:none!important}}
 
-/* Mobile location compact + ek jagah: header location chhota, neeche wala duplicate Near me mobile par nahi (location header se hi chunein / Use my current location wahan hai), poster… */
 @media(max-width:760px){
   .hbar .loc-btn{padding:6px 8px;min-height:36px;font-size:12px;gap:4px}
   .hbar .loc-btn #locLabel{max-width:64px}
@@ -369,7 +356,6 @@ button{max-width:100%}
   .poster-collage{padding:2px 10px 10px;grid-template-rows:52px}
 }
 
-/* Account page: PC wide + mobile compact. Pehle Create Account / Login PC par bhi mobile wala lamba tang column tha. */
 .auth-intro{color:var(--muted);line-height:1.6;margin:0 0 16px}
 .auth-main-btn{width:100%;margin-top:19px;padding:15px}
 .auth-sub-btn{width:100%;margin-top:10px}
@@ -428,7 +414,6 @@ button{max-width:100%}
 .auth-step-wrap{max-width:540px}
 
 
-/* Account/profile one-screen compact. Guest profile darmiyani page khatam; direct Create/Login page, Continue with Google upar, pura form ek screen mein. */
 #ovLogin .sheet{padding-top:12px;padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #ovLogin .sheet-head{margin-bottom:10px;gap:10px}
 #ovLogin .sheet-head h2{font-size:clamp(19px,3vw,24px)}
@@ -497,7 +482,6 @@ button{max-width:100%}
   .auth-main-btn{margin-top:10px;padding:11px}
   .auth-layout .google-btn{min-height:43px}
 }
-/* Logged-in profile ka upar wala hissa bhi compact/professional */
 .pf-hero{padding:15px 16px 13px}
 .pf-stats{margin-top:11px}
 .pf-stats>div{padding:8px 5px}
@@ -507,7 +491,6 @@ button{max-width:100%}
 .pf-row{min-height:54px;padding:10px 13px}
 .pf-menu-logout{margin-top:17px}
 
-/* Card ek size + Uploaded/Live pic hamesha dikhe. Sirf card ke neeche wale hisse ki geometry theek ki hai, design/rang/ picture wala approved look bilkul waisa hi hai: - Picture frame har card… */
 .ad>.ph,.grid>.ad>.ph,.cat-row>.ad>.ph{aspect-ratio:1/1;height:auto;flex:0 0 auto}
 .ad .bd{display:flex;flex-direction:column;flex:1}
 .ad .price-row{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;min-height:24px;align-content:center}
@@ -521,7 +504,6 @@ button{max-width:100%}
   .ad .meta-loc{min-height:2.8em}
 }
 
-/* Card gap + location ek line + neeche jagah. Screenshot ke teen masle, sirf yehi hisse: 1) Pin nishan alag line par girta tha (flex-wrap) — ab pin aur location hamesha ek hi line se shuru,… */
 .ad .bd{gap:2px;padding-bottom:10px}
 .ad .price-row{min-height:0}
 .ad h3{min-height:1.35em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -537,22 +519,17 @@ button{max-width:100%}
   .page,.sheet{padding-bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
 
-/* Chip hamesha ek jagah. Live pic / Uploaded pic chip ab qeemat ke sath kabhi nahi chipakta: har card mein qeemat ke neeche wali pakki line par aata hai, is liye sab card… */
 .ad .pic-chip-row{display:flex;align-items:center;min-height:20px}
 .ad .pic-chip-row .pic-chip{flex:none;white-space:nowrap}
 @media(max-width:680px){
   .ad .pic-chip-row{min-height:18px}
 }
 
-/* Profile head row + Near me wapas + chat back gol purple — sirf yehi teen hisse */
-/* 3) Profile par back button wali row nahi (login/create par rahegi) */
 #ovLogin .sheet-head.hidden-head{display:none}
-/* 4) Location on karne wala "Near me" button mobile par wapas — pehle duplicate samajh kar chhupa diya tha, ye button chahiye. Sort ke barabar ek line mein, compact. */
 @media(max-width:760px){
   .ads-toolbar{justify-content:space-between;gap:8px}
   .ads-toolbar .loc-mini{display:inline-flex!important}
 }
-/* 5) My Chats / chat ka back button gol purple, safed teer — saada teer dikhta nahi tha. PC par pehle ki tarah chhupa rahega. */
 @media(max-width:900px){
   #ovChat .wa-back{width:40px;height:40px;flex:none;border-radius:50%;
     background:var(--grad);color:#fff;font-size:20px;font-weight:800;
@@ -561,7 +538,6 @@ button{max-width:100%}
   #ovChat .wa-back:active{transform:scale(.94)}
 }
 
-/* Bottom gol button premium professional. Sirf neeche wali nav: saaf sheeshe jaisi safed patti, har icon gol halke violet ghare mein bareek ring ke sath, jo page khula ho wo gehra violet… */
 .bottom-nav{
   background:rgba(255,255,255,.92);
   -webkit-backdrop-filter:blur(18px) saturate(1.4);
@@ -600,7 +576,6 @@ button{max-width:100%}
 .bottom-nav button.active .nav-ic.has-initial{
   box-shadow:0 10px 22px rgba(109,40,217,.42),inset 0 0 0 2px #fff}
 .bottom-nav .nav-avatar img{border-radius:50%}
-/* Sell: usi gol style mein, bara + sunahri ring */
 .bottom-nav .sell-fab{
   width:58px;height:58px;border-radius:50%;
   background:linear-gradient(145deg,#8b5cf6 0%,#6d28d9 52%,#4c1d95 100%);
@@ -629,14 +604,12 @@ button{max-width:100%}
 }
 @media(min-width:901px){.bottom-nav{display:none}}
 
-/* Mobile: upar wale back button nahi — neeche gol menu hi navigation hai. */
 @media(max-width:900px){
   .sheet-head .x{display:none!important}
   #ovAdmin .sheet-head .x{display:grid!important}
   .back-btn{display:none!important}
 }
 
-/* Chip qeemat ke barabar right side + thoda chhota. Live pic / Uploaded pic chip ab qeemat wali line mein right side par chipka hua hai, har card mein ek hi jagah — neeche wali alag line khatam. */
 .ad .price-row{flex-wrap:nowrap;align-items:center;gap:6px}
 .ad .price-row .price{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ad .price-row .pic-chip{margin-left:auto;flex:none;white-space:nowrap;font-size:9px;padding:2px 6px}
@@ -646,7 +619,6 @@ button{max-width:100%}
   .ad .price.price-long{font-size:13px}
 }
 
-/* Card professional, OLX se behtar apna look. Copy nahi: violet/gold theme wahi hai. */
 .ad .ph-chip{position:absolute;right:8px;bottom:8px;z-index:3;line-height:0}
 .ad .ph-chip .pic-chip{font-size:9px;font-weight:800;padding:4px 8px;line-height:1.2;
   background:rgba(255,255,255,.94);color:var(--violet);border:1px solid rgba(105,65,198,.25);
@@ -674,7 +646,6 @@ button{max-width:100%}
   .ad .ph-chip .pic-chip{font-size:8.5px;padding:3.5px 7px}
 }
 
-/* Neeche menu: Chats laal badge + active/Sell chamak. Badge sirf tab jab koi chat unread ho (JS ginti unread chats ki hai); saari parh li hon to badge hidden rehta hai, laal nahi aata. */
 .bottom-nav .nav-ic{overflow:visible}
 .bottom-nav .unread-badge{
   top:-5px;right:-7px;z-index:5;

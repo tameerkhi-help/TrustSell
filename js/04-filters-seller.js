@@ -1,6 +1,5 @@
-/* Trust Sell — js/04-filters-seller.js Filters, deal options, category/title suggestion, price alert, seller edit/promote/share/sold. */
+/* Categories */
 "use strict";
-/* Filter system. Category/search par side board (computer) aur Filters button se khulne wala board (mobile): brand ke naam, qeemat kitne se kitne tak, sheher/area,… */
 var FILTER_BRANDS={
  mobiles:["iPhone","Samsung","Infinix","Tecno","Vivo","Oppo","Xiaomi","Realme","Huawei","Nokia"],
  cars:["Toyota","Honda","Suzuki","Kia","Hyundai","Daihatsu","Nissan","Mitsubishi"],
@@ -33,7 +32,7 @@ function filterMatch(ad){
     var sp=adSpecs(ad);
     var brandHit=sp.brand&&normText(sp.brand)===normText(f.brand)
       ||(f.brand==="iPhone"&&normText(sp.brand)==="apple");
-    /* Brand filter sakht hai: fuzzy searchScore "Dell" ko "sell" se mila kar hp laptop dikha deta tha. Ab brand ka lafz ad ke title/tags/description mein bilkul waisa hi hona chahiye. */
+    /* Search */
     if(!brandHit){
       var bw=normText(f.brand).split(" ").filter(Boolean);
       var hay=" "+normText((ad.title||"")+" "+((ad.tags||[]).join(" "))+" "+(ad.desc||ad.description||""))+" ";
@@ -63,7 +62,7 @@ function setFilter(key,value){
   state.filters[key]=value;
   if(key==="city")state.filters.area="";
   if(key==="verified"&&value){
-    /* Verified tick seller profile se aata hai — maujooda ads ke seller profile mangwa lo, aate hi list khud taza ho jati hai. */
+    /* Account */
     var seen={};
     ADS.slice(0,80).forEach(function(ad){
       if(ad.sellerUid&&!seen[ad.sellerUid]){seen[ad.sellerUid]=1;
@@ -178,7 +177,7 @@ function renderFilterUI(){
     (visible||($("filterPanel")&&$("filterPanel").classList.contains("open")))?"true":"false");
   var badge=$("filterCount"),n=filterCount();
   if(badge){badge.textContent=n;badge.classList.toggle("hidden",!n)}
-  /* Active filter chips — ek tap par filter hat jaye */
+  /* Filters */
   var chips=$("filterChips");
   if(chips){
     if(!filtersActive()){chips.className="filter-chips hidden";chips.innerHTML=""}
@@ -203,7 +202,6 @@ function renderFilterUI(){
         +'<button type="button" class="filter-chip clear" onclick="clearAllFilters()">Clear all</button>';
     }
   }
-  /* Board dobara tab bane jab asal cheez badle — qeemat likhte waqt board dobara ban jaye to likha hua ur jata hai. */
   var panel=$("filterPanel");if(!panel)return;
   var chipData=resultsChipData();
   var sig=[state.cat,state.q,chipData.cat,f.brand,f.minPrice,f.maxPrice,f.city,f.area,f.cond,f.deal,f.verified,f.livePic,f.video,state.sort,searchOutsideCat?1:0].join("|");
@@ -273,7 +271,6 @@ function renderFilterUI(){
 function toggleFilterPanel(e){
   if(e)e.stopPropagation();
   var panel=$("filterPanel");if(!panel)return;
-  /* Home par Filters wahin khule, All Ads page par na le jaye. Mobile drawer / computer side board dono isi page par khulte hain. */
   if(window.matchMedia&&window.matchMedia("(max-width:1023px)").matches){
     var open=panel.classList.toggle("open");
     var bd=$("filterBackdrop");if(bd)bd.classList.toggle("hidden",!open);
@@ -295,7 +292,7 @@ function closeFilterPanel(){
   document.body.classList.remove("filter-open");
   var btn=$("filterBtn");if(btn)btn.setAttribute("aria-expanded",filterPanelVisible()?"true":"false");
 }
-/* Card time line: ad kitna purana hai, asal createdAt se. */
+/* Ad cards */
 function cardTimeText(ad){
   if(!ad||typeof ad.hrs!=="number"||!isFinite(ad.hrs))return "";
   var h=Math.max(0,ad.hrs);
@@ -307,7 +304,7 @@ function cardTimeText(ad){
   if(d<30){var w=Math.round(d/7);return w+(w===1?" week ago":" weeks ago")}
   var m=Math.round(d/30);return m+(m===1?" month ago":" months ago");
 }
-/* deal options: Face-to-face / Delivery / Pickup. Seller ad lagate waqt tick karta hai, ek ya zyada. */
+/* Shops */
 var DEAL_OPTS=[
  {id:"face",short:"Face-to-face",label:"Face-to-face deal"},
  {id:"delivery",short:"Delivery",label:"Delivery available"},
@@ -331,7 +328,7 @@ function resetDealOptions(){
   var boxes=document.querySelectorAll('input[name="dealOpt"]');
   for(var i=0;i<boxes.length;i++)boxes[i].checked=(boxes[i].value==="face");
 }
-/* category mashware: keyword likho, category neeche aaye */
+/* Categories */
 function catSuggest(input,showAll){
   var box=$("sCatSuggest");if(!box)return;
   var q=normText(input.value);
@@ -341,7 +338,6 @@ function catSuggest(input,showAll){
     var words=normText(c.name+" "+c.s+" "+c.alias).split(" ");
     return q.split(" ").every(function(t){return wordMatch(words,t)});
   }).slice(0,7);
-  /* Subcategory keyword (mobile accessories, led tv) bhi usi category tak le jaye */
   if(q&&list.length<7){
     Object.keys(SUBCATS).forEach(function(k){
       if(k==="all"||list.some(function(c){return c.id===k}))return;
@@ -377,7 +373,6 @@ function hideCatSuggest(){
   if(inp&&sel&&normText(inp.value)!==normText(catById(sel.value).name))
     inp.value=catById(sel.value).name;
 }
-/* title mashware: chhota lafz likho, poora title neeche aaye */
 var TITLE_IDEAS=[
  {k:"led tv smart television",cat:"electronics",t:["LED TV 32 Inch - Good Condition","Smart LED TV 43 Inch - Full HD, Remote Included","LED TV 40 Inch - Neat and Clean, Working Perfect"]},
  {k:"mobile phone iphone samsung infinix tecno vivo oppo xiaomi realme smartphone",cat:"mobiles",t:["Mobile Phone - PTA Approved, Good Condition","iPhone - PTA Approved, Full Box","Samsung Mobile - Neat Condition, All OK","Infinix Mobile - Good Battery, PTA Approved"]},
@@ -413,7 +408,6 @@ function titleSuggest(input){
     if(!hit)return;
     g.t.forEach(add);
   });
-  /* Category pehle se chuni ho to us ke aam title bhi */
   if(selCat&&SUBCATS[selCat]){
     SUBCATS[selCat].forEach(function(t){
       var w=normText(t).split(" ");
@@ -421,7 +415,7 @@ function titleSuggest(input){
         add(t+" - Good Condition");
     });
   }
-  /* Seller ke apne lafz se saaf title bana kar bhi do */
+  /* Shops */
   var own=input.value.trim().replace(/\s+/g," ");
   if(own.length>=3&&own.length<=40){
     var cap=own.charAt(0).toUpperCase()+own.slice(1);
@@ -436,7 +430,6 @@ function titleSuggest(input){
   }).join("");
   box.classList.remove("hidden");
 }
-/* Sell category suggestion. Title ya description likhte hi neeche category ka mashwara aaye: "samsung" -> Mobiles, "corolla/gaari" -> Motors, "sofa" -> Furniture. */
 var SELL_CAT_WORDS={
  mobiles:"mobile phone samsung iphone infinix tecno vivo oppo xiaomi redmi realme smartphone pta",
  cars:"car gaari gadi corolla civic mehran cultus alto wagon fortuner suzuki toyota honda city",
@@ -497,7 +490,7 @@ function pickTitle(btn){
 function hideTitleSuggest(){var b=$("sTitleSuggest");if(b)b.classList.add("hidden")}
 function fitCardImg(img){
   try{
-    /* card par blur/black side patti khatam. Card picture fixed square frame mein cover + centre — poora card bhara, sharp, professional. */
+    /* Ad cards */
     img.classList.remove("ph-contain");
     var ph=img.parentNode,bg=ph?ph.querySelector(".ph-bg"):null;
     if(bg)bg.remove();
@@ -511,7 +504,6 @@ function adCardHTML(ad){
     +'<div class="ph">'+((ad.thumb||ad.img)?'<img class="ph-main" onload="fitCardImg(this)" src="'+esc(ad.thumb||ad.img)+'" alt="'+esc(ad.title)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\''+(CAT_PHOTO[ad.cat]||"img/other.svg")+'\'}">':"")
     +(ad.videoURL?'<video class="card-video" muted loop playsinline preload="none"'+(ad.thumb?' poster="'+esc(ad.thumb)+'"':"")+' data-ad-id="'+esc(ad.id)+'" aria-hidden="true"></video>':"")
     +(ad.sold?'<span class="sold-tag">SOLD</span>':"")
-    /* Featured / Was / Price dropped: ek hi column stack — pehle teeno top-left par ikatthe chadh jate thay aur ek dusre ko dhak dete thay. */
     +(isFeaturedAd(ad)||state.priceDropMarks[ad.id]||dropped||(deal>=8&&!dropped)
       ?'<span class="badge-stack">'
       +(isFeaturedAd(ad)?'<span class="badge featured-tag">★ Featured</span>':"")
@@ -522,7 +514,6 @@ function adCardHTML(ad){
     +(ad.videoURL?(ad.videoSource==="live"
         ?'<span class="badge live-video-tag"><i></i>LIVE VIDEO'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'
         :'<span class="badge video-tag">▶ Video'+(ad.videoDuration?' · 0:'+String(Math.round(ad.videoDuration)).padStart(2,"0"):"")+'</span>'):"")
-    /* Live/Uploaded chip picture ke neeche-right glass pill par: qeemat wali line poori qeemat ki hai, is liye qeemat kabhi kat-ti nahi — "Rs 5,0..." wala masla khatam. */
     +(photoTagHTML(ad)?'<span class="ph-chip">'+photoTagHTML(ad)+'</span>':"")
     +'<button class="fav'+(state.favs[ad.id]?" on":"")+'" data-fav-id="'+esc(ad.id)+'" aria-label="'+(state.favs[ad.id]?"Remove from favourites":"Save ad")+'" onclick="event.stopPropagation();toggleFav('+jsArg(ad.id)+',this)"><svg width="17" height="17" viewBox="0 0 24 24" fill="'+(state.favs[ad.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3C20.5 15 12 20.5 12 20.5Z"/></svg></button>'
     +'</div>'
@@ -545,7 +536,6 @@ function renderAds(){
   renderResultsHead(list);
   var bar=$("activeSearch");
   if(isResultsRoute()&&!state.q&&!filtersActive()){
-    /* Category page par title/count pehle se hai — sirf "Show all ads" wali khaali safed patti tooti hui lagti thi, ab nahi aati. */
     bar.className="active-search";bar.innerHTML="";
   }else if(state.q||state.cat!=="all"||filtersActive()){bar.className="active-search on";
     bar.innerHTML=(isResultsRoute()?"":'<span>'+(state.q?'Search:<b> "'+esc(state.q)+'"</b>':'')+((state.q||filtersActive())&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category:<b> '+esc(catById(state.cat).name)+'</b>':"")+(filtersActive()?(state.q||state.cat!=="all"?" · ":"")+'<b>'+filterCount()+(filterCount()===1?' filter':' filters')+' </b>on':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span>')+(state.q?'<button class="save-search-btn" onclick="toggleSavedSearch()">'+(isSearchSaved(state.q)?'✓ Search saved':'Save search alert')+'</button>':"")+((!isResultsRoute()&&(state.q||state.cat!=="all"))?'<button onclick="clearSearch()">× Show all ads</button>':"");
@@ -562,10 +552,8 @@ function renderAds(){
     +'<b>'+(filtersActive()?"No ads match these filters":state.q?('No ads yet for "'+esc(state.q)+'"'):state.cat!=="all"?('No ads yet in '+esc(catById(state.cat).name)):"No ads yet — post the first one")+'</b>'
     +(filtersActive()?"Try a wider price range, another city, or clear the filters to see every ad.":state.q&&state.cat!=="all"?"We searched all categories too and found nothing. Check the spelling, or post this item yourself — buyers will find you here.":searching?"Check the spelling, or post this item yourself — buyers will find you here.":"Post an ad with a live photo of your item — nearby buyers will chat with you here.")
     +'<br><br>'+(filtersActive()?'<button class="btn" onclick="clearAllFilters()">Clear filters</button> ':'')+((state.q||state.cat!=="all")?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>'+olderAdsButtonHTML();renderCatSections();renderTrending();return}
-  /* All Ads (home, computer): ek line mein 7 ad, 2 line = 14 ad, neeche More button, More par aur mix ad. */
   var homeAll=!isResultsRoute()&&state.cat==="all"&&!state.q&&!filtersActive();
   var desktopAll=homeAll&&window.innerWidth>=901;
-  /* computer 7-7 ki 2 line kul 14, mobile shuru mein sirf 10, phir More dabane par aur aayen. */
   var homeFirst=desktopAll?14:10;
   var shown=homeAll&&!state.allAdsMore?Math.min(state.adsShown,homeFirst):state.adsShown;
   $("adsGrid").innerHTML=list.slice(0,shown).map(adCardHTML).join("")
@@ -590,18 +578,15 @@ function showMoreAds(){
   expandAdsListener();
   if(state.adsShown>=filteredAds().length&&!olderAdsDone)searchOlderAds(2);
   renderAds()}
-/* Ad card par seller ka naam/avatar/Trust Score/New seller NAHI: card saaf — picture, price, title, location/time, Live pic. Seller ki detail sirf ad khulne par. */
 function saveFavs(){try{localStorage.setItem("ts-favs",JSON.stringify(state.favs));
   localStorage.setItem("ts-fav-prices",JSON.stringify(state.favPrices))}catch(e){}}
 function loadFavs(){try{var f=JSON.parse(localStorage.getItem("ts-favs")||"{}");if(f&&typeof f==="object")state.favs=f;
   var fp=JSON.parse(localStorage.getItem("ts-fav-prices")||"{}");if(fp&&typeof fp==="object")state.favPrices=fp}catch(e){}}
-/* Favourite = price alert bhi. Login ho to alert account mein save hota hai (priceAlerts collection, wahi jo Set price-drop alert use karta hai); guest ho to price isi phone par yaad rehti… */
 function toggleFav(id,btn){state.favs[id]=!state.favs[id];
   var ad=ADS.filter(function(a){return String(a.id)===String(id)})[0];
   if(state.favs[id]&&ad&&!state.favPrices[id])state.favPrices[id]=ad.price;
   if(!state.favs[id]){delete state.favPrices[id];delete state.priceDropMarks[id]}
   saveFavs();
-  /* Ek hi ad home/category/Trending mein kai jagah hai — saare duplicate card ke heart ek saath sync hon. */
   document.querySelectorAll('[data-fav-id="'+String(id).replace(/"/g,"")+'"]').forEach(function(b){
     b.classList.toggle("on",!!state.favs[id]);
     var svg=b.querySelector("svg");if(svg)svg.setAttribute("fill",state.favs[id]?"currentColor":"none");
@@ -623,7 +608,6 @@ function toggleFav(id,btn){state.favs[id]=!state.favs[id];
     return;
   }
   toast(state.favs[id]?"Saved — we will tell you here if the price drops":"Removed from favourites")}
-/* Card par mouse/focus le jane se seller ki video wahin chalti hai. */
 var cardVideoObserver=null;
 function observeCardVideos(){
   if(cardVideoObserver){cardVideoObserver.disconnect();cardVideoObserver=null}
@@ -631,7 +615,6 @@ function observeCardVideos(){
   if(!videos.length||typeof IntersectionObserver==="undefined")return;
   if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   if(navigator.connection&&navigator.connection.saveData)return;
-  /* Mobile par hover nahi hota: card screen par saaf dikhe to muted preview khud chale, screen se hate to ruk jaye. */
   cardVideoObserver=new IntersectionObserver(function(entries){
     entries.forEach(function(en){
       var card=en.target.closest?en.target.closest(".ad"):null;
@@ -643,7 +626,6 @@ function observeCardVideos(){
 function previewCardVideo(card,on){
   var v=card?card.querySelector("video.card-video"):null;if(!v)return;
   if(on){
-    /* Video ka poora data card HTML mein nahi hota (speed) — chalane ke waqt ADS list se le kar lagta hai. */
     if(!v.getAttribute("src")){
       var vid=v.getAttribute("data-ad-id"),vad=null;
       for(var vi=0;vi<ADS.length;vi++)if(String(ADS[vi].id)===String(vid)){vad=ADS[vi];break}
@@ -658,7 +640,6 @@ function previewCardVideo(card,on){
   }
 }
 
-/* price alert — price girne par khabar. Buyer ad par alert lagata hai; alert uske account mein save hota hai. */
 function listenPriceAlerts(){
   if(!state.user||!fbDb)return;
   if(state.unsubPriceAlerts)state.unsubPriceAlerts();
@@ -669,7 +650,7 @@ function listenPriceAlerts(){
      snap.forEach(function(doc){var d=doc.data()||{};state.priceAlerts[String(d.adId)]=d});
      checkPriceDrops();
      if(currentRoute().name==="ad")showAd(currentRoute().param,true);
-   },function(){/* alert na mile to baaki site chalti rahegi */});
+   },function(){ });
 }
 function priceDropNotify(ad,was){
   state.priceDropMarks[ad.id]=true;
@@ -682,7 +663,6 @@ function priceDropNotify(ad,was){
   if(currentRoute().name==="profile")renderProfile();
 }
 function checkPriceDrops(){
-  /* Account wale alerts (login) */
   if(state.user&&fbDb){
     Object.keys(state.priceAlerts).forEach(function(adId){
       var alert=state.priceAlerts[adId];
@@ -696,7 +676,6 @@ function checkPriceDrops(){
       }
     });
   }
-  /* Favourite wali price isi phone par bhi yaad hai — guest ko bhi khabar mile */
   Object.keys(state.favs).forEach(function(adId){
     if(!state.favs[adId])return;
     var was=Number(state.favPrices[adId])||0;if(!was)return;
@@ -736,7 +715,6 @@ async function togglePriceAlert(adId,btn){
   }
 }
 
-/* seller: apni ad ki price badlein */
 var priceEditAdId="";
 function askPriceEdit(adId){
   var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
@@ -772,7 +750,6 @@ async function savePriceEdit(){
     showFormError("priceEditError",fbErrorMessage(err,"firestore"));
   }finally{btn.disabled=false;btn.textContent="Save price"}
 }
-/* seller: apni ad ke deal options badlein */
 var dealEditAdId="";
 function askDealEdit(adId){
   var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
@@ -812,7 +789,6 @@ async function saveDealEdit(){
   }finally{btn.disabled=false;btn.textContent="Save deal options"}
 }
 
-/* seller: apni ad edit karein. Sirf title, description aur price badal sakte hain. */
 var AD_EDIT_LIMIT=2,AD_EDIT_WINDOW_MS=30*24*60*60*1000;
 var adEditId="",adEditFresh=null;
 function adEditTimesRecent(ad,now){
@@ -854,7 +830,6 @@ async function askAdEdit(adId){
   fillAdEdit(ad);
   showFormError("adEditError","");
   $("adEdit").classList.add("open");
-  /* Cache wali ad mein description/edit ginti nahi hoti — asal doc la kar bharte hain taake purani cheez overwrite na ho aur mahine wali had sahi gini jaye. */
   var btn=$("adEditSaveBtn"),wasDisabled=btn.disabled;
   btn.disabled=true;btn.textContent="Loading…";
   try{
@@ -901,7 +876,6 @@ async function saveAdEdit(){
   var btn=$("adEditSaveBtn");btn.disabled=true;btn.textContent="Saving…";
   try{
     await ensureFirebase();
-    /* Sirf ye teen cheezen + edit nishani. Picture/category/sheher yahan bhejte hi nahi, is liye wo badal hi nahi sakte. */
     await withTimeout(fbDb.collection("ads").doc(ad.id).update({
       title:title,desc:desc,price:price,
       prevPrice:price<ad.price?ad.price:(ad.prevPrice||0),
@@ -926,14 +900,12 @@ async function saveAdEdit(){
   }
 }
 
-/* Promotion: seller apni ad upar kare. Free test khatam: promotion sirf payment milne par chalega, abhi button par coming soon hai aur koi promotion start nahi hota. */
 var promoteAdId="",promoteDays=7,promoteBusy=false;
 function countAdContactById(id){
   var ad=ADS.filter(function(a){return String(a.id)===String(id)})[0];
   if(ad)countAdContact(ad);
 }
 function askPromoteAd(adId){
-  /* Payment live honay tak promotion band hai */
   toast("Promotion coming soon — it will start when payment is live");
 }
 function syncPromoteDays(){
@@ -945,7 +917,6 @@ function syncPromoteDays(){
 function setPromoteDays(d){promoteDays=d;syncPromoteDays()}
 function closePromoteAd(){$("promoteBox").classList.remove("open");promoteAdId=""}
 async function savePromoteAd(){
-  /* Payment live honay tak promotion start nahi hota */
   toast("Promotion coming soon — it will start when payment is live");
   closePromoteAd();return;
   if(promoteBusy)return;
@@ -957,7 +928,6 @@ async function savePromoteAd(){
   try{
     await ensureFirebase();
     var now=Date.now();
-    /* Slot ginti: database mein chal rahe saare promotion la kar isi category + shehar wale gino. Apni ad pehle se promotion mein ho to wo apna slot khud nahi rokti. */
     var snap=await withTimeout(
       fbDb.collection("ads").where("promoUntilMs",">",now).limit(500).get(),"firestore");
     var taken=0;
@@ -1001,10 +971,9 @@ async function savePromoteAd(){
     promoteBusy=false;btn.disabled=false;btn.textContent="Promotion — coming soon";
   }
 }
-/* share ad. Share dabane par ad ki picture wala professional card jata hai: canvas par picture + title + price + location + Trust Sell naam bana kar phone ke… */
 function adShareURL(ad){return location.origin+location.pathname+"#/ad/"+encodeURIComponent(ad.id)}
 function adShareText(ad){
-  var ex=state.user?exactLatLng(ad):null; /* guest ko exact pin nahi, sirf area */
+  var ex=state.user?exactLatLng(ad):null;  
   return ad.title+" — "+rs(ad.price)+"\nAd ID: "+adNumericId(ad)+"\n"+(ex?locLabel(ad)+"\nLocation: "+mapsLink(ex.lat,ex.lng):approxAreaText(ad))
     +"\nView this ad on Trust Sell:\n"+adShareURL(ad);
 }
@@ -1036,7 +1005,6 @@ function prepareShareCard(ad){
       canvas.width=W;canvas.height=H;
       var ctx=canvas.getContext("2d");
       ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
-      /* Upar Trust Sell wali patti */
       var grad=ctx.createLinearGradient(0,0,W,0);
       grad.addColorStop(0,"#6d28d9");grad.addColorStop(1,"#db2777");
       ctx.fillStyle=grad;ctx.fillRect(0,0,W,150);
@@ -1045,7 +1013,6 @@ function prepareShareCard(ad){
       ctx.fillText("Trust Sell",56,66);
       ctx.font="600 30px 'Plus Jakarta Sans',Arial,sans-serif";
       ctx.globalAlpha=.88;ctx.fillText("Buy · Sell · Trust",58,118);ctx.globalAlpha=1;
-      /* Ad ki picture, cover crop */
       var px=0,py=150,pw=W,ph=680;
       var scale=Math.max(pw/img.naturalWidth,ph/img.naturalHeight);
       var dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
@@ -1083,7 +1050,7 @@ function prepareShareCard(ad){
       canvas.toBlob(function(blob){
         if(blob)shareCardCache[ad.id]=new File([blob],"trust-sell-ad.jpg",{type:"image/jpeg"});
       },"image/jpeg",0.88);
-    }catch(e){/* card na bane to text share chalega */}
+    }catch(e){ }
   };
   img.onerror=function(){};
   img.src=ad.img;
@@ -1131,7 +1098,6 @@ function shareAdTextOnly(title,text){
   }
   copyShareLink(text);
 }
-/* share poster system. Seller apna ad/shop khud share kare, automatic marketing ho. */
 var SHARE_PLATFORMS=[
  ["whatsapp","WhatsApp",'<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm4.9 12.6c-.2.6-1.2 1.1-1.7 1.2-.4 0-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/>'],
  ["facebook","Facebook",'<path d="M14 8h2.5V4.5H14A4.5 4.5 0 0 0 9.5 9v2H7v3.5h2.5V21H13v-6.5h2.6l.5-3.5H13V9c0-.6.4-1 1-1Z"/>'],
@@ -1143,7 +1109,6 @@ function sharePlatformIcon(path){
   return '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+path+'</svg>';
 }
 function shareBoxHTML(kind,id,own){
-  /* bara share box sirf apni ad/shop par. Doosre ki ad par sirf upar chhota share icon rahega. */
   if(!own)return "";
   var label=kind==="shop"?(own?"Share your shop":"Share this shop"):(own?"Share your ad":"Share this ad");
   var note=own
@@ -1211,7 +1176,6 @@ function shareToPlatform(kind,id,platform,btn){
   if(platform==="facebook"){
     window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(info.url),"_blank","noopener");return;
   }
-  /* Instagram/TikTok/YouTube: button dabate hi wo app/site seedha khule. */
   var label=platform==="instagram"?"Instagram":platform==="tiktok"?"TikTok":"YouTube";
   var openUrl=platform==="instagram"?"https://www.instagram.com/"
     :platform==="tiktok"?"https://www.tiktok.com/upload"
@@ -1301,7 +1265,6 @@ function drawPoster(canvas,opts){
   }
   ctx.fillStyle="#6b7280";ctx.font="600 38px 'Plus Jakarta Sans',Arial,sans-serif";
   ctx.fillText(opts.area||"Pakistan",56,y+30);
-  /* Neeche bara link band — poster dekh kar hi pata chale kahan jana hai, link alag se na bhi mile to poster kaam kare. */
   var bandY=H-140;
   var bgrad=ctx.createLinearGradient(0,0,W,0);
   bgrad.addColorStop(0,"#3b0764");bgrad.addColorStop(1,"#6d28d9");
@@ -1360,7 +1323,6 @@ function downloadShopPoster(uid,btn){
     area:s.area,img:s.img,sold:false,url:shopShareURL(uid)},
     function(canvas){savePoster(canvas,"trust-sell-shop-poster.jpg",btn)});
 }
-/* sold / available. Seller apni ad sold laga sakta hai; sold ad peeche jati hai, SOLD nishan lagta hai aur chat band ho jata hai. */
 async function toggleSold(adId,btn){
   var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
   if(!state.user||ad.sellerUid!==state.user.uid){toast("Only the seller can mark this ad sold");return}
@@ -1387,14 +1349,11 @@ async function toggleSold(adId,btn){
   }
 }
 
-/* Category sections home par: Mobile Phones / Cars / Bikes waghaira, har section mein us category ki ads + View all. Sirf tab jab koi search/category filter na ho — warna clutter hoga. */
 function scrollAdRow(btn,dir){var w=btn&&btn.parentElement;if(!w)return;var r=w.querySelector(".cat-row,.trending-row");if(r)r.scrollBy({left:dir*r.clientWidth*0.85,behavior:"smooth"})}
 function renderCatSections(){
   var box=$("catSections");if(!box)return;
   if(isResultsRoute()||state.q||state.cat!=="all"||filtersActive()){box.innerHTML="";return}
-  /* Ads abhi load ho rahe hon to purani category lines mat mitao — ek reload par lines gayab hone ki wajah yahi thi. Asal data aa jaye to neeche wali render khud taza lines bana degi. */
   if(!ADS.length){if(state.adsLoaded)box.innerHTML="";return}
-  /* Popular categories ki alag lines: Mobiles, Cars, Bikes waghaira har category ki apni line, sirf Trending nahi. Jis category mein ad hai us ki line aayegi, ek ad ho tab bhi. */
   var order=["cars","mobiles","bikes"].concat(CATS.map(function(c){return c.id})
     .filter(function(id){return id!=="all"&&["cars","mobiles","bikes"].indexOf(id)<0}));
   var names={mobiles:"Mobile Phones",cars:"Motors",bikes:"Bikes",fashion:"Fashion & Beauty"};
@@ -1402,7 +1361,6 @@ function renderCatSections(){
   var html="";
   order.forEach(function(id){
     var list=filteredAdsForCat(id);
-    /* purana system wapas — jis category mein ad hai us ki line zaroor aaye, 1 ad ho tab bhi, View all saamne. Bilkul khaali category ki line na aaye. */
     if(list.length<1)return;
     html+='<section class="block cat-sec" aria-label="'+esc(names[id])+'"><div class="sec-head"><div><h2>'+esc(names[id])+'</h2></div>'
       +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'

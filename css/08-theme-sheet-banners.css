@@ -1,5 +1,4 @@
-/* Trust Sell — css/08-theme-sheet-banners.css Deep Purple/Gold theme FINAL, sheet banners, map, banner controls. */
-/* Deep Purple / Gold theme FINAL. Deep Purple/Gold final theme hai. */
+/* Home banner */
 :root{
   --violet:#5b21b6; --violet2:#7c3aed; --deep:#4c1d95;
   --gold:#d4a437; --gold2:#fbbf24;
@@ -11,7 +10,6 @@
 body{background:var(--bg);color:var(--ink)}
 ::selection{background:#ddd0f7;color:var(--ink)}
 :focus-visible{outline-color:rgba(91,33,182,.35)}
-/* Logo: deep purple shield, gold ring, Sell gold-purple pehchan */
 .logo-mark{background:var(--grad);
   box-shadow:0 8px 18px rgba(76,29,149,.32),inset 0 0 0 2px rgba(212,164,55,.55)}
 .logo-name{color:var(--ink)}
@@ -19,7 +17,7 @@ body{background:var(--bg);color:var(--ink)}
   background-clip:initial;color:var(--violet)}
 header .logo:hover .logo-name span,
 header .logo:focus-visible .logo-name span{color:var(--violet)}
-/* Search + Sell + primary buttons: deep purple, safed text */
+/* Search */
 .hsearch:focus-within{border-color:var(--violet2);
   box-shadow:0 0 0 4px rgba(91,33,182,.12)}
 .hsearch>button[type=submit],.hero-search>button[type=submit]{
@@ -30,13 +28,12 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   box-shadow:0 8px 20px rgba(76,29,149,.26)}
 .btn.primary:hover,.sell-btn:hover,
 .hsearch>button[type=submit]:hover{background:#4c1d95;color:#fff}
-/* Headings gehra purple-ink, aam text saaf */
 .sec-head h2,.cat-head h2,.sheet-head h2{color:var(--ink)}
-/* Active category: deep purple kinara + halka purple bhara */
+/* Categories */
 .cat.active{background:var(--soft);border-color:var(--violet);
   box-shadow:0 0 0 1px var(--violet),0 8px 18px rgba(76,29,149,.14)}
 .cat.active .cname{color:var(--violet);font-weight:800}
-/* Filters / Near me / Sort: purple kinara, gold ginti */
+/* Location */
 .filter-btn{border-color:var(--violet);background:var(--soft);color:var(--violet)}
 .filter-btn:hover{background:#e7dcfc}
 .filter-chip{border-color:var(--violet);background:var(--violet);color:#fff}
@@ -45,7 +42,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .sort-btn b{color:var(--violet)}
 .sort-btn:hover{border-color:var(--violet)}
 .sort-opt.active{color:var(--violet);background:var(--soft)}
-/* Neeche menu: active deep purple, Sell gold ring ke saath */
 .bottom-nav{border-color:rgba(91,33,182,.16)}
 .bottom-nav .nav-ic{color:var(--violet);
   background:linear-gradient(150deg,#f6f1ff 0%,#e9defc 100%);
@@ -64,7 +60,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
     0 0 0 2px rgba(212,164,55,.90),
     inset 0 1px 0 rgba(255,255,255,.4)}
 .bottom-nav button.sell,.bottom-nav button.sell .nav-label{color:var(--violet)}
-/* Sirf purple banner (S2 Live Proof) picture wale hisaab se: darmiyana deep purple, halki gold chamak, safed button. Baaki teen banner bilkul nahi chhede. */
+/* Chat */
 .ts-s2{background:
   radial-gradient(560px 260px at 92% -10%,rgba(251,191,36,.28),transparent 60%),
   radial-gradient(520px 300px at -8% 110%,rgba(124,58,237,.55),transparent 62%),
@@ -79,7 +75,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .ts-s2 .ts-slide-brand .poster-mark{
   background:rgba(255,255,255,.14);border-color:rgba(212,164,55,.60)}
 
-/* Purple banner preview look. Preview wala gehra deep purple, gold chamak wali lehar aur stylish design live par nahi hai. */
+/* Home banner */
 .ts-s2{overflow:hidden;background:
   radial-gradient(460px 240px at 90% -24%,rgba(167,139,250,.55),transparent 62%),
   radial-gradient(560px 320px at 108% 118%,rgba(212,164,55,.36),transparent 58%),
@@ -109,9 +105,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .ts-s2 .ts-slide-brand .poster-mark{background:rgba(30,11,58,.45);
   border-color:rgba(212,164,55,.75);
   box-shadow:0 0 16px rgba(212,164,55,.30)}
-/* Dots sab banner par ek jaise chhote: purple banner par peela bada active dot nahi hoga, baaki banneron wala chhota kaala active dot hi rahega. */
 
-/* Teen banner premium, apne hisaab se. Original banner artwork. */
 .ts-s1,.ts-s3,.ts-s4{overflow:hidden}
 .ts-s1::before,.ts-s3::before,.ts-s4::before{content:"";position:absolute;
   right:-16%;bottom:-82%;width:80%;aspect-ratio:1;border-radius:50%;
@@ -130,7 +124,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   background:linear-gradient(120deg,#fde68a,#fbbf24 55%,#d4a437);
   color:#3b0764;box-shadow:0 6px 18px rgba(212,164,55,.42);
   letter-spacing:.10em}
-/* S1: gehra burnt orange, poora Pakistan map gold kinare ke saath */
 .ts-s1{background:
   radial-gradient(460px 240px at 90% -24%,rgba(253,224,171,.50),transparent 62%),
   radial-gradient(560px 320px at 108% 118%,rgba(251,191,36,.34),transparent 58%),
@@ -158,7 +151,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .ts-pk-pin{fill:#fff;stroke:#059669;stroke-width:2.4}
 .ts-pk-map text{fill:#fff;font-size:11px;font-weight:800;
   paint-order:stroke;stroke:rgba(42,14,4,.75);stroke-width:3px}
-/* S3: gehra emerald Verified Shops, green tick waisa hi */
+/* Shops */
 .ts-s3{background:
   radial-gradient(460px 240px at 90% -24%,rgba(110,231,183,.42),transparent 62%),
   radial-gradient(560px 320px at 108% 118%,rgba(212,164,55,.30),transparent 58%),
@@ -175,7 +168,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   border-color:rgba(212,164,55,.75);box-shadow:0 0 16px rgba(212,164,55,.28)}
 .ts-s3 .ts-visual-grid img{border:1.5px solid rgba(212,164,55,.70);
   box-shadow:0 14px 30px rgba(2,44,34,.42)}
-/* S4: gehra amber Sell, trio cards gold kinare ke saath */
+/* Ad cards */
 .ts-s4{background:
   radial-gradient(460px 240px at 90% -24%,rgba(254,243,199,.55),transparent 62%),
   radial-gradient(560px 320px at 108% 118%,rgba(217,119,6,.38),transparent 58%),
@@ -201,7 +194,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 }
 
 
-/* S1 Pakistan map design. Mukammal Pakistan outline, narangi rang, shehar pins, aas paas floating ad cards hare tick ke saath, Pakistan jhanda. */
 .ts-pk-visual{overflow:visible}
 .ts-pk-scene{position:relative;width:min(580px,100%);height:262px;justify-self:end}
 .ts-pk-svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
@@ -254,7 +246,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 }
 
 
-/* Sheet banner design. Chaaron banner sheets jaise: 1 Live Proof royal purple phone mockup, 2 Verified Shops emerald shop card (star rating NAHI), 3 Sell golden amber,… */
+/* Chat */
 .ts-slide{border-radius:24px}
 .ts-slide-brand{color:#fff;letter-spacing:.08em}
 .ts-slide-tag{background:linear-gradient(120deg,#fde68a,#fbbf24 55%,#d4a437);
@@ -301,7 +293,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .ts-float-a{left:2%;bottom:12%}
 .ts-float-b{right:0;top:8%}
 
-/* 2 Verified Shops: emerald se bright teal, shop card, rating nahi */
 .ts-s3{background:
   radial-gradient(520px 280px at 92% -18%,rgba(153,246,228,.50),transparent 60%),
   radial-gradient(620px 360px at 108% 118%,rgba(45,212,191,.55),transparent 60%),
@@ -336,7 +327,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   font-size:12px;font-weight:900;display:grid;place-items:center;
   border:2px solid #fff}
 
-/* 3 Sell: bright golden amber, gehra text, button sirf Sell */
 .ts-s4{background:
   radial-gradient(520px 280px at 92% -18%,rgba(255,255,255,.65),transparent 60%),
   radial-gradient(620px 360px at 108% 118%,rgba(217,119,6,.45),transparent 60%),
@@ -352,7 +342,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   box-shadow:0 16px 34px rgba(69,26,3,.35)}
 .ts-s4 .ts-visual-trio figcaption{color:#451a03;text-shadow:none}
 
-/* 4 Pakistan: sunset orange bright, mukammal map waisa hi */
 .ts-s1{background:
   radial-gradient(520px 280px at 92% -18%,rgba(253,224,171,.55),transparent 60%),
   radial-gradient(620px 360px at 108% 118%,rgba(251,146,60,.55),transparent 60%),
@@ -389,7 +378,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-s2 .ts-slide-visual::after,.ts-s3 .ts-slide-visual::after{content:none}
 }
 
-/* Sheet banners fix2. Sheets wali tarteeb pakki: 1 Live Proof purple, 2 Verified Shops emerald, 3 Sell golden, 4 Pakistan orange mukammal map. */
 .poster.ts-banner,.ts-slides{min-height:300px}
 .ts-slide{grid-template-columns:minmax(0,52%) minmax(0,48%);gap:16px;
   padding:26px 48px 48px;overflow:hidden}
@@ -469,8 +457,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-pk-scene{width:122px}
 }
 
-/* Banner fixes. Buttons/dots/controls safe zones, phone viewfinder, shop card saaf, Sell mockup, mukammal official Pakistan map (AJK+GB), sahi shehar pins/cards. */
-/* 1 Global: ek height, copy flex, buttons exact ek size */
 .poster.ts-banner,.ts-slides{height:316px;min-height:316px}
 .ts-slide{height:100%;align-items:stretch;padding:26px 48px 54px;overflow:hidden}
 .ts-slide-copy{height:100%;justify-content:center;gap:9px}
@@ -485,7 +471,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .ts-dots{left:50%;transform:translateX(-50%);bottom:8px}
 .ts-dot,.ts-dot.active{width:8px;height:8px;flex:none}
 .ts-arrow,.ts-playpause{width:36px;height:36px;flex:none}
-/* 2 Live Proof: phone full-bleed viewfinder, cards phone ke qareeb */
 .ts-live-visual{position:relative}
 .ts-phone{width:118px;height:228px;padding:8px}
 .ts-phone img{width:100%;height:100%;max-height:none;object-fit:cover;
@@ -513,7 +498,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .ts-float-card img{height:60px;max-height:60px;object-fit:cover;padding:0}
 .ts-float-a{left:calc(50% - 128px);bottom:9%}
 .ts-float-b{right:calc(50% - 128px);top:7%}
-/* 3 Verified Shops: duplicate badge gaya, images cover, no crop */
 .ts-shop-visual{overflow:hidden}
 .ts-shop-stack{width:min(430px,100%);max-width:100%;box-sizing:border-box}
 .ts-shop-card{max-width:100%;box-sizing:border-box}
@@ -547,7 +531,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .chip-motors{right:calc(50% - 148px);top:34%}
 .chip-property{left:calc(50% - 156px);bottom:20%}
 .chip-bikes{right:calc(50% - 140px);bottom:9%}
-/* 5 Pakistan: mukammal map, sahi cards, controls se door */
 .ts-pk-visual{overflow:visible}
 .ts-pk-scene{width:min(520px,100%);height:236px;margin:0 auto}
 .ts-pk-svg{left:0;top:0;transform:none;width:100%;height:100%}
@@ -584,7 +567,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-playpause{width:32px;height:32px;margin-left:auto}
   .ts-dots{bottom:9px}
   .ts-slide-visual{width:142px;max-height:none}
-  /* Live: phone + 2 chote cards, crop nahi */
   .ts-phone{width:76px;height:150px;padding:6px;border-radius:22px}
   .ts-phone img{border-radius:17px}
   .ts-phone::after{inset:6px;border-radius:17px}
@@ -597,7 +579,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-float-play{width:18px;height:18px;font-size:7px}
   .ts-float-a{left:0;bottom:8%}
   .ts-float-b{right:0;top:5%}
-  /* Shops: poora group andar, zero clipping */
   .ts-shop-stack{width:100%;gap:6px}
   .ts-shop-card{padding:6px 8px;gap:7px}
   .ts-shop-avatar{width:32px;height:32px}
@@ -619,7 +600,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .chip-motors{right:0;top:32%}
   .chip-property{left:0;bottom:17%}
   .chip-bikes{right:0;bottom:6%}
-  /* Pakistan mobile: map poora, cards controls se door */
   .ts-pk-scene{width:142px;height:188px}
   .ts-pk-svg text{font-size:11px}
   .ts-pk-card{width:40px;padding:2px;border-radius:9px}
@@ -636,7 +616,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-slide-visual{width:130px}
   .ts-pk-scene{width:130px}
 }
-/* Pakistan banner 5 bugs fix (): official smooth map AJK/GB, card text fit, Karachi card left/down, northern labels alag, flag map ke northern corner paas */
 .ts-pk-scene{width:min(520px,100%);height:236px;margin:0 auto}
 .ts-pk-svg{left:21%;top:0;transform:none;width:55%;height:100%}
 .ts-pk-land{fill:rgba(251,146,60,.60);stroke:#ffedd5;stroke-width:2.2;stroke-linejoin:round}
@@ -672,7 +651,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 }
 
 /* Compact mobile + blend controls + map labels */
-/* Desktop CTA exact ek bottom line */
 .ts-slide-copy{display:flex;flex-direction:column;justify-content:flex-start}
 .ts-slide .poster-acts{margin-top:auto}
 .ts-b3 .poster-sell{min-width:128px}
@@ -681,7 +659,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   font-size:12px;font-weight:900;white-space:nowrap}
 .ts-sell-bar{display:grid;place-items:center;color:#fff;font-size:11px;
   font-weight:900;letter-spacing:.04em}
-/* Controls: solid white gaya, background mein blend */
 .ts-arrow,.ts-playpause{background:rgba(255,255,255,.12)!important;
   border:1px solid rgba(255,255,255,.18)!important;color:rgba(255,255,255,.55)!important;
   box-shadow:none!important;backdrop-filter:blur(6px);opacity:.32;
@@ -692,11 +669,9 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .poster.ts-banner:has(.ts-b3.active) .ts-playpause{
   background:rgba(45,28,0,.10)!important;border-color:rgba(45,28,0,.15)!important;
   color:rgba(45,28,0,.50)!important}
-/* Pakistan flag map ke paas breathing space mein, border par chipka nahi */
 .ts-pk-flag{left:69.5%;top:0;right:auto}
 .ts-pk-svg text{font-size:10.5px}
 @media(max-width:767px){
-  /* Mobile banner compact ~20% chhota: 252 -> 204 */
   .poster.ts-banner,.ts-slides{height:204px;min-height:204px}
   .ts-slide{grid-template-columns:minmax(0,1fr) 138px;gap:6px;padding:14px 14px 38px}
   .ts-slide-copy{gap:4px;min-width:0}
@@ -712,7 +687,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-playpause{width:25px;height:25px;margin-left:auto;font-size:9px;opacity:.45}
   .poster.ts-banner:hover .ts-playpause{opacity:.85}
   .ts-slide-visual{width:138px;min-width:0;box-sizing:border-box}
-  /* Banner 1 visual scale down, card record button se door */
   .ts-phone{width:68px;height:132px;padding:5px;border-radius:20px}
   .ts-phone img,.ts-phone::after{border-radius:15px}
   .ts-phone::after{inset:5px}
@@ -724,7 +698,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-float-card img{height:29px;max-height:29px;border-radius:7px}
   .ts-float-a{left:0;bottom:14%}
   .ts-float-b{right:0;top:3%}
-  /* Banner 2 zero right-edge clipping */
   .ts-shop-visual{overflow:hidden;width:138px;padding-right:3px}
   .ts-shop-stack{width:100%;max-width:100%;box-sizing:border-box;gap:5px}
   .ts-shop-card{width:100%;max-width:100%;box-sizing:border-box;padding:5px 7px;gap:6px}
@@ -738,7 +711,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-shop-products figure{min-width:0;flex:1;padding:2px;border-radius:10px;box-sizing:border-box}
   .ts-shop-products img{width:100%;height:34px;max-height:34px;border-radius:7px}
   .ts-shop-products i{width:13px;height:13px;font-size:7.5px;top:2px;right:2px}
-  /* Banner 3 chips andar, pause/border collision nahi */
   .ts-sell-phone{width:70px;height:132px;padding:17px 8px 8px;border-radius:18px;gap:6px}
   .ts-sell-live{right:-10px;top:-9px;font-size:7px;padding:3px 6px}
   .ts-sell-cam{width:34px;height:34px;border-radius:11px}
@@ -749,7 +721,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .chip-motors{right:2px;top:27%}
   .chip-property{left:0;bottom:23%}
   .chip-bikes{right:4px;bottom:15%}
-  /* Banner 4 mobile: major cities, cards border/dots se door */
   .ts-pk-scene{width:138px;height:152px}
   .ts-pk-svg{left:7%;width:86%}
   .ts-pk-svg text{font-size:17px;stroke-width:4.5px}
@@ -770,7 +741,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-pk-scene{width:128px}
 }
 
-/* Official Pakistan map: GADM accurate outline, Balochistan/Sindh/Punjab/KPK + Gilgit-Baltistan + Azad Kashmir + poora Jammu & Kashmir, Shutterstock official map wali shakal */
 .ts-pk-svg{left:19%;width:62%}
 .ts-pk-region{stroke:rgba(255,237,213,.55);stroke-width:1;stroke-dasharray:none}
 .ts-pk-link{left:62%;top:26%;width:20%;transform:rotate(-16deg)}
@@ -781,7 +751,6 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
   .ts-pk-flag{left:46%;right:auto;top:0}
 }
 
-/* Card names hatao, flag side par, dots beech mein: map ke barabar pictures lagi rahen, un par shehar naam nahi; flag Gilgit par nahi, scene ke top-left khaali side par; chaar dots… */
 .ts-pk-card figcaption{display:none!important}
 .ts-pk-flag{left:1%;right:auto;top:0}
 .ts-banner-nav{left:0;right:0}

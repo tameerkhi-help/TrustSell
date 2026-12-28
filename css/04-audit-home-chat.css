@@ -1,5 +1,4 @@
-/* Trust Sell — css/04-audit-home-chat.css Audit fixes, chat rebuild, white look, recent/trending/seller/offer, footer tight. */
-/* Full audit fix. Chat: fixed tools/input messages ko dhak rahe thay (aadhi cheezein kat rahi theen). */
+/* Chat */
 .toast{max-width:min(340px,calc(100vw - 32px));padding:10px 16px;font-size:13px;
   border-radius:999px;line-height:1.35;text-align:center}
 @media(max-width:900px){
@@ -15,26 +14,23 @@
 }
 .ad>.ph{background:linear-gradient(160deg,#e9e1fc,#f4f0fd)}
 
-/* Browser-test faults fix */
-/* Toast upar — form ke button/input kabhi na dhake */
+/* Toast */
 .toast{top:calc(14px + env(safe-area-inset-top,0px));bottom:auto;transform:translate(-50%,-16px);z-index:300}
 .toast.show{transform:translate(-50%,0)}
 @media(min-width:901px){.toast{top:82px;bottom:auto}}
-/* Sell label hamesha dikhe, fab ke neeche kata na ho */
 .bottom-nav button.sell .nav-label{display:block;position:relative;z-index:2;line-height:1.15;margin-top:1px;color:var(--coral)}
 .bottom-nav button.sell{overflow:visible}
 .bottom-nav{overflow:visible}
-/* Chat tab highlight saaf */
+/* Chat */
 .bottom-nav button.active{color:var(--violet)}
 .bottom-nav button.active .nav-ic{background:var(--grad);color:#fff}
 .bottom-nav button[data-nav="chats"].active{color:var(--violet)}
 .bottom-nav button[data-nav="chats"].active .nav-ic{box-shadow:0 8px 18px rgba(147,51,234,.45),inset 0 0 0 2px #fff}
-/* Related: ek hi card aadha na lage */
+/* Ad cards */
 .dt-related-row.single{grid-auto-columns:minmax(240px,340px)}
 @media(max-width:900px){.dt-related-row.single{grid-auto-columns:minmax(220px,86vw)}}
 .cats-wrap.hidden{display:none}
 
-/* My Chats duplicate fix. Mobile: sirf list (ya sirf chat). */
 @media(max-width:900px){
   body.chat-listmode #ovChat .chat-right{display:none!important}
   body.chat-single #ovChat .chat-left{display:none!important}
@@ -48,7 +44,6 @@
   #ovChat .chat-left{flex:0 0 clamp(300px,32vw,380px)}
 }
 
-/* Chat input gap FINAL. Asal wajah: kai purani layers mein nav-clearance ikathi ho gayi thi (sheet padding-bottom 118/104/88 + layout padding 84 + input margin 88) aur… */
 @media(max-width:900px){
   #ovChat .sheet.chat-sheet{padding-bottom:0!important;height:100%!important;max-height:100%!important}
   #ovChat .chat-layout{padding-bottom:0!important}
@@ -67,7 +62,6 @@
   #ovChat .chat-tools{padding:6px 14px 0!important}
 }
 
-/* Chat input khaali gap PAKKA khatam. Laal gole wali khaali lavender jagah ki wajah: input flex column ke andar tha, is liye sheet/layout ki koi bhi purani padding ya height ka hisaab… */
 @media(max-width:900px){
   #ovChat .sheet.chat-sheet{padding-bottom:0!important}
   #ovChat .chat-layout,#ovChat .chat-right{padding-bottom:0!important}
@@ -82,7 +76,6 @@
     left:max(10px,calc(50% - 380px))!important;right:max(10px,calc(50% - 380px))!important;
     bottom:calc(min(max(var(--chat-nav-clear,104px),70px),124px) + 106px)!important;margin:0!important}
   #proofPanel:empty,#ovChat .voice-rec:not(.on){display:none!important}
-  /* messages fixed bars ke peeche na chhupain: aakhri message hamesha tools ke upar scroll ho sakta hai */
   #ovChat .chat-box{padding-bottom:calc(min(max(var(--chat-nav-clear,104px),70px),124px) + 112px)!important}
   #ovChat .chat-list{padding-bottom:calc(min(max(var(--chat-nav-clear,104px),70px),124px) + 10px)!important}
   body.chat-kb #ovChat .chat-send{bottom:8px!important}
@@ -96,7 +89,7 @@
 }
 
 
-/* safed professional look. Bari websites jaisa: safed background, rang sirf logo / Sell / khaas button par. */
+/* Buttons */
 :root{--bg:#ffffff;--card:#ffffff;--line:#e5e7eb;--ink:#171321;--muted:#667085;
   --soft:#f4f1fb;--violet:#6d28d9;--violet2:#7c3aed;--coral:#e11d48;
   --grad:linear-gradient(120deg,#6d28d9,#7c3aed);
@@ -130,13 +123,13 @@ header{background:#fff!important;border-bottom:1px solid var(--line)!important;
 header .desk-nav:hover,header .desk-nav:focus-visible{color:var(--violet);background:var(--soft)}
 header .loc-btn:hover,header .btn.login-btn:hover,header .icon-btn:hover{background:var(--soft);color:var(--violet);border-color:#ddd3f5}
 
-/* Hero chhota, safed: ads jald samne */
+/* Home banner */
 .hero{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:0}
 .hero h1{color:var(--ink);font-size:clamp(26px,3.4vw,38px)}
 .hero h1 em{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--violet)}
 .hero p{color:var(--muted);margin-bottom:12px}
 
-/* Categories: PC par bare dabbe, saaf picture; mobile par scroll dabbe */
+/* Categories */
 section.block{padding:28px 0 4px}
 section.block.cat-block{padding:18px 0 0}
 #adsSection{padding-top:18px}
@@ -180,7 +173,6 @@ section.block.cat-block{padding:18px 0 0}
 }
 @media(max-width:430px){.cat{flex-basis:74px}.cat .cic{width:54px;height:54px}.cats-all{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
-/* Cards / sections saaf safed */
 .ad{border:1px solid var(--line);border-radius:16px;box-shadow:none;background:#fff}
 .ad:hover{box-shadow:var(--shadow);border-color:#d8ccf5}
 .ad .price{color:var(--ink)}
@@ -204,7 +196,6 @@ section.block.cat-block{padding:18px 0 0}
 .bottom-nav .sell-fab{background:var(--violet);box-shadow:0 10px 22px rgba(109,40,217,.3)}
 .bottom-nav button.sell{color:var(--violet)}
 
-/* Footer safed/halka */
 footer{background:#f7f7f8!important;color:var(--muted);border-top:1px solid var(--line)}
 .foot h4{color:var(--ink)}
 .foot p{color:var(--muted)}
@@ -294,7 +285,6 @@ body.screen-open .google-prompt,body.chat-open .google-prompt,html.route-admin .
 @media(max-width:900px){.google-prompt{top:128px;right:12px}}
 @media(max-width:560px){.google-prompt{top:auto;bottom:calc(112px + env(safe-area-inset-bottom,0px));left:12px;right:12px;width:auto}}
 
-/* Chat FINAL WhatsApp style. Single chat ke andar neeche wala gol menu (Sell fab samet) BILKUL chhupa hai — WhatsApp ki tarah. */
 @media(max-width:900px){
   body.chat-open.chat-single .bottom-nav{display:none!important}
   body.chat-open.chat-single header{display:none!important}
@@ -326,7 +316,6 @@ body.screen-open .google-prompt,body.chat-open .google-prompt,html.route-admin .
   #ovChat .chat-send,#ovChat .chat-tools{position:static!important}
 }
 
-/* CHAT REBUILD FROM SCRATCH. Purani saari chat layers ke upar ek hi saaf system: - Single chat: gol menu chhupa, input screen ke BILKUL neeche PIN (fixed bottom), tools us ke… */
 @media(max-width:900px){
   body.chat-open.chat-single .bottom-nav{display:none!important}
   body.chat-open.chat-single header{display:none!important}
@@ -370,7 +359,6 @@ body.screen-open .google-prompt,body.chat-open .google-prompt,html.route-admin .
   #ovChat .chat-box{padding-bottom:14px!important}
 }
 
-/* chat beech wali lakeer khatam. Asal wajah: purani rule "#ovChat.chat-box{border:0;max-height:none}" ke selector se pehle ek aur "#ovChat" chipka tha, wo rule kabhi lagi hi nahi. */
 #ovChat .chat-box{border:0!important;border-radius:0!important;
   box-shadow:none!important;background:transparent!important;
   max-height:none!important;outline:0!important}
@@ -388,7 +376,6 @@ body.screen-open .google-prompt,body.chat-open .google-prompt,html.route-admin .
     overflow-y:auto!important;padding-bottom:14px!important}
 }
 
-/* Admin support/violations cards desktop par bhi card jaisi dikhen */
 .admin-sec .sup-admin-card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 15px;margin-bottom:10px;min-width:0}
 .admin-sec .sup-admin-card .c-main{font-weight:800;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
 .admin-sec .sup-admin-card .c-email{color:var(--muted);font-size:13px;line-height:1.55;margin-top:3px;overflow-wrap:anywhere}
@@ -397,32 +384,25 @@ body.screen-open .google-prompt,body.chat-open .google-prompt,html.route-admin .
 #ovAdmin .sheet{max-width:1180px}
 @media(max-width:680px){.admin-search{min-width:0;width:100%}.admin-filters button{flex:1 1 auto}}
 
-/* Browser-test faults. Header headings ko kaat raha tha, bottom nav content dhak raha tha, Help pill overlap, toast header ke upar, badge overlap, location truncation,… */
-/* Ek hi search bar: header wala (sticky, har page par). Hero wala duplicate hata diya — PC par do search bar aa rahe thay. */
 .hero-search{display:none!important}
 .hero p{margin-bottom:14px}
-/* Header ke neeche heading na kate: mobile header do line ka hai (logo row + search row ~119px), desktop ek line (~76px, wrap par zyada). Scroll margin usi hisaab se. */
 html{scroll-padding-top:96px;scroll-padding-bottom:132px}
 section[id],.block[id],h1[id],h2[id],#adsSection,#catSections{scroll-margin-top:96px}
 @media(max-width:900px){
   html{scroll-padding-top:136px}
   section[id],.block[id],h1[id],h2[id],#adsSection,#catSections{scroll-margin-top:136px}
 }
-/* Bottom nav (pill + ubhra Sell fab, kul ~111px) aakhri content na dhake: footer/page/sheet ke neeche pakki jagah. Desktop par nav nahi hai, wahan jagah chhoti. */
 @media(max-width:900px){
   footer{padding-bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .page{padding-bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .sheet{padding-bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #view-home{padding-bottom:8px}
 }
-/* Help pill: floating cheez content dhakti thi — khatam. Support Profile menu + footer Help se milta hai. */
 .help-pill{display:none!important}
-/* Toast header ke upar nahi: neeche, gol nav ke upar saaf jagah par. Form ke button bhi nahi dhakta (wo upar hote hain). */
 .toast{top:auto!important;bottom:calc(124px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
   transform:translate(-50%,16px)!important}
 .toast.show{transform:translate(-50%,0)!important}
 @media(min-width:901px){.toast{bottom:26px!important}}
-/* Badge stack: Featured / Was / Price dropped ek column mein, heart (top-right) se alag, kabhi overlap nahi. */
 .badge-stack{position:absolute;top:8px;left:8px;z-index:3;display:flex;
   flex-direction:column;align-items:flex-start;gap:4px;max-width:calc(100% - 56px)}
 .badge-stack .badge{position:static;top:auto;left:auto;right:auto;bottom:auto;
@@ -432,7 +412,6 @@ section[id],.block[id],h1[id],h2[id],#adsSection,#catSections{scroll-margin-top:
 .badge-stack .price-drop-tag,.badge-stack .fav-drop-tag{background:#0a7a55}
 .badge-stack .deal{background:#0a7a55}
 @media(max-width:680px){.badge-stack .badge{font-size:9.5px;padding:3.5px 7px}}
-/* Location poori dikhe: area + city wrap ho jaye,... se kate nahi. Distance usi line mein ya agli line par saaf. */
 .ad .meta-loc{display:flex;align-items:flex-start;gap:4px;flex-wrap:wrap;
   white-space:normal;overflow:visible;text-overflow:clip;
   font-size:12px;line-height:1.35;min-width:0}
@@ -440,16 +419,13 @@ section[id],.block[id],h1[id],h2[id],#adsSection,#catSections{scroll-margin-top:
 .ad .meta-loc .loc-txt{white-space:normal;overflow:visible;text-overflow:clip;
   overflow-wrap:anywhere;min-width:0}
 .ad .meta-loc .loc-dist{white-space:nowrap;color:var(--muted);font-weight:700}
-/* Header location label bhi zyada kate nahi */
 .loc-btn #locLabel{max-width:150px}
 @media(max-width:560px){.loc-btn #locLabel{max-width:96px}}
 @media(max-width:380px){.loc-btn #locLabel{max-width:78px}}
-/* Footer ke upar advertisement slot: professional chauri patti, footer se pehle, content ke baad. Admin Ad Slot se hi chalta hai. */
 .footer-promo{margin-top:26px}
 .footer-promo:empty{display:none}
 .footer-promo .promo-slot{margin:0}
 body.screen-open .footer-promo,html.route-admin .footer-promo{display:none!important}
-/* Footer chhota: tight padding, chhota type, links saaf parhe jayen */
 footer{margin-top:20px}
 .install-app-box{padding:12px 0 10px;gap:8px}
 .install-app-btn,.install-notif-btn{min-height:40px;padding:8px 18px;font-size:13.5px}
@@ -471,7 +447,6 @@ footer{margin-top:20px}
   .foot-base{padding:8px 0}
 }
 
-/* Saaf ad card + PC profile. Card: sirf picture, qeemat, naam, jagah, chhota Live pic nishan. */
 .ad{border:1px solid #e7e7ea;border-radius:16px;background:#fff;box-shadow:none;overflow:hidden}
 .ad:hover{border-color:#d9d9de;box-shadow:0 8px 24px rgba(23,19,33,.08)}
 .ad .bd{padding:12px 14px 14px;gap:3px}
@@ -492,7 +467,6 @@ footer{margin-top:20px}
   .ad .meta-loc{font-size:11.5px}
   .ad .fav{width:30px;height:30px;top:6px;right:6px}
 }
-/* Profile PC: login wala tang 680px column nahi — chaura safed layout. Sirf desktop; mobile profile waisa hi. */
 @media(min-width:901px){
   #ovLogin .sheet:has(.pf-hero){width:min(1080px,100%)}
   #loginBody:has(.pf-hero){background:transparent;border:0;box-shadow:none;padding:0}
@@ -523,7 +497,6 @@ footer{margin-top:20px}
   .pf-hero{grid-template-columns:minmax(0,1fr) 360px}
 }
 
-/* Professional theme + logo hover + category lines. Rang gehra aur saaf: ink/muted/line modern, violet sirf pehchan par. */
 :root{--ink:#101828;--muted:#475467;--line:#eaecf0;--soft:#f4f3ff;
   --violet:#6941c6;--violet2:#7f56d9;--grad:linear-gradient(120deg,#6941c6,#7f56d9);
   --shadow:0 8px 24px rgba(16,24,40,.08)}
@@ -536,7 +509,6 @@ header .logo:hover{background:none}
 .cat{background:#fff}
 .cat:hover{box-shadow:0 6px 18px rgba(16,24,40,.07)}
 .sec-head h2{color:var(--ink)}
-/* Popular categories ki alag lines: har category ek saaf line */
 section.block.cat-sec{padding:26px 0 2px}
 .cat-sec .sec-head{margin-bottom:14px}
 .cat-sec .sec-head h2{font-size:22px}
@@ -551,7 +523,6 @@ section.block.cat-sec{padding:26px 0 2px}
 }
 
 
-/* Professional clean look + email verification. Safed, saaf, simple lekin behtar: har page PC+mobile. */
 :root{--bg:#f7f7f8;--card:#fff;--line:#e6e6ea;--soft:#f4f2ff;
   --ink:#171321;--muted:#5f5b6b;--violet:#6d28d9;--violet2:#7c3aed;
   --shadow:0 10px 30px rgba(23,19,33,.07)}
@@ -579,7 +550,6 @@ label.f{color:var(--ink);letter-spacing:-.01em}
 .tab{background:#fff;border-color:#dcdce2}
 .tab:hover{border-color:#c9b8f2}
 .tab.active{background:var(--soft);border-color:var(--violet);box-shadow:0 0 0 3px rgba(109,40,217,.08)}
-/* Signup profile picture: avatar apni fixed jagah par, text us ke neeche kabhi nahi — grid columns saaf hain (P overlap fix). */
 .photo-pick{background:#fbfbfc;border:1.5px dashed #d8d2ea;border-radius:16px}
 .photo-pick-btn{display:grid;grid-template-columns:58px minmax(0,1fr) auto;
   align-items:center;gap:14px}
@@ -592,7 +562,6 @@ label.f{color:var(--ink);letter-spacing:-.01em}
   .photo-pick-btn{grid-template-columns:58px minmax(0,1fr);gap:12px}
   .photo-pick .pick-cta{grid-column:2;justify-self:start;margin-left:0}
 }
-/* Email verification: halki patti, koi sakhti/badge nahi */
 .email-verify{display:flex;align-items:center;gap:13px;background:#fbf9ff;
   border:1px solid #e3dbfb;border-radius:16px;padding:14px 16px;margin-top:14px}
 #sellEmailNotice .email-verify{margin:0 0 14px}
@@ -620,7 +589,6 @@ label.f{color:var(--ink);letter-spacing:-.01em}
   .email-verify-acts{padding-left:0}
   .email-verify-acts .btn{flex:1}
 }
-/* Home/detail/profile/shop surfaces: safed, halki border, saaf hover */
 .hero{background:#fff}
 .cat,.ad,.shop,.how-card,.pf-menu,.pf-ad,.empty{border-color:var(--line)}
 .ad,.shop,.how-card{box-shadow:0 2px 10px rgba(23,19,33,.035)}

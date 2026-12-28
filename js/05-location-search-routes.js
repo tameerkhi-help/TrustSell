@@ -1,6 +1,6 @@
-/* Trust Sell — js/05-location-search-routes.js Location selector, search, voice search, hash routes, back/scroll handling. */
+/* Search */
 "use strict";
-/* Location selector: Pakistan / city tap -> neeche list */
+/* Location */
 var CITY_AREAS={
  Karachi:["Agra Taj Colony","Ahsanabad","Airport","Akhtar Colony","Al-Falah Society","Ancholi","Aram Bagh","Askari","Azizabad","Bahadurabad","Bahria Town Karachi","Baldia Town","Bath Island","Bhittai Colony","Bin Qasim","Boat Basin","Burns Road","Cantt","Chakiwara","Civil Lines","Clifton","Dalmia","Defence View","DHA","DHA City Karachi","Drigh Road","Federal B Area","Ferozabad","Garden East","Garden West","Gizri","Golimar","Gulberg","Gulistan-e-Johar","Gulshan-e-Hadeed","Gulshan-e-Iqbal","Gulshan-e-Maymar","Gulzar-e-Hijri","Hawksbay","Ibrahim Hyderi","Jamshed Quarters","Jamshed Town","Jodia Bazaar","Kala Board","Kalakot","Karsaz","Keamari","Kharadar","Khokhrapar","Korangi","Korangi Industrial Area","Landhi","Lea Market","Liaquatabad","Lyari","Mahmoodabad","Malir","Malir Cantt","Manora","Mauripur","Mithadar","Model Colony","Mominabad","Naya Nazimabad","Nazimabad","New Karachi","North Karachi","North Nazimabad","Orangi Town","Paposh Nagar","PECHS","PIB Colony","Punjab Colony","Qayyumabad","Quaidabad","Ranchore Line","Rizvia Society","Saddar","Safoora Goth","Saudabad","Scheme 33","Sea View","Shadman Town","Shah Faisal Colony","Shah Latif Town","Sher Shah","SITE","Sohrab Goth","Soldier Bazaar","Surjani Town","Tariq Road","Teen Hatti","Usmanabad","Zamzama"],
  Lahore:["Airport","Allama Iqbal Town","Anarkali","Askari","Baghbanpura","Bahria Orchard","Bahria Town","Barki","Bedian Road","Bhatta Chowk","Cavalry Ground","Chung","Chungi Amar Sidhu","Data Darbar","Davis Road","DHA","DHA Rahbar","EME Society","Faisal Town","Fatehgarh","Ferozepur Road","Garden Town","Garhi Shahu","Green Town","Gulberg","Gulshan-e-Ravi","Harbanspura","Ichhra","Islampura","Jallo","Johar Town","Kahna","Kot Lakhpat","Lake City","Lal Pul","Liberty Market","Lower Mall","Mall Road","Misri Shah","Model Town","Mozang","Muslim Town","Nawankot","New Muslim Town","Nishtar Colony","PCSIR Society","Raiwind","Ravi Road","Sabzazar","Samanabad","Sanda","Shadbagh","Shadman","Shahdara","Shalamar","Sui Gas Society","Super Town","Thokar Niaz Beg","Township","Upper Mall","Valencia Town","Wagah","Wahdat Colony","Walled City","Walton","Wapda Town","Youhanabad"],
@@ -14,7 +14,7 @@ var CITY_AREAS={
  Gujranwala:["Alam Chowk","Allama Iqbal Town","Aroop Town","Baghbanpura","Canal View","Cantt","Citi Housing","Civil Lines","DC Colony","Eminabad","Ferozwala Road","Garjakh","Ghakhar Mandi","Gill Road","Gondlanwala Road","GT Road","Gulshan Colony","Hafizabad Road","Jinnah Road","Johar Town","Kangniwala","Khiali","Model Town","Muhafiz Town","Muslim Town","Nowshera Road","Pasrur Road","Peoples Colony","Qila Didar Singh","Rahwali Cantt","Satellite Town","Shalimar Town","Sheikhupura Road","Sialkot Road","Trust Plaza","Wapda Town","Wazirabad Road"],
  Sialkot:["Abbott Road","Adalat Garh","Aimnabad Road","Allama Iqbal Chowk","Cantt","Citi Housing","Daska Road","Defence Road","Fatehgarh","Ghala Mandi","Gohadpur","Hajipura","Imam Sahib","Kashmir Road","Khadim Ali Road","Kotli Loharan","Model Town","Muradpur","Neka Pura","Paris Road","Pasrur Road","Pura Heeran","Rangpura","Sambrial","Shahabpura","Sialkot City","Small Industrial Estate","Sublime Chowk","Tariq Road","Ugoki","Wazirabad Road"]
 };
-/* Location hierarchy: pehle sirf bare sheher, sheher tap karo to us ke areas neeche, back se wapas shehron par. Search har jagah. */
+/* Search */
 var locCityView="";
 function locationListHTML(q){
   q=normText(q||"");
@@ -98,7 +98,7 @@ function pickLocation(city,area){
     toast("Showing ads in "+city);
   }
 }
-/* Location list click: ek hi delegated handler. */
+/* Location */
 document.addEventListener("click",function(e){
   var item=e.target&&e.target.closest?e.target.closest("#locList [data-loc]"):null;
   if(item){
@@ -187,7 +187,7 @@ function runSearch(q){
     else renderAds();
     return;
   }
-  /* Search se aayi category (watch -> Watches) agli nayi search par chipki na rahe: lafz badla to category saaf All Ads se shuru. */
+  /* Categories */
   if(state.catFromSearch&&normText(q)!==normText(state.q)){state.cat="all";state.catFromSearch=false}
   var exactCat=exactCategoryForQuery(q);
   if(exactCat&&exactCat!==state.cat){state.cat=exactCat;state.catFromSearch=true;state.q=q;state.sort="near";syncSortUI();state.filters=emptyFilters();state.showFilters=true;state.filtersCollapsed=true;syncSearchInputs(q);lastResultsKey="";navigate(resultsRoute(exactCat,q));maybeRecordRecentSearch(q);return}
@@ -210,19 +210,18 @@ function clearSearch(){
 function hideSuggest(){["heroSuggest","hSuggest","resultsSuggest"].forEach(function(id){var el=$(id);if(el)el.classList.add("hidden")})}
 var liveSearchTimer=null;
 function liveSearch(q){
-  /* Likhte hi foran natija — Search button dabane ka wait nahi. Scroll nahi karte taake likhne wala pareshan na ho. */
   clearTimeout(liveSearchTimer);
   liveSearchTimer=setTimeout(function(){
-    if(!isResultsRoute())return; /* home par likhne se page nahi badlega, Enter/Search par alag page khulega */
+    if(!isResultsRoute())return;  
     var cur=((($("resultsSearch")&&$("resultsSearch").value)||($("hSearch")&&$("hSearch").value))||"").trim().replace(/^#+/,"");
-    if(cur!==q)return; /* is darmiyan likha badal/clear ho gaya — purani search stale hai */
+    if(cur!==q)return;  
     expandAdsListener();
     if(normText(q)!==normText(state.q)&&filtersActive()){state.filters=emptyFilters();state.sort="near";syncSortUI()}
     if(state.catFromSearch&&normText(q)!==normText(state.q)){state.cat="all";state.catFromSearch=false;renderCats();renderFilterUI()}
     var exactCat=exactCategoryForQuery(q);
     if(exactCat&&exactCat!==state.cat){state.cat=exactCat;state.catFromSearch=true;renderCats();renderFilterUI()}
     state.adsShown=ADS_PAGE_SIZE;state.q=q;
-    /* Likhte hue URL bhi wahi rakho, baghair nayi history entry banaye */
+    /* Routing */
     var liveRoute=resultsRoute(state.cat,q);
     replaceHash(liveRoute);
     scrollMem[liveRoute]=window.scrollY||0;lastAppliedHash=liveRoute;
@@ -233,19 +232,17 @@ function liveSearch(q){
 function searchSuggest(input,boxId){
   var box=$(boxId);if(!box)return;
   var q=input.value.trim();
-  /* Dono search box ek hi baat kahen: ek mein likha to dusra bhi wahi, ek khaali kiya to dusra bhi khaali — purana lafz chipka nahi rahega. */
   ["hSearch","resultsSearch","heroSearch"].forEach(function(id){
     var other=$(id);if(other&&other!==input&&other.value!==input.value)other.value=input.value;
   });
   if(q.length<1){box.classList.add("hidden");box.innerHTML="";
     clearTimeout(liveSearchTimer);
-    /* search khaali karne par purane results chipke rehte thay — ab khaali karte hi saari ads wapas aa jati hain. */
     if(state.q){state.q="";state.filters=emptyFilters();state.adsShown=ADS_PAGE_SIZE;lastResultsKey="";
       if(isResultsRoute())replaceHash(resultsRoute(state.cat,""));
       renderAds()}
     return}
   liveSearch(q.replace(/^#+/,""));
-  /* Heading likhte hi nayi search ka ho — purani category chipki na rahe */
+  /* Categories */
   if(isResultsRoute()){var rt=$("resultsTitle"),re=$("resultsEyebrow"),rc=$("resultsCrumb");
     if(rt)rt.textContent='Results for "'+q.replace(/^#+/,"")+'"';
     if(re)re.textContent="Search results";
@@ -274,7 +271,6 @@ function focusSearch(){
   goHome();setTimeout(function(){var i=$("hSearch");window.scrollTo(0,0);if(i)i.focus()},60);
 }
 
-/* voice search (Urdu + English). Mic dabane par pehle ur-PK (Urdu) sunta hai. */
 var voiceRec=null,voiceBtn=null,voiceInputId="",voiceAttempt=0,voiceGotResult=false,voiceStopping=false,voiceRetryPending=false,voiceWatchdog=null;
 var URDU_WORDS={
  "موبائل":"mobile","فون":"phone","گاڑی":"car","کار":"car","بائیک":"bike","موٹر":"motor","سائیکل":"cycle",
@@ -305,7 +301,7 @@ function cleanVoiceText(raw){
     var low=bare.toLowerCase();
     if(VOICE_FILLER[bare]||VOICE_FILLER[low])return;
     if(URDU_WORDS[bare]){out.push(URDU_WORDS[bare]);return}
-    if(/[\u0600-\u06FF]/.test(bare))return; /* na samajh aane wala Urdu lafz search kharab na kare */
+    if(/[\u0600-\u06FF]/.test(bare))return;  
     out.push(low);
   });
   return out.join(" ").trim();
@@ -395,9 +391,8 @@ function startVoiceAttempt(SR,lang){
     }
   };
   rec.onend=function(){
-    if(voiceRetryPending)return; /* English retry aa raha hai, UI saaf na karo */
+    if(voiceRetryPending)return;  
     if(voiceRec===rec&&!voiceGotResult&&voiceAttempt===0&&!voiceStopping){
-      /* Urdu attempt khaali khatam — English mein khud dobara suno */
       voiceAttempt=1;
       voiceRetryPending=true;setTimeout(function(){voiceRetryPending=false;if(!voiceStopping)startVoiceAttempt(SR,"en-US")},250);
       return;
@@ -412,7 +407,6 @@ function startVoiceAttempt(SR,lang){
     var m4="Voice search did not start. Wait a moment and tap the mic again.";
     setVoiceStatus(m4,false);toast(m4);stopVoiceUI();return;
   }
-  /* Kuch phones par recognition chup chaap latak jata hai — na result, na error, na end. 12 second mein kuch na ho to khud band karke wajah batao, banda wait hi na karta rahe. */
   clearTimeout(voiceWatchdog);
   voiceWatchdog=setTimeout(function(){
     if(voiceRec!==rec||voiceGotResult||voiceStopping)return;
@@ -426,7 +420,6 @@ function startVoiceAttempt(SR,lang){
 function setCity(city){state.city=city;var c=CITIES[city];if(c){state.lat=c[0];state.lng=c[1];state.located=false}
   $("locLabel").textContent=city;var cs=$("citySelect");if(cs&&CITIES[city])cs.value=city;updateLocMini();
   renderAds();renderShops()}
-/* Location, OLX-style professional: page par bara "Use my location" block nahi. */
 var LOC_ASKED_KEY="ts-loc-auto-asked-v1",LOC_CHOICE_KEY="ts-loc-choice-v1";
 function locStore(key,val){
   try{if(val===undefined)return localStorage.getItem(key);
@@ -457,7 +450,6 @@ function requestMyLocation(manual){
   },9000)}
 function useMyLocation(manual){requestMyLocation(manual!==false)}
 function scheduleAutoLocation(){
-  /* website khulte hi location NA mango — pehle banda website chalaye, phir poocho. */
   if(state.located||!navigator.geolocation)return;
   if(locStore(LOC_CHOICE_KEY)==="denied")return;
   var asked=false;
@@ -470,7 +462,6 @@ function scheduleAutoLocation(){
     var t0=Date.now(),done=false;
     function go(){if(done)return;done=true;
       window.removeEventListener("scroll",onScroll);
-      /* Scroll jaldi ho jaye to bhi kam az kam ~12s browsing ke baad */
       var wait=Math.max(0,12000-(Date.now()-t0));
       setTimeout(askOnce,wait)}
     function onScroll(){if(window.scrollY>420)go()}
@@ -488,17 +479,16 @@ function scheduleAutoLocation(){
     }).catch(afterBrowsing);
   }else afterBrowsing();
 }
-/* alag-alag pages (hash routes). Home #/ · Ad lagana #/sell · Chats #/chats · Chat #/chat/<id> Profile #/profile · Login #/login · Signup #/signup/<type> Ad #/ad/<id> · Terms… */
+/* Chat */
 function currentRoute(){
   var h=String(location.hash||"").replace(/^#\/?/,"").split("?")[0];
   var parts=h.split("/").filter(Boolean);
   var name=String(parts[0]||"home").toLowerCase();
-  if(name==="ts-control-7k9x2")name="admin"; /* sirf mushkil route hi admin hai */
-  else if(name==="admin")name="home"; /* purana #/admin band — home jayega, login page nahi */
+  if(name==="ts-control-7k9x2")name="admin";  
+  else if(name==="admin")name="home";  
   return{name:name,param:parts.slice(1).map(function(x){try{return decodeURIComponent(x)}catch(e){return x}}).join("/")};
 }
 function syncRouteChrome(name){
-  /* Admin route par website ka header/bottom-menu/home chhupa rehta hai — panel alag screen lagta hai, aur load par home flash nahi hota. */
   document.documentElement.classList.toggle("route-admin",name==="admin");
   document.documentElement.classList.toggle("route-results",name==="search"||name==="category");
 }
@@ -591,9 +581,7 @@ function showResultsRoute(r){
     }
   }
 }
-/* Back navigation ka hisaab. Pehle chat se back dabane par navigate("#/chats") history mein NAYI entry daal deta tha: home > chats > chat > chats. */
 var navStack=[],navPos=-1,navSeq=0,navPending=false;
-/* Scroll ka hisaab. Pehle html par scroll-behavior:smooth tha, is liye har window.scrollTo(0,0) purani jagah se dheere dheere chalta tha aur ad detail beech se khulta… */
 var scrollMem={},chatListScrollMem=0,lastAppliedHash=null;
 var navDirection="push",navIntent=null,lastScreenId=null,lastScrollGestureAt=0;
 try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(e){}
@@ -613,7 +601,6 @@ function saveScrollFor(hash){
 }
 window.addEventListener("scroll",function(){
   if(lastAppliedHash&&navHash()===lastAppliedHash)saveScrollFor(lastAppliedHash);
-  /* Speed: page ke neeche ke qareeb pahuncho to baaki ads background mein aa jayen — pehli load halki rehti hai. */
   if(adsListenLimit<60&&(currentRoute().name==="home"||isResultsRoute())){
     var de=document.documentElement;
     if((window.scrollY||de.scrollTop||0)+window.innerHeight>de.scrollHeight-1400)expandAdsListener();
@@ -641,7 +628,6 @@ function navOnHashChange(){
     }
   }
   navDirection="push";
-  /* Nayi entry (location.hash se bani): aage wali purani entries khatam */
   navStack=navStack.slice(0,navPos+1);
   navStack.push({seq:++navSeq,hash:navHash()});navPos++;
   navStamp();
@@ -652,7 +638,6 @@ function navGo(delta){
   history.go(delta);
   setTimeout(function(){navPending=false},700);
 }
-/* route peeche stack mein hai to utne qadam peeche jao, warna current entry ko hi us route se badal do — nayi bekaar entry kabhi nahi banti. */
 function goBackTo(route,intent){
   navIntent=intent||"back";
   if(location.hash===route){applyRoute();return}
@@ -669,7 +654,6 @@ function replaceHash(route){
 function navigate(route){
   navIntent="ui";
   if(location.hash===route){applyRoute();return}
-  /* Target pehle se peeche hai (maslan chat se "#/chats", kahin se "#/"): nayi entry mat banao, wapas usi entry par jao. */
   for(var i=navPos-1;i>=0;i--){
     if(navStack[i].hash===route){navGo(i-navPos);return}
   }
@@ -689,7 +673,6 @@ function showScreen(id){
   document.body.classList.toggle("screen-open",!!id);
   document.body.classList.toggle("chat-open",id==="ovChat");
   document.body.classList.toggle("detail-open",id==="ovDetail");
-  /* Nayi screen = foran top (picture pehle). Wahi screen dobara render ho (snapshot update) to jagah mat hilao. Back par applyRoute is ke baad purani jagah restore kar deta hai. */
   if(id&&changed){
     var ov=$(id);
     if(ov){ov.scrollTop=0;var sh=ov.querySelector(".sheet");if(sh)sh.scrollTop=0}
@@ -698,15 +681,12 @@ function showScreen(id){
   if(id==="ovChat")stabilizeChatLayout();
   setTimeout(updateHelpPill,0);
 }
-/* Chat khulte hi neeche wala hissa (tools + Type a message + gol menu) pehli dafa hi sahi jagah par ho, reload ka intezaar na ho. */
 function stabilizeChatLayout(){
   var ov=$("ovChat");if(!ov||!ov.classList.contains("open"))return;
   var sheet=ov.querySelector(".chat-sheet");
   if(sheet){void sheet.offsetHeight}
-  /* Chat input gol nav ke BILKUL upar: asal nav + Sell fab ki unchai naap kar clearance set karo (andaaza nahi). Keyboard khula ho to nav chhupa hai, clearance sirf 8px. */
   function measure(){
     if(!ov.classList.contains("open"))return;
-    /* Input pin keyboard ke upar: visual screen ka neeche wala hissa kitna chhupa hai, utna pin upar. Keyboard band = 0. */
     var vb=0;
     if(window.visualViewport){
       vb=Math.max(0,Math.round(window.innerHeight-
@@ -716,7 +696,6 @@ function stabilizeChatLayout(){
     var kb=document.body.classList.contains("chat-kb")||
       (window.visualViewport&&window.innerHeight-window.visualViewport.height>120);
     if(window.innerWidth>900||kb||document.body.classList.contains("chat-single")){
-      /* Single chat mein gol menu chhupa hai, input bilkul neeche hai: koi clearance nahi chahiye. */
       document.documentElement.style.setProperty("--chat-nav-clear","8px");return;
     }
     var nav=document.querySelector(".bottom-nav");
@@ -757,7 +736,6 @@ function pressWord(cap){
   return desk?(cap?"Click":"click"):(cap?"Tap":"tap")}
 function renderPage(key){if(key==="safedeal")key="delivery";var p=PAGES[key];if(!p)return;
   var body=p.b;
-  /* Desktop par Tap ki jagah Click (Delivery/Privacy/Contact pages) */
   if(pressWord(true)==="Click")body=body.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click");
   $("pageBody").innerHTML="<h1>"+p.t+"</h1>"+body;
   $("view-home").classList.add("hidden");$("view-page").classList.remove("hidden")}
@@ -766,13 +744,11 @@ function applyRoute(){
   var hash=navHash(),prev=lastAppliedHash,intent=navIntent,dir=navDirection;
   navIntent=null;navDirection="push";
   if(prev&&prev!==hash){saveScrollFor(prev);
-    /* Purana toast agle page par na chipke; login ke saath foran aaya message thodi der rehne do. */
     if(Date.now()-toastShownAt>400)hideToast();
     else{clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,Math.max(0,2000-(Date.now()-toastShownAt)))}}
   applyRouteInner();
   var nowHash=navHash(),r=currentRoute();
   if(nowHash===prev&&hash===prev){
-    /* Wahi route dobara (auth/snapshot/hashchange duplicate): jagah mat hilao. Sirf bottom-menu dobara tap ho to top. */
     if((intent==="ui"||intent==="top")&&r.name!=="chat"){
       if(r.name==="chats"){var cl0=$("chatList");if(cl0)cl0.scrollTop=0;chatListScrollMem=0}
       else{scrollMem[nowHash]=0;instantScrollTo(0)}
@@ -780,7 +756,7 @@ function applyRoute(){
     lastAppliedHash=nowHash;return;
   }
   lastAppliedHash=nowHash;
-  if(r.name==="chat")return; /* messages latest par neeche — chat ka apna hisaab */
+  if(r.name==="chat")return;  
   var restore=intent==="back"||(!intent&&(dir==="back"||dir==="forward"));
   if(r.name==="chats"){
     var lt=restore?chatListScrollMem:0;
@@ -792,11 +768,9 @@ function applyRoute(){
     return;
   }
   var target=(restore&&typeof scrollMem[nowHash]==="number")?scrollMem[nowHash]:0;
-  /* Ad se back aane par category page beech se khulta tha aur sticky header title aadha dhak deta tha. */
   if(restore&&target>0&&target<280&&(isResultsRoute()||r.name==="home"))target=0;
   if(!restore)scrollMem[nowHash]=0;
   instantScrollTo(target);
-  /* Async render/image se height badle to ek dafa phir wahi jagah — lekin banda khud scroll kar chuka ho to usay mat roko. */
   var appliedAt=Date.now();
   var reapply=function(){
     if(navHash()!==nowHash||lastScrollGestureAt>appliedAt)return;
@@ -806,17 +780,14 @@ function applyRoute(){
   setTimeout(reapply,140);
 }
 function applyRouteInner(){
-  /* Book Delivery box Back/route badalne par khud band ho jaye, X dabana na pade. */
   if($("deliveryChooser")&&$("deliveryChooser").classList.contains("open")
      &&typeof closeDeliveryChooser==="function")closeDeliveryChooser();
-  /* Purana #/admin likha aaye to URL bhi home se badal do, Admin Login page bilkul na khule. */
   if(/^#\/?admin(\/|$)/i.test(String(location.hash||""))){replaceHash("#/")}
   var r=currentRoute();
   if(r.name!=="chat"&&typeof proofStream!=="undefined"&&(proofStream||proofRecorder))cancelProofRecorder();
   if(r.name!=="chat"&&typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
   syncRouteChrome(r.name);
   syncResultsChrome(r.name);
-  /* Browser tab ka naam har page par usi page ka — purana "Results for fan" ad/login par chipka nahi rahega. */
   var ROUTE_TITLES={home:"Trust Sell — Buy & Sell with Trust",login:"Log in — Trust Sell",
     signup:"Sign up — Trust Sell",sell:"Sell on Trust Sell",chats:"My Chats — Trust Sell",
     chat:"Chat — Trust Sell",profile:"My Account — Trust Sell","my-ads":"My Ads — Trust Sell",
@@ -853,11 +824,9 @@ function applyRouteInner(){
   if(r.name==="seller"){showSellerPage(r.param);return}
   if(r.name==="ad"){showAd(r.param);return}
   if(r.name==="admin"){showAdminScreen();return}
-  /* Ghalat/anjaan route: current entry ko hi home se badlo, nayi entry banegi to phone back dabane par banda phir yahin phansega. */
   replaceHash("#/");applyRoute();
 }
 window.addEventListener("hashchange",function(){navOnHashChange();applyRoute()});
-/* Ad page scroll karte waqt sticky Chat bar chhup jaye taake beech wali Details lines (Location/Posted) na dhaken; scroll rukne ke thodi der baad bar wapas aa jata hai. */
 var dtScrollHideTimer=null;
 window.addEventListener("scroll",function(){
   if(!document.body.classList.contains("detail-open"))return;
@@ -871,7 +840,6 @@ function closeOv(id){
   if(id==="ovSell")closeVideoRecorder();
   if(id==="ovChat"){
     var rn=currentRoute().name;
-    /* Chat ke andar se back = chat list, list se back = home. Dono ek hi click mein, chahe banda kahin se bhi aaya ho. */
     if(rn==="chat"){goBackTo("#/chats");return}
     if(rn==="chats"){goBackTo("#/");return}
   }
@@ -888,7 +856,6 @@ document.addEventListener("keydown",function(e){
   if($("deliveryChooser")&&$("deliveryChooser").classList.contains("open")){closeDeliveryChooser();return}
   if($("chatReportConfirm").classList.contains("open")){closeChatReport();return}
   if($("adminActionConfirm").classList.contains("open")){closeAdminAction();return}
-  /* Escape sirf khula modal/menu band karta hai, page peeche nahi le jata — bina modal Escape dabane se banda doosre page par phenk diya jata tha. */
 });
 $("deleteConfirm").addEventListener("click",function(e){
   if(e.target===this)closeDeleteConfirm();
