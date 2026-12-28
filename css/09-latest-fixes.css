@@ -1289,3 +1289,7 @@ body.dt-scrolling .dt-stickybar{transform:translateY(160%);opacity:0;pointer-eve
   body.detail-open{scroll-padding-bottom:200px}
   #ovDetail .sheet{scroll-padding-bottom:200px}
 }
+
+/* 2026-12-28: delivery steps chipke alfaaz na hon, Ad ID space saaf. */
+.step span,.banner.safe p{word-spacing:.09em}
+.dt-adid b{margin-left:2px}

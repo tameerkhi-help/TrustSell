@@ -576,7 +576,7 @@ function renderAds(){
        wali khaali safed patti tooti hui lagti thi, ab nahi aati. */
     bar.className="active-search";bar.innerHTML="";
   }else if(state.q||state.cat!=="all"||filtersActive()){bar.className="active-search on";
-    bar.innerHTML=(isResultsRoute()?"":'<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+((state.q||filtersActive())&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+(filtersActive()?(state.q||state.cat!=="all"?" · ":"")+'<b>'+filterCount()+(filterCount()===1?' filter':' filters')+'</b> on':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span>')+(state.q?'<button class="save-search-btn" onclick="toggleSavedSearch()">'+(isSearchSaved(state.q)?'✓ Search saved':'Save search alert')+'</button>':"")+((state.q||state.cat!=="all")?'<button onclick="clearSearch()">× Show all ads</button>':"");
+    bar.innerHTML=(isResultsRoute()?"":'<span>'+(state.q?'Search: <b>"'+esc(state.q)+'"</b>':'')+((state.q||filtersActive())&&state.cat!=="all"?" · ":"")+(state.cat!=="all"?'Category: <b>'+esc(catById(state.cat).name)+'</b>':"")+(filtersActive()?(state.q||state.cat!=="all"?" · ":"")+'<b>'+filterCount()+(filterCount()===1?' filter':' filters')+'</b> on':"")+' — '+list.length+(list.length===1?' ad':' ads')+' found</span>')+(state.q?'<button class="save-search-btn" onclick="toggleSavedSearch()">'+(isSearchSaved(state.q)?'✓ Search saved':'Save search alert')+'</button>':"")+((!isResultsRoute()&&(state.q||state.cat!=="all"))?'<button onclick="clearSearch()">× Show all ads</button>':"");
   }else{bar.className="active-search";bar.innerHTML=""}
   if(!list.length&&!state.adsLoaded){
     $("adsSub").textContent="Loading ads\u2026";

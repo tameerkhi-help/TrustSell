@@ -623,6 +623,9 @@ function dismissGooglePrompt(){
   hideGooglePrompt();
 }
 function scheduleGooglePrompt(){
+  /* Ahmed 2026-12-28: guest par Google popup band. Login page par
+     Continue with Google button waisa hi hai. */
+  return;
   setTimeout(function(){
     if(state.user||readCachedUser())return;
     if(isInAppBrowser())return;
