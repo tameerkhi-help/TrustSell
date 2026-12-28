@@ -264,7 +264,7 @@ function detailHTML(ad,st,deal){
     h+='<p class="dt-locnote"><a target="_blank" rel="noopener" href="'+mapsLink(ad.lat,ad.lng)+'">Seller exact location on Google Maps</a> · '
       +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(mapsLink(ad.lat,ad.lng))+',\'Location link copied — exact pin will open\')">Copy link</button></p>';
   }
-  h+='<p class="dt-adid">Ad ID:&nbsp;<b>'+esc(adNumericId(ad))+'</b> '
+  h+='<p class="dt-adid">Ad ID: <b>'+esc(adNumericId(ad))+'</b> '
     +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(adNumericId(ad))+',\'Ad ID copied\')">Copy</button></p>';
   h+='</section>'+promoSlotHTML("detail");
   h+='</aside></div>';
@@ -294,7 +294,7 @@ function showAd(id,force){
     if(!force&&adFetchState.id===String(id)&&adFetchState.status)return;
     adFetchState={id:String(id),status:"fetching"};
     state.shownAdId="";$("dTitle").textContent="Ad";
-    $("detailBody").innerHTML='<div class="empty"><b>Loading ad…</b>Please wait a moment on a slow connection. If the ad does not appear, the seller may have removed it.<br><br><button class="btn primary" onclick="goHome()">Go to home</button></div>';
+    $("detailBody").innerHTML='<div class="empty"><b>Loading ad…</b> Please wait a moment on a slow connection. If the ad does not appear, the seller may have removed it.<br><br><button class="btn primary" onclick="goHome()">Go to home</button></div>';
     /* Admin panel / purana link: ad home list mein na ho to seedha
        database se lao, warna Loading par atka rehta tha. */
     withTimeout(ensureFirebase(),"sdk").then(function(){
@@ -305,25 +305,25 @@ function showAd(id,force){
         if(isInternalTestAd(fetched)){
           adFetchState={id:String(id),status:"missing"};
           $("dTitle").textContent="Ad not available";
-          $("detailBody").innerHTML='<div class="empty"><b>This ad is not available</b>It may have been removed by the seller or admin.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';
+          $("detailBody").innerHTML='<div class="empty"><b>This ad is not available</b> It may have been removed by the seller or admin.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';
           return}
         adFetchState={id:String(id),status:""};
         if(!REAL_ADS.some(function(a){return String(a.id)===String(id)}))REAL_ADS.push(fetched);
         syncAds();showAd(id,true);}
       else{adFetchState={id:String(id),status:"missing"};
         $("dTitle").textContent="Ad not available";
-        $("detailBody").innerHTML='<div class="empty"><b>This ad is not available</b>It may have been removed by the seller or admin.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';}
+        $("detailBody").innerHTML='<div class="empty"><b>This ad is not available</b> It may have been removed by the seller or admin.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';}
     }).catch(function(){
       adFetchState={id:String(id),status:"error"};
       if(currentRoute().name==="ad"&&String(currentRoute().param)===String(id))
-        $("detailBody").innerHTML='<div class="empty"><b>Could not load this ad</b>Check your internet and try again.<br><br><button class="btn primary" onclick="showAd('+jsArg(id)+',true)">Try again</button></div>';
+        $("detailBody").innerHTML='<div class="empty"><b>Could not load this ad</b> Check your internet and try again.<br><br><button class="btn primary" onclick="showAd('+jsArg(id)+',true)">Try again</button></div>';
     });
     return}
   state.shownAdId=String(id);recordAdView(ad.id);
   if(adFetchState.id===String(id))adFetchState={id:"",status:""};
   if(sellerBlocked(ad.sellerUid)&&!isAdmin()&&!(state.user&&ad.sellerUid===state.user.uid)){
     $("dTitle").textContent="Ad unavailable";
-    $("detailBody").innerHTML='<div class="empty"><b>This ad is not available</b>The seller account is currently suspended or removed by the admin, so this ad cannot be viewed or chatted on.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';
+    $("detailBody").innerHTML='<div class="empty"><b>This ad is not available</b> The seller account is currently suspended or removed by the admin, so this ad cannot be viewed or chatted on.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';
     return;
   }
   countAdView(ad);

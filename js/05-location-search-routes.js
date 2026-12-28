@@ -130,7 +130,7 @@ function renderShops(gridId){
   SHOPS.forEach(function(sh){ensureProfile(sh.uid,{name:sh.name,photoURL:sh.photoURL||""})});
   var visibleShops=SHOPS.filter(function(sh){return isAdmin()||!sellerBlocked(sh.uid)});
   if(!visibleShops.length&&!shopsLoaded){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><b>Loading shops\u2026</b></div>';return}
-  if(!visibleShops.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span> <b>No shops yet — open the first one</b>Shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></div>';return}
+  if(!visibleShops.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span> <b>No shops yet — open the first one</b> Shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></div>';return}
   var shops=visibleShops.slice().sort(function(a,b){
     var ea=exactLatLng(a),eb=exactLatLng(b);
     if(state.located){
@@ -165,8 +165,7 @@ function showShopsDirectory(){
   showScreen(null);setActiveNav("");
   $("view-home").classList.add("hidden");$("view-page").classList.remove("hidden");
   document.title="Shops directory — Trust Sell";
-  $("pageBody").innerHTML='<button type="button" class="page-back" onclick="goBack()" aria-label="Back">\u2190 Back</button>'
-    +'<h1>Shops directory</h1><p class="sub">Verified shops and sellers across Pakistan. Open a shop to see its ads, Trust Score and area.</p>'
+  $("pageBody").innerHTML='<h1>Shops directory</h1><p class="sub">Verified shops and sellers across Pakistan. Open a shop to see its ads, Trust Score and area.</p>'
     +'<p class="shop-first-month">Shop subscription: first month free, then Rs 200\u2013250 per month.</p>'
     +'<div class="shops shops-directory" id="shopsDirGrid"></div>'
     +'<p style="margin-top:18px"><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></p>';
@@ -276,7 +275,7 @@ function searchSuggest(input,boxId){
   ADS.forEach(function(ad){if(searchScore(ad,q)>0)add(ad.title,adIdQuery(q)?"Ad ID "+adNumericId(ad):"Ad",adIdQuery(q)?adNumericId(ad):ad.title)});
   if(!items.length){box.innerHTML='<button type="button" onclick="runSearch('+jsArg(q)+')">"'+esc(q)+'"<span class="kind">Search</span></button>';box.classList.remove("hidden");return}
   box.innerHTML=items.map(function(it){
-    return '<button type="button" onclick="'+(it.kind==="Category"?'setCat('+jsArg(it.value)+')':'runSearch('+jsArg(it.value)+')')+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>'+esc(it.label)+'</span><span class="kind">'+esc(it.kind)+'</span></button>';
+    return '<button type="button" onclick="'+(it.kind==="Category"?'setCat('+jsArg(it.value)+')':'runSearch('+jsArg(it.value)+')')+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>'+esc(it.label)+'</span> <span class="kind">'+esc(it.kind)+'</span></button>';
   }).join("");
   box.classList.remove("hidden");
 }

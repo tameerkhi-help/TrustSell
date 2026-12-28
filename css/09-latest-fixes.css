@@ -1243,3 +1243,25 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 .ts-slide.ts-b4{background:radial-gradient(560px 300px at 96% -20%,rgba(251,191,36,.45),transparent 62%),linear-gradient(112deg,#7c2d12 0%,#c2410c 40%,#ea580c 74%,#f97316 100%)!important}
 .ts-dots .ts-dot{width:8px!important;height:8px!important;min-width:8px!important;border-radius:999px!important}
 .ts-dots .ts-dot.active{width:8px!important}
+
+/* ===== Aadha + naye masle fix (Ahmed 2026-12-28) =====
+   Banner order/rang, category lines, theme, bottom menu,
+   cards, login aur chat nahi chheda. */
+/* 3. Shop card banner patli/kati thi: unchai pakki, tasveer
+   centre cover, badge andar saaf. */
+.shop .ph{height:190px!important;min-height:190px}
+.shop .ph img{object-fit:cover!important;object-position:center!important}
+@media(max-width:900px){.shop .ph{height:200px!important;min-height:200px}}
+/* 4. Install toast header na dhake: toast header ke neeche
+   pakki jagah par, desktop aur mobile dono. */
+.toast{top:calc(96px + env(safe-area-inset-top,0px))!important;bottom:auto!important;z-index:290!important}
+@media(max-width:900px){.toast{top:calc(168px + env(safe-area-inset-top,0px))!important}}
+/* 5. Sticky Chat beech mein Details lines na dhake: detail
+   page ke neeche sticky bar jitni jagah + scroll margin,
+   taake aakhri lines bhi bar ke upar aa jayen. */
+#detailBody{padding-bottom:150px!important}
+.dt-details,.dt-desc,.dt-related,.dt-card{scroll-margin-bottom:150px}
+@media(max-width:900px){#detailBody{padding-bottom:210px!important}.dt-details,.dt-desc,.dt-related,.dt-card{scroll-margin-bottom:210px}}
+/* 6. Copy chipke alfaaz: label/value ke beech saaf jagah. */
+.dt-table>div{gap:14px}
+.dt-adid{word-spacing:.12em}

@@ -369,7 +369,7 @@ function catSuggest(input,showAll){
   }
   if(!list.length){box.innerHTML='<div class="suggest-empty">No category matches — try “mobile”, “car” or “sofa”.</div>';box.classList.remove("hidden");return}
   box.innerHTML=list.map(function(c){
-    return '<button type="button" onmousedown="event.preventDefault();pickCat(\''+c.id+'\')"><span>'+esc(c.name)+'</span><span class="kind">Category</span></button>';
+    return '<button type="button" onmousedown="event.preventDefault();pickCat(\''+c.id+'\')"><span>'+esc(c.name)+'</span> <span class="kind">Category</span></button>';
   }).join("");
   box.classList.remove("hidden");
 }
@@ -377,7 +377,7 @@ function renderSellCats(){
   var box=$("sellCats");if(!box)return;
   var sel=$("sCat")?$("sCat").value:"";
   box.innerHTML=CATS.filter(function(c){return c.id!=="all"}).map(function(c){
-    return '<button type="button" class="sell-cat'+(sel===c.id?" active":"")+'" style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="pickCat(\''+c.id+'\')" aria-pressed="'+(sel===c.id)+'"><span class="cic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg></span><span>'+esc(c.s||c.name)+'</span></button>';
+    return '<button type="button" class="sell-cat'+(sel===c.id?" active":"")+'" style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="pickCat(\''+c.id+'\')" aria-pressed="'+(sel===c.id)+'"><span class="cic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg></span> <span>'+esc(c.s||c.name)+'</span></button>';
   }).join("");
   var act=box.querySelector(".sell-cat.active");
   if(act&&act.scrollIntoView)act.scrollIntoView({block:"nearest",inline:"nearest"});
@@ -448,7 +448,7 @@ function titleSuggest(input){
   out=out.slice(0,6);
   if(!out.length){box.classList.add("hidden");box.innerHTML="";return}
   box.innerHTML=out.map(function(t){
-    return '<button type="button" onmousedown="event.preventDefault();pickTitle(this)" data-title="'+esc(t)+'"><span>'+esc(t)+'</span><span class="kind">Title</span></button>';
+    return '<button type="button" onmousedown="event.preventDefault();pickTitle(this)" data-title="'+esc(t)+'"><span>'+esc(t)+'</span> <span class="kind">Title</span></button>';
   }).join("");
   box.classList.remove("hidden");
 }
@@ -583,7 +583,7 @@ function renderAds(){
     var sk="";for(var si=0;si<8;si++)sk+='<div class="ad skel" aria-hidden="true"><div class="ph skel-ph"></div><div class="bd"><div class="skel-line w40"></div><div class="skel-line w85"></div><div class="skel-line w60"></div></div></div>';
     $("adsGrid").innerHTML=sk;renderCatSections();renderTrending();return}
   if(!list.length&&state.adsError&&!state.q&&state.cat==="all"){
-    $("adsGrid").innerHTML='<div class="empty"><b>Ads could not load</b>Check your internet connection, then tap Retry. Saved ads will appear here automatically when available.<br><br><button class="btn primary" onclick="retryAdsConnection()">Retry</button></div>';renderCatSections();renderTrending();return}
+    $("adsGrid").innerHTML='<div class="empty"><b>Ads could not load</b> Check your internet connection, then tap Retry. Saved ads will appear here automatically when available.<br><br><button class="btn primary" onclick="retryAdsConnection()">Retry</button></div>';renderCatSections();renderTrending();return}
   if(!list.length){
     var searching=!!(state.q||state.cat!=="all"||filtersActive());
     $("adsGrid").innerHTML='<div class="empty"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span>'
@@ -1237,7 +1237,7 @@ function shareBoxHTML(kind,id,own){
   var dl=kind==="shop"?"downloadShopPoster":"downloadAdPoster";
   var plats=SHARE_PLATFORMS.map(function(pl){
     return '<button type="button" class="share-plat sp-'+pl[0]+'" onclick="shareToPlatform('+jsArg(kind)+','+jsArg(id)+','+jsArg(pl[0])+',this)" aria-label="Share on '+pl[1]+'">'
-      +'<span class="sp-ic">'+sharePlatformIcon(pl[2])+'</span><span>'+pl[1]+'</span></button>';
+      +'<span class="sp-ic">'+sharePlatformIcon(pl[2])+'</span> <span>'+pl[1]+'</span></button>';
   }).join("");
   return '<section class="share-box"><h4>'+label+'</h4><p>'+note+'</p>'
     +'<div class="share-plats">'+plats+'</div>'
