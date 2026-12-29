@@ -148,7 +148,7 @@ async function signInWithGoogle(context,btn){
   }
   if(btn){btn.disabled=true;btn.dataset.label=btn.innerHTML;btn.textContent="Opening Google\u2026"}
   /* Dialog */
-  var readyFast=!!(state.fbReady&&fbAuth&&fbDb&&fbCacheSettled);
+  var readyFast=!!(state.fbReady&&fbAuth&&fbDb);
   if(!readyFast){
     try{await withTimeout(ensureFirebase(),"sdk");await waitPersistence()}
     catch(loadErr){
@@ -167,7 +167,7 @@ async function signInWithGoogle(context,btn){
     var cred=await Promise.race([
       fbAuth.signInWithPopup(provider),
       new Promise(function(resolve,reject){setTimeout(function(){
-        var e=new Error("Google popup did not finish");e.code="trustsell/popup-timeout";reject(e)},90000)})
+        var e=new Error("Google popup did not finish");e.code="trustsell/popup-timeout";reject(e)},30000)})
     ]);
     await finishGoogleLogin(cred.user,context,"Google");
   }catch(err){
@@ -220,8 +220,7 @@ async function finishGoogleLogin(fbUser,context,providerName){
 }
 async function loadOrCreateGoogleProfile(fbUser,context){
   var doc=null,docError="";
-  /* Pehle device cache — profile fauran khule, server se taza
-     profile peeche listenMyProfile khud le aata hai. */
+  /* Device cache first so the profile opens fast. */
   try{doc=await fbDb.collection("profiles").doc(fbUser.uid).get({source:"cache"})}catch(ignoreCache){}
   try{if(!doc||!doc.exists)
     doc=await withTimeout(fbDb.collection("profiles").doc(fbUser.uid).get(),"firestore")}
@@ -700,7 +699,7 @@ async function signInWithFacebook(btn){
   var errId="authError";
   showFormError(errId,"");
   if(btn){btn.disabled=true;btn.dataset.label=btn.innerHTML;btn.textContent="Opening Facebook\u2026"}
-  var readyFast=!!(state.fbReady&&fbAuth&&fbDb&&fbCacheSettled);
+  var readyFast=!!(state.fbReady&&fbAuth&&fbDb);
   if(!readyFast){
     try{await withTimeout(ensureFirebase(),"sdk");await waitPersistence()}
     catch(loadErr){
@@ -718,7 +717,7 @@ async function signInWithFacebook(btn){
     var cred=await Promise.race([
       fbAuth.signInWithPopup(provider),
       new Promise(function(resolve,reject){setTimeout(function(){
-        var e=new Error("Facebook popup did not finish");e.code="trustsell/popup-timeout";reject(e)},90000)})
+        var e=new Error("Facebook popup did not finish");e.code="trustsell/popup-timeout";reject(e)},30000)})
     ]);
     await finishGoogleLogin(cred.user,"user","Facebook");
   }catch(err){
@@ -779,7 +778,7 @@ function continueAsGuest(){
   toast("Browsing as guest — log in anytime to sell or chat");
 }
 function renderAuthWelcome(){
-  warmServer();
+  warmServer();ensureFirebase().catch(function(){});
   var creating=state.authMode==="create";
   $("loginTitle").textContent=creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Welcome to Trust Sell";
   document.title=creating?"Sign up — Trust Sell":"Log in — Trust Sell";

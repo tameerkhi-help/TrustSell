@@ -1081,7 +1081,7 @@ function startFbListeners(){
     if(err&&(err.code==="already-exists"||err.code==="firestore/already-exists"))return;
     setFbStatus(fbErrorMessage(err,"firestore"),"err")})});
   if(fbAuth.getRedirectResult)fbAuth.getRedirectResult().then(function(result){
-    if(result&&result.user){clearGoogleIntent();clearGoogleRedirectFailed();toast("Logged in \u2713 Welcome to Trust Sell");return}
+    if(result&&result.user){state.authBusy=false;clearGoogleIntent();clearGoogleRedirectFailed();toast("Logged in \u2713 Welcome to Trust Sell");return}
     if(!readGoogleIntent())return;
     var tries=0;
     var iv=setInterval(function(){
