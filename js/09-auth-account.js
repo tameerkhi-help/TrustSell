@@ -124,6 +124,213 @@ function isSocialUser(fbUser){
 function isSocialProfile(u){
   return !!(u&&(u.authProvider==="google.com"||u.authProvider==="facebook.com"));
 }
+
+/* Account linking: same email on Google and Facebook must stay
+   one Trust Sell account. Firebase stops the second provider
+   with account-exists; we keep that credential in memory only
+   (never stored), ask the user to log in with the first
+   provider, then link the second one to the same account. */
+var pendingLinkCredential=null,pendingLinkProvider="",pendingLinkEmail="";
+function providerDisplayName(id){
+  return id==="facebook.com"?"Facebook":id==="google.com"?"Google":"Email";
+}
+function savePendingLink(providerId,email,credential){
+  pendingLinkProvider=providerId||"";pendingLinkEmail=email||"";
+  pendingLinkCredential=credential||null;
+  try{sessionStorage.setItem("ts-pending-link",JSON.stringify(
+    {providerId:pendingLinkProvider,email:pendingLinkEmail,ts:Date.now()}))}catch(e){}
+}
+function readPendingLinkIntent(){
+  if(pendingLinkProvider)
+    return{providerId:pendingLinkProvider,email:pendingLinkEmail};
+  try{
+    var raw=sessionStorage.getItem("ts-pending-link");
+    if(!raw)return null;
+    var intent=JSON.parse(raw);
+    if(!intent||!intent.providerId||Date.now()-Number(intent.ts||0)>30*60*1000){
+      sessionStorage.removeItem("ts-pending-link");return null}
+    return intent;
+  }catch(e){return null}
+}
+function clearPendingLink(){
+  pendingLinkCredential=null;pendingLinkProvider="";pendingLinkEmail="";
+  try{sessionStorage.removeItem("ts-pending-link")}catch(e){}
+  removeLinkAccountBox();
+}
+function removeLinkAccountBox(){
+  var box=document.getElementById("linkAccountBox");
+  if(box)box.remove();
+}
+function credentialFromAuthError(err,providerId){
+  try{
+    var cls=providerId==="facebook.com"
+      ?firebase.auth.FacebookAuthProvider:firebase.auth.GoogleAuthProvider;
+    if(cls&&cls.credentialFromError){
+      var cred=cls.credentialFromError(err);
+      if(cred)return cred;
+    }
+  }catch(e){}
+  return (err&&err.credential)||null;
+}
+function emailFromAuthError(err){
+  return String((err&&(err.email||(err.customData&&err.customData.email)))||"")
+    .trim().toLowerCase();
+}
+async function handleAccountExists(err,attemptedProviderId,errId){
+  errId=errId||"authError";
+  var credential=credentialFromAuthError(err,attemptedProviderId);
+  if(!attemptedProviderId&&credential)attemptedProviderId=credential.providerId||"";
+  var email=emailFromAuthError(err);
+  savePendingLink(attemptedProviderId,email,credential);
+  var methods=[];
+  if(email&&fbAuth&&fbAuth.fetchSignInMethodsForEmail){
+    try{methods=await withTimeout(
+      fbAuth.fetchSignInMethodsForEmail(email),"auth")||[]}catch(e){}
+  }
+  var hasGoogle=methods.indexOf("google.com")>=0;
+  var hasFacebook=methods.indexOf("facebook.com")>=0;
+  var hasPassword=methods.indexOf("password")>=0;
+  var attemptedName=providerDisplayName(attemptedProviderId);
+  var firstName=hasGoogle?"Google":hasFacebook?"Facebook"
+    :hasPassword?"Email and password":"Google or Email";
+  var msg="Your Trust Sell account already exists"
+    +(email?" with "+email:"")+". It was made with "+firstName
+    +", so "+attemptedName+" cannot open it directly yet. "
+    +"Tap Step 1 below and log in with "+firstName
+    +" \u2014 "+attemptedName+" will link to the same account automatically. "
+    +"Next time Continue with "+attemptedName
+    +" will open the same account. No new account will be made.";
+  if(!$("authError")&&typeof showLoginScreen==="function")
+    showLoginScreen("login","personal");
+  showFormError(errId,msg);setFbStatus(msg,"err");
+  toast("Account already exists \u2014 log in with "+firstName
+    +" first, "+attemptedName+" will link to the same account");
+  removeLinkAccountBox();
+  var errEl=$(errId);
+  if(!errEl||!errEl.parentNode)return;
+  var buttons="";
+  if(hasGoogle||(!hasFacebook&&!hasPassword))
+    buttons+='<button type="button" class="btn google-btn" '
+      +'onclick="signInWithGoogle(\'user\',this)">Step 1: Continue with Google'
+      +' and link '+attemptedName+'</button>';
+  if(hasFacebook&&attemptedProviderId!=="facebook.com")
+    buttons+='<button type="button" class="btn auth-choice-btn" '
+      +'onclick="signInWithFacebook(this)">Step 1: Continue with Facebook'
+      +' and link '+attemptedName+'</button>';
+  if(hasPassword||(!hasGoogle&&!hasFacebook))
+    buttons+='<button type="button" class="btn auth-choice-btn" '
+      +'onclick="openEmailLoginForLink()">Step 1: Log in with Email'
+      +' and link '+attemptedName+'</button>';
+  var box=document.createElement("div");
+  box.id="linkAccountBox";box.style.marginTop="12px";
+  box.innerHTML=buttons;
+  errEl.parentNode.insertBefore(box,errEl.nextSibling);
+}
+function openEmailLoginForLink(){
+  var intent=readPendingLinkIntent();
+  var email=(intent&&intent.email)||pendingLinkEmail||"";
+  var name=providerDisplayName(intent&&intent.providerId);
+  openAuthChoice("login");
+  if($("lEmail")&&email)$("lEmail").value=email;
+  showFormError("authError","Log in with your email and password below \u2014 "
+    +name+" will link to this same account automatically.");
+  if($("lPassword"))$("lPassword").focus();
+}
+async function linkPendingToUser(fbUser){
+  var intent=readPendingLinkIntent();
+  if(!fbUser||!intent||!intent.providerId)return{};
+  var name=providerDisplayName(intent.providerId);
+  var already=fbUser.providerData&&fbUser.providerData.some(function(p){
+    return p&&p.providerId===intent.providerId});
+  if(already){clearPendingLink();return{already:name}}
+  if(!pendingLinkCredential||pendingLinkProvider!==intent.providerId)
+    return{needsPopup:intent.providerId};
+  try{
+    await withTimeout(fbUser.linkWithCredential(pendingLinkCredential),"auth");
+    clearPendingLink();
+    return{linked:name};
+  }catch(err){
+    var code=(err&&err.code)||"";
+    if(code==="auth/provider-already-linked"){
+      clearPendingLink();return{already:name}}
+    if(code==="auth/credential-already-in-use"){
+      clearPendingLink();
+      return{error:name+" is already linked to another Trust Sell account, "
+        +"so it was not linked here."};
+    }
+    return{needsPopup:intent.providerId};
+  }
+}
+function showLinkProviderPrompt(providerId){
+  var name=providerDisplayName(providerId);
+  var old=document.getElementById("linkProviderPrompt");
+  if(old)old.remove();
+  var box=document.createElement("div");
+  box.id="linkProviderPrompt";box.setAttribute("role","dialog");
+  box.style.cssText="position:fixed;left:12px;right:12px;"
+    +"bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:220;"
+    +"max-width:420px;margin:0 auto;background:#fff;"
+    +"border:1px solid #ddd6ee;border-radius:16px;padding:16px;"
+    +"box-shadow:0 24px 60px rgba(23,19,33,.22)";
+  box.innerHTML='<b style="display:block;font-size:16px">Link '+name
+    +' to this same account?</b>'
+    +'<small style="display:block;color:var(--muted);line-height:1.5;'
+    +'margin-top:4px">One last tap \u2014 after this, Continue with '+name
+    +' will open this same account. No new account will be made.</small>'
+    +'<button type="button" class="btn primary" style="width:100%;'
+    +'margin-top:14px;min-height:48px" onclick="linkProviderWithPopup(\''
+    +providerId+'\',this)">Link '+name+' now</button>'
+    +'<button type="button" class="auth-guest" '
+    +'onclick="dismissLinkProviderPrompt()">Not now</button>';
+  document.body.appendChild(box);
+}
+function dismissLinkProviderPrompt(){
+  clearPendingLink();
+  var box=document.getElementById("linkProviderPrompt");
+  if(box)box.remove();
+}
+async function linkProviderWithPopup(providerId,btn){
+  var name=providerDisplayName(providerId);
+  if(btn){btn.disabled=true;btn.textContent="Opening "+name+"\u2026"}
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    var fbUser=fbAuth&&fbAuth.currentUser;
+    if(!fbUser)throw new Error("Please log in again.");
+    var provider=providerId==="facebook.com"
+      ?new firebase.auth.FacebookAuthProvider()
+      :new firebase.auth.GoogleAuthProvider();
+    if(providerId==="facebook.com")provider.addScope("email");
+    await fbUser.linkWithPopup(provider);
+    clearPendingLink();
+    var box=document.getElementById("linkProviderPrompt");
+    if(box)box.remove();
+    toast(name+" linked \u2713 Next time Continue with "+name
+      +" will open this same account");
+  }catch(err){
+    var code=(err&&err.code)||"";
+    if(code==="auth/provider-already-linked"){
+      clearPendingLink();
+      var old=document.getElementById("linkProviderPrompt");
+      if(old)old.remove();
+      toast(name+" is already linked to this account \u2713");
+      return;
+    }
+    var msg=code==="auth/credential-already-in-use"
+      ?name+" is already linked to another Trust Sell account."
+      :name+" was not linked. Tap Link "+name+" now and try again.";
+    toast(msg);
+    if(btn&&document.body.contains(btn)){
+      btn.disabled=false;btn.textContent="Link "+name+" now"}
+  }
+}
+function noteLinkResult(result){
+  if(!result)return;
+  if(result.linked)
+    toast(result.linked+" linked \u2713 Next time Continue with "
+      +result.linked+" will open this same account");
+  else if(result.error)toast(result.error);
+  else if(result.needsPopup)showLinkProviderPrompt(result.needsPopup);
+}
 function isInAppBrowser(){
   return /FBAN|FBAV|Instagram|WhatsApp|Line\/|MicroMessenger|;\s*wv\)/i.test(navigator.userAgent||"");
 }
@@ -141,7 +348,7 @@ async function googleRedirect(provider,context,btn,errId){
 }
 async function signInWithGoogle(context,btn){
   var errId=context==="admin"?"adminAuthError":"authError";
-  showFormError(errId,"");
+  showFormError(errId,"");removeLinkAccountBox();
   if(isInAppBrowser()){
     var inAppMsg="Google login does not work in this app browser. Open Trust Sell in Chrome, or log in with email here.";
     showFormError(errId,inAppMsg);setFbStatus(inAppMsg,"err");toast(inAppMsg);return;
@@ -159,6 +366,24 @@ async function signInWithGoogle(context,btn){
     }
   }
   saveGoogleIntent(context);
+  var linkIntent=readPendingLinkIntent();
+  if(context!=="admin"&&linkIntent&&linkIntent.providerId==="google.com"
+     &&fbAuth.currentUser){
+    state.authBusy=true;
+    try{
+      var gProvider=new firebase.auth.GoogleAuthProvider();
+      await fbAuth.currentUser.linkWithPopup(gProvider);
+      clearPendingLink();
+      await finishGoogleLogin(fbAuth.currentUser,context,"Google");
+      toast("Google linked \u2713 Next time Continue with Google will open this same account");
+    }catch(linkErr){
+      state.authBusy=false;
+      var linkMsg=fbErrorMessage(linkErr,"auth");
+      showFormError(errId,linkMsg);toast(linkMsg);
+      if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=btn.dataset.label||"Continue with Google"}
+    }
+    return;
+  }
   var provider=new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({prompt:"select_account"});
   state.authBusy=true;
@@ -175,6 +400,12 @@ async function signInWithGoogle(context,btn){
       showFormError(errId,fbErrorMessage(err,"firestore"));return;
     }
     var code=(err&&err.code)||"";
+    if(code==="auth/account-exists-with-different-credential"&&context!=="admin"){
+      state.authBusy=false;clearGoogleIntent();
+      await handleAccountExists(err,"google.com",errId);
+      if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=btn.dataset.label||"Continue with Google"}
+      return;
+    }
     if(code.indexOf("auth/popup-")===0||code==="auth/cancelled-popup-request"
        ||code==="auth/operation-not-supported-in-this-environment"
        ||code==="auth/web-storage-unsupported"||code==="auth/internal-error"
@@ -196,6 +427,7 @@ async function signInWithGoogle(context,btn){
 }
 async function finishGoogleLogin(fbUser,context,providerName){
   providerName=providerName||"Google";
+  var linkResult=context==="admin"?{}:await linkPendingToUser(fbUser);
   try{
     var profile=await loadOrCreateGoogleProfile(fbUser,context);
     clearGoogleIntent();clearGoogleRedirectFailed();clearPendingSignup();setNeedsPassword(fbUser.uid,false);
@@ -211,6 +443,7 @@ async function finishGoogleLogin(fbUser,context,providerName){
       toast("Logged in with "+providerName+" \u2713 Welcome to Trust Sell");
       runPendingAction();
     }
+    noteLinkResult(linkResult);
   }catch(err){
     recoverFirestoreCacheOnce(err);
     var msg=fbErrorMessage(err,(err&&err.step)||"firestore");
@@ -697,7 +930,7 @@ function facebookBtnHTML(){
 }
 async function signInWithFacebook(btn){
   var errId="authError";
-  showFormError(errId,"");
+  showFormError(errId,"");removeLinkAccountBox();
   if(btn){btn.disabled=true;btn.dataset.label=btn.innerHTML;btn.textContent="Opening Facebook\u2026"}
   var readyFast=!!(state.fbReady&&fbAuth&&fbDb);
   if(!readyFast){
@@ -710,6 +943,24 @@ async function signInWithFacebook(btn){
     }
   }
   saveGoogleIntent("user");
+  var linkIntent=readPendingLinkIntent();
+  if(linkIntent&&linkIntent.providerId==="facebook.com"&&fbAuth.currentUser){
+    state.authBusy=true;
+    try{
+      var fProvider=new firebase.auth.FacebookAuthProvider();
+      fProvider.addScope("email");
+      await fbAuth.currentUser.linkWithPopup(fProvider);
+      clearPendingLink();
+      await finishGoogleLogin(fbAuth.currentUser,"user","Facebook");
+      toast("Facebook linked \u2713 Next time Continue with Facebook will open this same account");
+    }catch(linkErr){
+      state.authBusy=false;
+      var linkMsg=fbErrorMessage(linkErr,"auth");
+      showFormError(errId,linkMsg);toast(linkMsg);
+      if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=btn.dataset.label||"Continue with Facebook"}
+    }
+    return;
+  }
   var provider=new firebase.auth.FacebookAuthProvider();
   provider.addScope("email");
   state.authBusy=true;
@@ -727,8 +978,7 @@ async function signInWithFacebook(btn){
     var code=(err&&err.code)||"";
     if(code==="auth/account-exists-with-different-credential"){
       state.authBusy=false;clearGoogleIntent();
-      var existsMsg="An account already exists with this email. Log in with Google or Email first, then Facebook can link to the same account.";
-      showFormError(errId,existsMsg);setFbStatus(existsMsg,"err");toast(existsMsg);
+      await handleAccountExists(err,"facebook.com",errId);
       if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=btn.dataset.label||"Continue with Facebook"}
       return;
     }

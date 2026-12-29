@@ -497,7 +497,7 @@ function fbErrorMessage(err,service){
   if(code==="auth/internal-error")
     return "Google login hit a temporary problem. Please try again in a moment.";
   if(code==="auth/account-exists-with-different-credential")
-    return "An email/password account already exists for this email. Log in with email and password first — Google will link to the same account.";
+    return "Your Trust Sell account already exists with this email. Log in with the first method first \u2014 the new method will link to the same account.";
   if(code==="auth/credential-already-in-use")
     return "This Google account is already linked to a Trust Sell account. Please log in with it.";
   if(code==="auth/unauthorized-domain")
@@ -1081,7 +1081,11 @@ function startFbListeners(){
     if(err&&(err.code==="already-exists"||err.code==="firestore/already-exists"))return;
     setFbStatus(fbErrorMessage(err,"firestore"),"err")})});
   if(fbAuth.getRedirectResult)fbAuth.getRedirectResult().then(function(result){
-    if(result&&result.user){state.authBusy=false;clearGoogleIntent();clearGoogleRedirectFailed();toast("Logged in \u2713 Welcome to Trust Sell");return}
+    if(result&&result.user){state.authBusy=false;clearGoogleIntent();clearGoogleRedirectFailed();toast("Logged in \u2713 Welcome to Trust Sell");
+      if(typeof linkPendingToUser==="function")
+        linkPendingToUser(result.user).then(function(r){
+          if(typeof noteLinkResult==="function")noteLinkResult(r)}).catch(function(){});
+      return}
     if(!readGoogleIntent())return;
     var tries=0;
     var iv=setInterval(function(){
@@ -1097,6 +1101,9 @@ function startFbListeners(){
     },1000);
   }).catch(function(err){
     clearGoogleIntent();
+    if(err&&err.code==="auth/account-exists-with-different-credential"
+       &&typeof handleAccountExists==="function"){
+      handleAccountExists(err,"","authError");return}
     var msg=fbErrorMessage(err,"auth");
     setFbStatus(msg,"err");toast(msg);
     if($("authError"))showFormError("authError",msg);

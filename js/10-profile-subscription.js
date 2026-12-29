@@ -381,6 +381,7 @@ async function submitAuth(e){
       }
       btn.textContent="Logging in\u2026";
       var loginCred=await withTimeout(fbAuth.signInWithEmailAndPassword(email,password),"auth");
+      var linkResult=await linkPendingToUser(loginCred.user);
       var doc=null,docError="";
       /* Profile pehle device cache se — login fauran khule, taza
          profile peeche listenMyProfile khud le aata hai. */
@@ -414,6 +415,7 @@ async function submitAuth(e){
           runPendingAction();
         }
       }
+      noteLinkResult(linkResult);
     }
   }catch(err){
     recoverFirestoreCacheOnce(err);
