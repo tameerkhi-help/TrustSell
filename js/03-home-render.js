@@ -30,6 +30,9 @@ function normalizeCat(raw,title,desc,tags){
   /* Seller-chosen category wins. Title/description words below only
      guess a category when the stored one is empty or invalid, so e.g.
      a property ad that mentions a fan stays in Property. */
+  var titleOnly=" "+normText(title||"")+" ";
+  if(/ (laptop|macbook) /.test(titleOnly)
+     &&(id==="mobiles"||id==="electronics"||id==="other"||!id))return "computers";
   for(var i=0;i<CATS.length;i++)if(CATS[i].id===id&&id!=="all")return id;
   var text=" "+normText([title||"",desc||"",Array.isArray(tags)?tags.join(" "):""].join(" "))+" ";
   if(/ (breaker|mcb) /.test(text))return "electronics";
@@ -475,8 +478,8 @@ function collectFilteredAds(skipFilters,ignoreCat){
   return scored.map(function(x){return x.ad});
 }
 function photoTagHTML(ad){
-  if(ad.photoSource==="live"||ad.live)return '<span class="pic-chip is-live" title="Live picture taken with the camera">● Live pic</span>';
-  if(ad.photoSource==="upload")return '<span class="pic-chip" title="Picture uploaded from gallery/computer">Uploaded pic</span>';
+  if(ad.photoSource==="live"||ad.live)return '<span class="pic-chip is-live" title="Live picture taken with the camera">● Live&nbsp;pic</span>';
+  if(ad.photoSource==="upload")return '<span class="pic-chip" title="Picture uploaded from gallery/computer">Uploaded&nbsp;pic</span>';
   return ""}
 var SPEC_FIELDS={
  cars:[

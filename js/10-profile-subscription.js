@@ -663,6 +663,7 @@ function showAuthLoading(title,nav){
   showScreen("ovLogin");setActiveNav(nav||"");
 }
 function showProfileScreen(){
+  if(state.pendingAction&&state.pendingAction.type==="sell")state.pendingAction=null;
   if(pendingSignup()||accountIncomplete(state.user)){
     renderLogin();showScreen("ovLogin");setActiveNav("profile");return;
   }

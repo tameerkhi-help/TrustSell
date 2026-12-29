@@ -132,6 +132,14 @@ function filterPanelVisible(){
 }
 function resultsChipData(){
   var cat=searchOutsideCat?"all":state.cat;
+  if(state.q){
+    var qt=normTokens(state.q);
+    var hint={laptop:"computers",macbook:"computers",computer:"computers",
+      mobile:"mobiles",phone:"mobiles",iphone:"mobiles",samsung:"mobiles",
+      car:"cars",bike:"bikes",motorcycle:"bikes",fridge:"appliances",
+      sofa:"furniture",watch:"watches",ps5:"gaming",ps4:"gaming"};
+    for(var hi=0;hi<qt.length;hi++)if(hint[qt[hi]]){cat=hint[qt[hi]];break}
+  }
   if(cat==="all"&&state.q){
     var counts={},best="",bestN=0;
     ADS.forEach(function(ad){
@@ -1360,8 +1368,11 @@ function renderCatSections(){
   var names={mobiles:"Mobile Phones",cars:"Motors",bikes:"Bikes",fashion:"Fashion & Beauty"};
   CATS.forEach(function(c){if(!names[c.id])names[c.id]=c.name});
   var html="";
+  var nearIds={};
+  filteredAds(true).slice(0,14).forEach(function(a){nearIds[String(a.id)]=1});
   order.forEach(function(id){
-    var list=filteredAdsForCat(id);
+    var list=filteredAdsForCat(id).slice().sort(function(a,b){
+      return (nearIds[String(a.id)]?1:0)-(nearIds[String(b.id)]?1:0)});
     if(list.length<1)return;
     html+='<section class="block cat-sec" aria-label="'+esc(names[id])+'"><div class="sec-head"><div><h2>'+esc(names[id])+'</h2></div>'
       +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'

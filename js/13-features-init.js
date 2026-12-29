@@ -172,7 +172,7 @@ function renderRecentSearches(){
   var r=recentSearches();
   if(isResultsRoute()||!r.length||state.q){box.classList.add("hidden");box.innerHTML="";return}
   box.classList.remove("hidden");
-  box.innerHTML='<div class="recent-head"><h2>Recent searches<small class="recent-sub"> on this device</small></h2>'
+  box.innerHTML='<div class="recent-head"><h2>Recent searches <small class="recent-sub">on this device</small></h2>'
     +'<button type="button" onclick="clearRecentSearches()">Clear searches</button></div>'
     +'<div class="recent-chips">'+r.map(function(q){
       return '<span class="recent-chip"><button type="button" class="recent-chip-main" onclick="runSearch('+jsArg(q)+')">'

@@ -683,6 +683,7 @@ function showScreen(id){
   var changed=id!==lastScreenId;lastScreenId=id;
   ["ovDetail","ovLogin","ovSell","ovChat","ovAdmin"].forEach(function(x){$(x).classList.toggle("open",x===id)});
   document.body.classList.toggle("screen-open",!!id);
+  var _toast=$("toast");if(_toast)_toast.classList.toggle("toast-top",id==="ovLogin");
   document.body.classList.toggle("chat-open",id==="ovChat");
   document.body.classList.toggle("detail-open",id==="ovDetail");
   if(id&&changed){

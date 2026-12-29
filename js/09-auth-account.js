@@ -442,10 +442,18 @@ async function signInWithGoogle(context,btn){
       if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=btn.dataset.label||"Continue with Google"}
       return;
     }
-    if(code.indexOf("auth/popup-")===0||code==="auth/cancelled-popup-request"
+    if(code==="auth/popup-closed-by-user"||code==="auth/cancelled-popup-request"
+       ||code==="trustsell/popup-timeout"){
+      state.authBusy=false;clearGoogleIntent();
+      var cancelMsg="Google login cancelled — tap Continue with Google again, or log in with Email.";
+      showFormError(errId,cancelMsg);toast(cancelMsg);
+      if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=btn.dataset.label||"Continue with Google"}
+      return;
+    }
+    if(code.indexOf("auth/popup-")===0
        ||code==="auth/operation-not-supported-in-this-environment"
        ||code==="auth/web-storage-unsupported"||code==="auth/internal-error"
-       ||code==="auth/cors-unsupported"||code==="trustsell/popup-timeout"){
+       ||code==="auth/cors-unsupported"){
       if(googleRedirectFailedRecently()){
         state.authBusy=false;clearGoogleIntent();
         var retryMsg="Google login did not finish in this browser. Please open Trust Sell in Chrome, or log in with email.";
@@ -1180,10 +1188,18 @@ async function signInWithFacebook(btn){
       if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=btn.dataset.label||"Continue with Facebook"}
       return;
     }
-    if(code.indexOf("auth/popup-")===0||code==="auth/cancelled-popup-request"
+    if(code==="auth/popup-closed-by-user"||code==="auth/cancelled-popup-request"
+       ||code==="trustsell/popup-timeout"){
+      state.authBusy=false;clearGoogleIntent();
+      var cancelMsg="Facebook login cancelled — tap Continue with Facebook again, or log in with Google or Email.";
+      showFormError(errId,cancelMsg);toast(cancelMsg);
+      if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=btn.dataset.label||"Continue with Facebook"}
+      return;
+    }
+    if(code.indexOf("auth/popup-")===0
        ||code==="auth/operation-not-supported-in-this-environment"
        ||code==="auth/web-storage-unsupported"||code==="auth/internal-error"
-       ||code==="auth/cors-unsupported"||code==="trustsell/popup-timeout"){
+       ||code==="auth/cors-unsupported"){
       saveGoogleIntent("user",true);
       toast("Opening Facebook \u2014 you will come back to Trust Sell");
       try{await fbAuth.signInWithRedirect(provider);return}
