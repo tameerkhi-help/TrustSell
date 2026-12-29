@@ -1,4 +1,4 @@
-/* Home banner */
+/* Admin panel. */
 "use strict";
 /* Admin */
 var ADMIN_EMAIL_HASH="99850e8b89e1c028";
@@ -21,9 +21,9 @@ function isAdminEmail(email){
 function isAdmin(){
   return !!(state.user&&state.user.email&&isAdminEmail(state.user.email));
 }
-/* Admin data sirf Python server se aata hai (login + do-step
-   check ke baad). Purana browser Firestore raasta hata diya hai:
-   server band ho to panel saaf error dikhayega, data nahi dega. */
+/* Admin data comes only from the Python server, after
+   sign-in and the two-step check. If the server is down
+   the panel shows an error instead of any data. */
 var ADMIN_SERVER_URL=SERVER_URL;
 var adminServerSession="",adminServerTimer=null,adminServerReady=false;
 function adminServerMode(){return true}
@@ -46,6 +46,35 @@ async function adminServerAction(kind,collection,id,fields){
     (out&&out.message)||"Server action nahi hua");
   return out;
 }
+
+function askAdminTwoStepCode(){
+  return new Promise(function(resolve){
+    var wrap=document.createElement("div");
+    wrap.setAttribute("role","dialog");
+    wrap.setAttribute("aria-modal","true");
+    wrap.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(20,10,40,.55);padding:16px";
+    wrap.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px;max-width:340px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.25)">'
+      +'<h3 style="margin:0 0 6px;font-size:17px;color:#21123d">Admin two-step code</h3>'
+      +'<p style="margin:0 0 14px;font-size:13px;color:#5f5673">Enter the 6-digit code from your authenticator app.</p>'
+      +'<input id="adminTwoStepInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" '
+      +'style="width:100%;box-sizing:border-box;padding:12px;font-size:18px;letter-spacing:4px;text-align:center;border:1px solid #d9d2ee;border-radius:10px">'
+      +'<div style="display:flex;gap:10px;margin-top:16px">'
+      +'<button type="button" id="adminTwoStepCancel" style="flex:1;padding:11px;border-radius:10px;border:1px solid #d9d2ee;background:#fff;color:#21123d;font-weight:600">Cancel</button>'
+      +'<button type="button" id="adminTwoStepOk" style="flex:1;padding:11px;border-radius:10px;border:0;background:#6d28d9;color:#fff;font-weight:600">Verify</button>'
+      +'</div></div>';
+    document.body.appendChild(wrap);
+    var input=wrap.querySelector("#adminTwoStepInput");
+    function done(value){wrap.remove();resolve(value)}
+    wrap.querySelector("#adminTwoStepOk").onclick=function(){done(input.value.trim())};
+    wrap.querySelector("#adminTwoStepCancel").onclick=function(){done("")};
+    input.addEventListener("keydown",function(e){
+      if(e.key==="Enter")done(input.value.trim());
+      if(e.key==="Escape")done("");
+    });
+    setTimeout(function(){input.focus()},50);
+  });
+}
+
 async function adminServerLogin(){
   await withTimeout(ensureFirebase(),"sdk");
   var user=fbAuth&&fbAuth.currentUser;
@@ -53,7 +82,7 @@ async function adminServerLogin(){
   var idToken=await user.getIdToken();
   var out=await adminServerPost("/admin/login",{id_token:idToken});
   if(out&&out.status==="two_step_required"){
-    var code=window.prompt("Admin two-step code (authenticator app):","");
+    var code=await askAdminTwoStepCode();
     if(!code)throw new Error("Two-step code chahiye");
     out=await adminServerPost("/admin/login",
       {id_token:idToken,code:String(code).trim()});
@@ -111,7 +140,7 @@ async function adminServerLoadKey(key){
 }
 async function adminServerLoadAll(){
   var keys=["ads","users","chats","reports","support"];
-  /* Paanchon hisse ek saath — ek ke baad ek intezaar nahi. */
+  /* Load all five sections together, not one by one. */
   await Promise.all(keys.map(async function(key){
     try{await adminServerLoadKey(key)}
     catch(err){

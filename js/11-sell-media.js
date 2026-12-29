@@ -1,4 +1,4 @@
-/* Pictures */
+/* Sell flow and media handling. */
 "use strict";
 /* Shops */
 function openSell(){navigate("#/sell")}

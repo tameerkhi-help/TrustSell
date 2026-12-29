@@ -85,7 +85,9 @@ renamed.
   with the ad documents for now.
 - Firestore security rules are managed in the Firebase Console, not in
   this repository. Admin access is enforced by those rules.
-- Email codes are sent through EmailJS during the trial period.
+- Email codes are sent by the Python server, not from the browser.
+- The admin panel and promo codes also run through that server;
+  the browser only shows the screens.
 
 ## Product notes
 

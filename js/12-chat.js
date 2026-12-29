@@ -1,4 +1,4 @@
-/* Chat */
+/* Chat and notifications. */
 "use strict";
 function notifSupported(){return "Notification" in window}
 /* Toast */

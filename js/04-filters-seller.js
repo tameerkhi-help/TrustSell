@@ -1,4 +1,4 @@
-/* Categories */
+/* Filters and seller helpers. */
 "use strict";
 var FILTER_BRANDS={
  mobiles:["iPhone","Samsung","Infinix","Tecno","Vivo","Oppo","Xiaomi","Realme","Huawei","Nokia"],

@@ -1,4 +1,4 @@
-/* Account */
+/* Profile and subscription screens. */
 "use strict";
 /* Pictures */
 var MAX_THUMB_DATAURL=18*1024;

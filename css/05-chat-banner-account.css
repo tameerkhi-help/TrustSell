@@ -1,4 +1,4 @@
-/* Chat */
+/* Chat, banner and account styles. */
 #ovChat .chat-box{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;max-height:none!important;outline:0!important}
 #ovChat .chat-right,#ovChat .chat-layout{border:0!important;box-shadow:none!important;outline:0!important}
 @media(max-width:900px){

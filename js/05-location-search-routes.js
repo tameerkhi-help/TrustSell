@@ -1,4 +1,4 @@
-/* Search */
+/* Location, search and routing. */
 "use strict";
 /* Location */
 var CITY_AREAS={

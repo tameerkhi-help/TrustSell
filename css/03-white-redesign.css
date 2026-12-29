@@ -1,4 +1,4 @@
-/* Categories */
+/* White theme overrides. */
 :root{--bg:#ffffff;--line:#e3e3e3;--muted:#5f6368;--ink:#202124;--soft:#f3f0ff;--shadow:0 2px 10px rgba(32,33,36,.08)}
 body{background:#fff}
 .wrap{max-width:1280px}

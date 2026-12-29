@@ -1,4 +1,4 @@
-/* Home banner */
+/* Home banner and category styles. */
 .poster.ts-banner{display:block;position:relative;min-height:248px;max-width:none;margin:0;
   border-radius:22px;overflow:hidden;color:#fff;
   background:linear-gradient(102deg,#3b0764 0%,#4c1d95 38%,#6d28d9 72%,#9333ea 100%);

@@ -1,4 +1,4 @@
-/* Categories */
+/* Later layout fixes. */
 #view-home .cat-desktop-main{display:none!important}
 @media(min-width:901px){
   #view-home .cat-mobile-main{display:none!important}

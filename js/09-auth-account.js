@@ -1,4 +1,4 @@
-/* Login */
+/* Sign-in and account screens. */
 "use strict";
 /* account / Firebase Auth / profile */
 function cityOptions(selected){return Object.keys(CITIES).map(function(c){
@@ -316,8 +316,8 @@ function collectPendingSignup(email,photoURL){
     pin:realPin(state.shopPin,city)||null,photoURL:photoURL||"",
     verified:false,otpHash:"",otpExp:0,otpAttempts:0,lastSent:0,createdAt:Date.now()};
 }
-/* Email OTP sirf server se jata hai. Purana browser email
-   raasta aur us ki keys website se hata di gayi hain. */
+/* Email codes are sent by the server only; the old
+   browser email route and its keys were removed. */
 async function serverEmailOtp(email){
   if(!serverMode())return false;
   try{

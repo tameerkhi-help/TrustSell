@@ -1,4 +1,4 @@
-/* Categories */
+/* Static data and page content. */
 "use strict";
 /* Admin */
 try{if(/^#\/?ts-control-7k9x2(\/|$)/i.test(location.hash))document.documentElement.classList.add("route-admin")}catch(e){}

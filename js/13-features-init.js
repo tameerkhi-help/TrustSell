@@ -1,4 +1,4 @@
-/* Search */
+/* Extra features and app start-up. */
 "use strict";
 /* Home banner */
 var deferredInstallPrompt=window.__tsInstallPrompt||null;

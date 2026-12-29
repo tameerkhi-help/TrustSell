@@ -1,4 +1,4 @@
-/* Trust Sell — js/06-ad-detail.js Ad detail page and gallery. */
+/* Ad detail page and gallery. */
 "use strict";
 /* ad detail */
 function openAd(id){navigate("#/ad/"+encodeURIComponent(id))}

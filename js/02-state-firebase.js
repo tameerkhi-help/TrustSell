@@ -1,4 +1,4 @@
-/* Home banner */
+/* App state and Firebase setup. */
 "use strict";
 /* state */
 var REAL_ADS=[],REAL_SHOPS=[],FEATURED_ADS=[],PROMO_ADS=[],EXTRA_ADS=[];  
@@ -19,21 +19,38 @@ var firebaseConfig={
   measurementId:"G-LS1EGC245T"
 };
 var fbAuth=null,fbDb=null;
-/* Python server (Railway). Admin panel, email OTP aur promo code
-   sirf server se chalte hain, purana browser raasta hata diya hai.
-   Continue with Google/Facebook Firebase mein hi rehta hai. */
+/* Python server: admin, email codes and promo codes.
+   Google/Facebook sign-in stays in Firebase. */
 var SERVER_URL="https://trustsell-server-test-production.up.railway.app";
 function serverMode(){return !!SERVER_URL}
 async function serverPost(path,body){
-  var res=await fetch(SERVER_URL.replace(/\/$/,"")+path,{
-    method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify(body||{})});
-  return await res.json();
+  var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},25000):null;
+  try{
+    var res=await fetch(SERVER_URL.replace(/\/$/,"")+path,{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(body||{}),
+      signal:ctrl?ctrl.signal:undefined});
+    var text=await res.text(),out=null;
+    try{out=text?JSON.parse(text):null}catch(e){out=null}
+    if(!res.ok){
+      if(out&&typeof out==="object")return out;
+      return{ok:false,status:"server_error",
+        message:"Server error ("+res.status+"). Please try again."};
+    }
+    return out||{ok:false,status:"bad_response",
+      message:"Server sent an unreadable reply. Please try again."};
+  }catch(e){
+    return{ok:false,status:"network_error",
+      message:"Could not reach the server. Check your connection and try again."};
+  }finally{
+    if(timer)clearTimeout(timer);
+  }
 }
 var serverWarmed=false;
 function warmServer(){
-  /* Free hosting so jaye to login page khulte hi server jaga do,
-     taake OTP/admin ki pehli request par intezaar na ho. */
+  /* Wake the free-tier server early so the first
+     code/admin request does not wait for it. */
   if(serverWarmed||!SERVER_URL)return;serverWarmed=true;
   try{fetch(SERVER_URL.replace(/\/$/,"")+"/health").catch(function(){})}catch(e){}
 }
@@ -1113,8 +1130,8 @@ function initFirebase(){
   }catch(err){state.fbReady=false;state.authResolved=true;setFbStatus(fbErrorMessage(err,"firebase"),"err");return false}
 }
 async function waitPersistence(){
-  /* Jo cheez ek dafa tayyar ho gayi, har login par us ka dobara
-     intezaar nahi — yahi login slow hone ki bari wajah thi. */
+  /* Once ready, do not wait for persistence again on
+     every sign-in; that made sign-in slow. */
   if(fbPersistenceReady&&!fbPersistenceDone){
     try{await withTimeout(fbPersistenceReady,"auth")}catch(ignore){}}
   if(fbCacheReady&&!fbCacheSettled){

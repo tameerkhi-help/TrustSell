@@ -1,4 +1,4 @@
-/* Categories */
+/* Home page rendering. */
 "use strict";
 /* home render */
 var TRUST_ITEMS=[

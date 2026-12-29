@@ -1,4 +1,4 @@
-/* Chat */
+/* Support threads and reports. */
 "use strict";
 var supportUnsub=null,supportThread=null,supportBusy=false;
 function supportLocal(){
