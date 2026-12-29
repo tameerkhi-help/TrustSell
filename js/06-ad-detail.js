@@ -255,12 +255,6 @@ function detailHTML(ad,st,deal){
       +'<button type="button" onclick="setCat('+jsArg(ad.cat)+')">View all</button></div>'
       +'<div class="dt-related-row'+(related.length===1?' single':'')+'">'+related.map(adCardHTML).join("")+'</div></section>';
   }
-  /* mobile sticky bar */
-  if(!own&&!ad.sold){
-    h+='<div class="dt-stickybar">'
-      +'<button class="btn primary dt-wide" onclick="openChat('+jsArg(ad.id)+')">Chat with seller</button>'
-      +'</div>';
-  }
   return h;
 }
 var adFetchState={id:"",status:""};  

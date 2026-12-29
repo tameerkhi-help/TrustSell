@@ -1043,3 +1043,23 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
 .cat .cic img{filter:saturate(.88)}
 .shop-post-tile{min-height:220px}
 .seller-loading p{color:#6b6480;font-size:14px}
+
+/* Mobile fixes: no sticky chat flash, profile stats, chat tools, pic badges */
+.dt-stickybar{display:none!important}
+.pf-stats>div{overflow:hidden}
+.pf-stats small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){
+  .pf-stats{gap:6px}
+  .pf-stats>div{padding:8px 2px}
+  .pf-stats small{font-size:9.5px;letter-spacing:-.02em}
+  #ovChat .chat-tools{flex-wrap:wrap!important;overflow:visible!important;row-gap:6px}
+  #ovChat .chat-tools button{flex:none;max-width:100%}
+  #ovChat .chat-tools .report-btn{margin-left:0}
+}
+.ad .ph-chip .pic-chip,.dt-picchip .pic-chip,.pic-chip{
+  font-size:8px!important;font-weight:800!important;padding:2px 5px!important;
+  background:#fff!important;color:#4c1d95!important;border:1px solid rgba(76,29,149,.18)!important;
+  box-shadow:0 2px 8px rgba(23,19,33,.14)!important;line-height:1.25!important}
+.ad .ph-chip .pic-chip.is-live,.dt-picchip .pic-chip.is-live,.pic-chip.is-live{
+  background:#fff!important;color:#047857!important;border-color:rgba(4,120,87,.35)!important}
+.ts-slide{transition:opacity .55s ease,visibility .55s}
