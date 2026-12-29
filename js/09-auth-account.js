@@ -169,7 +169,7 @@ async function signInWithGoogle(context,btn){
       new Promise(function(resolve,reject){setTimeout(function(){
         var e=new Error("Google popup did not finish");e.code="trustsell/popup-timeout";reject(e)},90000)})
     ]);
-    await finishGoogleLogin(cred.user,context);
+    await finishGoogleLogin(cred.user,context,"Google");
   }catch(err){
     if(recoverFirestoreCacheOnce(err)){
       showFormError(errId,fbErrorMessage(err,"firestore"));return;
@@ -194,7 +194,8 @@ async function signInWithGoogle(context,btn){
     if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=btn.dataset.label||"Continue with Google"}
   }
 }
-async function finishGoogleLogin(fbUser,context){
+async function finishGoogleLogin(fbUser,context,providerName){
+  providerName=providerName||"Google";
   try{
     var profile=await loadOrCreateGoogleProfile(fbUser,context);
     clearGoogleIntent();clearGoogleRedirectFailed();clearPendingSignup();setNeedsPassword(fbUser.uid,false);
@@ -202,12 +203,12 @@ async function finishGoogleLogin(fbUser,context){
     applyUser(profile);
     if(context==="admin"){
       if(isAdmin())toast("Admin logged in — panel is open");
-      else toast("This Google account is not the admin — the panel will not open");
+      else toast("This "+providerName+" account is not the admin — the panel will not open");
     }else if(profile.profileMissing){
-      toast("Logged in with Google — please complete your shop details");
+      toast("Logged in with "+providerName+" — please complete your shop details");
       renderCompleteProfile();
     }else{
-      toast("Logged in with Google ✓ Welcome to Trust Sell");
+      toast("Logged in with "+providerName+" \u2713 Welcome to Trust Sell");
       runPendingAction();
     }
   }catch(err){
@@ -691,13 +692,63 @@ async function submitSetPassword(e){
 }
 
 function facebookBtnHTML(){
-  return '<button type="button" class="btn auth-choice-btn fb-btn" aria-disabled="true" title="Facebook login is coming soon" onclick="facebookLoginSoon()">'
+  return '<button type="button" class="btn auth-choice-btn" onclick="signInWithFacebook(this)">'
    +'<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1877f2"/><path fill="#fff" d="M15.6 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H10v3h2.8v7h2.8z"/></svg>'
-   +'Continue with Facebook<small class="fb-soon"> Coming soon</small></button>';
+   +'Continue with Facebook</button>';
 }
-function facebookLoginSoon(){
-  var msg="Facebook login is coming soon — please continue with Google or Email for now.";
-  showFormError("authError",msg);toast(msg);
+async function signInWithFacebook(btn){
+  var errId="authError";
+  showFormError(errId,"");
+  if(btn){btn.disabled=true;btn.dataset.label=btn.innerHTML;btn.textContent="Opening Facebook\u2026"}
+  var readyFast=!!(state.fbReady&&fbAuth&&fbDb&&fbCacheSettled);
+  if(!readyFast){
+    try{await withTimeout(ensureFirebase(),"sdk");await waitPersistence()}
+    catch(loadErr){
+      var loadMsg=fbErrorMessage(loadErr,"sdk");
+      showFormError(errId,loadMsg);setFbStatus(loadMsg,"err");
+      if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=btn.dataset.label||"Continue with Facebook"}
+      return;
+    }
+  }
+  saveGoogleIntent("user");
+  var provider=new firebase.auth.FacebookAuthProvider();
+  provider.addScope("email");
+  state.authBusy=true;
+  try{
+    var cred=await Promise.race([
+      fbAuth.signInWithPopup(provider),
+      new Promise(function(resolve,reject){setTimeout(function(){
+        var e=new Error("Facebook popup did not finish");e.code="trustsell/popup-timeout";reject(e)},90000)})
+    ]);
+    await finishGoogleLogin(cred.user,"user","Facebook");
+  }catch(err){
+    if(recoverFirestoreCacheOnce(err)){
+      showFormError(errId,fbErrorMessage(err,"firestore"));return;
+    }
+    var code=(err&&err.code)||"";
+    if(code==="auth/account-exists-with-different-credential"){
+      state.authBusy=false;clearGoogleIntent();
+      var existsMsg="An account already exists with this email. Log in with Google or Email first, then Facebook can link to the same account.";
+      showFormError(errId,existsMsg);setFbStatus(existsMsg,"err");toast(existsMsg);
+      if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=btn.dataset.label||"Continue with Facebook"}
+      return;
+    }
+    if(code.indexOf("auth/popup-")===0||code==="auth/cancelled-popup-request"
+       ||code==="auth/operation-not-supported-in-this-environment"
+       ||code==="auth/web-storage-unsupported"||code==="auth/internal-error"
+       ||code==="auth/cors-unsupported"||code==="trustsell/popup-timeout"){
+      saveGoogleIntent("user",true);
+      toast("Opening Facebook \u2014 you will come back to Trust Sell");
+      try{await fbAuth.signInWithRedirect(provider);return}
+      catch(redirErr){err=redirErr}
+    }
+    state.authBusy=false;clearGoogleIntent();
+    var msg=fbErrorMessage(err,"auth");
+    if(code==="auth/popup-closed-by-user"||code==="auth/cancelled-popup-request"||code==="auth/popup-blocked")
+      msg="Facebook login did not finish. Tap Continue with Facebook again, or log in with Google or Email.";
+    showFormError(errId,msg);setFbStatus(msg,"err");toast(msg);
+    if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=btn.dataset.label||"Continue with Facebook"}
+  }
 }
 function phoneLoginSoon(){
   var msg="Phone login is coming soon — please continue with Google or Email for now.";

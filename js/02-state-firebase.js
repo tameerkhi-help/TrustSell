@@ -1081,7 +1081,7 @@ function startFbListeners(){
     if(err&&(err.code==="already-exists"||err.code==="firestore/already-exists"))return;
     setFbStatus(fbErrorMessage(err,"firestore"),"err")})});
   if(fbAuth.getRedirectResult)fbAuth.getRedirectResult().then(function(result){
-    if(result&&result.user){clearGoogleIntent();clearGoogleRedirectFailed();toast("Logged in with Google \u2713");return}
+    if(result&&result.user){clearGoogleIntent();clearGoogleRedirectFailed();toast("Logged in \u2713 Welcome to Trust Sell");return}
     if(!readGoogleIntent())return;
     var tries=0;
     var iv=setInterval(function(){
@@ -1090,7 +1090,7 @@ function startFbListeners(){
       if(!readGoogleIntent()){clearInterval(iv);return}
       if(tries<8)return;
       clearInterval(iv);clearGoogleIntent();markGoogleRedirectFailed();
-      var msg="Google login did not finish. Tap Continue with Google again, or log in with email.";
+      var msg="Login did not finish. Tap Continue with Google or Facebook again, or log in with email.";
       setFbStatus(msg,"err");toast(msg);
       if($("authError"))showFormError("authError",msg);
       if($("adminAuthError"))showFormError("adminAuthError",msg);
