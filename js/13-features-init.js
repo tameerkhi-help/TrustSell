@@ -173,7 +173,7 @@ function renderRecentSearches(){
   if(isResultsRoute()||!r.length||state.q){box.classList.add("hidden");box.innerHTML="";return}
   box.classList.remove("hidden");
   box.innerHTML='<div class="recent-head"><h2>Recent searches<small class="recent-sub"> on this device</small></h2>'
-    +'<button type="button" onclick="clearRecentSearches()">Clear all</button></div>'
+    +'<button type="button" onclick="clearRecentSearches()">Clear searches</button></div>'
     +'<div class="recent-chips">'+r.map(function(q){
       return '<span class="recent-chip"><button type="button" class="recent-chip-main" onclick="runSearch('+jsArg(q)+')">'
         +'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
@@ -400,6 +400,14 @@ function showSellerPage(uid){
   $("view-home").classList.add("hidden");$("view-page").classList.remove("hidden");
   ensureProfile(uid,{});
   var shop=SHOPS.filter(function(s){return s.uid===uid})[0]||null;
+  var profWait=state.sellerProfiles[uid]||{};
+  if((!shopsLoaded||!state.adsLoaded||profWait.loading)&&!shop&&!ADS.some(function(a){return a.sellerUid===uid})){
+    $("pageBody").innerHTML='<section class="seller-hero seller-loading" aria-busy="true">'
+      +'<div class="seller-skel-av"></div><div class="seller-hero-main">'
+      +'<div class="seller-skel-line w60"></div><div class="seller-skel-line w85"></div>'
+      +'<div class="seller-skel-line w45"></div><p>Loading shop…</p></div></section>';
+    document.title="Loading — Trust Sell";return;
+  }
   var ads=ADS.filter(function(a){return a.sellerUid===uid&&!sellerBlocked(a.sellerUid)})
     .sort(function(a,b){return (a.sold?1:0)-(b.sold?1:0)||a.hrs-b.hrs});
   var first=ads[0]||null;
@@ -430,7 +438,7 @@ function showSellerPage(uid){
     +'<p>'+(tick?"Verified by Trust Sell":shop?"Shop on Trust Sell":"Seller on Trust Sell")
     +(member?" · Member since "+esc(member):"")
     +' · '+active+(active===1?" active ad":" active ads")
-    +(isShopSeller?' · <span data-follower-count="'+esc(uid)+'">Followers: counting\u2026</span>':"")
+    +(isShopSeller?' · <span data-follower-count="'+esc(uid)+'">'+esc(followerCountCache[uid]?followerCountCache[uid].text:"")+'</span>':"")
     +(isShopSeller
       ?' · ★ Shop Trust Score '+(((prof.ratingCount||(shop&&shop.ratingCount)||(first&&first.ratingCount)||0)>0)
         ?'<b>'+trustFromRatings(prof.ratingSum||(shop&&shop.ratingSum)||(first&&first.ratingSum),prof.ratingCount||(shop&&shop.ratingCount)||(first&&first.ratingCount))+'/100</b>&nbsp;('+(prof.ratingCount||(shop&&shop.ratingCount)||(first&&first.ratingCount))+(((prof.ratingCount||(shop&&shop.ratingCount)||(first&&first.ratingCount))===1)?' rating':' ratings')+')'

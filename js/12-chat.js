@@ -722,8 +722,8 @@ function showChatRoute(chatId){
   setChatMode(true);
   _chatListHTML=null;
   $("chatList").innerHTML=state.chatsLoaded&&state.chatsOwnerUid===state.user.uid
-    ?'<div class="empty"><b>This chat is not available</b>Only the buyer and seller in a chat can open it. Your own chats are in My Chats.<br><br><button class="btn primary" onclick="openChats()">My chats</button></div>'
-    :'<div class="empty"><b>Loading your chat\u2026</b>Please wait a moment, or open it from your chats list.<br><br><button class="btn primary" onclick="openChats()">My chats</button></div>';
+    ?'<div class="empty"><b>This chat is not available</b> Only the buyer and seller in a chat can open it. Your own chats are in My Chats.<br><br><button class="btn primary" onclick="openChats()">My chats</button></div>'
+    :'<div class="empty"><b>Loading your chat\u2026</b> Please wait a moment, or open it from your chats list.<br><br><button class="btn primary" onclick="openChats()">My chats</button></div>';
   showScreen("ovChat");setActiveNav("chats");
 }
 function otherParticipant(chat){
@@ -745,7 +745,7 @@ function renderChatList(){
   if(state.chatSearch){var q=state.chatSearch;
     mine=mine.filter(function(c){var o=otherParticipant(c);
       return (o.name+" "+(c.adTitle||"")+" "+(c.lastMessage||"")).toLowerCase().indexOf(q)>=0});
-    if(!mine.length){setChatListHTML('<div class="empty"><b>No chat found</b>Try another name or ad title.</div>');return}}
+    if(!mine.length){setChatListHTML('<div class="empty"><b>No chat found</b> Try another name or ad title.</div>');return}}
   var notifBanner=statusBannerHTML()+'<p class="chat-list-note">Only your own chats are shown here.</p>';
   if(notifSupported()&&Notification.permission==="default")
     notifBanner+='<div class="vcall-incoming" style="background:var(--soft);border-color:var(--line)"><span><b>Want new message alerts?</b><small> Turn on notifications — alerts arrive even when the website is in a background tab. Not when it is fully closed.</small></span><span class="acts"><button class="btn primary" style="min-height:42px" onclick="enableNotifications(this)">Turn on notifications</button></span></div>';
@@ -753,8 +753,8 @@ function renderChatList(){
     notifBanner+='<div class="vcall-incoming" style="background:var(--warn-bg);border-color:#f2d492"><span><b>Notifications are blocked</b><small> Allow Notifications for this website, otherwise you will miss new message alerts.</small>'+notifUnblockStepsHTML()+'</span></div>';
   if(!mine.length){
     setChatListHTML(notifBanner+(state.chatsLoaded
-      ?'<div class="empty">'+'<span class="chat-empty-logo" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="M32 13.2 44.6 17.4V30c0 8.9-5.2 15.5-12.6 19.4C24.6 45.5 19.4 38.9 19.4 30V17.4L32 13.2Z" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#fbbf24"/></svg></span>'+'<b>No chats yet</b>Tap \u201cChat with seller\u201d on any ad \u2014 your message goes straight to that seller.<br><br><button class="btn primary" onclick="goHome();setTimeout(function(){document.getElementById(\'adsSection\').scrollIntoView({behavior:\'smooth\'})},80)">Browse ads</button></div>'
-      :'<div class="empty"><b>Loading your chats\u2026</b>One moment.</div>'));
+      ?'<div class="empty">'+'<span class="chat-empty-logo" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="M32 13.2 44.6 17.4V30c0 8.9-5.2 15.5-12.6 19.4C24.6 45.5 19.4 38.9 19.4 30V17.4L32 13.2Z" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#fbbf24"/></svg></span>'+'<b>No chats yet</b> Tap \u201cChat with seller\u201d on any ad \u2014 your message goes straight to that seller.<br><br><button class="btn primary" onclick="goHome();setTimeout(function(){document.getElementById(\'adsSection\').scrollIntoView({behavior:\'smooth\'})},80)">Browse ads</button></div>'
+      :'<div class="empty"><b>Loading your chats\u2026</b> One moment.</div>'));
     return;
   }
   setChatListHTML(notifBanner+mine.map(function(chat){
@@ -1105,7 +1105,7 @@ function openChatDoc(chat,ad){
   closeProofRecorder();
   renderChatHead(chat,state.chatAd,other);
   renderChatTools(chat);
-  $("chatBox").innerHTML='<div class="chat-empty"><b>Loading messages…</b>One moment.</div>';
+  $("chatBox").innerHTML='<div class="chat-empty"><b>Loading messages…</b> One moment.</div>';
   renderChatList();
   showScreen("ovChat");setActiveNav("chats");
   if(state.unsubMessages)state.unsubMessages();

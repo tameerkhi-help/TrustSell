@@ -1021,3 +1021,18 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
 .seller-banner{border-radius:18px;overflow:hidden;margin-bottom:14px;background:#f5f0ff}
 .seller-banner img{width:100%;height:220px;object-fit:cover;display:block}
 @media(max-width:640px){.seller-banner img{height:150px}}
+
+
+/* Compact shops, seller loading, portrait photo */
+.shop .ph{height:165px!important;min-height:165px!important}
+.seller-banner img{height:160px!important}
+@media(max-width:900px){.shop .ph{height:150px!important;min-height:150px!important}}
+@media(max-width:640px){.seller-banner img{height:110px!important}}
+.seller-loading{align-items:center}
+.seller-skel-av{width:76px;height:76px;border-radius:50%;flex:none;background:linear-gradient(90deg,#efeafc 25%,#e2d9f8 50%,#efeafc 75%);background-size:200% 100%;animation:tsAdminSkel 1.2s ease-in-out infinite}
+.seller-skel-line{height:16px;border-radius:8px;margin:8px 0;background:linear-gradient(90deg,#efeafc 25%,#e2d9f8 50%,#efeafc 75%);background-size:200% 100%;animation:tsAdminSkel 1.2s ease-in-out infinite}
+.seller-skel-line.w60{width:60%}.seller-skel-line.w85{width:85%}.seller-skel-line.w45{width:45%}
+.dt-stage:not(.dt-video){background:#f3f4f6!important}
+.dt-stage .dt-stage-bg{display:none!important}
+.dt-stage:not(.dt-video).is-portrait{aspect-ratio:var(--dt-ratio,.8)!important;width:min(100%,calc(72dvh*var(--dt-ratio,.8)))!important;margin:0 auto!important}
+@media(max-width:900px){.dt-stage:not(.dt-video).is-portrait{width:min(100%,calc((100dvh - 330px)*var(--dt-ratio,.8)))!important}}

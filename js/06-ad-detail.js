@@ -57,7 +57,7 @@ function dtShowMediaIdx(i){
   var stage=$("dtMainImg"),vid=$("dtMainVideo");
   if(!isVideo){
     dtPhotoIdx=dtMediaIdx;
-    var im=$("dtStageImg");if(im){im.onload=function(){if(stage)stage.classList.toggle("is-portrait",!!(im.naturalWidth&&im.naturalHeight>im.naturalWidth*1.05))};im.src=dtPhotos[dtPhotoIdx];if(im.complete&&im.naturalWidth&&stage)stage.classList.toggle("is-portrait",im.naturalHeight>im.naturalWidth*1.05)}
+    var im=$("dtStageImg");if(im){var fitStage=function(){if(!stage||!im.naturalWidth)return;var r=im.naturalWidth/im.naturalHeight;stage.classList.toggle("is-portrait",im.naturalHeight>im.naturalWidth*1.05);stage.style.setProperty("--dt-ratio",r)};im.onload=fitStage;im.src=dtPhotos[dtPhotoIdx];if(im.complete&&im.naturalWidth)fitStage()}
     var bg=$("dtStageBg");if(bg)bg.src=dtPhotos[dtPhotoIdx];
   }
   if(stage)stage.classList.toggle("hidden",isVideo);

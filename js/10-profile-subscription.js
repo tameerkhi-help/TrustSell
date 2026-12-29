@@ -572,7 +572,7 @@ function openMyAds(){
 function setLoginHeadVisible(v){var h=$("loginSheetHead");if(h)h.classList.toggle("hidden-head",!v)}
 function showAuthLoading(title,nav){
   $("loginTitle").textContent=title;setLoginHeadVisible(true);
-  $("loginBody").innerHTML='<div class="empty" style="border:0;box-shadow:none"><b>Checking your account…</b>One second, confirming your login.</div>';
+  $("loginBody").innerHTML='<div class="empty" style="border:0;box-shadow:none"><b>Checking your account…</b> One second, confirming your login.</div>';
   showScreen("ovLogin");setActiveNav(nav||"");
 }
 function showProfileScreen(){

@@ -139,7 +139,7 @@ function renderShops(gridId){
     +(hasVerifiedTick(s)?'<span class="badge">VERIFIED BY TRUST SELL</span>':'<span class="badge">SHOP</span>')+'</div>'
     +'<div class="bd"><h3>'+esc(s.name)+tickHTML(s,17)+' <span class="free-tag">SHOP</span></h3>'
     +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+(shopAdsCount===1?' live ad':' live ads')+' · '+(s.ratingCount>0?'Shop Trust Score<b style="color:var(--good)"> '+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b>&nbsp;('+s.ratingCount+(s.ratingCount===1?' rating':' ratings')+')':'Shop Trust Score<b class="new-seller"> New shop — no ratings yet</b>')+'</div>'
-    +'<div class="meta" data-follower-count="'+esc(s.uid)+'">Followers: counting\u2026</div>'
+    +'<div class="meta" data-follower-count="'+esc(s.uid)+'">'+esc((typeof followerCountCache!=="undefined"&&followerCountCache[s.uid])?followerCountCache[s.uid].text:"")+'</div>'
     +(locIsApprox(s)||!state.user
       ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(state.user?s.addr:locLabel({area:s.area,city:s.city}))+'</b><br><span class="dist">'+esc(areaNoteText(s))+'</span></span></div>'
       :'<a class="row" style="text-decoration:none" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(s.addr)+'</b><br><span class="dist">'+esc(sLabel||"Turn on Near me to see distance")+'</span>&nbsp;\u00b7 '+pressWord(true)+' to open in Google Maps</span></a>')

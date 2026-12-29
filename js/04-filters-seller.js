@@ -199,7 +199,7 @@ function renderFilterUI(){
           return '<button type="button" class="filter-chip" onclick="clearFilter(\''+it[0]+'\')" '
             +'aria-label="Remove filter '+esc(it[1])+'">'+esc(it[1])+' <span aria-hidden="true">×</span></button>';
         }).join("")
-        +'<button type="button" class="filter-chip clear" onclick="clearAllFilters()">Clear all</button>';
+        +'<button type="button" class="filter-chip clear" onclick="clearAllFilters()">Clear filters</button>';
     }
   }
   var panel=$("filterPanel");if(!panel)return;
@@ -212,7 +212,7 @@ function renderFilterUI(){
   var areas=f.city?(CITY_AREAS[f.city]||[]):[];
   panel.innerHTML=
     '<div class="filter-head"><b>Filters</b>'
-    +(filtersActive()?'<button type="button" class="filter-clear" onclick="clearAllFilters()">Clear all</button>':"")
+    +(filtersActive()?'<button type="button" class="filter-clear" onclick="clearAllFilters()">Clear filters</button>':"")
     +'<button type="button" class="filter-close" onclick="closeFilterPanel()" aria-label="Close filters">×</button></div>'
     +'<div class="filter-group"><label class="filter-label" for="fCat">Category</label>'
     +'<select class="inp filter-inp" id="fCat" onchange="setCat(this.value)">'
@@ -557,6 +557,7 @@ function renderAds(){
   var homeFirst=desktopAll?14:10;
   var shown=homeAll&&!state.allAdsMore?Math.min(state.adsShown,homeFirst):state.adsShown;
   $("adsGrid").innerHTML=list.slice(0,shown).map(adCardHTML).join("")
+  +(isResultsRoute()&&list.length<3?'<button type="button" class="cat-post-tile" onclick="openSell()"><b>Post your ad</b><span>More ads are coming here. Sell yours with a live photo.</span></button>':"")
   +(list.length>shown||(homeAll&&state.allAdsMore&&list.length>homeFirst)
     ?'<div class="ads-more"><p>Showing '+Math.min(shown,list.length)+' of '+list.length+(list.length===1?' ad':' ads')+'</p>'
       +(list.length>shown
