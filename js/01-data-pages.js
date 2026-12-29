@@ -29,6 +29,7 @@ var CATS=[
  {id:"business",name:"Business & Shops",s:"Business",alias:"dukan shop business machinery restaurant equipment",tint:"#f5e6d3",tintc:"#92400e",icon:'<path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9.5H4z"/><path d="M9.5 19.5v-5h5v5"/>'},
  {id:"agriculture",name:"Agriculture",s:"Agriculture",alias:"tractor agriculture farming kheti zameen machinery seeds",tint:"#ecfccb",tintc:"#4d7c0f",icon:'<circle cx="7" cy="17" r="3.6"/><circle cx="18.5" cy="18.5" r="2.2"/><path d="M7 17h6.5M10.5 13.5V6h5l2 5h3.4v5.2M10.5 9.5H5.5l-1 4"/>'},
  {id:"watches",name:"Watches & Jewellery",s:"Watches",alias:"watch ghari gold sona jewellery ring chain",tint:"#fef3c7",tintc:"#a16207",icon:'<circle cx="12" cy="12" r="5.2"/><path d="M12 9.2V12l1.9 1.3M9.6 3.6 10.1 6.9M14.4 3.6 13.9 6.9M9.6 20.4l.5-3.3M14.4 20.4l-.5-3.3"/>'},
+ {id:"music",name:"Musical Instruments",s:"Music",alias:"music musical instrument guitar gittar harmonium tabla keyboard piano dholak rabab sitar flute bansuri drum speaker amplifier",tint:"#ede9fe",tintc:"#6d28d9",icon:'<path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>'},
  {id:"other",name:"Other",s:"Other",alias:"other miscellaneous general items",tint:"#ece9f7",tintc:"#5b4b8a",icon:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>'}
 ];
 var SUBCATS={
@@ -54,6 +55,7 @@ var SUBCATS={
  books:["Cricket Bat","Dumbbells","Gym Equipment","Bicycle","Books","Novels","Football"],
  business:["Shop for Sale","Machinery","Restaurant Equipment","Shop Counter","Freezer for Shop"],
  watches:["Watch","Smart Watch","Gold Ring","Gold Chain","Bracelet","Sunglasses"],
+ music:["Guitar","Harmonium","Tabla","Keyboard","Piano","Dholak","Rabab","Sitar","Flute","Drums","Amplifier"],
  other:["Other Items","General Items"]
 };
 /* Shops */

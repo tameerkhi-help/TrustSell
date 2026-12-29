@@ -23,7 +23,7 @@ var CAT_ALIASES={mobile:"mobiles",phone:"mobiles",smartphone:"mobiles",car:"cars
  watch:"watches",jewellery:"watches",jewelry:"watches",computer:"computers",laptop:"computers",
  game:"gaming",games:"gaming",parts:"vehicleparts",tyre:"vehicleparts",tire:"vehicleparts",
  farming:"agriculture",garden:"homegarden",plants:"homegarden",cosmetics:"beauty",
- misc:"other",general:"other"};
+ music:"music",instrument:"music",instruments:"music",guitar:"music",harmonium:"music",tabla:"music",misc:"other",general:"other"};
 function normalizeCat(raw,title,desc,tags){
   var id=String(raw||"").trim().toLowerCase().replace(/\s+/g,"");
   if(CAT_ALIASES[id])id=CAT_ALIASES[id];
@@ -47,6 +47,7 @@ function normalizeCat(raw,title,desc,tags){
    ["cars",/ (corolla|civic|mehran|cultus|alto|fortuner) /],
    ["bikes",/ (cg 125|cd 70|motorcycle|motorbike) /],
    ["furniture",/ (sofa|dining table|wardrobe|almari) /],
+   ["music",/ (guitar|gittar|harmonium|tabla|keyboard piano|dholak|rabab|sitar|bansuri) /],
    ["property",/ (flat|plot|portion|house for) /]];
   for(var r=0;r<rules.length;r++)if(rules[r][1].test(text))return rules[r][0];
   return "other";
@@ -58,7 +59,7 @@ var CAT_PHOTO={all:"img/allads.svg",mobiles:"img/mobiles.svg",cars:"img/cars.svg
  homegarden:"img/homegarden.svg",jobs:"img/jobs.svg",
  services:"img/services.svg",animals:"img/animals.svg",kids:"img/kids.svg",
  books:"img/books.svg",agriculture:"img/agriculture.svg",business:"img/business.svg",
- watches:"img/watches.svg",other:"img/other.svg"};
+ watches:"img/watches.svg",music:"img/music.svg",other:"img/other.svg"};
 var MAIN_CATS=["mobiles","cars","property","electronics","appliances","furniture","fashion","jobs"];
 function catBtn(c,full,extraClass,desktopIndex){
   var pic=CAT_PHOTO[c.id];
@@ -130,7 +131,7 @@ ghar:"property",house:"property",kiraya:"rent",kiraye:"rent",zameen:"plot",kapre
 nokri:"job",naukri:"job",janwar:"animals",bakra:"goat",gai:"cow",kutta:"dog",billi:"cat",kitab:"book",dukan:"shop",dukaan:"shop",almari:"wardrobe",
 khi:"karachi",lhr:"lahore",isb:"islamabad",rwp:"rawalpindi",pindi:"rawalpindi",hyd:"hyderabad",fsd:"faisalabad",mux:"multan",pew:"peshawar",
 bachay:"kids",khilonay:"toys",khilone:"toys",poday:"plants",kheti:"agriculture",tracter:"tractor",istri:"iron",pankha:"fan",bijli:"electric",
-kursi:"chair",mez:"table",palang:"bed",charpai:"bed",cyclee:"cycle",saikal:"cycle",tota:"parrot",murghi:"hen",bhains:"buffalo",
+gittar:"guitar",baja:"harmonium",kursi:"chair",mez:"table",palang:"bed",charpai:"bed",cyclee:"cycle",saikal:"cycle",tota:"parrot",murghi:"hen",bhains:"buffalo",
 naukari:"job",mulazmat:"job",karobar:"business",machineryy:"machinery",aitem:"item",cheez:"item",saman:"item",saaman:"item"};
 function normText(t){return String(t||"").toLowerCase().replace(/#/g," ").replace(/[^a-z0-9]+/g," ").trim()}
 var QUERY_FILLER={sasta:1,sasti:1,sastay:1,cheap:1,qareeb:1,qareebi:1,near:1,nearby:1,mujhe:1,mujhay:1,chahiye:1,chahye:1,chahie:1,dikhao:1,dikha:1,please:1,search:1,karo:1,kar:1,do:1,hai:1,hain:1,ka:1,ki:1,ke:1,ko:1,ek:1,koi:1,aur:1,mein:1,main:1,par:1,se:1,wala:1,wali:1,walay:1,buy:1,kharidna:1,khareedna:1,show:1,me:1,want:1,need:1,for:1,the:1,acha:1,achha:1,good:1,best:1};
@@ -504,7 +505,10 @@ var SPEC_FIELDS={
   {k:"ptype",label:"Property type",type:"select",opts:["Flat","House","Plot","Portion","Shop","Office","Room"]},
   {k:"size",label:"Size",ph:"e.g. 120 sq yd / 10 marla / 1000 sq ft"},
   {k:"beds",label:"Bedrooms",type:"select",opts:["Studio","1","2","3","4","5","6+"]},
-  {k:"baths",label:"Bathrooms",type:"select",opts:["1","2","3","4","5+"]}]
+  {k:"baths",label:"Bathrooms",type:"select",opts:["1","2","3","4","5+"]}],
+ music:[
+  {k:"brand",label:"Brand",type:"select",opts:["Yamaha","Casio","Roland","Korg","Fender","Gibson","Ibanez","Other"]},
+  {k:"model",label:"Model",ph:"e.g. Yamaha F310 / Casio CT-X700"}]
 };
 var SPEC_KEYS=["brand","model","year","km","fuel","gear","storage","ram","pta","ptype","size","beds","baths"];
 function sanitizeSpecs(d){

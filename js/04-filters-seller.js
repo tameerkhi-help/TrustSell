@@ -8,7 +8,8 @@ var FILTER_BRANDS={
  computers:["HP","Dell","Lenovo","Apple","Asus","Acer"],
  appliances:["Haier","Dawlance","Pel","Orient","Gree","LG","Samsung"],
  gaming:["PlayStation","Xbox","Nintendo"],
- watches:["Rolex","Casio","Fossil","Smart Watch"]
+ watches:["Rolex","Casio","Fossil","Smart Watch"],
+ music:["Yamaha","Casio","Roland","Korg","Fender","Gibson","Ibanez"]
 };
 function emptyFilters(){
   return {brand:"",model:"",minPrice:"",maxPrice:"",city:"",area:"",cond:"",deal:"",
@@ -178,7 +179,7 @@ function resultsChipData(){
     var hint={laptop:"computers",macbook:"computers",computer:"computers",
       mobile:"mobiles",phone:"mobiles",iphone:"mobiles",samsung:"mobiles",
       car:"cars",bike:"bikes",motorcycle:"bikes",fridge:"appliances",
-      sofa:"furniture",watch:"watches",ps5:"gaming",ps4:"gaming"};
+      sofa:"furniture",watch:"watches",ps5:"gaming",ps4:"gaming",guitar:"music",gittar:"music",harmonium:"music",tabla:"music"};
     for(var hi=0;hi<qt.length;hi++)if(hint[qt[hi]]){cat=hint[qt[hi]];break}
   }
   if(cat==="all"&&state.q){
@@ -497,7 +498,8 @@ var TITLE_IDEAS=[
  {k:"goat cow bakra dog cat parrot pet",cat:"animals",t:["Goat - Healthy, Good Weight","Parrot - Healthy and Active"]},
  {k:"cycle bicycle cricket dumbbell gym",cat:"books",t:["Bicycle - Good Condition, Ready to Ride","Cricket Bat - Good Condition","Dumbbells Set - Good Condition"]},
  {k:"generator ups breaker mcb electrical switch wire",cat:"electronics",t:["Generator - Good Condition, Working Perfect","UPS with Battery - Good Backup","Breaker - Good Condition, Working Perfect"]},
- {k:"fan ceiling pedestal exhaust",cat:"appliances",t:["Ceiling Fan - Good Condition, Working Perfect","Pedestal Fan - Neat Condition, Working Perfect"]} 
+ {k:"fan ceiling pedestal exhaust",cat:"appliances",t:["Ceiling Fan - Good Condition, Working Perfect","Pedestal Fan - Neat Condition, Working Perfect"]},
+ {k:"guitar gittar harmonium tabla keyboard piano dholak rabab sitar bansuri music instrument",cat:"music",t:["Acoustic Guitar - Good Condition, Ready to Play","Harmonium - Good Condition, Working Perfect","Tabla Set - Neat Condition"]}
 ];
 function titleSuggest(input){
   renderSellCatHint();
@@ -558,7 +560,8 @@ var SELL_CAT_WORDS={
  books:"kitab book cricket bat gym dumbbell sports cycle bicycle",
  business:"dukan shop business machinery restaurant equipment",
  agriculture:"tractor kheti farming zameen seeds beej",
- watches:"watch ghari smartwatch gold sona jewellery ring chain"
+ watches:"watch ghari smartwatch gold sona jewellery ring chain",
+ music:"guitar gittar harmonium tabla keyboard piano dholak rabab sitar bansuri music instrument baja"
 };
 function suggestSellCat(){
   var t=$("sTitle"),d=$("sDesc");
