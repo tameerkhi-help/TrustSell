@@ -235,15 +235,15 @@ function detailHTML(ad,st,deal){
       +'<button type="button" class="dt-report" onclick="askReportAd('+jsArg(ad.id)+')">Report ad</button></div>';
   }
   h+=shareBoxHTML("ad",ad.id,own);
-  if(locIsApprox(ad)){
-    h+='<p class="dt-locnote">'+esc(areaNoteText(ad))+' '
-      +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(approxAreaText(ad))+',\'Seller area copied — exact location is not pinned yet\')">Copy area</button></p>';
-  }else if(!state.user){
+  /* Exact location is private. Only the owner sees their own pin;
+     everyone else, logged in or guest, sees the area only. */
+  var ownExact=own?exactLatLng(ad):null;
+  if(ownExact){
+    h+='<p class="dt-locnote">Your exact pin is private — buyers only see your area. '
+      +'<a target="_blank" rel="noopener" href="'+mapsLink(ownExact.lat,ownExact.lng)+'">Check your pin on Google Maps</a></p>';
+  }else{
     h+='<p class="dt-locnote">'+esc(areaNoteText(ad))+' '
       +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(approxAreaText(ad))+',\'Seller area copied — exact location is shared in chat\')">Copy area</button></p>';
-  }else{
-    h+='<p class="dt-locnote"><a target="_blank" rel="noopener" href="'+mapsLink(ad.lat,ad.lng)+'">Seller exact location on Google Maps</a> · '
-      +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(mapsLink(ad.lat,ad.lng))+',\'Location link copied — exact pin will open\')">Copy link</button></p>';
   }
   h+='<p class="dt-adid"><span>Ad ID:</span><b> '+esc(adNumericId(ad))+' </b>'
     +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(adNumericId(ad))+',\'Ad ID copied\')">Copy</button></p>';

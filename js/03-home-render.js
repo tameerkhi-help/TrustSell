@@ -27,12 +27,15 @@ var CAT_ALIASES={mobile:"mobiles",phone:"mobiles",smartphone:"mobiles",car:"cars
 function normalizeCat(raw,title,desc,tags){
   var id=String(raw||"").trim().toLowerCase().replace(/\s+/g,"");
   if(CAT_ALIASES[id])id=CAT_ALIASES[id];
+  /* Seller-chosen category wins. Title/description words below only
+     guess a category when the stored one is empty or invalid, so e.g.
+     a property ad that mentions a fan stays in Property. */
+  for(var i=0;i<CATS.length;i++)if(CATS[i].id===id&&id!=="all")return id;
   var text=" "+normText([title||"",desc||"",Array.isArray(tags)?tags.join(" "):""].join(" "))+" ";
   if(/ (breaker|mcb) /.test(text))return "electronics";
   if(/ (ceiling fan|pedestal fan|exhaust fan|fan) /.test(text))return "appliances";
   var titleText=" "+normText(title||"")+" ";
   if(/ (laptop|macbook) /.test(titleText))return "computers";
-  for(var i=0;i<CATS.length;i++)if(CATS[i].id===id&&id!=="all")return id;
   var rules=[["appliances",/ (fridge|refrigerator|freezer|washing machine|geyser|microwave|air cooler|kettle) /],
    ["computers",/ (laptop|macbook|desktop pc|gaming pc) /],
    ["gaming",/ (ps5|ps4|xbox|nintendo|gaming console) /],

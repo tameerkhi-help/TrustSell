@@ -191,8 +191,14 @@ async function handleAccountExists(err,attemptedProviderId,errId){
   var hasFacebook=methods.indexOf("facebook.com")>=0;
   var hasPassword=methods.indexOf("password")>=0;
   var attemptedName=providerDisplayName(attemptedProviderId);
+  /* fetchSignInMethodsForEmail can return [] when email
+     enumeration protection is on. Then default to Google+Email,
+     but never to the provider that just failed: offering it as
+     Step 1 sends the user round in a loop. */
+  var methodsKnown=methods.length>0;
   var firstName=hasGoogle?"Google":hasFacebook?"Facebook"
-    :hasPassword?"Email and password":"Google or Email";
+    :hasPassword?"Email and password"
+    :attemptedProviderId==="google.com"?"Email":"Google or Email";
   var msg="Your Trust Sell account already exists"
     +(email?" with "+email:"")+". It was made with "+firstName
     +", so "+attemptedName+" cannot open it directly yet. "
@@ -209,7 +215,8 @@ async function handleAccountExists(err,attemptedProviderId,errId){
   var errEl=$(errId);
   if(!errEl||!errEl.parentNode)return;
   var buttons="";
-  if(hasGoogle||(!hasFacebook&&!hasPassword))
+  if(attemptedProviderId!=="google.com"
+     &&(hasGoogle||!methodsKnown))
     buttons+='<button type="button" class="btn google-btn" '
       +'onclick="signInWithGoogle(\'user\',this)">Step 1: Continue with Google'
       +' and link '+attemptedName+'</button>';
@@ -217,14 +224,21 @@ async function handleAccountExists(err,attemptedProviderId,errId){
     buttons+='<button type="button" class="btn auth-choice-btn" '
       +'onclick="signInWithFacebook(this)">Step 1: Continue with Facebook'
       +' and link '+attemptedName+'</button>';
-  if(hasPassword||(!hasGoogle&&!hasFacebook))
+  if(hasPassword||!methodsKnown)
     buttons+='<button type="button" class="btn auth-choice-btn" '
       +'onclick="openEmailLoginForLink()">Step 1: Log in with Email'
       +' and link '+attemptedName+'</button>';
+  buttons+='<button type="button" class="auth-guest" '
+    +'onclick="cancelPendingLink()">Not now — do not link '
+    +attemptedName+'</button>';
   var box=document.createElement("div");
   box.id="linkAccountBox";box.style.marginTop="12px";
   box.innerHTML=buttons;
   errEl.parentNode.insertBefore(box,errEl.nextSibling);
+}
+function cancelPendingLink(){
+  clearPendingLink();
+  toast("Linking cancelled — you can log in with your usual method");
 }
 function openEmailLoginForLink(){
   var intent=readPendingLinkIntent();
@@ -257,6 +271,12 @@ async function linkPendingToUser(fbUser){
       clearPendingLink();
       return{error:name+" is already linked to another Trust Sell account, "
         +"so it was not linked here."};
+    }
+    if(code==="auth/invalid-credential"||code==="auth/user-mismatch"
+       ||code==="auth/credential-already-in-use"){
+      clearPendingLink();
+      return{error:name+" could not be linked to this account. "
+        +"Log in with "+name+" once and follow the linking steps again."};
     }
     return{needsPopup:intent.providerId};
   }
@@ -315,9 +335,18 @@ async function linkProviderWithPopup(providerId,btn){
       toast(name+" is already linked to this account \u2713");
       return;
     }
-    var msg=code==="auth/credential-already-in-use"
-      ?name+" is already linked to another Trust Sell account."
-      :name+" was not linked. Tap Link "+name+" now and try again.";
+    if(code==="auth/popup-closed-by-user"
+       ||code==="auth/cancelled-popup-request"
+       ||code==="auth/credential-already-in-use"){
+      clearPendingLink();
+      var prompt=document.getElementById("linkProviderPrompt");
+      if(prompt)prompt.remove();
+      toast(code==="auth/credential-already-in-use"
+        ?name+" is already linked to another Trust Sell account."
+        :name+" linking cancelled — your account is unchanged");
+      return;
+    }
+    var msg=name+" was not linked. Tap Link "+name+" now and try again.";
     toast(msg);
     if(btn&&document.body.contains(btn)){
       btn.disabled=false;btn.textContent="Link "+name+" now"}
@@ -378,7 +407,14 @@ async function signInWithGoogle(context,btn){
       toast("Google linked \u2713 Next time Continue with Google will open this same account");
     }catch(linkErr){
       state.authBusy=false;
-      var linkMsg=fbErrorMessage(linkErr,"auth");
+      var lcode=(linkErr&&linkErr.code)||"";
+      if(lcode==="auth/provider-already-linked"
+         ||lcode==="auth/credential-already-in-use"
+         ||lcode==="auth/popup-closed-by-user"
+         ||lcode==="auth/cancelled-popup-request")clearPendingLink();
+      var linkMsg=lcode==="auth/provider-already-linked"
+        ?"Google is already linked to this account."
+        :fbErrorMessage(linkErr,"auth");
       showFormError(errId,linkMsg);toast(linkMsg);
       if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=btn.dataset.label||"Continue with Google"}
     }
@@ -461,17 +497,19 @@ async function loadOrCreateGoogleProfile(fbUser,context){
     docError=fbErrorMessage(docErr,"firestore");setFbStatus(docError,"err")}
   if(doc&&doc.exists){
     var d=doc.data();
-    return{uid:fbUser.uid,email:fbUser.email,type:d.type||"personal",
+    var existingProfile={uid:fbUser.uid,email:fbUser.email||"",type:d.type||"personal",
       name:d.name||fbUser.displayName||"Seller",city:d.city||state.city,mobile:d.mobile||"",
       addr:d.addr||"",timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),
       photoURL:d.photoURL||fbUser.photoURL||"",photoError:"",
       ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
       profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",subscriptionPlan:d.subscriptionPlan||"",subscriptionSource:d.subscriptionSource||"",subscriptionStartMs:Number(d.subscriptionStartMs)||0,subscriptionEndMs:Number(d.subscriptionEndMs)||0,freeMonthUsedMs:Number(d.freeMonthUsedMs)||0,promoCodeId:d.promoCodeId||"",promoMember:d.promoMember||"",emailOtpVerified:d.emailOtpVerified===true,emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)};
+    await mergePrivateIntoProfile(existingProfile);
+    return existingProfile;
   }
   /* Account */
   var intent=readGoogleIntent();
   var type=(context!=="admin"&&intent&&intent.loginType==="shop")?"shop":"personal";
-  var profile={uid:fbUser.uid,email:fbUser.email,type:type,
+  var profile={uid:fbUser.uid,email:fbUser.email||"",type:type,
     name:fbUser.displayName||String(fbUser.email||"Seller").split("@")[0],
     city:state.city,mobile:"",addr:"",timing:"",pin:null,
     photoURL:fbUser.photoURL||"",photoError:"",ratingSum:0,ratingCount:0,
@@ -501,14 +539,44 @@ function authProviderOf(fbUser){
   return "";
 }
 function authEmailVerified(fbUser){
-  return !!(fbUser&&(fbUser.emailVerified===true||isSocialUser(fbUser)));
+  /* A social login only counts as email-verified when the provider
+     actually shared that email. Facebook accounts with no email
+     must add and verify one before posting ads, and an email added
+     later only counts once Firebase marks it verified. */
+  if(!fbUser||!fbUser.email)return false;
+  if(fbUser.emailVerified===true)return true;
+  return !!(fbUser.providerData&&fbUser.providerData.some(function(q){
+    return q&&(q.providerId==="google.com"
+      ||q.providerId==="facebook.com")&&q.email
+      &&q.email.toLowerCase()===String(fbUser.email).toLowerCase()}));
 }
 function isEmailVerified(u){
-  return !!(u&&(u.emailVerified===true||u.emailOtpVerified===true||isSocialProfile(u)));
+  return !!(u&&u.email&&(u.emailVerified===true
+    ||u.emailOtpVerified===true));
+}
+function setEmailOtpUnavailable(off){
+  state.emailOtpUnavailable=!!off;
+  try{
+    if(off)localStorage.setItem("ts-email-otp-unavailable",
+      String(Date.now()));
+    else localStorage.removeItem("ts-email-otp-unavailable");
+  }catch(e){}
 }
 function emailOtpConfigured(){
-  return true; /* email code server se aata hai */
+  /* Email codes come from the server. Once the server reports the
+     code service is not configured (or is unreachable), the
+     verification-link flow is used instead so nobody is trapped.
+     Resend still retries the code service first, so this clears
+     itself once the server key is connected. */
+  if(state.emailOtpUnavailable)return false;
+  try{
+    var t=Number(localStorage.getItem("ts-email-otp-unavailable"))||0;
+    if(t&&Date.now()-t<7*24*3600*1000)return false;
+  }catch(e){}
+  return true;
 }
+var EMAIL_OTP_FALLBACK_STATUSES=["not_configured","network_error",
+  "server_error","bad_response"];
 
 var PENDING_SIGNUP_KEY="ts-pending-signup-v1";
 function savePendingSignup(p){
@@ -535,7 +603,8 @@ function accountIncomplete(u){
 }
 function authGateStep(){
   var p=pendingSignup();
-  if(p&&!state.user){if(p.type)state.loginType=p.type;return p.verified?"password":"otp"}
+  if(p&&!state.user){if(p.type)state.loginType=p.type;
+    return (p.verified||p.linkFallback)?"password":"otp"}
   if(accountIncomplete(state.user))return isEmailVerified(state.user)?"password":"otp";
   return "";
 }
@@ -552,23 +621,38 @@ function collectPendingSignup(email,photoURL){
 /* Email codes are sent by the server only; the old
    browser email route and its keys were removed. */
 async function serverEmailOtp(email){
-  if(!serverMode())return false;
+  if(!serverMode())return{ok:false,status:"not_configured"};
   try{
     var out=await serverPost("/otp/request",{identity:email,channel:"email"});
-    return !!(out&&out.ok);
-  }catch(e){return false}
+    return out||{ok:false,status:"bad_response"};
+  }catch(e){return{ok:false,status:"network_error"}}
 }
 async function serverEmailOtpVerify(email,code){
   var out=await serverPost("/otp/verify",{identity:email,code:code});
   return out||{ok:false};
 }
 async function sendPendingEmailOtp(p){
-  if(await serverEmailOtp(p.email)){
-    p.serverOtp=true;p.otpHash="";p.otpExp=Date.now()+10*60*1000;
+  var out=await serverEmailOtp(p.email);
+  if(out&&out.ok){
+    setEmailOtpUnavailable(false);
+    p.serverOtp=true;p.linkFallback=false;p.otpHash="";
+    p.otpExp=Date.now()+10*60*1000;
     p.otpAttempts=0;p.verified=false;p.lastSent=Date.now();
-    savePendingSignup(p);return true;
+    savePendingSignup(p);return "otp";
   }
-  throw new Error("Email code service is not connected yet. Please continue with Google, or try again later.");
+  if(out&&EMAIL_OTP_FALLBACK_STATUSES.indexOf(out.status)>=0){
+    /* Code service is off or the server is unreachable: do not
+       trap the user on a code that will never arrive. They set a
+       password, the account is created, and a Firebase
+       verification link is emailed. Posting still opens only
+       after that link is verified. */
+    setEmailOtpUnavailable(true);
+    p.serverOtp=false;p.linkFallback=true;p.otpHash="";p.otpExp=0;
+    p.otpAttempts=0;p.verified=false;p.lastSent=Date.now();
+    savePendingSignup(p);return "link";
+  }
+  throw new Error((out&&out.message)
+    ||"Code could not be sent. Tap Resend code.");
 }
 function cancelPendingSignup(mode){
   clearPendingSignup();clearPendingProfilePhoto();
@@ -578,13 +662,18 @@ function cancelPendingSignup(mode){
   renderLogin();showScreen("ovLogin");setActiveNav("profile");
 }
 async function sendEmailOtp(fbUser){
-  if(!fbUser||authEmailVerified(fbUser))return false;
-  if(await serverEmailOtp(fbUser.email)){
+  if(!fbUser||!fbUser.email||authEmailVerified(fbUser))
+    return{ok:false,status:"already_verified"};
+  var out=await serverEmailOtp(fbUser.email);
+  if(out&&out.ok){
+    setEmailOtpUnavailable(false);
     try{localStorage.setItem("ts-server-otp-"+fbUser.uid,"1");
-      localStorage.setItem("ts-email-otp-sent-"+fbUser.uid,String(Date.now()))}catch(e){}
-    return true;
+      localStorage.setItem("ts-email-otp-sent-"+fbUser.uid,
+        String(Date.now()))}catch(e){}
+  }else if(out&&EMAIL_OTP_FALLBACK_STATUSES.indexOf(out.status)>=0){
+    setEmailOtpUnavailable(true);
   }
-  return false;
+  return out||{ok:false,status:"bad_response"};
 }
 async function verifyEmailOtp(btn){
   var inp=document.querySelector(".email-otp-input");
@@ -594,6 +683,12 @@ async function verifyEmailOtp(btn){
   try{
     var pending=pendingSignup();
     if(pending&&!state.user){
+      if(pending.linkFallback&&!pending.verified){
+        toast("Set your password first — a verification link will be emailed to you");
+        state.authStep="password";state.authStepEmail=pending.email;
+        renderLogin();showScreen("ovLogin");setActiveNav("profile");
+        return;
+      }
       var sout=await serverEmailOtpVerify(pending.email,code);
       if(!sout.ok){toast(sout.message||"Wrong code \u2014 check your email and try again");return}
       pending.verified=true;pending.serverOtp=false;pending.otpHash="";
@@ -651,6 +746,21 @@ function emailVerifyBannerHTML(context){
   var u=state.user;
   if(!u||canPostAds())return "";
   if(context!=="sell"&&emailVerifyDismissed())return "";
+  if(!u.email){
+    return '<div class="email-verify" role="note">'
+      +'<span class="email-verify-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>'
+      +'<span class="email-verify-main"><b>Add and verify your email to post ads</b>'
+      +'<small>Your Facebook account did not share an email, so ad posting is closed for now. '
+      +'Add your email here and verify it from the link we send — then posting opens. '
+      +'Browsing and chat are open.</small></span>'
+      +'<span class="email-verify-acts">'
+      +'<input class="inp add-email-input" type="email" autocomplete="email" '
+      +'autocapitalize="none" autocorrect="off" spellcheck="false" '
+      +'placeholder="you@example.com" aria-label="Your email">'
+      +'<button type="button" class="btn primary" onclick="addPostingEmail(this)">Add email</button>'
+      +(context==="sell"?"":'<button type="button" class="email-verify-x" aria-label="Hide for now" onclick="dismissEmailVerify()">×</button>')
+      +'</span></div>';
+  }
   return '<div class="email-verify" role="note">'
     +'<span class="email-verify-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>'
     +'<span class="email-verify-main"><b>Verify your email to post ads</b>'
@@ -672,6 +782,55 @@ function renderSellEmailNotice(){
   var box=$("sellEmailNotice");
   if(box)box.innerHTML=emailVerifyBannerHTML("sell");
 }
+async function addPostingEmail(btn){
+  var inp=document.querySelector(".add-email-input");
+  var email=inp?inp.value.trim().toLowerCase():"";
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    toast("Please enter a valid email address");
+    if(inp)inp.focus();return;
+  }
+  if(btn){btn.disabled=true;btn.textContent="Adding\u2026"}
+  try{
+    await withTimeout(ensureFirebase(),"sdk");
+    var fbUser=fbAuth&&fbAuth.currentUser;
+    if(!fbUser)throw new Error("Please log in again.");
+    if(fbUser.email&&authEmailVerified(fbUser)){
+      withAuthState(state.user,fbUser);cacheUserProfile(state.user);
+      toast("Email verified — now you can post ads");
+      renderSellEmailNotice();
+      if(currentRoute().name==="sell")showSellScreen();
+      if(currentRoute().name==="profile")renderProfile();
+      return;
+    }
+    await withTimeout(fbUser.updateEmail(email),"auth");
+    if(state.user){
+      state.user.email=email;state.user.emailVerified=false;
+      cacheUserProfile(state.user);
+      try{await saveProfileToFirebase(state.user)}catch(ignore){}
+    }
+    var sent=false;
+    try{sent=await sendVerificationEmail(fbAuth.currentUser)}
+    catch(ignore){}
+    toast(sent
+      ?"Verification link sent to "+email+" — open it, then tap I have verified"
+      :"Email added — tap Resend link to get the verification email");
+    renderSellEmailNotice();
+    if(currentRoute().name==="sell")showSellScreen();
+    if(currentRoute().name==="profile")renderProfile();
+  }catch(err){
+    var code=(err&&err.code)||"";
+    toast(code==="auth/email-already-in-use"
+      ?"An account already exists with this email. Please log in with that email instead."
+      :code==="auth/requires-recent-login"
+      ?"For safety, please log out, log in again with Facebook, then add your email."
+      :code==="auth/invalid-email"
+      ?"Please enter a valid email address."
+      :"Email could not be added right now. Please try again.");
+  }finally{
+    if(btn&&document.body.contains(btn)){
+      btn.disabled=false;btn.textContent="Add email"}
+  }
+}
 function emailActionSettings(){
   try{return {url:location.origin+location.pathname,handleCodeInApp:false}}catch(e){return undefined}
 }
@@ -686,12 +845,19 @@ async function resendEmailVerification(btn){
   try{
     var pending=pendingSignup();
     if(pending&&!state.user){
-      if(Date.now()-Number(pending.lastSent||0)<60000){
+      if(Date.now()-Number(pending.lastSent||0)<60000
+         &&!pending.linkFallback){
         toast("Code already sent \u2014 please check your inbox and spam folder");return;
       }
-      await sendPendingEmailOtp(pending);
-      state.authOtpSent=true;
-      toast("4 digit code sent \u2014 enter it to verify your email");
+      var mode=await sendPendingEmailOtp(pending);
+      state.authOtpSent=mode==="otp";
+      if(mode==="link"){
+        state.authStep="password";state.authStepEmail=pending.email;
+        renderLogin();showScreen("ovLogin");setActiveNav("profile");
+        toast("Email code service is not connected yet — set your password and we will email you a verification link");
+      }else{
+        toast("4 digit code sent \u2014 enter it to verify your email");
+      }
       return;
     }
     await withTimeout(ensureFirebase(),"sdk");
@@ -709,15 +875,27 @@ async function resendEmailVerification(btn){
       toast("Code already sent \u2014 please check your inbox and spam folder");
       return;
     }
-    if(await sendEmailOtp(fbUser)){
+    var otpOut=await sendEmailOtp(fbUser);
+    if(otpOut&&otpOut.ok){
       toast("4 digit code sent \u2014 enter it to verify and post ads");
+      renderSellEmailNotice();
+      if(currentRoute().name==="profile")renderProfile();
+    }else if(otpOut
+        &&EMAIL_OTP_FALLBACK_STATUSES.indexOf(otpOut.status)>=0){
+      /* No code service: send the Firebase verification link. */
+      await sendVerificationEmail(fbUser);
+      toast("Verification link sent to your email — open it, then tap I have verified");
+      renderSellEmailNotice();
+      if(currentRoute().name==="profile")renderProfile();
     }else{
-      toast("Email code service is not connected yet. Please continue with Google, or try again later.");
+      toast((otpOut&&otpOut.message)
+        ||"Code could not be sent. Please try again.");
     }
   }catch(err){
     toast("Code could not be sent. "+String((err&&err.message)||"Please try again."));
   }finally{
-    if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Resend code"}
+    if(btn&&document.body.contains(btn)){btn.disabled=false;
+      btn.textContent=emailOtpConfigured()?"Resend code":"Resend link"}
   }
 }
 async function checkEmailVerification(btn){
@@ -821,7 +999,9 @@ function renderSetPasswordStep(){
   $("loginTitle").textContent="Set your password";setLoginHeadVisible(true);
   $("loginBody").innerHTML=authLayoutHTML('<div class="auth-step-wrap">'
    +authStepsHTML(3)
-   +'<p class="auth-intro">Email verified ✓ Set your password for <b>'+esc(email)+'</b>.'
+   +'<p class="auth-intro">'+(pending&&pending.linkFallback&&!pending.verified
+      ?'The email code service is not connected yet, so we will email you a <b>verification link</b> instead. Set your password for <b>'+esc(email)+'</b> — ad posting opens after you verify from that link.'
+      :'Email verified ✓ Set your password for <b>'+esc(email)+'</b>.')
    +(pending&&!state.user?' Your account and profile will be created when you save this password.':'')
    +'</p>'
    +'<form onsubmit="return submitSetPassword(event)">'
@@ -867,22 +1047,30 @@ async function submitSetPassword(e){
   try{
     await withTimeout(ensureFirebase(),"sdk");await waitPersistence();
     if(pending&&!state.user){
-      if(!pending.verified)throw new Error("Verify your 4-digit email code first.");
+      if(!pending.verified&&!pending.linkFallback)
+        throw new Error("Verify your 4-digit email code first.");
       var cred=await withTimeout(fbAuth.createUserWithEmailAndPassword(pending.email,pw),"auth");
       var profile={uid:cred.user.uid,email:pending.email,type:pending.type||"personal",
         name:pending.name,city:pending.city||state.city,mobile:pending.mobile||"",
         addr:pending.addr||"",timing:pending.timing||"",pin:realPin(pending.pin,pending.city),
         photoURL:pending.photoURL||"",photoError:"",ratingSum:0,ratingCount:0,
         profileSaved:false,profileMissing:false,profileError:"",
-        emailVerified:false,emailOtpVerified:true,authProvider:"password"};
+        emailVerified:false,emailOtpVerified:pending.verified===true,
+        authProvider:"password"};
       try{await withTimeout(cred.user.updateProfile({displayName:profile.name}),"auth")}catch(ignore){}
       try{
         await saveProfileToFirebase(profile);
-        await withTimeout(fbDb.collection("profiles").doc(cred.user.uid).set(
-          {emailOtpVerified:true},{merge:true}),"firestore");
+        if(pending.verified)
+          await withTimeout(fbDb.collection("profiles").doc(cred.user.uid).set(
+            {emailOtpVerified:true},{merge:true}),"firestore");
       }catch(saveErr){
         profile.profileSaved=false;profile.profileMissing=true;
         profile.profileError=fbErrorMessage(saveErr,"firestore");setFbStatus(profile.profileError,"err");
+      }
+      var linkSent=false;
+      if(pending.linkFallback&&!pending.verified){
+        try{linkSent=await sendVerificationEmail(cred.user)}
+        catch(ignoreLink){}
       }
       clearPendingSignup();clearPendingProfilePhoto();setNeedsPassword(cred.user.uid,false);
       state.authStep="";state.authStepEmail="";state.authOtpSent=false;
@@ -891,6 +1079,9 @@ async function submitSetPassword(e){
       if(profile.profileError){
         toast("Account created — complete your profile");
         renderCompleteProfile();
+      }else if(linkSent){
+        toast("Account created — verification link sent to your email. Verify it to post ads");
+        runPendingAction();
       }else{
         toast("Account created — welcome to Trust Sell");
         runPendingAction();
@@ -955,7 +1146,14 @@ async function signInWithFacebook(btn){
       toast("Facebook linked \u2713 Next time Continue with Facebook will open this same account");
     }catch(linkErr){
       state.authBusy=false;
-      var linkMsg=fbErrorMessage(linkErr,"auth");
+      var lcode=(linkErr&&linkErr.code)||"";
+      if(lcode==="auth/provider-already-linked"
+         ||lcode==="auth/credential-already-in-use"
+         ||lcode==="auth/popup-closed-by-user"
+         ||lcode==="auth/cancelled-popup-request")clearPendingLink();
+      var linkMsg=lcode==="auth/provider-already-linked"
+        ?"Facebook is already linked to this account."
+        :fbErrorMessage(linkErr,"auth");
       showFormError(errId,linkMsg);toast(linkMsg);
       if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=btn.dataset.label||"Continue with Facebook"}
     }
@@ -1148,17 +1346,34 @@ function renderLogin(){
 }
 var shopPinBusy=false;
 async function updateOwnAdsPin(pin){
+  /* The exact pin is private: it is saved to the server/private
+     doc only. Public ads keep city-centre coordinates, area and
+     no seller number. */
   if(!state.user||!fbDb||!pin)return 0;
   var uid=state.user.uid;
+  try{
+    var pinData={pin:pin,city:state.user.city,
+      email:state.user.email||""};
+    if(state.user.mobile)pinData.mobile=state.user.mobile;
+    if(state.user.addr)pinData.addr=state.user.addr;
+    await savePrivateContact(uid,pinData);
+  }catch(ignore){}
+  var centre=CITIES[state.user.city]||CITIES.Karachi;
   [REAL_ADS,FEATURED_ADS,ADS].forEach(function(list){
     (list||[]).forEach(function(a){if(a.sellerUid===uid){
-      a.lat=pin.lat;a.lng=pin.lng;a.locApprox=false;a.pinSet=true}})});
+      delete a.sellerMobile;
+      a.lat=centre[0];a.lng=centre[1];
+      a.locApprox=true;a.pinSet=false}})});
   var snap=await fbDb.collection("ads").where("sellerUid","==",uid).get();
   if(!snap.size)return 0;
+  var del=firebase.firestore.FieldValue.delete();
   var batch=fbDb.batch(),n=0;
-  snap.forEach(function(doc){batch.update(doc.ref,{lat:pin.lat,lng:pin.lng,
-    pinSet:true,locApprox:false,
-    updatedAt:firebase.firestore.FieldValue.serverTimestamp()});n++});
+  snap.forEach(function(doc){
+    var d=doc.data()||{},c=CITIES[d.city]||centre;
+    batch.update(doc.ref,{sellerMobile:del,lat:c[0],lng:c[1],
+      pinSet:false,locApprox:true,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    n++});
   await batch.commit();
   return n;
 }
@@ -1175,8 +1390,17 @@ function pinShopLocation(btn){
     state.shopPin=pin;
     if(state.user){state.user.pin=pin;cacheUserProfile(state.user)}
     var saved=false,saveErr=null;
-    if(state.user&&state.user.uid&&state.user.type==="shop"&&!state.user.profileMissing){
-      try{await ensureFirebase();await saveProfileToFirebase(state.user);saved=true;
+    if(state.user&&state.user.uid&&!state.user.profileMissing){
+      try{await ensureFirebase();
+        if(state.user.type==="shop")await saveProfileToFirebase(state.user);
+        else{
+          var pinOnly={pin:pin,city:state.user.city,
+            email:state.user.email||""};
+          if(state.user.mobile)pinOnly.mobile=state.user.mobile;
+          if(state.user.addr)pinOnly.addr=state.user.addr;
+          await savePrivateContact(state.user.uid,pinOnly);
+        }
+        saved=true;
         try{await updateOwnAdsPin(pin)}catch(ignore){}
         renderAds();renderShops();if(currentRoute().name==="profile")renderProfile();
         if(currentRoute().name==="sell")renderSellPinBox();
@@ -1187,7 +1411,7 @@ function pinShopLocation(btn){
     if(btn&&document.body.contains(btn)){btn.disabled=false;
       btn.textContent="\u2713 Shop location pinned \u2014 tap to update"}
     ["pinNote","profilePinNote","sellPinNote"].forEach(function(id){
-      var note=$(id);if(note)note.innerHTML='Exact shop pin saved'+(pin.accuracy?' (accurate to about '+pin.accuracy+' m)':'')
+      var note=$(id);if(note)note.innerHTML='Exact pin saved privately'+(pin.accuracy?' (accurate to about '+pin.accuracy+' m)':'')
         +'.<a target="_blank" rel="noopener" href="'+mapsLink(pin.lat,pin.lng)+'"> Check on Google Maps</a>';});
     if(saveErr)toast("Pin found, but saving failed: "+fbErrorMessage(saveErr,"firestore")+" Tap the pin button again to retry");
     else if(pin.accuracy>200)toast("Shop location pinned, but it may be approximate (about "+pin.accuracy+" m). For the exact spot, turn GPS on and pin again outdoors");
@@ -1210,8 +1434,8 @@ function renderSellPinBox(){
       +'<button type="button" class="btn ghost-violet pin-btn" style="width:100%;padding:14px" onclick="pinShopLocation(this)">'
       +(pin?"\u2713 Live location pinned \u2014 tap to update":"\uD83D\uDCCD Pin my live location for this ad")+'</button>'
       +'<small id="sellPinNote" style="display:block;color:var(--muted);margin-top:7px;text-align:center;line-height:1.55">'
-      +(pin?'Exact pin will show on this ad.<a target="_blank" rel="noopener" href="'+mapsLink(pin.lat,pin.lng)+'"> Check on Google Maps</a>'
-           :"Without a pin, only your area/city shows on the ad \u2014 never a fake exact pin.")+'</small>';
+      +(pin?'Your exact pin is saved privately — buyers only see your area/city.<a target="_blank" rel="noopener" href="'+mapsLink(pin.lat,pin.lng)+'"> Check on Google Maps</a>'
+           :"Buyers only see your area/city — your exact location stays private and is shared in chat only if you choose.")+'</small>';
     box.classList.remove("hidden");
   }else{box.innerHTML="";box.classList.add("hidden")}
 }

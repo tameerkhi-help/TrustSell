@@ -195,6 +195,12 @@ function runSearch(q,globalSearch){
   if(normText(q)!==normText(state.q)){if(filtersActive())state.filters=emptyFilters();state.sort="near";syncSortUI()}
   state.adsShown=ADS_PAGE_SIZE;state.q=q;state.showFilters=true;state.filtersCollapsed=true;
   syncSearchInputs(q);lastResultsKey="";
+  /* Search beyond the ads already loaded: widen the live listener and
+     page through older ads (guarded in the loader, stops once enough
+     matches are found). Full-text search over every ad still needs a
+     server-side index; this is the client-side limit. */
+  expandAdsListener();
+  if(!(adIdQuery(q)&&adIdQuery(q).length===10))searchOlderAds(5);
   navigate(resultsRoute(state.cat,q));maybeRecordRecentSearch(q);
 }
 function doSearch(e,form){e.preventDefault();
@@ -222,6 +228,10 @@ function liveSearch(q){
     var exactCat=exactCategoryForQuery(q);
     if(exactCat&&exactCat!==state.cat){state.cat=exactCat;state.catFromSearch=true;renderCats();renderFilterUI()}
     state.adsShown=ADS_PAGE_SIZE;state.q=q;
+    /* Same older-ads paging as a submitted search, so live typing is
+       not limited to the ads already loaded. The loader guards against
+       overlapping runs and stops once enough matches are found. */
+    if(q&&!(adIdQuery(q)&&adIdQuery(q).length===10))searchOlderAds(5);
     /* Routing */
     var liveRoute=resultsRoute(state.cat,q);
     replaceHash(liveRoute);

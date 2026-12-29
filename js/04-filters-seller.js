@@ -1371,6 +1371,13 @@ function renderCatSections(){
 }
 function filteredAdsForCat(id){
   var keep=state.cat,keepOutside=searchOutsideCat;
-  try{state.cat=id;return filteredAds(true)}
+  try{
+    state.cat=id;
+    /* Home rows show an ad only in its own category row: the Motors
+       row is cars only and bikes stay in the Bikes row. The wider
+       Motors match (bikes/parts) still applies on the category page
+       and in search, where the alias is meant to catch them. */
+    return filteredAds(true).filter(function(ad){return ad.cat===id});
+  }
   finally{state.cat=keep;searchOutsideCat=keepOutside}
 }

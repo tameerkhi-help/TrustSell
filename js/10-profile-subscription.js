@@ -108,25 +108,52 @@ function collectProfile(uid,email){
     pin:pin,ratingSum:(state.user&&state.user.uid===uid&&state.user.ratingSum)||0,ratingCount:(state.user&&state.user.uid===uid&&state.user.ratingCount)||0,photoURL:(state.user&&state.user.uid===uid&&state.user.photoURL)||"",photoError:"",profileMissing:false,profileError:"",profileSaved:!!(state.user&&state.user.uid===uid&&state.user.profileSaved),status:(state.user&&state.user.uid===uid&&state.user.status)||"",statusReason:(state.user&&state.user.uid===uid&&state.user.statusReason)||"",emailVerified:!!(state.user&&state.user.uid===uid&&state.user.emailVerified),emailOtpVerified:!!(state.user&&state.user.uid===uid&&state.user.emailOtpVerified),authProvider:(state.user&&state.user.uid===uid&&state.user.authProvider)||""};
 }
 async function saveProfileToFirebase(profile){
+  if(state.privateLoadedUid!==profile.uid)
+    await mergePrivateIntoProfile(profile);
   var now=firebase.firestore.FieldValue.serverTimestamp();
+  var del=firebase.firestore.FieldValue.delete();
   var realP=realPin(profile.pin,profile.city);
   profile.pin=realP;
-  var data={uid:profile.uid,email:profile.email,type:profile.type,name:profile.name,city:profile.city,
-    mobile:profile.mobile||"",addr:profile.addr||"",timing:profile.timing||"",pin:realP,pinSet:!!realP,locApprox:!realP,
-    photoURL:profile.photoURL||"",ratingSum:Number(profile.ratingSum)||0,ratingCount:Number(profile.ratingCount)||0,trust:trustFromRatings(profile.ratingSum,profile.ratingCount),updatedAt:now};
+  /* Mobile, address and exact pin are private: save them to the
+     server and the owner-only private doc first. If that fails,
+     nothing public is changed, so no private data is lost or
+     left exposed by a half-finished save. */
+  var privateData={mobile:profile.mobile||"",
+    addr:profile.addr||"",city:profile.city,
+    email:profile.email||""};
+  if(realP)privateData.pin=realP;
+  await savePrivateContact(profile.uid,privateData);
+  var data={uid:profile.uid,email:profile.email||"",type:profile.type,
+    name:profile.name,city:profile.city,
+    mobile:del,addr:del,pin:del,pinSet:false,locApprox:true,
+    timing:profile.timing||"",
+    photoURL:profile.photoURL||"",ratingSum:Number(profile.ratingSum)||0,
+    ratingCount:Number(profile.ratingCount)||0,
+    trust:trustFromRatings(profile.ratingSum,profile.ratingCount),
+    updatedAt:now};
   if(!profile.profileSaved)data.createdAt=now;
-  await withTimeout(fbDb.collection("profiles").doc(profile.uid).set(data,{merge:true}),"firestore");
+  await withTimeout(fbDb.collection("profiles").doc(profile.uid)
+    .set(data,{merge:true}),"firestore");
   if(profile.type==="shop"){
     var centre=CITIES[profile.city]||CITIES.Karachi;
-    /* Filters */
-    var shop={uid:profile.uid,name:profile.name,cat:"Shop",area:profile.city,addr:profile.addr||profile.city,
-      city:profile.city,lat:realP?realP.lat:centre[0],lng:realP?realP.lng:centre[1],
-      pinSet:!!realP,locApprox:!realP,timing:profile.timing||"",ratingSum:Number(profile.ratingSum)||0,ratingCount:Number(profile.ratingCount)||0,trust:trustFromRatings(profile.ratingSum,profile.ratingCount),
-      img:profile.photoURL||"img/property.svg",photoURL:profile.photoURL||"",updatedAt:now};
+    /* Public shop: name, photo, city, area and timing only, with
+       city-centre coordinates. Address and exact pin stay private. */
+    var shop={uid:profile.uid,name:profile.name,cat:"Shop",
+      area:profile.city,addr:profile.city,mobile:del,pin:del,
+      city:profile.city,lat:centre[0],lng:centre[1],
+      pinSet:false,locApprox:true,timing:profile.timing||"",
+      ratingSum:Number(profile.ratingSum)||0,
+      ratingCount:Number(profile.ratingCount)||0,
+      trust:trustFromRatings(profile.ratingSum,profile.ratingCount),
+      img:profile.photoURL||"img/property.svg",
+      photoURL:profile.photoURL||"",updatedAt:now};
     if(!profile.profileSaved)shop.createdAt=now;
-    await withTimeout(fbDb.collection("shops").doc(profile.uid).set(shop,{merge:true}),"firestore");
+    await withTimeout(fbDb.collection("shops").doc(profile.uid)
+      .set(shop,{merge:true}),"firestore");
   }
-  profile.profileSaved=true;profile.profileError="";profile.profileMissing=false;
+  profile.profileSaved=true;profile.profileError="";
+  profile.profileMissing=false;
+  state.privateLoadedUid=profile.uid;
   if(state.user&&state.user.uid===profile.uid)cacheUserProfile(profile);
 }
 async function syncMyPhotoToAds(){
@@ -148,14 +175,48 @@ async function syncMyPhotoToAds(){
 }
 function listenMyProfile(uid){
   if(state.unsubProfile){state.unsubProfile();state.unsubProfile=null}
+  if(state.unsubPrivateProfile){
+    state.unsubPrivateProfile();state.unsubPrivateProfile=null}
   if(!uid||!fbDb)return;
+  try{
+    state.unsubPrivateProfile=privateContactRef(uid)
+      .onSnapshot(function(doc){
+        if(!doc.exists||!state.user||state.user.uid!==uid)return;
+        var d=doc.data()||{},u=state.user,changed=false;
+        if(Object.prototype.hasOwnProperty.call(d,"mobile")
+           &&(u.mobile||"")!==(d.mobile||"")){
+          u.mobile=d.mobile||"";changed=true}
+        if(Object.prototype.hasOwnProperty.call(d,"addr")
+           &&(u.addr||"")!==(d.addr||"")){
+          u.addr=d.addr||"";changed=true}
+        if(Object.prototype.hasOwnProperty.call(d,"pin")){
+          var np=realPin(d.pin,u.city||d.city);
+          if(JSON.stringify(u.pin||null)!==JSON.stringify(np)){
+            u.pin=np;state.shopPin=np;changed=true}}
+        state.privateLoadedUid=uid;
+        if(!changed)return;
+        cacheUserProfile(u);
+        if(currentRoute().name==="profile"&&!u.profileMissing
+           &&!state.profileEditOpen)renderProfile();
+        if(currentRoute().name==="sell")renderSellPinBox();
+      },function(){});
+  }catch(e){}
   state.unsubProfile=fbDb.collection("profiles").doc(uid).onSnapshot(function(doc){
     if(!doc.exists||!state.user||state.user.uid!==uid||state.photoBusy)return;
     var d=doc.data()||{},u=state.user,changed=false;
-    ["photoURL","name","city","mobile","addr","timing","type"].forEach(function(k){
+    ["photoURL","name","city","timing","type"].forEach(function(k){
       var v=d[k]==null?"":d[k];
       if(u[k]!==v){u[k]=v;changed=true}});
-    var newPin=realPin(d.pin,d.city||u.city);if(JSON.stringify(u.pin||null)!==JSON.stringify(newPin)){u.pin=newPin;state.shopPin=newPin;changed=true}
+    /* Legacy public copies only: private doc is the source now,
+       and the one-time migration removes these public fields. */
+    if(d.mobile!==undefined&&state.privateLoadedUid!==uid
+       &&(u.mobile||"")!==(d.mobile||"")){u.mobile=d.mobile||"";changed=true}
+    if(d.addr!==undefined&&state.privateLoadedUid!==uid
+       &&(u.addr||"")!==(d.addr||"")){u.addr=d.addr||"";changed=true}
+    if(d.pin!==undefined&&state.privateLoadedUid!==uid){
+      var newPin=realPin(d.pin,d.city||u.city);
+      if(JSON.stringify(u.pin||null)!==JSON.stringify(newPin)){
+        u.pin=newPin;state.shopPin=newPin;changed=true}}
     if((d.emailOtpVerified===true)!==(u.emailOtpVerified===true)){u.emailOtpVerified=d.emailOtpVerified===true;changed=true}
     ["subscriptionPlan","subscriptionSource","promoCodeId","promoMember"].forEach(function(k){
       var v=d[k]==null?"":String(d[k]);if((u[k]||"")!==v){u[k]=v;changed=true}});
@@ -173,7 +234,7 @@ function listenMyProfile(uid){
       if((u[k]||"")!==v){u[k]=v;changed=true;statusChanged=true}});
     if(!changed)return;
     u.profileSaved=true;u.profileMissing=false;
-    state.sellerProfiles[uid]={ratingSum:u.ratingSum||0,ratingCount:u.ratingCount||0,photoURL:u.photoURL||"",name:u.name||"",status:u.status||"",verifiedTick:u.verifiedTick===true,adminGrantedTick:u.adminGrantedTick===true,subscriptionActive:u.subscriptionActive===true,subscription:u.subscription||"",pin:realPin(u.pin,u.city)};
+    state.sellerProfiles[uid]={ratingSum:u.ratingSum||0,ratingCount:u.ratingCount||0,photoURL:u.photoURL||"",name:u.name||"",status:u.status||"",verifiedTick:u.verifiedTick===true,adminGrantedTick:u.adminGrantedTick===true,subscriptionActive:u.subscriptionActive===true,subscription:u.subscription||"",pin:null};
     $("sellerBtn").textContent=((u.name||"Account").split(" ")[0]+" \u2713");
     cacheUserProfile(u);writeProfileStatsCache();
     renderHeaderAvatar();renderAds();renderShops();
@@ -215,9 +276,16 @@ function applyUser(profile){
   }
   if(profile&&profile.uid){
     state.sellerProfiles[profile.uid]={ratingSum:profile.ratingSum||0,ratingCount:profile.ratingCount||0,
-      photoURL:profile.photoURL||"",name:profile.name||"",status:profile.status||"",verifiedTick:profile.verifiedTick===true,adminGrantedTick:profile.adminGrantedTick===true,subscriptionActive:profile.subscriptionActive===true,subscription:profile.subscription||"",pin:realPin(profile.pin,profile.city)};
+      photoURL:profile.photoURL||"",name:profile.name||"",status:profile.status||"",verifiedTick:profile.verifiedTick===true,adminGrantedTick:profile.adminGrantedTick===true,subscriptionActive:profile.subscriptionActive===true,subscription:profile.subscription||"",pin:null};
     listenMyProfile(profile.uid);
-  }else if(state.unsubProfile){state.unsubProfile();state.unsubProfile=null}
+    if(typeof migrateOwnPrivateData==="function")
+      migrateOwnPrivateData(profile.uid).catch(function(){});
+  }else{
+    if(state.unsubProfile){state.unsubProfile();state.unsubProfile=null}
+    if(state.unsubPrivateProfile){
+      state.unsubPrivateProfile();state.unsubPrivateProfile=null}
+    state.privateLoadedUid="";
+  }
   if(profile&&profile.type)state.loginType=profile.type;
   if(profile)profile.pin=realPin(profile.pin,profile.city);
   state.shopPin=profile?profile.pin:null;
@@ -250,6 +318,8 @@ async function handleAuthState(fbUser){
   if(state.user&&state.user.uid===fbUser.uid&&!state.user.profileMissing){
     var wasCached=state.user.cachedUser;state.user.cachedUser=false;withAuthState(state.user,fbUser);cacheUserProfile(state.user);
     if(wasCached){listenMyProfile(fbUser.uid);listenChats();listenMyAds();listenPriceAlerts();syncMyPhotoToAds();
+      if(typeof migrateOwnPrivateData==="function")
+        migrateOwnPrivateData(fbUser.uid).catch(function(){});
       var rn=currentRoute().name;
       if(rn==="admin")showAdminScreen();
       else if(rn==="chats")showChatsScreen();else if(rn==="chat")showChatRoute(currentRoute().param);
@@ -275,7 +345,8 @@ async function handleAuthState(fbUser){
   if(!profile&&isSocialUser(fbUser)){
     profile=await loadOrCreateGoogleProfile(fbUser,intent?intent.context:"user");
   }
-  if(!profile)profile={uid:fbUser.uid,email:fbUser.email,type:state.loginType,
+  if(profile)await mergePrivateIntoProfile(profile);
+  if(!profile)profile={uid:fbUser.uid,email:fbUser.email||"",type:state.loginType,
     name:fbUser.displayName||String(fbUser.email||"Seller").split("@")[0],city:state.city,mobile:"",
     addr:"",timing:"",pin:null,photoURL:fbUser.photoURL||"",photoError:"",ratingSum:0,ratingCount:0,profileSaved:false,profileMissing:true,profileError:profileError,emailVerified:authEmailVerified(fbUser),authProvider:authProviderOf(fbUser)};
   applyUser(profile);
@@ -366,13 +437,19 @@ async function submitAuth(e){
       btn.textContent="Sending 4-digit code…";
       savePendingSignup(pending);
       state.authStep="otp";state.authStepEmail=email;state.authOtpSent=false;
-      var otpError="";
-      try{await sendPendingEmailOtp(pending);state.authOtpSent=true}
+      var otpError="",otpMode="";
+      try{otpMode=await sendPendingEmailOtp(pending);
+        state.authOtpSent=otpMode==="otp"}
       catch(otpErr){otpError=String((otpErr&&otpErr.message)||"Code could not be sent. Tap Resend code.");}
+      if(otpMode==="link"){
+        state.authStep="password";state.authStepEmail=email;
+      }
       state.authBusy=false;
       renderLogin();showScreen("ovLogin");setActiveNav("profile");
       if(otpError)showFormError("authError",otpError+" Your account is not created yet.");
-      toast(state.authOtpSent?"4-digit code sent — enter it below your email"
+      toast(otpMode==="link"
+        ?"Email code service is not connected yet — set your password and we will email you a verification link"
+        :state.authOtpSent?"4-digit code sent — enter it below your email"
         :"Code could not be sent — tap Resend code");
     }else{
       if(byPhone){
@@ -398,10 +475,12 @@ async function submitAuth(e){
         renderCompleteProfile();
       }else{
         var d=doc.data();
-        applyUser({uid:loginCred.user.uid,email:email,type:d.type||"personal",name:d.name||"Seller",
+        var loginProfile={uid:loginCred.user.uid,email:email,type:d.type||"personal",name:d.name||"Seller",
           city:d.city||state.city,mobile:d.mobile||"",addr:d.addr||"",timing:d.timing||"",pin:realPin(d.pin,d.city||state.city),
           photoURL:d.photoURL||"",photoError:"",
-          ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",subscriptionPlan:d.subscriptionPlan||"",subscriptionSource:d.subscriptionSource||"",subscriptionStartMs:Number(d.subscriptionStartMs)||0,subscriptionEndMs:Number(d.subscriptionEndMs)||0,freeMonthUsedMs:Number(d.freeMonthUsedMs)||0,promoCodeId:d.promoCodeId||"",promoMember:d.promoMember||"",emailOtpVerified:d.emailOtpVerified===true,emailVerified:authEmailVerified(loginCred.user),authProvider:authProviderOf(loginCred.user)});
+          ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,profileSaved:true,profileMissing:false,profileError:"",status:d.status||"",statusReason:d.statusReason||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",subscriptionPlan:d.subscriptionPlan||"",subscriptionSource:d.subscriptionSource||"",subscriptionStartMs:Number(d.subscriptionStartMs)||0,subscriptionEndMs:Number(d.subscriptionEndMs)||0,freeMonthUsedMs:Number(d.freeMonthUsedMs)||0,promoCodeId:d.promoCodeId||"",promoMember:d.promoMember||"",emailOtpVerified:d.emailOtpVerified===true,emailVerified:authEmailVerified(loginCred.user),authProvider:authProviderOf(loginCred.user)};
+        await mergePrivateIntoProfile(loginProfile);
+        applyUser(loginProfile);
         if(needsPasswordSet()&&!isEmailVerified(state.user)){
           state.authStep="otp";state.authStepEmail=email;state.authOtpSent=false;
           toast("Logged in \u2014 enter your 4-digit code to finish");
@@ -452,14 +531,17 @@ async function forgotPassword(btn){
       var codeInp=$("forgotCode");if(codeInp)codeInp.focus();
       return;
     }
-    if(out&&out.status!=="not_configured"){
+    if(out&&["not_configured","network_error","server_error",
+        "bad_response"].indexOf(out.status)<0){
       showFormError("authError",out.message||"Code could not be sent. Please try again.");
       return;
     }
+    /* Code service off or server unreachable: fall back to the
+       Firebase reset link instead of leaving the user stuck. */
     await withTimeout(ensureFirebase(),"sdk");
     await withTimeout(fbAuth.sendPasswordResetEmail(email),"auth");
     showFormError("authError","");
-    toast("Code service is not connected yet \u2014 password reset link sent to your email");
+    toast("Password reset link sent to your email \u2014 open it to set a new password");
   }
   catch(err){var m=fbErrorMessage(err,(err&&err.step)||"auth");showFormError("authError",m);setFbStatus(m,"err")}
   finally{if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Forgot password?"}}
@@ -483,6 +565,9 @@ async function submitForgotOtp(btn){
       if($("lPassword"))$("lPassword").value="";
       toast("Password changed \u2014 log in with your new password");
       if($("lPassword"))$("lPassword").focus();
+    }else if(out&&["not_configured","network_error","server_error",
+        "bad_response"].indexOf(out.status)>=0){
+      showFormError("authError","The code service could not be reached. Tap Forgot password above and a password reset link will be emailed to you instead.");
     }else{
       showFormError("authError",(out&&out.message)||"Password could not be changed. Please try again.");
     }
@@ -686,8 +771,11 @@ async function saveProfileEdit(){
     await saveProfileToFirebase(u);
     var doc=await withTimeout(fbDb.collection("profiles").doc(u.uid).get(),"firestore");
     var saved=doc.exists?(doc.data()||{}):{};
-    if(saved.name!==name||(saved.mobile||"")!==mobile||saved.city!==city
-       ||(u.type==="shop"&&((saved.addr||"")!==addr||(saved.timing||"")!==timing))){
+    var savedPrivate=await loadPrivateContact(u.uid);
+    if(saved.name!==name||saved.city!==city
+       ||!savedPrivate||(savedPrivate.mobile||"")!==mobile
+       ||(u.type==="shop"&&((savedPrivate.addr||"")!==addr
+          ||(saved.timing||"")!==timing))){
       var ve=new Error("Profile save could not be confirmed");ve.code="trustsell/profile-verify";throw ve}
     state.profileBusy=false;state.profileEditOpen=false;state.profileDraft=null;
     state.photoSyncKey="";syncMyPhotoToAds();
@@ -1153,11 +1241,11 @@ function renderProfile(){
    +'<h3>Edit Profile</h3>'
    +'<label class="f" for="pfName">'+(shop?"Shop name":"Your name")+'</label>'
    +'<input class="inp" id="pfName" maxlength="60" autocomplete="name" value="'+esc(dv("name",u.name))+'">'
-   +'<label class="f" for="pfMobile">Mobile number&nbsp;<span style="color:var(--muted);font-weight:600">(optional — shown on your ad)</span></label>'
+   +'<label class="f" for="pfMobile">Mobile number&nbsp;<span style="color:var(--muted);font-weight:600">(optional — private, never shown on your ad)</span></label>'
    +'<input class="inp" id="pfMobile" inputmode="tel" placeholder="03XX-XXXXXXX" autocomplete="off" value="'+esc(dv("mobile",u.mobile))+'">'
    +'<label class="f" for="pfCity">City</label>'
    +'<select class="inp" id="pfCity">'+cityOptions(dv("city",u.city))+'</select>'
-   +(shop?'<label class="f" for="pfAddr">Shop address</label>'
+   +(shop?'<label class="f" for="pfAddr">Shop address <span style="color:var(--muted);font-weight:600">(private — buyers see your area/city)</span></label>'
      +'<input class="inp" id="pfAddr" placeholder="Shop no, market, area" value="'+esc(dv("addr",u.addr))+'">'
      +'<label class="f" for="pfTiming">Shop timing</label>'
      +'<input class="inp" id="pfTiming" placeholder="11 AM – 10 PM" value="'+esc(dv("timing",u.timing))+'">'
@@ -1174,8 +1262,10 @@ function renderProfile(){
                :(shop?"Add shop picture / logo":"Add profile picture"))+'</button>'
    +(u.photoURL?'<button type="button" class="btn" onclick="captureProfileDraft();removeProfilePhoto()">Remove picture</button>':"")
    +'</div>'
-   +'<small class="pf-note">Your email is your private login ID.'+(isEmailVerified(u)?"":' Verify it below to post ads.')+'</small>'
-   +(!isEmailVerified(u)?(emailOtpConfigured()
+   +'<small class="pf-note">'+(u.email
+      ?'Your email is your private login ID.'+(isEmailVerified(u)?"":' Verify it below to post ads.')
+      :'Your Facebook account did not share an email. Add and verify an email above to post ads.')+'</small>'
+   +(!isEmailVerified(u)&&u.email?(emailOtpConfigured()
      ?'<div class="email-verify-edit"><input class="inp email-otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="4 digit code" aria-label="4 digit email code"><button type="button" class="btn primary" onclick="verifyEmailOtp(this)">Verify code</button><button type="button" class="btn ghost-violet" onclick="resendEmailVerification(this)">Resend code</button></div>'
      :'<div class="email-verify-edit"><button type="button" class="btn ghost-violet" onclick="resendEmailVerification(this)">Resend verification link</button><button type="button" class="btn" onclick="checkEmailVerification(this)">I have verified</button></div>'):"")
    +'<div class="form-error" id="pfEditError" role="alert"></div>'
@@ -1223,7 +1313,7 @@ async function saveProfilePhotoFile(f){
   try{
     var url=await makeProfilePhotoDataURL(f);
     state.user.photoURL=url;state.user.photoError="";
-    state.sellerProfiles[state.user.uid]={ratingSum:state.user.ratingSum||0,ratingCount:state.user.ratingCount||0,photoURL:url,name:state.user.name||"",verifiedTick:state.user.verifiedTick===true,adminGrantedTick:state.user.adminGrantedTick===true,subscriptionActive:state.user.subscriptionActive===true,subscription:state.user.subscription||"",pin:realPin(state.user.pin,state.user.city)};
+    state.sellerProfiles[state.user.uid]={ratingSum:state.user.ratingSum||0,ratingCount:state.user.ratingCount||0,photoURL:url,name:state.user.name||"",verifiedTick:state.user.verifiedTick===true,adminGrantedTick:state.user.adminGrantedTick===true,subscriptionActive:state.user.subscriptionActive===true,subscription:state.user.subscription||"",pin:null};
     renderHeaderAvatar();renderAds();
     if(currentRoute().name==="profile")renderProfile();
     await withTimeout(ensureFirebase(),"sdk");
@@ -1281,6 +1371,9 @@ async function logout(){
   stopAdminListeners();
   if(typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
   if(state.unsubProfile){state.unsubProfile();state.unsubProfile=null}
+  if(state.unsubPrivateProfile){
+    state.unsubPrivateProfile();state.unsubPrivateProfile=null}
+  state.privateLoadedUid="";
   if(state.unsubChats){state.unsubChats();state.unsubChats=null}
   if(state.unsubMessages){state.unsubMessages();state.unsubMessages=null}
   clearMyChats();state.pendingAction=null;clearPendingProfilePhoto();

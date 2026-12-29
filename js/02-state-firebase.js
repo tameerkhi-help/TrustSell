@@ -7,7 +7,7 @@ var state={cat:"all",catFromSearch:false,q:"",sort:"near",city:"Karachi",area:""
   adsShown:ADS_PAGE_SIZE,adsLoaded:false,adsError:"",adsRetryCount:0,user:null,loginType:"personal",authMode:"create",authView:"welcome",loginIdType:"email",pendingAction:null,pendingProfile:null,favs:{},
   chatWith:null,chatAd:null,chatId:null,chatOtherUid:null,chats:[],chatsOwnerUid:"",chatsLoaded:false,unsubMessages:null,unsubChats:null,pendingMsgs:[],publishBusy:false,nameBusy:false,
   photoURL:"",videoURL:"",photoFile:null,photoFiles:[],videoFile:null,photoSource:"",videoSource:"",videoDuration:0,videoBusy:false,shopPin:null,fbReady:false,fbListeners:false,
-  pendingProfilePhotoFile:null,pendingProfilePhotoURL:"",pendingSignup:null,authStep:"",authStepEmail:"",authOtpSent:false,photoBusy:false,unsubProfile:null,authResolved:false,currentChat:null,sellerProfiles:{},priceAlerts:{},unsubPriceAlerts:null,chatSeen:{},chatsFirstLoad:true,favPrices:{},priceDropMarks:{},thumbBackfill:{},myAds:[],myAdsLoaded:false,myAdsOwnerUid:"",unsubMyAds:null};
+  pendingProfilePhotoFile:null,pendingProfilePhotoURL:"",pendingSignup:null,authStep:"",authStepEmail:"",authOtpSent:false,photoBusy:false,unsubProfile:null,unsubPrivateProfile:null,privateLoadedUid:"",emailOtpUnavailable:false,authResolved:false,currentChat:null,sellerProfiles:{},priceAlerts:{},unsubPriceAlerts:null,chatSeen:{},chatsFirstLoad:true,favPrices:{},priceDropMarks:{},thumbBackfill:{},myAds:[],myAdsLoaded:false,myAdsOwnerUid:"",unsubMyAds:null};
 state.filters={brand:"",minPrice:"",maxPrice:"",city:"",area:"",cond:"",deal:"",verified:false,livePic:false,video:false};
 state.sellSpecs={};state.showFilters=false;state.filtersCollapsed=true;state.pendingOpenFilters=false;
 var firebaseConfig={
@@ -109,6 +109,11 @@ async function rateShop(uid,stars,btn){
       var profDoc=await tx.get(profRef);
       var shopDoc=await tx.get(shopRef);
       var base=profDoc.exists?profDoc.data():(shopDoc.exists?shopDoc.data():{});
+      var targetIsShop=!(profDoc.exists
+          &&(base.type==="personal"||base.accountType==="personal"))
+        &&(shopDoc.exists||(profDoc.exists
+          &&(base.type==="shop"||base.accountType==="shop")));
+      if(!targetIsShop)return {notShop:true};
       var sum=(Number(base.ratingSum)||0)+stars;
       var count=(Number(base.ratingCount)||0)+1;
       var upd={ratingSum:sum,ratingCount:count,
@@ -120,6 +125,7 @@ async function rateShop(uid,stars,btn){
       if(shopDoc.exists)tx.update(shopRef,upd);
       return {already:false,sum:sum,count:count};
     });
+    if(result.notShop){toast("Trust Score is for shops only");return}
     if(result.already){toast("You have already rated this shop");return}
     var pr=state.sellerProfiles[uid]||{};
     pr.ratingSum=result.sum;pr.ratingCount=result.count;
@@ -200,18 +206,15 @@ function ownExactLatLng(o){
     ?{lat:Number(o.lat),lng:Number(o.lng)}:null}
 /* Shops */
 function shopPinForUid(uid,city){
-  if(!uid)return null;
-  var sh=(typeof SHOPS!=="undefined"?SHOPS:[]).filter(function(s){return s.uid===uid})[0];
-  var p=sh?ownExactLatLng(sh):null;if(p)return p;
-  var pr=state.sellerProfiles&&state.sellerProfiles[uid];
-  p=pr?realPin(pr.pin,city):null;if(p)return p;
-  if(state.user&&state.user.uid===uid)
-    return realPin(state.shopPin,city)||realPin(state.user.pin,city);
-  return null}
+  /* Exact pins are private. Public ads/shops/profiles only carry
+     the city centre and area, so only the owner can resolve a pin. */
+  if(!uid||!state.user||state.user.uid!==uid)return null;
+  return realPin(state.shopPin,city)||realPin(state.user.pin,city)}
 function exactLatLng(o){
-  var own=ownExactLatLng(o);if(own)return own;
-  if(o&&o.sellerUid)return shopPinForUid(o.sellerUid,o.city);
-  return null}
+  if(!o||!state.user)return null;
+  var uid=o.sellerUid||o.uid||"";
+  if(!uid||uid!==state.user.uid)return null;
+  return shopPinForUid(uid,o.city)}
 function locIsApprox(o){return !exactLatLng(o)}
 function isOwnAd(ad){return !!(state.user&&ad&&ad.sellerUid&&ad.sellerUid===state.user.uid)}
 function isOwnShop(s){return !!(state.user&&s&&s.uid&&s.uid===state.user.uid)}
@@ -224,7 +227,7 @@ function distLabelFor(o,kind){
       return kind==="shop"?"Your shop \u2014 you are here":"Your ad \u2014 you are here";
     return kind==="shop"?"Your shop":"Your ad"}
   if(!state.located)return "";
-  if(!ex)return "exact location not pinned yet";
+  if(!ex)return "";
   return fmtDist(distKm(state.lat,state.lng,ex.lat,ex.lng))}
 function cardDistText(ad){
   if(isOwnAd(ad)||!state.located)return "";
@@ -236,10 +239,221 @@ function adDist(ad){
   return distKm(state.lat,state.lng,ex?ex.lat:ad.lat,ex?ex.lng:ad.lng)}
 function approxAreaText(o){
   var city=(o&&o.city)||state.city||"Karachi";
-  return "Area: "+locLabel({area:o&&o.area,city:city})+" (exact location not pinned yet)"}
+  return "Area: "+locLabel({area:o&&o.area,city:city})+" (exact location is private)"}
 function areaNoteText(o){
   var city=(o&&o.city)||state.city||"Karachi";
   return "Area only: "+locLabel({area:o&&o.area,city:city})+" — exact location is shared in chat."}
+
+/* Private seller contact: mobile, address and exact pin never go
+   into public ads, profiles or shops. They are sent to the server
+   (POST /seller/private-contact with the Firebase ID token) and
+   kept in the owner-only private doc profiles/{uid}/private/contact
+   so the owner profile still loads on any device. Public data only
+   carries name, photo, city, area, shop timing and city-centre
+   coordinates. */
+function privateContactRef(uid){
+  return fbDb.collection("profiles").doc(uid)
+    .collection("private").doc("contact");
+}
+async function savePrivateContact(uid,data,strict){
+  data=data||{};
+  /* Only keys present in data are written. Callers that know a
+     field is empty pass it explicitly; callers that simply do not
+     know it omit it, so a saved number/pin is never wiped. */
+  var payload={city:data.city||"",area:data.area||"",
+    email:data.email||"",adId:data.adId||"",
+    updatedAt:new Date().toISOString()};
+  if(Object.prototype.hasOwnProperty.call(data,"mobile"))
+    payload.mobile=data.mobile||"";
+  if(Object.prototype.hasOwnProperty.call(data,"addr"))
+    payload.addr=data.addr||"";
+  if(Object.prototype.hasOwnProperty.call(data,"pin"))
+    payload.pin=realPin(data.pin,data.city);
+  var serverPromise=(async function(){
+    try{
+      if(!serverMode()||!fbAuth||!fbAuth.currentUser)return false;
+      var token=await fbAuth.currentUser.getIdToken();
+      var body={id_token:token,city:payload.city,area:payload.area,
+        email:payload.email,ad_id:payload.adId};
+      if(Object.prototype.hasOwnProperty.call(payload,"mobile"))
+        body.mobile=payload.mobile;
+      if(Object.prototype.hasOwnProperty.call(payload,"addr"))
+        body.addr=payload.addr;
+      if(Object.prototype.hasOwnProperty.call(payload,"pin"))
+        body.pin=payload.pin;
+      var out=await serverPost("/seller/private-contact",body);
+      return !!(out&&out.ok);
+    }catch(e){return false}
+  })();
+  var docPromise=(async function(){
+    try{
+      if(!fbDb||!uid)return false;
+      var docData={city:payload.city,area:payload.area,
+        email:payload.email,
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+      if(Object.prototype.hasOwnProperty.call(payload,"mobile"))
+        docData.mobile=payload.mobile;
+      if(Object.prototype.hasOwnProperty.call(payload,"addr"))
+        docData.addr=payload.addr;
+      if(Object.prototype.hasOwnProperty.call(payload,"pin"))
+        docData.pin=payload.pin;
+      await withTimeout(privateContactRef(uid).set(docData,
+        {merge:true}),"firestore");
+      return true;
+    }catch(e){return false}
+  })();
+  /* Do not hold the user up for a sleeping server: the private doc
+     is awaited, the server copy gets a short head start and then
+     finishes in the background. */
+  var serverQuick=Promise.race([serverPromise,
+    new Promise(function(r){setTimeout(function(){r(null)},6000)})]);
+  var results=await Promise.all([docPromise,serverQuick]);
+  if(!results[0]&&results[1]!==true){
+    /* Server or rules may not be live yet: keep a local pending
+       copy and retry on next login instead of blocking the user.
+       Migration passes strict so public copies are only stripped
+       after a private copy really saved. */
+    try{localStorage.setItem("ts-private-pending-"+uid,
+      JSON.stringify(payload))}catch(e){}
+    if(strict){
+      var err=new Error("Private contact could not be saved");
+      err.code="trustsell/private-contact";throw err;
+    }
+    return{firestore:false,server:false,pending:true};
+  }
+  try{localStorage.removeItem("ts-private-pending-"+uid)}catch(e){}
+  return{firestore:results[0],server:results[1]};
+}
+async function loadPrivateContact(uid){
+  if(!fbDb||!uid)return null;
+  try{
+    var doc=await withTimeout(privateContactRef(uid).get(),"firestore");
+    return doc.exists?(doc.data()||{}):null;
+  }catch(e){return null}
+}
+async function mergePrivateIntoProfile(profile){
+  if(!profile||!profile.uid)return profile;
+  var d=await loadPrivateContact(profile.uid);
+  if(!d)return profile;
+  if(Object.prototype.hasOwnProperty.call(d,"mobile"))
+    profile.mobile=d.mobile||"";
+  if(Object.prototype.hasOwnProperty.call(d,"addr"))
+    profile.addr=d.addr||"";
+  if(Object.prototype.hasOwnProperty.call(d,"pin"))
+    profile.pin=realPin(d.pin,profile.city||d.city);
+  state.privateLoadedUid=profile.uid;
+  return profile;
+}
+var privateMigrationBusy={};
+async function migrateOwnPrivateData(uid){
+  /* One-time cleanup of old public data for the signed-in owner:
+     sellerMobile and exact pins are removed from their own ads,
+     profile and shop, after the values are saved privately. */
+  if(!uid||!fbDb||privateMigrationBusy[uid])return;
+  var flagKey="ts-private-migration-v1-"+uid;
+  try{if(localStorage.getItem(flagKey))return}catch(e){}
+  privateMigrationBusy[uid]=true;
+  try{
+    var existing=await loadPrivateContact(uid);
+    var legacy={mobile:"",addr:"",pin:null,
+      city:(state.user&&state.user.city)||state.city,
+      email:(state.user&&state.user.email)||""};
+    if(state.user&&state.user.uid===uid){
+      legacy.mobile=state.user.mobile||"";
+      legacy.addr=state.user.addr||"";
+      legacy.pin=realPin(state.user.pin,legacy.city);
+    }
+    var profDoc=null,shopDoc=null;
+    try{profDoc=await fbDb.collection("profiles").doc(uid).get()}catch(e){}
+    if(profDoc&&profDoc.exists){
+      var pd=profDoc.data()||{};
+      if(!legacy.mobile)legacy.mobile=pd.mobile||"";
+      if(!legacy.addr)legacy.addr=pd.addr||"";
+      if(!legacy.pin)legacy.pin=realPin(pd.pin,pd.city||legacy.city);
+      if(pd.city)legacy.city=pd.city;
+    }
+    try{shopDoc=await fbDb.collection("shops").doc(uid).get()}catch(e){}
+    var adsSnap=await fbDb.collection("ads")
+      .where("sellerUid","==",uid).get();
+    var adDocs=[];
+    adsSnap.forEach(function(doc){adDocs.push(doc)});
+    adDocs.forEach(function(doc){
+      var d=doc.data()||{};
+      if(!legacy.mobile&&d.sellerMobile)legacy.mobile=d.sellerMobile;
+      if(!legacy.pin&&hasCoords(d.lat,d.lng)
+         &&!isCentreCoords(d.lat,d.lng,d.city||legacy.city)
+         &&d.locApprox!==true&&d.pinSet!==false)
+        legacy.pin={lat:Number(d.lat),lng:Number(d.lng),accuracy:0};
+    });
+    /* Save privately first; only then strip the public copies.
+       An existing private doc is respected as-is so a number the
+       owner removed is never brought back from an old ad. */
+    if(existing){
+      try{await savePrivateContact(uid,{
+        mobile:existing.mobile||"",addr:existing.addr||"",
+        pin:realPin(existing.pin,existing.city||legacy.city),
+        city:existing.city||legacy.city,
+        email:existing.email||legacy.email},true)}catch(e){throw e}
+    }else if(legacy.mobile||legacy.addr||legacy.pin){
+      await savePrivateContact(uid,legacy,true);
+    }
+    var del=firebase.firestore.FieldValue.delete();
+    var updates=[];
+    if(profDoc&&profDoc.exists){
+      var pd2=profDoc.data()||{};
+      if(pd2.mobile!==undefined||pd2.addr!==undefined
+         ||pd2.pin!==undefined)
+        updates.push([profDoc.ref,{
+          mobile:del,addr:del,pin:del,pinSet:false,locApprox:true,
+          updatedAt:firebase.firestore.FieldValue.serverTimestamp()}]);
+    }
+    if(shopDoc&&shopDoc.exists){
+      var sd=shopDoc.data()||{},scity=sd.city||legacy.city||"Karachi";
+      var scentre=CITIES[scity]||CITIES.Karachi;
+      if(sd.mobile!==undefined||sd.pin!==undefined
+         ||(sd.addr&&sd.addr!==scity)
+         ||(hasCoords(sd.lat,sd.lng)
+            &&!isCentreCoords(sd.lat,sd.lng,scity))
+         ||sd.locApprox!==true||sd.pinSet!==false)
+        updates.push([shopDoc.ref,{
+          mobile:del,pin:del,addr:scity,
+          lat:scentre[0],lng:scentre[1],pinSet:false,locApprox:true,
+          updatedAt:firebase.firestore.FieldValue.serverTimestamp()}]);
+    }
+    adDocs.forEach(function(doc){
+      var d=doc.data()||{},acity=d.city||legacy.city||"Karachi";
+      var acentre=CITIES[acity]||CITIES.Karachi;
+      if(d.sellerMobile!==undefined
+         ||(hasCoords(d.lat,d.lng)
+            &&!isCentreCoords(d.lat,d.lng,acity))
+         ||d.locApprox!==true||d.pinSet!==false)
+        updates.push([doc.ref,{
+          sellerMobile:del,lat:acentre[0],lng:acentre[1],
+          pinSet:false,locApprox:true,
+          updatedAt:firebase.firestore.FieldValue.serverTimestamp()}]);
+    });
+    for(var i=0;i<updates.length;i+=400){
+      var batch=fbDb.batch();
+      updates.slice(i,i+400).forEach(function(u){
+        batch.update(u[0],u[1])});
+      await batch.commit();
+    }
+    [REAL_ADS,FEATURED_ADS,PROMO_ADS,EXTRA_ADS,ADS,state.myAds]
+      .forEach(function(list){
+        (list||[]).forEach(function(a){
+          if(a&&a.sellerUid===uid){
+            var c=CITIES[a.city]||CITIES.Karachi;
+            delete a.sellerMobile;
+            a.lat=c[0];a.lng=c[1];a.locApprox=true;a.pinSet=false;
+          }})});
+    try{localStorage.setItem(flagKey,"1")}catch(e){}
+    state.privateLoadedUid=uid;
+  }catch(e){
+    /* Flag is left unset so the cleanup retries on next login. */
+    try{console.error("[TrustSell] private migration",
+      e&&e.code,e&&e.message)}catch(ignore){}
+  }finally{delete privateMigrationBusy[uid]}
+}
 /* Login */
 var USER_CACHE_KEY="ts-user-cache-v1";
 function cacheUserProfile(profile){
@@ -337,9 +551,9 @@ function shopPinButtonHTML(u,context){
   return '<button type="button" class="btn ghost-violet pin-btn" style="width:100%;margin-top:15px;padding:15px;font-size:16px" onclick="pinShopLocation(this)">'
     +(pin?"\u2713 Shop location pinned \u2014 tap to update":"\uD83D\uDCCD Pin my shop live location")+'</button>'
     +'<small id="'+noteId+'" style="display:block;color:var(--muted);margin-top:7px;text-align:center;line-height:1.55">'
-    +(pin?'Exact shop pin saved'+(pin.accuracy?' (accurate to about '+Math.round(pin.accuracy)+' m)':'')
+    +(pin?'Exact shop pin saved privately'+(pin.accuracy?' (accurate to about '+Math.round(pin.accuracy)+' m)':'')
       +'.<a target="_blank" rel="noopener" href="'+mapsLink(pin.lat,pin.lng)+'"> Check on Google Maps</a>'
-      :"Stand at your shop and tap this button \u2014 customers will see your exact shop pin and distance. Without it, only your area/city shows, never a fake pin.")
+      :"Stand at your shop and tap this button. Your exact pin stays private \u2014 buyers only see your area/city, and the exact location is shared in chat only if you choose.")
     +'</small>'}
 
 function isMouseDesktop(){
@@ -827,13 +1041,15 @@ function adminBannerHTML(){
 
 
 function mapRealAd(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES[city]||CITIES.Karachi;
-  var approx=d.locApprox===true||d.pinSet===false||!hasCoords(d.lat,d.lng)||isCentreCoords(d.lat,d.lng,city);
+  /* Public ads carry city-centre coordinates only; the exact pin
+     and seller number are private and never mapped for display. */
+  var approx=true;
   var ncat=normalizeCat(d.cat,d.title,d.desc,d.tags);
   return{id:doc.id,adNo:validAdNo(d.adNo)||adNoFromId(doc.id),cat:ncat,title:d.title||"Untitled ad",price:Number(d.price)||0,prevPrice:Number(d.prevPrice)||0,market:Number(d.market)||0,
-    area:d.area||city,city:city,lat:hasCoords(d.lat,d.lng)?Number(d.lat):c[0],lng:hasCoords(d.lat,d.lng)?Number(d.lng):c[1],
-    locApprox:approx,pinSet:!approx,
+    area:d.area||city,city:city,lat:c[0],lng:c[1],
+    locApprox:approx,pinSet:false,
     img:(Array.isArray(d.photoURLs)&&d.photoURLs[0])||d.photoURL||CAT_PHOTO[ncat]||"img/property.svg",imgs:(Array.isArray(d.photoURLs)&&d.photoURLs.length?d.photoURLs.filter(function(u){return typeof u==="string"&&u}).slice(0,10):(d.photoURL?[d.photoURL]:[])),thumb:d.thumbURL||"",sold:d.sold===true,adminRank:(typeof d.adminRank==="number"&&isFinite(d.adminRank)&&d.adminRank>0)?d.adminRank:null,videoURL:d.videoURL||"",videoSource:d.videoSource||"",videoDuration:Number(d.videoDuration)||0,
-    seller:d.sellerName||"Trust Sell seller",sellerUid:d.sellerUid||"",sellerMobile:d.sellerMobile||"",sellerPhotoURL:d.sellerPhotoURL||"",
+    seller:d.sellerName||"Trust Sell seller",sellerUid:d.sellerUid||"",sellerPhotoURL:d.sellerPhotoURL||"",
     accountType:d.accountType||"personal",ratingSum:Number(d.sellerRatingSum)||0,ratingCount:Number(d.sellerRatingCount)||0,cond:d.cond||"Used — good",
     photoSource:(d.photoSource==="live"||d.livePhoto===true)?"live":(d.photoSource==="upload"?"upload":""),
     live:(d.photoSource==="live"||d.livePhoto===true),dealOptions:normalizeDealOptions(d.dealOptions),hrs:hoursSince(d.createdAt),createdMs:d.createdAt?tsMillis(d.createdAt):0,tags:Array.isArray(d.tags)?d.tags.map(String):[],desc:d.desc||"",
@@ -841,10 +1057,9 @@ function mapRealAd(doc){var d=doc.data()||{};var city=d.city||"Karachi",c=CITIES
     views:Math.max(0,Number(d.views)||0),contacts:Math.max(0,Number(d.contacts)||0),
     promoStartMs:Number(d.promoStartMs)||0,promoUntilMs:Number(d.promoUntilMs)||0,promoDays:Number(d.promoDays)||0}}
 function mapRealShop(doc){var d=doc.data()||{};var city=d.city||d.area||"Karachi";if(!CITIES[city])city="Karachi";var c=CITIES[city];
-  var approx=d.locApprox===true||d.pinSet===false||!hasCoords(d.lat,d.lng)||isCentreCoords(d.lat,d.lng,city);
   return{id:doc.id,uid:d.uid||doc.id,name:d.name||"Trust Sell shop",cat:d.cat||"Shop",area:d.area||city,city:city,
-    addr:d.addr||city,lat:hasCoords(d.lat,d.lng)?Number(d.lat):c[0],lng:hasCoords(d.lat,d.lng)?Number(d.lng):c[1],
-    locApprox:approx,pinSet:!approx,img:d.img||"img/property.svg",photoURL:d.photoURL||"",banner:d.banner||d.bannerURL||"",
+    addr:city,lat:c[0],lng:c[1],
+    locApprox:true,pinSet:false,img:d.img||"img/property.svg",photoURL:d.photoURL||"",banner:d.banner||d.bannerURL||"",
     ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",timing:d.timing||"Confirm timings with the shop",ads:0}}
 function ensureProfile(uid,fallback){
   if(!uid||!fbDb)return;
@@ -852,14 +1067,14 @@ function ensureProfile(uid,fallback){
   if(cached&&(cached.loading||Date.now()-(cached.fetchedMs||0)<60000))return;
   fallback=fallback||{};
   state.sellerProfiles[uid]={loading:true,ratingSum:fallback.ratingSum||0,ratingCount:fallback.ratingCount||0,
-    photoURL:fallback.photoURL||"",name:fallback.name||"",status:fallback.status||"",type:fallback.type||fallback.accountType||"",accountType:fallback.accountType||fallback.type||"",pin:fallback.pin||null};
+    photoURL:fallback.photoURL||"",name:fallback.name||"",status:fallback.status||"",type:fallback.type||fallback.accountType||"",accountType:fallback.accountType||fallback.type||"",pin:null};
   fbDb.collection("profiles").doc(uid).get().then(function(doc){
     if(doc.exists){var d=doc.data()||{};
       state.sellerProfiles[uid]={ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,
         photoURL:d.photoURL||fallback.photoURL||"",name:d.name||fallback.name||"",status:d.status||"",type:d.type||d.accountType||fallback.type||"",accountType:d.accountType||d.type||fallback.accountType||"",verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",
-        pin:realPin(d.pin,d.city),memberMs:d.createdAt?tsMillis(d.createdAt):0,fetchedMs:Date.now()};
+        pin:null,memberMs:d.createdAt?tsMillis(d.createdAt):0,fetchedMs:Date.now()};
     }else state.sellerProfiles[uid]={ratingSum:fallback.ratingSum||0,ratingCount:fallback.ratingCount||0,
-      photoURL:fallback.photoURL||"",name:fallback.name||"",status:"",type:fallback.type||fallback.accountType||"",accountType:fallback.accountType||fallback.type||"",pin:fallback.pin||null,fetchedMs:Date.now()};
+      photoURL:fallback.photoURL||"",name:fallback.name||"",status:"",type:fallback.type||fallback.accountType||"",accountType:fallback.accountType||fallback.type||"",pin:null,fetchedMs:Date.now()};
     scheduleRenderAds();renderShops();
     if(currentRoute().name==="ad"){
       var shown=ADS.filter(function(a){return String(a.id)===String(currentRoute().param)})[0];

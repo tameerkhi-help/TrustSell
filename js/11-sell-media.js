@@ -19,7 +19,10 @@ function showSellScreen(){
   showFormError("sellError",block?accountBlockText(block,"post ads"):"");
   var pub=$("publishBtn");
   if(pub){pub.disabled=!!block||!canPostAds();
-    pub.textContent=block?"Ad posting is "+block.status:(!canPostAds()?"Verify email to publish":"Publish ad")}
+    pub.textContent=block?"Ad posting is "+block.status
+      :(!canPostAds()?(state.user&&!state.user.email
+        ?"Add email to publish":"Verify email to publish")
+        :"Publish ad")}
   renderSellPinBox();renderSellEmailNotice();renderSellSpecs();
   showScreen("ovSell");setActiveNav("sell");
 }
@@ -567,8 +570,14 @@ async function publishAd(e){
       if(_fb){await withTimeout(_fb.reload(),"auth");withAuthState(state.user,fbAuth.currentUser);cacheUserProfile(state.user)}}catch(ignore){}
     if(!canPostAds()){
       renderSellEmailNotice();
-      showFormError("sellError",emailOtpConfigured()?"Please verify your email first — a 4 digit code was sent to your email. Enter the code above, then your ad will be posted.":"Please verify your email first — a verification link was sent to your email. After verifying, your ad will be posted.");
-      toast("Verify your email first to post an ad");
+      var noEmail=!state.user.email;
+      showFormError("sellError",noEmail
+        ?"Please add and verify your email first — your Facebook account did not share an email. Add it above, verify from the link we send, then your ad will be posted."
+        :emailOtpConfigured()
+        ?"Please verify your email first — a 4 digit code was sent to your email. Enter the code above, then your ad will be posted."
+        :"Please verify your email first — a verification link was sent to your email. After verifying, your ad will be posted.");
+      toast(noEmail?"Add and verify your email first to post an ad"
+        :"Verify your email first to post an ad");
       return false;
     }
     renderSellEmailNotice();
@@ -608,18 +617,21 @@ async function publishAd(e){
     var exactPin=(state.located&&hasCoords(state.lat,state.lng)&&!isCentreCoords(state.lat,state.lng,city))
       ?{lat:state.lat,lng:state.lng}
       :(realPin(state.shopPin,city)||realPin(state.user.pin,city));
-    var lat=exactPin?exactPin.lat:center[0];
-    var lng=exactPin?exactPin.lng:center[1];
-    var locApprox=!exactPin;
+    /* Public ad: city-centre coordinates and area only. The exact
+       pin and seller number are private and are saved to the
+       server/private doc after publishing, never in the ad. */
+    var lat=center[0];
+    var lng=center[1];
+    var locApprox=true;
     var tags=($("sTags").value.match(/#?[A-Za-z0-9]+/g)||[]).map(function(t){return t.replace(/^#/,"")}).slice(0,8);
     if(!tags.length)tags=[catById(cat).name.replace(/[^A-Za-z0-9]/g,""),city];
     var newAdNo=makeAdNo();
     var adDoc={
       adNo:newAdNo,
       cat:cat,title:$("sTitle").value.trim(),price:priceVal,
-      area:$("sArea").value.trim(),city:city,lat:lat,lng:lng,locApprox:locApprox,pinSet:!locApprox,
+      area:$("sArea").value.trim(),city:city,lat:lat,lng:lng,locApprox:true,pinSet:false,
       photoURL:photoURL,photoURLs:photoURLs,photoSources:photoList.map(function(x){return x.source||"upload"}),thumbURL:thumbURL,sold:false,photoSource:(photoURL?(state.photoSource||"upload"):""),livePhoto:!!(photoURL&&state.photoSource==="live"),videoURL:videoURL,videoSource:(videoURL?(state.videoSource||"upload"):""),videoDuration:(videoURL?Math.round(state.videoDuration||0):0),cond:$("sCond").value,dealOptions:selectedDealOptions(),desc:$("sDesc").value.trim(),tags:tags,
-      sellerUid:state.user.uid,sellerName:state.user.name,sellerMobile:state.user.mobile||"",sellerPhotoURL:state.user.photoURL||"",
+      sellerUid:state.user.uid,sellerName:state.user.name,sellerPhotoURL:state.user.photoURL||"",
       accountType:state.user.type,sellerRatingSum:Number(state.user.ratingSum)||0,sellerRatingCount:Number(state.user.ratingCount)||0,trust:trustFromRatings(state.user.ratingSum,state.user.ratingCount),
       views:0,contacts:0,promoStartMs:0,promoUntilMs:0,promoDays:0,
       createdAt:firebase.firestore.FieldValue.serverTimestamp(),
@@ -646,12 +658,26 @@ async function publishAd(e){
         }
       }else throw pubErr;
     }
+    var privateSaved=true;
+    try{
+      var privateData={city:city,area:$("sArea").value.trim(),
+        email:state.user.email||"",adId:String(newAdNo)};
+      if(state.user.mobile)privateData.mobile=state.user.mobile;
+      if(state.user.addr)privateData.addr=state.user.addr;
+      if(exactPin)privateData.pin=exactPin;
+      await Promise.race([
+        savePrivateContact(state.user.uid,privateData),
+        new Promise(function(resolve,reject){
+          setTimeout(function(){reject(new Error("private-timeout"))},6000)})]);
+    }catch(privateErr){privateSaved=false}
     state.cat="all";state.q="";state.sort="new";syncSortUI();syncSearchInputs("");
     var publishedSource=photoURL?(state.photoSource||"upload"):"";
     $("sellForm").reset();resetUploadBoxes();resetDealOptions();state.sellSpecs={};syncCatSearch();renderSellSpecs();hideTitleSuggest();navigate("#/");
     setTimeout(function(){document.getElementById("adsSection").scrollIntoView({behavior:"smooth"})},80);
     toast("Your ad is live · Ad ID "+newAdNo+""+(publishedSource==="live"?" ✓ with the Live pic tag":publishedSource==="upload"?" with the Uploaded pic tag":"")
-      +(locApprox?" — exact location is not pinned yet, so only your area shows. Pin your live location from Profile/Sell to show the exact pin":"")
+      +(exactPin?" — your exact pin and number stay private; buyers only see your area"
+        :" — buyers only see your area; your exact location stays private")
+      +(!privateSaved?" — your private contact could not be saved just now; please check your Profile":"")
       +(videoSkipped?" — the video was not added due to the free storage limit; the ad published with the pictures":"")
       +(photosTrimmed?" — only the first picture was saved (storage rules); please tell the admin":""));
   }catch(err){
