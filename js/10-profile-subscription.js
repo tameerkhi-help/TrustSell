@@ -496,7 +496,7 @@ function renderCompleteProfile(){
   state.loginType=state.user.type||"personal";
   $("loginTitle").textContent="Complete your profile";setLoginHeadVisible(true);
   $("loginBody").innerHTML=authLayoutHTML(
-   '<p class="auth-intro">Your account is created and you are<b> logged in</b> \u2014 do not create the account again. Choose your account type and save your details here:</p>'
+   '<p class="auth-intro">Your account is created and you are <b>logged in</b> \u2014 do not create the account again. Choose your account type and save your details here:</p>'
    +(state.user.profileError?'<div class="form-error on" style="margin:0 0 16px">'+esc(state.user.profileError)+'</div>':"")
    +accountTypeTabs()
    +'<form onsubmit="return submitCompleteProfile(event)"><div class="auth-fields">'+profileFields(state.user)+'</div>'
@@ -818,7 +818,7 @@ function showSubscriptionScreen(){
         ?'<p>Your shop benefits stay on until '+esc(subDate(info.end))+'. We will remind you before it ends.</p>'
         :'<p>Your subscription has ended. Renew below to turn your shop benefits back on.</p>')
       +(info.freeAvailable
-        ?'<p><b>Your free first month is still available. </b>Start it now and 30 free days will be added.</p>'
+        ?'<p><b>Your free first month is still available.</b> Start it now and 30 free days will be added.</p>'
          +'<button type="button" class="btn primary sub-wide" id="subFreeBtn" onclick="startFreeMonth(this)">Start my free month</button>'
         :"")
       +'</div>';
@@ -837,8 +837,8 @@ function showSubscriptionScreen(){
    +'<div class="sub-price"><b>Rs 200–250</b><span>/ month</span></div>'
    +'<p class="sub-free-note">First month free for every shop.</p>'
    +'<ul class="sub-benefits">'
-   +'<li><b>Verified tick </b>for subscribing shops, activated by Trust Sell after checking</li>'
-   +'<li><b>Shop page </b>with location, timing and all your ads in one place</li>'
+   +'<li><b>Verified tick</b> for subscribing shops, activated by Trust Sell after checking</li>'
+   +'<li><b>Shop page</b> with location, timing and all your ads in one place</li>'
    +'<li><b>More buyers</b> — subscribing shops get priority rotation in their category</li>'
    +'<li><b>Trust first</b> — buyers choose checked, subscribing shops first</li>'
    +'</ul></div>'

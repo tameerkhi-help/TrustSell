@@ -668,7 +668,7 @@ function adminPromoHTML(){
       +'oninput="capturePromoDraft()"></label>';
   }
   return '<div class="admin-sec"><h3>Advertisement Slot</h3>'
-    +'<p class="admin-sub">This banner shows above the footer on the home and info pages and on every ad page below the seller card, labelled<b> Advertisement</b>. '
+    +'<p class="admin-sub">This banner shows above the footer on the home and info pages and on every ad page below the seller card, labelled <b>Advertisement</b>. '
     +'This space is only for an outside brand, company or property advertisement (paid marketing) — never for Trust Sell own Post an ad promo. Link must be the advertiser website (https://…). '
     +'Picture link must be https. Saving server se hoti hai — until a brand ad is saved, the Advertise here placeholder shows.</p>'
     +'<div class="promo-form">'
@@ -827,7 +827,7 @@ function mapRealShop(doc){var d=doc.data()||{};var city=d.city||d.area||"Karachi
   var approx=d.locApprox===true||d.pinSet===false||!hasCoords(d.lat,d.lng)||isCentreCoords(d.lat,d.lng,city);
   return{id:doc.id,uid:d.uid||doc.id,name:d.name||"Trust Sell shop",cat:d.cat||"Shop",area:d.area||city,city:city,
     addr:d.addr||city,lat:hasCoords(d.lat,d.lng)?Number(d.lat):c[0],lng:hasCoords(d.lat,d.lng)?Number(d.lng):c[1],
-    locApprox:approx,pinSet:!approx,img:d.img||"img/property.svg",
+    locApprox:approx,pinSet:!approx,img:d.img||"img/property.svg",photoURL:d.photoURL||"",banner:d.banner||d.bannerURL||"",
     ratingSum:Number(d.ratingSum)||0,ratingCount:Number(d.ratingCount)||0,verifiedTick:d.verifiedTick===true,adminGrantedTick:d.adminGrantedTick===true,subscriptionActive:d.subscriptionActive===true,subscription:d.subscription||"",timing:d.timing||"Confirm timings with the shop",ads:0}}
 function ensureProfile(uid,fallback){
   if(!uid||!fbDb)return;
@@ -1047,6 +1047,7 @@ function listenRealShops(){
     shopsRetryCount=0;
     REAL_SHOPS=[];snap.forEach(function(doc){REAL_SHOPS.push(mapRealShop(doc))});shopsLoaded=true;
     syncShops();renderShops();scheduleRenderAds();
+    if(currentRoute().name==="seller")showSellerPage(currentRoute().param);
     if(currentRoute().name==="ad")maybeShowRoutedAd();
   },function(err){
     try{console.error("[TrustSell] shops",err&&err.code)}catch(e){}

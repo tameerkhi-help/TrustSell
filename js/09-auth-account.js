@@ -563,8 +563,8 @@ function renderOtpStep(){
   $("loginBody").innerHTML=authLayoutHTML('<div class="auth-step-wrap">'
    +authStepsHTML(2)
    +'<p class="auth-intro">'+(state.authOtpSent
-      ?'We emailed a<b> 4-digit code </b>to the email below. Enter it here.'
-      :'Tap<b> Resend code </b>and we will email a<b> 4-digit code </b>to the email below.')
+      ?'We emailed a <b>4-digit code</b> to the email below. Enter it here.'
+      :'Tap <b>Resend code</b> and we will email a <b>4-digit code</b> to the email below.')
    +'<b> Your account and profile are not created yet</b> — they are created only after this code and your password.</p>'
    +'<div class="field"><label class="f" for="authStepEmail">Email</label>'
    +'<input class="inp" id="authStepEmail" type="email" value="'+esc(email)+'" readonly></div>'
@@ -587,7 +587,7 @@ function renderSetPasswordStep(){
   $("loginTitle").textContent="Set your password";setLoginHeadVisible(true);
   $("loginBody").innerHTML=authLayoutHTML('<div class="auth-step-wrap">'
    +authStepsHTML(3)
-   +'<p class="auth-intro">Email verified ✓ Set your password for<b> '+esc(email)+'</b>.'
+   +'<p class="auth-intro">Email verified ✓ Set your password for <b>'+esc(email)+'</b>.'
    +(pending&&!state.user?' Your account and profile will be created when you save this password.':'')
    +'</p>'
    +'<form onsubmit="return submitSetPassword(event)">'

@@ -405,7 +405,7 @@ function showSellerPage(uid){
   var first=ads[0]||null;
   var prof=state.sellerProfiles[uid]||{};
   var name=prof.name||(shop&&shop.name)||(first&&first.seller)||"Trust Sell seller";
-  var photo=prof.photoURL||(first&&first.sellerPhotoURL)||"";
+  var photo=prof.photoURL||(shop&&shop.photoURL)||(!shop&&first?first.sellerPhotoURL:"")||"";
   var tick=hasVerifiedTick(prof)||(shop&&hasVerifiedTick(shop));
   var member=prof.memberMs?new Date(prof.memberMs).toLocaleDateString("en-GB",{month:"short",year:"numeric"}):"";
   var active=ads.filter(function(a){return !a.sold}).length;
@@ -421,7 +421,9 @@ function showSellerPage(uid){
         +(distLabelFor(shop,"shop")?" · "+esc(distLabelFor(shop,"shop")):"")+'</p>';
     }
   }
-  $("pageBody").innerHTML=
+  var shopBannerImg=shop?(shop.banner||(shop.img!=="img/property.svg"?shop.img:"")):"";
+  var shopBanner=shopBannerImg?'<div class="seller-banner"><img src="'+esc(shopBannerImg)+'" alt="'+esc(name)+'" loading="lazy" decoding="async"></div>':"";
+  $("pageBody").innerHTML=shopBanner+
     '<section class="seller-hero">'
     +avatarHTML(name,photo,"width:76px;height:76px;font-size:30px")
     +'<div class="seller-hero-main"><h1>'+esc(name)+(tick?" "+verifiedBadge(20):"")+'</h1>'
@@ -430,12 +432,12 @@ function showSellerPage(uid){
     +' · '+active+(active===1?" active ad":" active ads")
     +(isShopSeller?' · <span data-follower-count="'+esc(uid)+'">Followers: counting\u2026</span>':"")
     +(isShopSeller
-      ?' · ★ Shop Trust Score '+(((prof.ratingCount||(shop&&shop.ratingCount)||0)>0)
-        ?'<b>'+trustFromRatings(prof.ratingSum||(shop&&shop.ratingSum),prof.ratingCount||(shop&&shop.ratingCount))+'/100</b>&nbsp;('+(prof.ratingCount||shop.ratingCount)+(((prof.ratingCount||shop.ratingCount)===1)?' rating':' ratings')+')'
+      ?' · ★ Shop Trust Score '+(((prof.ratingCount||(shop&&shop.ratingCount)||(first&&first.ratingCount)||0)>0)
+        ?'<b>'+trustFromRatings(prof.ratingSum||(shop&&shop.ratingSum)||(first&&first.ratingSum),prof.ratingCount||(shop&&shop.ratingCount)||(first&&first.ratingCount))+'/100</b>&nbsp;('+(prof.ratingCount||(shop&&shop.ratingCount)||(first&&first.ratingCount))+(((prof.ratingCount||(shop&&shop.ratingCount)||(first&&first.ratingCount))===1)?' rating':' ratings')+')'
         :'<b>New shop</b> — no ratings yet'):"")
     +'</p>'
     +shopLine
-    +(own?'<p class="seller-shop-line"><b>Your '+(isShopSeller?'shop':'ads')+' total: </b>Views '
+    +(own?'<p class="seller-shop-line"><b>Your '+(isShopSeller?'shop':'ads')+' total:</b> Views '
       +ads.reduce(function(t,a){return t+(Number(a.views)||0)},0)
       +' · Contacts '+ads.reduce(function(t,a){return t+(Number(a.contacts)||0)},0)
       +'<span> (only you can see this)</span></p>':"")
@@ -474,7 +476,7 @@ function askOffer(adId){
   if(guardAccount("make offers"))return;
   offerCtx={mode:"offer",adId:ad.id,asking:ad.price};
   $("offerTitle").textContent="Make an offer";
-  $("offerBody").innerHTML="Asking price is<b> "+rs(ad.price)+" </b>for<b> "+esc(ad.title)
+  $("offerBody").innerHTML="Asking price is <b>"+rs(ad.price)+"</b> for <b>"+esc(ad.title)
     +"</b>. Send your price — the seller can accept, counter or reject it in chat. "
     +"Payment stays between you and the seller; never pay in advance.";
   $("offerInput").value="";
@@ -494,7 +496,7 @@ function askOffer(adId){
 function askCounterOffer(offerId,buyerAmount){
   offerCtx={mode:"counter",offerId:offerId,asking:buyerAmount};
   $("offerTitle").textContent="Counter offer";
-  $("offerBody").innerHTML="Buyer offered<b> "+rs(buyerAmount)
+  $("offerBody").innerHTML="Buyer offered <b>"+rs(buyerAmount)
     +"</b>. Write the price you can accept — it will be saved in this chat.";
   $("offerInput").value="";
   $("offerInput").placeholder="e.g. "+Math.max(1,Math.round(buyerAmount*1.1/10)*10);

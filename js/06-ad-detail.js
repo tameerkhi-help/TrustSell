@@ -57,7 +57,7 @@ function dtShowMediaIdx(i){
   var stage=$("dtMainImg"),vid=$("dtMainVideo");
   if(!isVideo){
     dtPhotoIdx=dtMediaIdx;
-    var im=$("dtStageImg");if(im)im.src=dtPhotos[dtPhotoIdx];
+    var im=$("dtStageImg");if(im){im.onload=function(){if(stage)stage.classList.toggle("is-portrait",!!(im.naturalWidth&&im.naturalHeight>im.naturalWidth*1.05))};im.src=dtPhotos[dtPhotoIdx];if(im.complete&&im.naturalWidth&&stage)stage.classList.toggle("is-portrait",im.naturalHeight>im.naturalWidth*1.05)}
     var bg=$("dtStageBg");if(bg)bg.src=dtPhotos[dtPhotoIdx];
   }
   if(stage)stage.classList.toggle("hidden",isVideo);
@@ -170,7 +170,7 @@ function detailHTML(ad,st,deal){
     +'</div></section>';
   /* description */
   h+='<section class="dt-card dt-desc"><h3>Description</h3><p>'+esc(ad.desc||"No description added by the seller. Ask in chat for full details.")+'</p>'
-    +(delivery?'<p class="dt-delivery-note"><b>Delivery available. </b>Same city by rider, another city by courier — arranged by the seller through any service they choose. Payment stays between buyer, seller and rider/courier — Trust Sell only connects you.</p>':"")
+    +(delivery?'<p class="dt-delivery-note"><b>Delivery available.</b> Same city by rider, another city by courier — arranged by the seller through any service they choose. Payment stays between buyer, seller and rider/courier — Trust Sell only connects you.</p>':"")
     +'</section>';
   h+='<p class="dt-safety">Inspect the item before paying. Never send advance payment — Trust Sell does not hold buyer or seller money.</p>';
   h+='</div><aside class="dt-side">';
@@ -273,7 +273,7 @@ function showAd(id,force){
     if(!force&&adFetchState.id===String(id)&&adFetchState.status)return;
     adFetchState={id:String(id),status:"fetching"};
     state.shownAdId="";$("dTitle").textContent="Ad";
-    $("detailBody").innerHTML='<div class="empty"><b>Loading ad… </b>Please wait a moment on a slow connection. If the ad does not appear, the seller may have removed it.<br><br><button class="btn primary" onclick="goHome()">Go to home</button></div>';
+    $("detailBody").innerHTML='<div class="empty"><b>Loading ad…</b> Please wait a moment on a slow connection. If the ad does not appear, the seller may have removed it.<br><br><button class="btn primary" onclick="goHome()">Go to home</button></div>';
     /* Admin */
     withTimeout(ensureFirebase(),"sdk").then(function(){
       return withTimeout(fbDb.collection("ads").doc(String(id)).get(),"firestore");
@@ -283,25 +283,25 @@ function showAd(id,force){
         if(isInternalTestAd(fetched)){
           adFetchState={id:String(id),status:"missing"};
           $("dTitle").textContent="Ad not available";
-          $("detailBody").innerHTML='<div class="empty"><b>This ad is not available </b>It may have been removed by the seller or admin.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';
+          $("detailBody").innerHTML='<div class="empty"><b>This ad is not available</b> It may have been removed by the seller or admin.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';
           return}
         adFetchState={id:String(id),status:""};
         if(!REAL_ADS.some(function(a){return String(a.id)===String(id)}))REAL_ADS.push(fetched);
         syncAds();showAd(id,true);}
       else{adFetchState={id:String(id),status:"missing"};
         $("dTitle").textContent="Ad not available";
-        $("detailBody").innerHTML='<div class="empty"><b>This ad is not available </b>It may have been removed by the seller or admin.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';}
+        $("detailBody").innerHTML='<div class="empty"><b>This ad is not available</b> It may have been removed by the seller or admin.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';}
     }).catch(function(){
       adFetchState={id:String(id),status:"error"};
       if(currentRoute().name==="ad"&&String(currentRoute().param)===String(id))
-        $("detailBody").innerHTML='<div class="empty"><b>Could not load this ad </b>Check your internet and try again.<br><br><button class="btn primary" onclick="showAd('+jsArg(id)+',true)">Try again</button></div>';
+        $("detailBody").innerHTML='<div class="empty"><b>Could not load this ad</b> Check your internet and try again.<br><br><button class="btn primary" onclick="showAd('+jsArg(id)+',true)">Try again</button></div>';
     });
     return}
   state.shownAdId=String(id);recordAdView(ad.id);
   if(adFetchState.id===String(id))adFetchState={id:"",status:""};
   if(sellerBlocked(ad.sellerUid)&&!isAdmin()&&!(state.user&&ad.sellerUid===state.user.uid)){
     $("dTitle").textContent="Ad unavailable";
-    $("detailBody").innerHTML='<div class="empty"><b>This ad is not available </b>The seller account is currently suspended or removed by the admin, so this ad cannot be viewed or chatted on.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';
+    $("detailBody").innerHTML='<div class="empty"><b>This ad is not available</b> The seller account is currently suspended or removed by the admin, so this ad cannot be viewed or chatted on.<br><br><button class="btn primary" onclick="goHome()">See other ads</button></div>';
     return;
   }
   countAdView(ad);

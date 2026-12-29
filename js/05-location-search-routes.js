@@ -123,7 +123,7 @@ function renderShops(gridId){
   SHOPS.forEach(function(sh){ensureProfile(sh.uid,{name:sh.name,photoURL:sh.photoURL||""})});
   var visibleShops=SHOPS.filter(function(sh){return isAdmin()||!sellerBlocked(sh.uid)});
   if(!visibleShops.length&&!shopsLoaded){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><b>Loading shops\u2026</b></div>';return}
-  if(!visibleShops.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span><b> No shops yet — open the first one </b>Shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></div>';return}
+  if(!visibleShops.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span><b> No shops yet — open the first one</b> Shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></div>';return}
   var shops=visibleShops.slice().sort(function(a,b){
     var ea=exactLatLng(a),eb=exactLatLng(b);
     if(state.located){
@@ -176,7 +176,7 @@ function exactCategoryForQuery(q){
   }
   return "";
 }
-function runSearch(q){
+function runSearch(q,globalSearch){
   clearTimeout(liveSearchTimer);
   q=String(q||"").trim().replace(/^#+/,"");
   hideSuggest();closeFilterPanel();
@@ -188,7 +188,8 @@ function runSearch(q){
     return;
   }
   /* Categories */
-  if(state.catFromSearch&&normText(q)!==normText(state.q)){state.cat="all";state.catFromSearch=false}
+  if(globalSearch){state.cat="all";state.catFromSearch=false}
+  else if(state.catFromSearch&&normText(q)!==normText(state.q)){state.cat="all";state.catFromSearch=false}
   var exactCat=exactCategoryForQuery(q);
   if(exactCat&&exactCat!==state.cat){state.cat=exactCat;state.catFromSearch=true;state.q=q;state.sort="near";syncSortUI();state.filters=emptyFilters();state.showFilters=true;state.filtersCollapsed=true;syncSearchInputs(q);lastResultsKey="";navigate(resultsRoute(exactCat,q));maybeRecordRecentSearch(q);return}
   if(normText(q)!==normText(state.q)){if(filtersActive())state.filters=emptyFilters();state.sort="near";syncSortUI()}
@@ -198,7 +199,7 @@ function runSearch(q){
 }
 function doSearch(e,form){e.preventDefault();
   var input=form?form.querySelector("input[type=search]"):null;
-  runSearch(input?input.value:(($("resultsSearch")||{}).value||($("heroSearch")||{}).value||$("hSearch").value));
+  runSearch(input?input.value:(($("resultsSearch")||{}).value||($("heroSearch")||{}).value||$("hSearch").value),!!(form&&form.classList&&form.classList.contains("hsearch")));
   return false}
 function clearSearch(){
   clearTimeout(liveSearchTimer);
@@ -501,8 +502,9 @@ function syncResultsToolbarTop(){
   var header=document.querySelector("header");
   var top=header?Math.round(header.getBoundingClientRect().height)+6:74;
   document.documentElement.style.setProperty("--results-toolbar-top",top+"px");
+  document.documentElement.style.setProperty("--header-h",(header?Math.round(header.getBoundingClientRect().height):68)+"px");
 }
-window.addEventListener("resize",syncResultsToolbarTop);
+window.addEventListener("resize",syncResultsToolbarTop);syncResultsToolbarTop();
 function syncResultsChrome(name){
   var results=name==="search"||name==="category";
   document.body.classList.toggle("results-page",results);
@@ -565,7 +567,7 @@ function showResultsRoute(r){
       if(idq&&idq.length===10)fetchAdByNumber(idq);else searchOlderAds(5);}
     renderCats();renderAds();
   }else{
-    renderResultsHead(filteredAds());
+    renderResultsHead(filteredAds());renderFilterUI();
   }
   if(state.pendingOpenFilters){
     state.pendingOpenFilters=false;
@@ -781,7 +783,7 @@ function applyRoute(){
 }
 function applyRouteInner(){
   if($("deliveryChooser")&&$("deliveryChooser").classList.contains("open")
-     &&typeof closeDeliveryChooser==="function")closeDeliveryChooser();
+     &&typeof closeDeliveryChooser==="function")closeDeliveryChooser(true);
   if(/^#\/?admin(\/|$)/i.test(String(location.hash||""))){replaceHash("#/")}
   var r=currentRoute();
   if(r.name!=="chat"&&typeof proofStream!=="undefined"&&(proofStream||proofRecorder))cancelProofRecorder();

@@ -98,7 +98,7 @@ function resetBrowseState(){
 function setCat(id){
   id=validCatId(id)?id:"other";
   state.adsShown=ADS_PAGE_SIZE;state.allAdsMore=false;state.filtersCollapsed=true;state.showFilters=true;
-  if(state.filters)state.filters.brand="";
+  state.filters=emptyFilters();
   state.cat=id;state.catFromSearch=false;state.q="";state.sort="near";syncSortUI();syncSearchInputs("");hideSuggest();closeFilterPanel();
   renderCats();lastResultsKey="";
   navigate(resultsRoute(id,""));

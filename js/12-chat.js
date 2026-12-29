@@ -47,8 +47,8 @@ function dismissNotifPrompt(){
 function notifUnblockStepsHTML(){
   return '<small style="display:block;margin-top:6px;line-height:1.55">'
    +'A website cannot open Chrome settings for you — please do this once: '
-   +'<b>1) </b>Tap the lock / tune icon left of the address bar (or Chrome \u22ee menu) '
-   +'<b>2) </b>Permissions / Site settings<b> 3) </b>Notifications<b> 4) </b>Allow. '
+   +'<b>1)</b> Tap the lock / tune icon left of the address bar (or Chrome \u22ee menu) '
+   +'<b>2)</b> Permissions / Site settings <b>3)</b> Notifications <b>4)</b> Allow. '
    +'Then come back here and tap Turn on notifications. '
    +'Note: alerts arrive while Trust Sell is open or in a background tab; '
    +'fully-closed app push needs a push server setup that comes later.</small>';
@@ -1214,7 +1214,7 @@ function askShareMyNumber(){
   var num=normalizeMobile(state.user.mobile||"");
   if(!num){toast("Add your mobile number in Account first, then share it here");return}
   var other=otherParticipant(state.currentChat);
-  $("shareNumBody").innerHTML='Your number<b> '+esc(num)+' </b>will be sent in this chat to<b> '
+  $("shareNumBody").innerHTML='Your number <b>'+esc(num)+'</b> will be sent in this chat to <b>'
     +esc(other.name)+'</b>. Only share it if you are comfortable — after sharing, they can call or message you on it.';
   var yes=$("shareNumYesBtn");yes.disabled=false;yes.textContent="Yes, share my number";
   $("shareNumCancelBtn").disabled=false;
@@ -1245,8 +1245,8 @@ async function confirmShareMyNumber(){
 function askVoiceCall(){
   if(!state.user||!state.chatId||!state.currentChat){toast("Open a chat first, then call");return}
   var other=otherParticipant(state.currentChat);
-  $("voiceCallBody").innerHTML='Voice call inside Trust Sell is<b> coming soon</b>. '
-    +'You will be able to call<b> '+esc(other.name)+' </b>here on the internet — your phone number stays private. '
+  $("voiceCallBody").innerHTML='Voice call inside Trust Sell is <b>coming soon</b>. '
+    +'You will be able to call <b>'+esc(other.name)+'</b> here on the internet — your phone number stays private. '
     +'Until then, please chat here, or share your number in this chat if you want.';
   $("voiceCallBox").classList.add("open");
 }
@@ -1355,6 +1355,7 @@ function locText(label,lat,lng){
 function locCopyText(label,lat,lng){
   return hasCoords(lat,lng)?mapsLink(lat,lng):(label||"");
 }
+var deliveryHistPushed=false;
 function openDeliveryChooser(source,adId){
   var ad=null,chat=null;
   if(source==="chat"){
@@ -1412,9 +1413,20 @@ function openDeliveryChooser(source,adId){
     +'<p>Arrange any courier you choose yourself. Copy the booking details below and give them to the courier. The courier collects the parcel, buyer pays cash on delivery, courier pays the seller. Trust Sell does not book it for you.</p>'
     +'<button type="button" class="btn primary delivery-open" onclick="copyDeliveryText(deliveryCtx.courierDetails,\'Booking details copied \u2014 give them to your courier \u2713\')">Copy booking details</button></div>'
     +'<p class="delivery-disclaimer">'+esc(DELIVERY_DISCLAIMER)+'</p>';
-  $("deliveryChooser").classList.add("open");
+  var _dc=$("deliveryChooser");
+  if(_dc&&!_dc.classList.contains("open")){
+    _dc.classList.add("open");
+    try{history.pushState({tsDelivery:1},"",location.hash||"#/");deliveryHistPushed=true}catch(e){}
+  }
 }
-function closeDeliveryChooser(){
-  var m=$("deliveryChooser");if(m)m.classList.remove("open");
+window.addEventListener("popstate",function(){
+  var m=$("deliveryChooser");
+  if(m&&m.classList.contains("open")){deliveryHistPushed=false;m.classList.remove("open")}
+});
+function closeDeliveryChooser(fromRoute){
+  var m=$("deliveryChooser");if(!m||!m.classList.contains("open"))return;
+  m.classList.remove("open");
+  if(deliveryHistPushed&&!fromRoute){deliveryHistPushed=false;try{history.back()}catch(e){}}
+  else deliveryHistPushed=false;
 }
 
