@@ -222,7 +222,7 @@ function applyUser(profile){
   if(profile)profile.pin=realPin(profile.pin,profile.city);
   state.shopPin=profile?profile.pin:null;
   if(profile&&profile.uid)cacheUserProfile(profile);else clearCachedUser();
-  $("sellerBtn").textContent=profile?(accountIncomplete(profile)?"Finish signup":((profile.name||"Account").split(" ")[0]+" ✓")):"Seller Login";
+  $("sellerBtn").textContent=profile?(accountIncomplete(profile)?"Finish signup":((profile.name||"Account").split(" ")[0]+" ✓")):"Log in";
   renderHeaderAvatar();renderNotifPrompt();if(profile)hideGooglePrompt();
   if(profile){listenChats();listenMyAds()}  
   renderAds();

@@ -1036,3 +1036,10 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
 .dt-stage .dt-stage-bg{display:none!important}
 .dt-stage:not(.dt-video).is-portrait{aspect-ratio:var(--dt-ratio,.8)!important;width:min(100%,calc(72dvh*var(--dt-ratio,.8)))!important;margin:0 auto!important}
 @media(max-width:900px){.dt-stage:not(.dt-video).is-portrait{width:min(100%,calc((100dvh - 330px)*var(--dt-ratio,.8)))!important}}
+
+/* Portrait frame, calmer category tiles, shop fill tile */
+.dt-layout section.dt-gallery{background:#fff!important}
+.dt-stage:not(.dt-video).is-portrait{border-radius:16px!important;overflow:hidden!important;box-shadow:0 8px 28px rgba(23,19,33,.10)}
+.cat .cic img{filter:saturate(.88)}
+.shop-post-tile{min-height:220px}
+.seller-loading p{color:#6b6480;font-size:14px}

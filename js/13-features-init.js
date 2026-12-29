@@ -401,11 +401,11 @@ function showSellerPage(uid){
   ensureProfile(uid,{});
   var shop=SHOPS.filter(function(s){return s.uid===uid})[0]||null;
   var profWait=state.sellerProfiles[uid]||{};
-  if((!shopsLoaded||!state.adsLoaded||profWait.loading)&&!shop&&!ADS.some(function(a){return a.sellerUid===uid})){
+  if((!shopsLoaded||!state.adsLoaded||profWait.loading)&&!shop){
     $("pageBody").innerHTML='<section class="seller-hero seller-loading" aria-busy="true">'
       +'<div class="seller-skel-av"></div><div class="seller-hero-main">'
       +'<div class="seller-skel-line w60"></div><div class="seller-skel-line w85"></div>'
-      +'<div class="seller-skel-line w45"></div><p>Loading shop…</p></div></section>';
+      +'<div class="seller-skel-line w45"></div><p>Loading…</p></div></section>';
     document.title="Loading — Trust Sell";return;
   }
   var ads=ADS.filter(function(a){return a.sellerUid===uid&&!sellerBlocked(a.sellerUid)})
@@ -462,7 +462,7 @@ function showSellerPage(uid){
     +'<section class="block seller-ads"><div class="sec-head"><div><h2>Ads by '+esc(name)+'</h2>'
     +'<p>'+ads.length+(ads.length===1?" ad":" ads")+' · newest first, sold ads at the end.</p></div></div>'
     +(ads.length
-      ?'<div class="grid">'+ads.map(adCardHTML).join("")+'</div>'
+      ?'<div class="grid">'+ads.map(adCardHTML).join("")+(ads.length<3&&!own?'<button type="button" class="cat-post-tile" onclick="openSell()"><b>Post your ad</b><span>More ads are coming here. Sell yours with a live photo.</span></button>':"")+'</div>'
       :'<div class="empty"><b>No live ads right now</b>'+(isShopSeller?"Follow this shop and new ads will be shown to you here.":"Check back later for new ads from this seller.")+'</div>')
     +'</section>';
   observeCardVideos();
@@ -629,7 +629,7 @@ function tsBannerShow(i){
 function tsBannerGo(i){tsBannerShow(i)}
 function tsBannerStep(d){tsBannerShow(tsBannerIdx+d)}
 function tsBannerTogglePlay(){
-  tsBannerUserPaused=!tsBannerUserPaused;
+  tsBannerUserPaused=!tsBannerUserPaused;tsBannerPaused=false;
   var b=$("tsPlayPause");if(!b)return;
   b.innerHTML=tsBannerUserPaused?'<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11-7.2c.6-.4.6-1.4 0-1.8l-11-7.2C7.9 3.5 7 4 7 4.8Z"/></svg>':'<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>';
   b.setAttribute("aria-label",tsBannerUserPaused?"Play banner":"Pause banner");
@@ -639,9 +639,9 @@ function tsBannerTogglePlay(){
 function initPosterCycle(){
   try{
     var poster=$("homePoster");if(!poster||!$("tsSlides"))return;
-    ["mouseenter","touchstart","focusin"].forEach(function(ev){
+    ["mouseenter","touchstart"].forEach(function(ev){
       poster.addEventListener(ev,function(){tsBannerPaused=true},{passive:true})});
-    ["mouseleave","touchend","focusout"].forEach(function(ev){
+    ["mouseleave","touchend"].forEach(function(ev){
       poster.addEventListener(ev,function(){tsBannerPaused=false},{passive:true})});
     var tsTouchX=null,tsTouchY=null;
     poster.addEventListener("touchstart",function(e){

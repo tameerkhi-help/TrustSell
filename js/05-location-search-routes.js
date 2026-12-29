@@ -138,7 +138,7 @@ function renderShops(gridId){
     return '<article class="shop"><div class="ph"><img src="'+esc(s.img)+'" alt="'+esc(s.name)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
     +(hasVerifiedTick(s)?'<span class="badge">VERIFIED BY TRUST SELL</span>':'<span class="badge">SHOP</span>')+'</div>'
     +'<div class="bd"><h3>'+esc(s.name)+tickHTML(s,17)+' <span class="free-tag">SHOP</span></h3>'
-    +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+(shopAdsCount===1?' live ad':' live ads')+' · '+(s.ratingCount>0?'Shop Trust Score<b style="color:var(--good)"> '+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b>&nbsp;('+s.ratingCount+(s.ratingCount===1?' rating':' ratings')+')':'Shop Trust Score<b class="new-seller"> New shop — no ratings yet</b>')+'</div>'
+    +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+(shopAdsCount===1?' live ad':' live ads')+' · '+(s.ratingCount>0?'Shop Trust Score <b style="color:var(--good)"> '+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b>&nbsp;('+s.ratingCount+(s.ratingCount===1?' rating':' ratings')+')':'Shop Trust Score <b class="new-seller"> New shop — no ratings yet</b>')+'</div>'
     +'<div class="meta" data-follower-count="'+esc(s.uid)+'">'+esc((typeof followerCountCache!=="undefined"&&followerCountCache[s.uid])?followerCountCache[s.uid].text:"")+'</div>'
     +(locIsApprox(s)||!state.user
       ?'<div class="row">'+pinSvg("#6d28d9")+'<span><b style="color:var(--ink)">'+esc(state.user?s.addr:locLabel({area:s.area,city:s.city}))+'</b><br><span class="dist">'+esc(areaNoteText(s))+'</span></span></div>'
@@ -150,7 +150,7 @@ function renderShops(gridId){
       ?'<button class="btn ghost-violet" onclick="copyDeliveryText('+jsArg(approxAreaText(s))+',\'Shop area copied \u2014 exact location is not pinned yet\')">Copy area</button>'
       :'<a class="btn ghost-violet" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">Directions</a>')+'</div>'
     +'</div></article>';
-  }).join("");
+  }).join("")+(shops.length<3?'<button type="button" class="cat-post-tile shop-post-tile" onclick="openLogin(\'shop\')"><b>Open your shop</b><span>More shops are coming here. First month free.</span></button>':"");
   loadFollowerCounts(visibleShops.map(function(s){return s.uid}));
 }
 

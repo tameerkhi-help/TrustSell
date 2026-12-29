@@ -4,6 +4,7 @@
 function cityOptions(selected){return Object.keys(CITIES).map(function(c){
   return '<option'+(c===selected?' selected':'')+'>'+c+'</option>'}).join("")}
 function openLogin(type,mode){
+  state.pendingAction=null;
   state.loginType=(type==="shop")?"shop":"personal";
   state.shopSignupContext=state.loginType==="shop";
   state.authMode=mode||"create";state.authView="welcome";

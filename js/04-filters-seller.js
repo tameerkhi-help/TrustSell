@@ -199,7 +199,7 @@ function renderFilterUI(){
           return '<button type="button" class="filter-chip" onclick="clearFilter(\''+it[0]+'\')" '
             +'aria-label="Remove filter '+esc(it[1])+'">'+esc(it[1])+' <span aria-hidden="true">×</span></button>';
         }).join("")
-        +'<button type="button" class="filter-chip clear" onclick="clearAllFilters()">Clear filters</button>';
+        +'<button type="button" class="filter-chip clear" onclick="clearAllFilters()">Clear all filters</button>';
     }
   }
   var panel=$("filterPanel");if(!panel)return;
@@ -212,7 +212,7 @@ function renderFilterUI(){
   var areas=f.city?(CITY_AREAS[f.city]||[]):[];
   panel.innerHTML=
     '<div class="filter-head"><b>Filters</b>'
-    +(filtersActive()?'<button type="button" class="filter-clear" onclick="clearAllFilters()">Clear filters</button>':"")
+    +(filtersActive()?'<button type="button" class="filter-clear" onclick="clearAllFilters()">Reset filters</button>':"")
     +'<button type="button" class="filter-close" onclick="closeFilterPanel()" aria-label="Close filters">×</button></div>'
     +'<div class="filter-group"><label class="filter-label" for="fCat">Category</label>'
     +'<select class="inp filter-inp" id="fCat" onchange="setCat(this.value)">'
@@ -551,7 +551,7 @@ function renderAds(){
     $("adsGrid").innerHTML='<div class="empty"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span>'
     +'<b>'+(filtersActive()?"No ads match these filters":state.q?('No ads yet for "'+esc(state.q)+'"'):state.cat!=="all"?('No ads yet in '+esc(catById(state.cat).name)):"No ads yet — post the first one")+'</b>'
     +(filtersActive()?"Try a wider price range, another city, or clear the filters to see every ad.":state.q&&state.cat!=="all"?"We searched all categories too and found nothing. Check the spelling, or post this item yourself — buyers will find you here.":searching?"Check the spelling, or post this item yourself — buyers will find you here.":"Post an ad with a live photo of your item — nearby buyers will chat with you here.")
-    +'<br><br>'+(filtersActive()?'<button class="btn" onclick="clearAllFilters()">Clear filters</button> ':'')+((state.q||state.cat!=="all")?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>'+olderAdsButtonHTML();renderCatSections();renderTrending();return}
+    +'<br><br>'+(filtersActive()?'<button class="btn" onclick="clearAllFilters()">Remove filters</button> ':'')+((state.q||state.cat!=="all")?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>'+olderAdsButtonHTML();renderCatSections();renderTrending();return}
   var homeAll=!isResultsRoute()&&state.cat==="all"&&!state.q&&!filtersActive();
   var desktopAll=homeAll&&window.innerWidth>=901;
   var homeFirst=desktopAll?14:10;
