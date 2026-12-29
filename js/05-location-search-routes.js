@@ -122,7 +122,17 @@ function renderShops(gridId){
   var grid=$(gridId||"shopsGrid");if(!grid)return;
   SHOPS.forEach(function(sh){ensureProfile(sh.uid,{name:sh.name,photoURL:sh.photoURL||""})});
   var visibleShops=SHOPS.filter(function(sh){return isAdmin()||!sellerBlocked(sh.uid)});
-  if(!visibleShops.length&&!shopsLoaded){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><b>Loading shops\u2026</b></div>';return}
+  if(!visibleShops.length&&!shopsLoaded){
+    if(shopsLoadFailed||Date.now()-shopsLoadStarted>9000){
+      grid.innerHTML='<div class="empty" style="grid-column:1/-1"><b>Shops could not load</b> '
+        +'Check your internet connection, then try again.<br><br>'
+        +'<button class="btn primary" onclick="retryShopsLoad()">Try again</button></div>';
+    }else{
+      grid.innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><b>Loading shops\u2026</b></div>';
+      clearTimeout(shopsLoadTimer);
+      shopsLoadTimer=setTimeout(function(){renderShops();renderShops("shopsDirGrid")},9500);
+    }
+    return}
   if(!visibleShops.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span><b> No shops yet — open the first one</b> Shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></div>';return}
   var shops=visibleShops.slice().sort(function(a,b){
     var ea=exactLatLng(a),eb=exactLatLng(b);
@@ -137,7 +147,7 @@ function renderShops(gridId){
     var shopAdsCount=REAL_ADS.filter(function(a){return a.sellerUid===s.uid}).length;
     return '<article class="shop"><div class="ph"><img src="'+esc(s.img)+'" alt="'+esc(s.name)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}">'
     +(hasVerifiedTick(s)?'<span class="badge">VERIFIED BY TRUST SELL</span>':'<span class="badge">SHOP</span>')+'</div>'
-    +'<div class="bd"><h3>'+esc(s.name)+tickHTML(s,17)+' <span class="free-tag">SHOP</span></h3>'
+    +'<div class="bd"> <h3>'+esc(s.name)+' '+tickHTML(s,17)+' <span class="free-tag">SHOP</span></h3> '
     +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+(shopAdsCount===1?' live ad':' live ads')+' · '+(s.ratingCount>0?'Shop Trust Score <b style="color:var(--good)"> '+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b>&nbsp;('+s.ratingCount+(s.ratingCount===1?' rating':' ratings')+')':'Shop Trust Score <b class="new-seller"> New shop — no ratings yet</b>')+'</div>'
     +'<div class="meta" data-follower-count="'+esc(s.uid)+'">'+esc((typeof followerCountCache!=="undefined"&&followerCountCache[s.uid])?followerCountCache[s.uid].text:"")+'</div>'
     +(locIsApprox(s)||!state.user

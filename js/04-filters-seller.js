@@ -11,35 +11,40 @@ var FILTER_BRANDS={
  watches:["Rolex","Casio","Fossil","Smart Watch"]
 };
 function emptyFilters(){
-  return {brand:"",minPrice:"",maxPrice:"",city:"",area:"",cond:"",deal:"",
+  return {brand:"",model:"",minPrice:"",maxPrice:"",city:"",area:"",cond:"",deal:"",
     verified:false,livePic:false,video:false};
 }
 function filtersActive(){
   var f=state.filters||{};
-  return !!(f.brand||f.minPrice||f.maxPrice||f.city||f.area||f.cond||f.deal
+  return !!(f.brand||f.model||f.minPrice||f.maxPrice||f.city||f.area||f.cond||f.deal
     ||f.verified||f.livePic||f.video);
 }
 function filterCount(){
   var f=state.filters||{},n=0;
-  ["brand","city","area","cond","deal"].forEach(function(k){if(f[k])n++});
+  ["brand","model","city","area","cond","deal"].forEach(function(k){if(f[k])n++});
   if(f.minPrice||f.maxPrice)n++;
   if(f.verified)n++;if(f.livePic)n++;if(f.video)n++;
   return n;
 }
+function brandMatchAd(ad,name){
+  var sp=adSpecs(ad);
+  if(sp.brand&&normText(sp.brand)===normText(name))return true;
+  if(name==="iPhone"&&normText(sp.brand)==="apple")return true;
+  var bw=normText(name).split(" ").filter(Boolean);
+  var hay=" "+normText((ad.title||"")+" "+((ad.tags||[]).join(" "))+" "+(ad.desc||ad.description||""))+" ";
+  return !!(bw.length&&bw.every(function(w){return hay.indexOf(" "+w+" ")>=0}));
+}
+function modelMatchAd(ad,name){
+  var sp=adSpecs(ad);
+  if(sp.model&&normText(sp.model)===normText(name))return true;
+  var mw=normText(name).split(" ").filter(Boolean);
+  var hay=" "+normText((ad.title||"")+" "+((ad.tags||[]).join(" "))) +" ";
+  return !!(mw.length&&mw.every(function(w){return hay.indexOf(" "+w+" ")>=0}));
+}
 function filterMatch(ad){
   var f=state.filters||{};
-  if(f.brand){
-    var sp=adSpecs(ad);
-    var brandHit=sp.brand&&normText(sp.brand)===normText(f.brand)
-      ||(f.brand==="iPhone"&&normText(sp.brand)==="apple");
-    /* Search */
-    if(!brandHit){
-      var bw=normText(f.brand).split(" ").filter(Boolean);
-      var hay=" "+normText((ad.title||"")+" "+((ad.tags||[]).join(" "))+" "+(ad.desc||ad.description||""))+" ";
-      brandHit=bw.length&&bw.every(function(w){return hay.indexOf(" "+w+" ")>=0});
-    }
-    if(!brandHit)return false;
-  }
+  if(f.brand&&!brandMatchAd(ad,f.brand))return false;
+  if(f.model&&!modelMatchAd(ad,f.model))return false;
   var price=Number(ad.price)||0;
   if(f.minPrice&&price<Number(f.minPrice))return false;
   if(f.maxPrice&&price>Number(f.maxPrice))return false;
@@ -61,6 +66,7 @@ function setFilter(key,value){
   state.filters=state.filters||emptyFilters();
   state.filters[key]=value;
   if(key==="city")state.filters.area="";
+  if(key==="brand")state.filters.model="";
   if(key==="verified"&&value){
     /* Account */
     var seen={};
@@ -111,13 +117,14 @@ function clearFilter(key){
   if(key==="price"){state.filters.minPrice="";state.filters.maxPrice="";
     var mn=$("fMinPrice"),mx=$("fMaxPrice");if(mn)mn.value="";if(mx)mx.value=""}
   else if(key==="city"){state.filters.city="";state.filters.area=""}
+  else if(key==="brand"){state.filters.brand="";state.filters.model=""}
   else if(key==="verified"||key==="livePic"||key==="video")state.filters[key]=false;
   else state.filters[key]="";
   state.adsShown=ADS_PAGE_SIZE;
   renderAds();
 }
 function clearAllFilters(){
-  state.filters=emptyFilters();state.filtersCollapsed=true;state.showFilters=false;
+  state.filters=emptyFilters();state.filtersCollapsed=!isResultsRoute();state.showFilters=isResultsRoute();
   var fp=$("filterPanel");if(fp)fp.classList.remove("open");
   var fbd=$("filterBackdrop");if(fbd)fbd.classList.add("hidden");
   document.body.classList.remove("filter-open");
@@ -127,8 +134,42 @@ function clearAllFilters(){
   renderAds();
 }
 function filterPanelVisible(){
+  if(isResultsRoute())return true;
   return !state.filtersCollapsed
-    &&(isResultsRoute()||state.cat!=="all"||!!state.q||filtersActive()||state.showFilters);
+    &&(state.cat!=="all"||!!state.q||filtersActive()||state.showFilters);
+}
+var filterCatsOpen=false,filterCitiesOpen=false;
+function panelSetCat(id){
+  var keep=state.filters||emptyFilters();
+  keep.brand="";keep.model="";
+  state.filters=keep;state.filtersCollapsed=false;state.showFilters=true;
+  state.cat=id;state.catFromSearch=false;state.adsShown=ADS_PAGE_SIZE;
+  filterPanelSig="";
+  navigate(resultsRoute(id,state.q));
+  renderAds();
+}
+function toggleFilterCats(){filterCatsOpen=!filterCatsOpen;filterPanelSig="";renderFilterUI()}
+function toggleFilterCities(){filterCitiesOpen=!filterCitiesOpen;filterPanelSig="";renderFilterUI()}
+function filterCountBase(respectCat){
+  return ADS.filter(function(ad){
+    if(sellerBlocked(ad.sellerUid)&&!isAdmin())return false;
+    if(state.q&&!searchScore(ad,state.q))return false;
+    if(respectCat&&!searchOutsideCat&&state.cat!=="all"&&ad.cat!==state.cat
+      &&!(state.cat==="cars"&&(ad.cat==="bikes"||ad.cat==="vehicleparts")))return false;
+    return true;
+  });
+}
+function countBy(list,keyFn){
+  var out={};
+  list.forEach(function(ad){var k=keyFn(ad);if(k)out[k]=(out[k]||0)+1});
+  return out;
+}
+function filterRowHTML(label,count,on,onclick,extraClass){
+  return '<button type="button" class="filter-row'+(extraClass?" "+extraClass:"")+(on?" on":"")+'" onclick="'+onclick+'"'
+    +' aria-pressed="'+!!on+'" aria-label="'+esc(label)+(count!=null?", "+count+(count===1?" ad":" ads"):"")+'">'
+    +'<span class="filter-row-name">'+esc(label)+'</span> '
+    +(count!=null?'<span class="filter-row-count">'+count+'</span>':"")
+    +'</button>';
 }
 function resultsChipData(){
   var cat=searchOutsideCat?"all":state.cat;
@@ -192,6 +233,7 @@ function renderFilterUI(){
     else{
       var items=[];
       if(f.brand)items.push(["brand",f.brand]);
+      if(f.model)items.push(["model",f.model]);
       if(f.minPrice||f.maxPrice)items.push(["price",
         (f.minPrice?rs(Number(f.minPrice)):"Any")+" – "+(f.maxPrice?rs(Number(f.maxPrice)):"Any")]);
       if(f.city)items.push(["city",f.city]);
@@ -212,26 +254,92 @@ function renderFilterUI(){
   }
   var panel=$("filterPanel");if(!panel)return;
   var chipData=resultsChipData();
-  var sig=[state.cat,state.q,chipData.cat,f.brand,f.minPrice,f.maxPrice,f.city,f.area,f.cond,f.deal,f.verified,f.livePic,f.video,state.sort,searchOutsideCat?1:0].join("|");
+  var sig=[state.cat,state.q,chipData.cat,f.brand,f.model,f.minPrice,f.maxPrice,f.city,f.area,f.cond,f.deal,f.verified,f.livePic,f.video,state.sort,searchOutsideCat?1:0,ADS.length,filterCatsOpen?1:0,filterCitiesOpen?1:0].join("|");
   if(sig===filterPanelSig&&panel.innerHTML)return;
   filterPanelSig=sig;
   var brands=chipData.items;
   var brandTitle=chipData.title;
-  var areas=f.city?(CITY_AREAS[f.city]||[]):[];
+  var activeCat=searchOutsideCat?"all":state.cat;
+  /* Counts come from the ads already loaded, inside the current search. */
+  var catBase=filterCountBase(false);
+  var catCounts=countBy(catBase,function(ad){return ad.cat});
+  var base=filterCountBase(true);
+  var cityCounts=countBy(base,function(ad){return ad.city});
+  var cityNames=Object.keys(CITIES).filter(function(c){return cityCounts[c]||f.city===c})
+    .sort(function(a,b){return (cityCounts[b]||0)-(cityCounts[a]||0)});
+  var cityShown=filterCitiesOpen?cityNames:cityNames.slice(0,7);
+  if(f.city&&cityShown.indexOf(f.city)<0)cityShown.push(f.city);
+  var areaCounts=f.city?countBy(base.filter(function(ad){return ad.city===f.city}),
+    function(ad){return ad.area}):{};
+  var areaNames=Object.keys(areaCounts).sort(function(a,b){return areaCounts[b]-areaCounts[a]});
+  (CITY_AREAS[f.city]||[]).forEach(function(a){if(areaNames.indexOf(a)<0)areaNames.push(a)});
+  if(f.area&&areaNames.indexOf(f.area)<0)areaNames.unshift(f.area);
+  var brandCounts={};
+  brands.forEach(function(b){
+    brandCounts[b]=base.filter(function(ad){return brandMatchAd(ad,b)}).length;
+  });
+  var modelBase=f.brand?base.filter(function(ad){return brandMatchAd(ad,f.brand)}):base;
+  var modelCounts=countBy(modelBase,function(ad){
+    var m=adSpecs(ad).model;return m?String(m).trim():""});
+  var modelNames=Object.keys(modelCounts)
+    .sort(function(a,b){return modelCounts[b]-modelCounts[a]}).slice(0,10);
+  if(f.model&&modelNames.indexOf(f.model)<0)modelNames.unshift(f.model);
+  var catShown=filterCatsOpen?CATS:CATS.slice(0,9);
+  if(!catShown.some(function(c){return c.id===activeCat})){
+    var ac=CATS.filter(function(c){return c.id===activeCat})[0];
+    if(ac)catShown=catShown.concat([ac]);
+  }
   panel.innerHTML=
-    '<div class="filter-head"><b>Filters</b>'
-    +(filtersActive()?'<button type="button" class="filter-clear" onclick="clearAllFilters()">Reset filters</button>':"")
+    '<div class="filter-head"><b>Filters</b> '
+    +(filtersActive()?'<button type="button" class="filter-clear" onclick="clearAllFilters()">Reset filters</button> ':"")
     +'<button type="button" class="filter-close" onclick="closeFilterPanel()" aria-label="Close filters">×</button></div>'
-    +'<div class="filter-group"><label class="filter-label" for="fCat">Category</label>'
-    +'<select class="inp filter-inp" id="fCat" onchange="setCat(this.value)">'
-    +CATS.map(function(c){return '<option value="'+c.id+'"'+((searchOutsideCat?"all":state.cat)===c.id?" selected":"")+'>'+esc(c.name)+'</option>'}).join("")
-    +'</select></div>'
+    +'<div class="filter-group"><span class="filter-label">Categories</span>'
+    +'<div class="filter-list">'
+    +catShown.map(function(c){
+        return filterRowHTML(c.name,c.id==="all"?catBase.length:(catCounts[c.id]||0),
+          activeCat===c.id,"panelSetCat('"+c.id+"')");
+      }).join(" ")
+    +'</div>'
+    +(CATS.length>9?'<button type="button" class="filter-more" onclick="toggleFilterCats()" aria-expanded="'+filterCatsOpen+'">'
+      +(filterCatsOpen?"Show less categories":"Show all categories")+'</button>':"")
+    +'</div>'
+    +'<div class="filter-group"><span class="filter-label">Location</span>'
+    +'<div class="filter-list">'
+    +filterRowHTML("All Pakistan",base.length,!f.city,"setFilter('city','')")
+    +" "+cityShown.map(function(c){
+        return filterRowHTML(c,cityCounts[c]||0,f.city===c,
+          "setFilter('city',"+(f.city===c?"''":jsArg(c))+")");
+      }).join(" ")
+    +'</div>'
+    +(cityNames.length>7?'<button type="button" class="filter-more" onclick="toggleFilterCities()" aria-expanded="'+filterCitiesOpen+'">'
+      +(filterCitiesOpen?"Show less cities":"Show all cities")+'</button>':"")
+    +(f.city
+      ?'<div class="filter-sub"><span class="filter-label">Areas in '+esc(f.city)+'</span>'
+       +'<div class="filter-list filter-list-scroll">'
+       +filterRowHTML("All areas",cityCounts[f.city]||0,!f.area,"setFilter('area','')","filter-row-sub")
+       +" "+areaNames.map(function(a){
+           return filterRowHTML(a,areaCounts[a]!=null?areaCounts[a]:null,f.area===a,
+             "setFilter('area',"+(f.area===a?"''":jsArg(a))+")","filter-row-sub");
+         }).join(" ")
+       +'</div></div>'
+      :"")
+    +'</div>'
     +(brands.length
-      ?'<div class="filter-group"><span class="filter-label">'+brandTitle+'</span><div class="filter-brand-chips">'
+      ?'<div class="filter-group"><span class="filter-label">'+brandTitle+'</span>'
+       +'<div class="filter-list">'
        +brands.map(function(b){
-          return '<button type="button" class="filter-brand'+(f.brand===b?" on":"")+'" '
-            +'onclick="toggleFilterBrand('+jsArg(b)+')" aria-pressed="'+(f.brand===b)+'">'+esc(b)+'</button>';
-        }).join("")
+          return filterRowHTML(b,brandCounts[b]||0,f.brand===b,
+            "toggleFilterBrand("+jsArg(b)+")");
+        }).join(" ")
+       +'</div></div>'
+      :"")
+    +(modelNames.length
+      ?'<div class="filter-group"><span class="filter-label">Model</span>'
+       +'<div class="filter-list">'
+       +modelNames.map(function(m){
+          return filterRowHTML(m,modelCounts[m]||0,f.model===m,
+            "setFilter('model',"+(f.model===m?"''":jsArg(m))+")");
+        }).join(" ")
        +'</div></div>'
       :"")
     +'<div class="filter-group"><span class="filter-label">Price (Rs)</span>'
@@ -242,25 +350,12 @@ function renderFilterUI(){
     +'</div><div class="filter-quick">'
     +[["Under 10,000",10000],["Under 50,000",50000],["Under 1 Lac",100000],["Under 5 Lac",500000]].map(function(q){
         return '<button type="button" class="filter-brand'+(String(f.maxPrice)===String(q[1])&&!f.minPrice?" on":"")+'" onclick="quickPriceFilter('+q[1]+')">'+q[0]+'</button>';
-      }).join("")
+      }).join(" ")
     +'</div></div>'
-    +'<div class="filter-group"><label class="filter-label" for="fCity">City</label>'
-    +'<select class="inp filter-inp" id="fCity" onchange="setFilter(\'city\',this.value)">'
-    +'<option value="">All Pakistan</option>'
-    +Object.keys(CITIES).map(function(c){return '<option'+(f.city===c?" selected":"")+'>'+esc(c)+'</option>'}).join("")
-    +'</select>'
-    +(f.city
-      ?'<label class="filter-label" for="fArea" style="margin-top:10px">Area</label>'
-       +'<select class="inp filter-inp" id="fArea" onchange="setFilter(\'area\',this.value)">'
-       +'<option value="">All areas in '+esc(f.city)+'</option>'
-       +areas.map(function(a){return '<option'+(f.area===a?" selected":"")+'>'+esc(a)+'</option>'}).join("")
-       +'</select>'
-      :"")
-    +'</div>'
     +'<div class="filter-group"><span class="filter-label">Condition</span><div class="filter-brand-chips">'
     +[["","Any"],["new","Brand new"],["used","Used"],["rent","For rent"]].map(function(o){
         return '<button type="button" class="filter-brand'+(f.cond===o[0]?" on":"")+'" onclick="setFilter(\'cond\',\''+o[0]+'\')" aria-pressed="'+(f.cond===o[0])+'">'+o[1]+'</button>';
-      }).join("")
+      }).join(" ")
     +'</div></div>'
     +'<div class="filter-group"><label class="filter-label" for="fDeal">Deal option</label>'
     +'<select class="inp filter-inp" id="fDeal" onchange="setFilter(\'deal\',this.value)">'
@@ -270,8 +365,8 @@ function renderFilterUI(){
     +'<option value="pickup"'+(f.deal==="pickup"?" selected":"")+'>Pickup</option>'
     +'</select></div>'
     +'<div class="filter-group filter-toggles">'
-    +'<label class="filter-toggle"><input type="checkbox" '+(f.verified?"checked ":"")+'onchange="setFilter(\'verified\',this.checked)"><span>Verified sellers only</span></label>'
-    +'<label class="filter-toggle"><input type="checkbox" '+(f.livePic?"checked ":"")+'onchange="setFilter(\'livePic\',this.checked)"><span>Live pic ads only</span></label>'
+    +'<label class="filter-toggle"><input type="checkbox" '+(f.verified?"checked ":"")+'onchange="setFilter(\'verified\',this.checked)"><span>Verified sellers only</span></label> '
+    +'<label class="filter-toggle"><input type="checkbox" '+(f.livePic?"checked ":"")+'onchange="setFilter(\'livePic\',this.checked)"><span>Live pic ads only</span></label> '
     +'<label class="filter-toggle"><input type="checkbox" '+(f.video?"checked ":"")+'onchange="setFilter(\'video\',this.checked)"><span>Ads with video</span></label>'
     +'</div>'
     +'<button type="button" class="btn primary filter-show" onclick="closeFilterPanel()">Show ads</button>';
@@ -285,6 +380,10 @@ function toggleFilterPanel(e){
     document.body.classList.toggle("filter-open",open);
     var btn=$("filterBtn");if(btn)btn.setAttribute("aria-expanded",open?"true":"false");
     if(open)renderFilterUI();
+  }else if(isResultsRoute()){
+    state.filtersCollapsed=false;state.showFilters=true;
+    renderFilterUI();
+    panel.scrollIntoView({behavior:"smooth",block:"start"});
   }else{
     if(filterPanelVisible())state.filtersCollapsed=true;
     else{state.filtersCollapsed=false;state.showFilters=true}
@@ -294,7 +393,7 @@ function toggleFilterPanel(e){
 function closeFilterPanel(){
   var panel=$("filterPanel");
   if(panel)panel.classList.remove("open");
-  if(!(window.matchMedia&&window.matchMedia("(max-width:1023px)").matches)){
+  if(!(window.matchMedia&&window.matchMedia("(max-width:1023px)").matches)&&!isResultsRoute()){
     state.filtersCollapsed=true;state.showFilters=false;renderFilterUI();}
   var bd=$("filterBackdrop");if(bd)bd.classList.add("hidden");
   document.body.classList.remove("filter-open");

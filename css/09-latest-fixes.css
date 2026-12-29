@@ -1105,3 +1105,38 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
 }
 .pic-chip{word-spacing:.35em!important}
 .recent-sub{margin-left:2px}
+
+/* Side filter panel: always open on computer search/category pages. */
+.filter-list{display:grid;gap:2px}
+.filter-list-scroll{max-height:240px;overflow-y:auto;scrollbar-width:thin;padding-right:2px}
+.filter-row{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;
+  padding:7px 10px;border:1.5px solid transparent;border-radius:11px;background:none;
+  color:var(--ink);font-weight:650;font-size:13.5px;cursor:pointer;font-family:inherit;
+  text-align:left}
+.filter-row:hover{background:#f4effe;border-color:#e2d4fb;color:#4c1d95}
+.filter-row.on{background:linear-gradient(90deg,#4c1d95,#6d28d9);border-color:#4c1d95;
+  color:#fff;box-shadow:0 6px 16px rgba(76,29,149,.26)}
+.filter-row-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filter-row-count{flex:none;min-width:26px;padding:2px 7px;border-radius:999px;
+  background:#f3e8c8;color:#7c5a00;font-size:11.5px;font-weight:900;text-align:center}
+.filter-row.on .filter-row-count{background:#fbbf24;color:#3b0764}
+.filter-row-sub{min-height:36px;font-size:13px}
+.filter-more{background:none;border:0;color:var(--violet);font-weight:850;font-size:13px;
+  cursor:pointer;font-family:inherit;padding:8px 10px 2px;min-height:36px;text-align:left}
+.filter-more:hover{text-decoration:underline}
+.filter-sub{margin-top:10px;padding-left:12px;border-left:3px solid #fbbf24}
+.filter-head{background:linear-gradient(90deg,#3b0764,#6d28d9);color:#fff;
+  border-radius:13px;padding:10px 12px;margin:-4px -4px 8px}
+.filter-head b{color:#fff}
+.filter-head .filter-clear{color:#fde68a}
+.filter-head .filter-close{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);color:#fff}
+@media(min-width:1024px){
+  body.results-page .filter-btn{display:none}
+  #view-results #adsSection.filters-on .ads-layout{
+    grid-template-columns:284px minmax(0,1fr);gap:20px}
+  #view-results #adsSection.filters-on .filter-panel{
+    position:sticky;top:calc(var(--results-toolbar-top,74px) + 64px);
+    max-height:calc(100dvh - var(--results-toolbar-top,74px) - 82px);
+    overflow-y:auto;scrollbar-width:thin;
+    border-color:#e2d4fb;box-shadow:0 18px 40px rgba(76,29,149,.13)}
+}

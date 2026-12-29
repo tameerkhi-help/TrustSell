@@ -58,7 +58,7 @@ var SUBCATS={
 };
 /* Shops */
 var ADS=[];
-var SHOPS=[];var shopsLoaded=false;
+var SHOPS=[];var shopsLoaded=false;var shopsLoadFailed=false;var shopsLoadStarted=Date.now();var shopsLoadTimer=null;
 var PAGES={
  terms:{t:"Terms of Use",b:'<p class="sub">Last updated: 27 December 2026. Please read these Terms of Use before using Trust Sell. By browsing, creating an account, posting an ad, or contacting a buyer or seller through Trust Sell, you agree to these terms and to our Privacy Policy. If you do not agree, please do not use the service.</p>'
   +'<h3>1. What Trust Sell is</h3><p>Trust Sell is an online marketplace that connects buyers and sellers in Pakistan. People and shops can post ads for goods and services, and buyers can browse ads, contact sellers, and arrange a deal directly with them. Trust Sell provides the platform only. Trust Sell is not the seller, buyer, owner, agent, or guarantor of any item or service listed by a user, and a listing on Trust Sell is not a promise by Trust Sell that the item exists, is genuine, or is fit for any purpose.</p>'

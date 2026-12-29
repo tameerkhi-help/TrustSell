@@ -602,7 +602,7 @@ function normalizeUiWordSpacing(){
         var at=(a.nodeType===3?a.nodeValue:(a.textContent||"")).trim();
         var bt=(b.nodeType===3?b.nodeValue:(b.textContent||"")).trim();
         if(!at||!bt)continue;
-        if(!/[A-Za-z0-9.!?\u2713\u2605]$/.test(at)||!/^[A-Za-z0-9(\u25cf\u25b6]/.test(bt))continue;
+        if(!/[A-Za-z0-9.!?%)\]\u2713\u2605]$/.test(at)||!/^[A-Za-z0-9(\u25cf\u25b6]/.test(bt))continue;
         if(a.nodeType===3&&/\s$/.test(a.nodeValue))continue;
         if(b.nodeType===3&&/^\s/.test(b.nodeValue))continue;
         el.insertBefore(document.createTextNode(" "),b);
@@ -614,8 +614,8 @@ function applyUiTextFixes(){applyPointerWording();normalizeUiWordSpacing();apply
 var pointerWordingTimer=null;
 function schedulePointerWording(){
   clearTimeout(pointerWordingTimer);
-  pointerWordingTimer=setTimeout(applyUiTextFixes,60);
-  setTimeout(applyUiTextFixes,350);
+  pointerWordingTimer=setTimeout(applyUiTextFixes,30);
+  setTimeout(applyUiTextFixes,300);
 }
 if(window.MutationObserver){
   new MutationObserver(function(muts){
@@ -1273,10 +1273,19 @@ function clearMyAds(){
   if(state.unsubMyAds){state.unsubMyAds();state.unsubMyAds=null}
   state.myAds=[];state.myAdsLoaded=false;state.myAdsOwnerUid="";
 }
-var shopsRetryCount=0;
+var shopsRetryCount=0,shopsUnsub=null;
+function retryShopsLoad(){
+  shopsLoadFailed=false;shopsLoadStarted=Date.now();shopsRetryCount=0;
+  renderShops();renderShops("shopsDirGrid");
+  if(fbDb)listenRealShops();
+  else{shopsLoadFailed=true;renderShops();renderShops("shopsDirGrid")}
+}
 function listenRealShops(){
-  fbDb.collection("shops").orderBy("createdAt","desc").limit(30).onSnapshot(function(snap){
-    shopsRetryCount=0;
+  if(!fbDb){shopsLoadFailed=true;return}
+  shopsLoadStarted=Date.now();
+  if(shopsUnsub){try{shopsUnsub()}catch(e){}shopsUnsub=null}
+  shopsUnsub=fbDb.collection("shops").orderBy("createdAt","desc").limit(30).onSnapshot(function(snap){
+    shopsRetryCount=0;shopsLoadFailed=false;
     REAL_SHOPS=[];snap.forEach(function(doc){REAL_SHOPS.push(mapRealShop(doc))});shopsLoaded=true;
     syncShops();renderShops();scheduleRenderAds();
     if(currentRoute().name==="seller")showSellerPage(currentRoute().param);
@@ -1285,6 +1294,7 @@ function listenRealShops(){
     try{console.error("[TrustSell] shops",err&&err.code)}catch(e){}
     if(shopsRetryCount<3){shopsRetryCount++;
       setTimeout(function(){if(fbDb)listenRealShops()},3000*shopsRetryCount)}
+    else{shopsLoadFailed=true;renderShops();renderShops("shopsDirGrid")}
   });
 }
 var fbPersistenceReady=null,fbPersistenceDone=false,fbCacheReady=null,fbCacheSettled=false;
