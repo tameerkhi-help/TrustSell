@@ -1193,3 +1193,11 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
   #deliveryBody .delivery-opt{margin-bottom:8px}
 }
 .delivery-head{position:sticky;top:-20px;background:#fff;z-index:2;padding-top:4px}
+
+/* Shops VIP banner above the shops list */
+.shops-vip-banner{display:block;width:100%;padding:0;margin:0 0 22px;border:0;background:#2a0a5e;border-radius:24px;overflow:hidden;cursor:pointer;box-shadow:0 16px 38px rgba(76,29,149,.30);-webkit-tap-highlight-color:transparent}
+.shops-vip-banner img{display:block;width:100%;height:auto;aspect-ratio:2640/928;object-fit:cover}
+.shops-vip-banner:focus-visible{outline:3px solid var(--gold,#fbbf24);outline-offset:3px}
+@media(max-width:760px){
+  .shops-vip-banner{border-radius:18px;margin-bottom:18px;box-shadow:0 10px 26px rgba(76,29,149,.28)}
+}
