@@ -292,6 +292,7 @@ function applyUser(profile){
   if(profile&&profile.uid)cacheUserProfile(profile);else clearCachedUser();
   $("sellerBtn").textContent=profile?(accountIncomplete(profile)?"Finish signup":((profile.name||"Account").split(" ")[0]+" ✓")):"Log in";
   renderHeaderAvatar();renderNotifPrompt();if(profile)hideGooglePrompt();
+  if(profile&&profile.uid&&typeof refreshPushTokenIfGranted==="function")refreshPushTokenIfGranted();
   if(profile){listenChats();listenMyAds()}  
   renderAds();
   if(profile){syncMyPhotoToAds();listenPriceAlerts()}

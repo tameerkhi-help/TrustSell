@@ -29,11 +29,11 @@ function notifStatusText(){
       return "On iPhone, notifications work in the installed app (iOS 16.4 or newer). Tap Share, then Add to Home Screen, open Trust Sell from the home screen icon, and turn on notifications there.";
     return "Notifications are not supported in this browser. Please try a recent Chrome or Edge browser to get notified about new messages.";
   }
-  if(Notification.permission==="granted")return "Notifications are on ✓ — you will be notified about new messages while Trust Sell is open or in a background tab. If it is fully closed, no notification can arrive yet (push setup comes later).";
+  if(Notification.permission==="granted")return "Notifications are on ✓ — new message and voice call alerts arrive even when Trust Sell is closed.";
   if(Notification.permission==="denied"){
     return "Notifications are blocked. Allow Notifications for this website in your browser site settings, then try again here.";
   }
-  return "You will get a browser notification for new messages, including which ad they are about. The website must be open or in a background tab; a fully closed website cannot receive notifications.";
+  return "Allow once and new message and voice call alerts will arrive even when Trust Sell is closed.";
 }
 var NOTIF_DISMISS_KEY="ts-notif-dismissed-v1";
 function notifDismissedRecently(){
@@ -50,8 +50,7 @@ function notifUnblockStepsHTML(){
    +'<b>1)</b> Tap the lock / tune icon left of the address bar (or Chrome \u22ee menu) '
    +'<b>2)</b> Permissions / Site settings <b>3)</b> Notifications <b>4)</b> Allow. '
    +'Then come back here and tap Turn on notifications. '
-   +'Note: alerts arrive while Trust Sell is open or in a background tab; '
-   +'fully-closed app push needs a push server setup that comes later.</small>';
+   +'Then alerts arrive even when Trust Sell is closed.</small>';
 }
 function renderNotifPrompt(){
   var box=document.getElementById("notifPrompt");if(!box)return;
@@ -69,7 +68,7 @@ function renderNotifPrompt(){
     box.innerHTML='<div class="vcall-incoming" style="background:var(--soft);border-color:var(--line);margin:0">'
      +'<span><b>🔔 Turn on notifications</b>'
      +'<small>Get an alert the moment a buyer or seller messages you — with their name and the ad. '
-     +'Works while Trust Sell is open or in a background tab; fully-closed push comes later.</small></span>'
+     +'Alerts arrive even when Trust Sell is closed.</small></span>'
      +'<span class="acts"><button class="btn primary" style="min-height:42px" onclick="enableNotifications(this)">Turn on notifications</button>'
      +'<button class="btn ghost-violet" style="min-height:42px" onclick="dismissNotifPrompt()">Later</button></span></div>';
   }
@@ -88,7 +87,7 @@ async function enableNotifications(btn){
     if(perm==="granted"){
       try{localStorage.removeItem(NOTIF_DISMISS_KEY)}catch(e){}
       toast("Notifications turned on — you will be alerted about new messages");
-      testNotification();
+      registerPushToken();testNotification();
     }else{
       toast("Permission was not given. Tap Allow to turn on notifications, otherwise you will not be alerted.");
     }
@@ -99,6 +98,60 @@ async function enableNotifications(btn){
     if(currentRoute().name==="chats")renderChatList();
     renderNotifPrompt();updateInstallUI();
   }
+}
+
+/* Push notifications: permission ek dafa, phir token server par save.
+   Token public nahi hota; server sirf usi user ko bhejta hai. */
+var pushTokenBusy=false,pushForegroundReady=false;
+async function registerPushToken(){
+  if(pushTokenBusy||!state.user||!state.user.uid)return false;
+  if(!notifSupported()||Notification.permission!=="granted")return false;
+  if(!("serviceWorker" in navigator)||typeof firebase==="undefined"
+     ||!firebase.messaging||typeof PUSH_VAPID_KEY==="undefined"||!PUSH_VAPID_KEY)
+    return false;
+  pushTokenBusy=true;
+  try{
+    await ensureFirebase();
+    if(!firebase.messaging.isSupported||!firebase.messaging.isSupported())
+      return false;
+    var reg=await navigator.serviceWorker.ready;
+    var messaging=firebase.messaging();
+    var token=await messaging.getToken({
+      vapidKey:PUSH_VAPID_KEY,serviceWorkerRegistration:reg});
+    if(!token||!fbAuth||!fbAuth.currentUser)return false;
+    if(!pushForegroundReady){
+      pushForegroundReady=true;
+      messaging.onMessage(function(payload){
+        var d=(payload&&payload.data)||{};
+        if(document.hidden)
+          showTrustNotification(d.title||"Trust Sell — new message",
+            d.body||"You have a new message on Trust Sell.",
+            d.tag||"trustsell-push",d.url?d.url.replace(/^\.\//,""):"#/chats");
+      });
+    }
+    var idToken=await fbAuth.currentUser.getIdToken();
+    var out=await serverPost("/push/register",
+      {id_token:idToken,device_token:token});
+    return !!(out&&out.ok);
+  }catch(e){return false}
+  finally{pushTokenBusy=false}
+}
+function refreshPushTokenIfGranted(){
+  /* Permission pehle se mili ho to khamoshi se token taza karo;
+     dobara permission popup kabhi nahi. */
+  if(notifSupported()&&Notification.permission==="granted")
+    setTimeout(function(){registerPushToken()},800);
+}
+async function notifyRecipientPush(recipientUid,kind,preview,chatId){
+  if(!recipientUid||!state.user||recipientUid===state.user.uid)return;
+  try{
+    if(!fbAuth||!fbAuth.currentUser)return;
+    var idToken=await fbAuth.currentUser.getIdToken();
+    await serverPost("/chat/notify",{id_token:idToken,
+      recipient_uid:recipientUid,kind:kind||"chat",
+      sender_name:state.user.name||"Trust Sell user",
+      preview:String(preview||"").slice(0,120),chat_id:chatId||""});
+  }catch(e){}
 }
 function testNotification(){
   if(!notifSupported()||Notification.permission!=="granted"){toast(notifStatusText());return}
@@ -751,7 +804,7 @@ function renderChatList(){
     if(!mine.length){setChatListHTML('<div class="empty"><b>No chat found</b> Try another name or ad title.</div>');return}}
   var notifBanner=statusBannerHTML()+'<p class="chat-list-note">Only your own chats are shown here.</p>';
   if(notifSupported()&&Notification.permission==="default")
-    notifBanner+='<div class="vcall-incoming" style="background:var(--soft);border-color:var(--line)"><span><b>Want new message alerts?</b><small> Turn on notifications — alerts arrive even when the website is in a background tab. Not when it is fully closed.</small></span><span class="acts"><button class="btn primary" style="min-height:42px" onclick="enableNotifications(this)">Turn on notifications</button></span></div>';
+    notifBanner+='<div class="vcall-incoming" style="background:var(--soft);border-color:var(--line)"><span><b>Want new message alerts?</b><small> Turn on notifications — alerts arrive even when Trust Sell is closed.</small></span><span class="acts"><button class="btn primary" style="min-height:42px" onclick="enableNotifications(this)">Turn on notifications</button></span></div>';
   else if(notifSupported()&&Notification.permission==="denied")
     notifBanner+='<div class="vcall-incoming" style="background:var(--warn-bg);border-color:#f2d492"><span><b>Notifications are blocked</b><small> Allow Notifications for this website, otherwise you will miss new message alerts.</small>'+notifUnblockStepsHTML()+'</span></div>';
   if(!mine.length){
@@ -1188,6 +1241,8 @@ async function addChatMessage(data,lastMessage,extraUpd){
     catch(e2){delete upd["unread."+otherUid];
       await chatRef.set(upd,{merge:true})}
   }
+  notifyRecipientPush(otherUid,
+    data.type==="voice-call"?"call":"chat",lastMessage,state.chatId);
 }
 function fmtFileSize(n){
   n=Number(n)||0;

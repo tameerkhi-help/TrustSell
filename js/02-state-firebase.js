@@ -19,6 +19,8 @@ var firebaseConfig={
   measurementId:"G-LS1EGC245T"
 };
 var fbAuth=null,fbDb=null;
+/* Public Web Push key: notification permission ke liye hai, secret nahi. */
+var PUSH_VAPID_KEY="BIC8e2ufoWSgBY1GAe8V3TG0e7IbPqELSqiqrDPRWswIrmqnOetK4C-qMNLSN4bTWppbyhMa41OE-H9ChdI1VtU";
 /* Python server: admin, email codes and promo codes.
    Google/Facebook sign-in stays in Firebase. */
 var SERVER_URL="https://trustsell-server-test-production.up.railway.app";
@@ -1387,7 +1389,7 @@ async function ensureFirebase(){
   if(!fbLoadPromise){
     fbLoadPromise=(async function(){
       var base="https://www.gstatic.com/firebasejs/10.12.5/";
-      var files=["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"];
+      var files=["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js","firebase-messaging-compat.js"];
       await Promise.all(files.map(function(f){return loadFbScript(base+f)}));
       if(!initFirebase())throw new Error("Firebase SDK loaded but did not initialize");
     })().catch(function(err){fbLoadPromise=null;throw err});

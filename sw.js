@@ -1,30 +1,57 @@
 /* Service worker: caches this site's own files only. */
-var CACHE_NAME = "trustsell-v1812000125";
+/* Push: band app par bhi chat/call notification. */
+try {
+  importScripts("https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js");
+  importScripts("https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging-compat.js");
+  firebase.initializeApp({
+  apiKey:"AIzaSyBIK4s9b31Yn_CC6ftUKco4G-LQZ9SsQBs",
+  authDomain:"trustsell-78bce.firebaseapp.com",
+  projectId:"trustsell-78bce",
+  messagingSenderId:"55048102697",
+  appId:"1:55048102697:web:334190134c2d36345e8d38",
+  measurementId:"G-LS1EGC245T"
+  });
+  firebase.messaging().onBackgroundMessage(function (payload) {
+    var d = (payload && payload.data) || {};
+    var title = d.title || "Trust Sell \u2014 new message";
+    self.registration.showNotification(title, {
+      body: d.body || "You have a new message on Trust Sell.",
+      tag: d.tag || "trustsell-push",
+      renotify: true,
+      vibrate: [120, 60, 120],
+      icon: "img/icon-192.png",
+      badge: "img/icon-192.png",
+      data: { url: d.url || "./#/chats" }
+    });
+  });
+} catch (e) { /* Push na chale to website cache phir bhi chalega. */ }
+
+var CACHE_NAME = "trustsell-v1812000126";
 var CORE_FILES = [
   "./",
   "./index.html",
-  "./css/01-base-layout.css?v=1812000125",
-  "./css/02-mobile-chat-cards.css?v=1812000125",
-  "./css/03-white-redesign.css?v=1812000125",
-  "./css/04-audit-home-chat.css?v=1812000125",
-  "./css/05-chat-banner-account.css?v=1812000125",
-  "./css/06-login-subscription-filters.css?v=1812000125",
-  "./css/07-banner-categories.css?v=1812000125",
-  "./css/08-theme-sheet-banners.css?v=1812000125",
-  "./css/09-latest-fixes.css?v=1812000125",
-  "./js/01-data-pages.js?v=1812000125",
-  "./js/02-state-firebase.js?v=1812000125",
-  "./js/03-home-render.js?v=1812000125",
-  "./js/04-filters-seller.js?v=1812000125",
-  "./js/05-location-search-routes.js?v=1812000125",
-  "./js/06-ad-detail.js?v=1812000125",
-  "./js/07-admin.js?v=1812000125",
-  "./js/08-support-reports.js?v=1812000125",
-  "./js/09-auth-account.js?v=1812000125",
-  "./js/10-profile-subscription.js?v=1812000125",
-  "./js/11-sell-media.js?v=1812000125",
-  "./js/12-chat.js?v=1812000125",
-  "./js/13-features-init.js?v=1812000125",
+  "./css/01-base-layout.css?v=1812000126",
+  "./css/02-mobile-chat-cards.css?v=1812000126",
+  "./css/03-white-redesign.css?v=1812000126",
+  "./css/04-audit-home-chat.css?v=1812000126",
+  "./css/05-chat-banner-account.css?v=1812000126",
+  "./css/06-login-subscription-filters.css?v=1812000126",
+  "./css/07-banner-categories.css?v=1812000126",
+  "./css/08-theme-sheet-banners.css?v=1812000126",
+  "./css/09-latest-fixes.css?v=1812000126",
+  "./js/01-data-pages.js?v=1812000126",
+  "./js/02-state-firebase.js?v=1812000126",
+  "./js/03-home-render.js?v=1812000126",
+  "./js/04-filters-seller.js?v=1812000126",
+  "./js/05-location-search-routes.js?v=1812000126",
+  "./js/06-ad-detail.js?v=1812000126",
+  "./js/07-admin.js?v=1812000126",
+  "./js/08-support-reports.js?v=1812000126",
+  "./js/09-auth-account.js?v=1812000126",
+  "./js/10-profile-subscription.js?v=1812000126",
+  "./js/11-sell-media.js?v=1812000126",
+  "./js/12-chat.js?v=1812000126",
+  "./js/13-features-init.js?v=1812000126",
   "./img/favicon.svg",
   "./manifest.json",
   "./img/icon-192.png",
@@ -141,18 +168,3 @@ self.addEventListener("notificationclick", function (event) {
   );
 });
 
-self.addEventListener("push", function (event) {
-  var data = {};
-  try { data = event.data ? event.data.json() : {}; } catch (e) {}
-  var title = data.title || "Trust Sell — new message";
-  var opts = {
-    body: data.body || "You have a new message on Trust Sell.",
-    tag: data.tag || "trustsell-push",
-    renotify: true,
-    vibrate: [120, 60, 120],
-    icon: "img/icon-192.svg",
-    badge: "img/icon-192.svg",
-    data: { url: data.url || "./#/chats" }
-  };
-  event.waitUntil(self.registration.showNotification(title, opts));
-});
