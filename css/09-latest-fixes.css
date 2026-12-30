@@ -1508,3 +1508,9 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
 .how-card p,.how-card h3{word-spacing:.12em}
 .dt-adid{word-spacing:.18em}
 .dt-adid b{margin-left:3px}
+
+/* Welcome screen: big VIP heading above the brand, no back row. */
+.auth-welcome-title{margin:2px 0 18px;text-align:center;font-size:clamp(28px,7.5vw,40px);line-height:1.15;font-weight:900;letter-spacing:-.02em;color:#2a0a5e;overflow-wrap:break-word}
+.auth-welcome-title span{color:var(--violet);white-space:nowrap}
+.auth-welcome-title::after{content:"";display:block;width:72px;height:4px;margin:12px auto 0;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+@media(max-width:380px){.auth-welcome-title{font-size:26px}}
