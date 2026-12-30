@@ -196,13 +196,15 @@ function chatRole(chat){
 }
 function applyChatBlockUI(){
   var block=myAccountBlock();
-  var input=$("chatInput"),mic=$("chatMicBtn"),send=$("chatSendBtn"),loc=$("chatLocBtn"),att=$("chatAttachBtn");
+  var input=$("chatInput"),mic=$("chatMicBtn"),send=$("chatSendBtn"),att=$("chatAttachBtn"),emo=$("chatEmojiBtn"),cam=$("chatCameraBtn");
   if(input){input.disabled=!!block;
     input.placeholder=block?"Messaging is "+block.status+" — see the reason above":"Type a message…"}
   if(mic)mic.disabled=!!block;
   if(send)send.disabled=!!block;
-  if(loc)loc.disabled=!!block;
   if(att)att.disabled=!!block;
+  if(emo)emo.disabled=!!block;
+  if(cam)cam.disabled=!!block;
+  if(block)closeChatPanels();
   if(block&&typeof cancelVoiceRecord==="function")cancelVoiceRecord(true);
 }
 function renderChatTools(chat){
@@ -1037,12 +1039,13 @@ function chatMsgHTML(m,chat){
           :mediaFallbackHTML("video"))
         +msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="voice"&&/^data:audio\//.test(m.voiceURL||"")){
+      var vName=mine?(state.user.name||"You"):(m.senderName||"Seller");
       out+='<div class="msg voice'+(mine?' me':'')+'"><div class="voice-msg">'
+        +'<span class="voice-ava" aria-hidden="true">'+esc(String(vName).trim().charAt(0).toUpperCase()||"T")+'<i>🎤</i></span>'
         +'<button type="button" class="voice-play" aria-label="Play voice message" data-duration="'+esc(m.duration||0)+'" data-audio="'+esc(m.voiceURL)+'" onclick="playVoiceMessage(this)">▶</button>'
         +'<span class="voice-bars" aria-hidden="true">'+voiceBarsHTML(m.id)+'</span>'
         +'<span class="voice-dur">'+fmtVoiceDur(m.duration)+'</span></div>'
         +(mediaPlayable(m.voiceURL)?"":mediaFallbackHTML("voice"))
-        +'<small style="display:block;margin-top:5px;opacity:.75;font-weight:700">Voice message</small>'
         +msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="shared-number"){
       var sharedNum=String(m.number||"").replace(/[^0-9+\- ]/g,"");
@@ -1051,10 +1054,23 @@ function chatMsgHTML(m,chat){
         +'<small>'+(mine?"You shared your number in this chat":"Shared inside Trust Sell — confirm before any deal")+'</small>'
         +'<span class="loc-acts"><button type="button" onclick="copyDeliveryText('+jsArg(sharedNum)+',\'Number copied\')">Copy number</button></span>'
         +msgTimeHTML(m,false,chat)+'</div>';
-    }else if(m.type==="voice-call"){
-      out+='<div class="msg'+(mine?' me':'')+'"><b>Voice call</b><br>'
-        +esc(m.text||"Voice call request")
-        +msgTimeHTML(m,false,chat)+'</div>';
+    }else if(m.type==="voice-call"||m.type==="call-history"){
+      var cs=m.callStatus||(m.type==="voice-call"?"request":"ended");
+      var cMissed=(cs==="missed"&&!mine)||cs==="no-answer";
+      var cTitle=cs==="missed"?(mine?"Voice call":"Missed voice call")
+        :cs==="no-answer"?"Voice call":cs==="rejected"?"Voice call"
+        :cs==="cancelled"?"Voice call":"Voice call";
+      var cSub=cs==="missed"?(mine?"No answer":"Tap to call back")
+        :cs==="no-answer"?"No answer":cs==="rejected"?(mine?"Declined":"You declined")
+        :cs==="cancelled"?"Cancelled"
+        :cs==="ended"?(m.durationSec?fmtCallDur(m.durationSec):"Ended")
+        :"Call request";
+      var cIcon=(cMissed||cs==="rejected"||cs==="cancelled")?"✕":"↗";
+      if(!mine&&cs!=="missed"&&cs!=="rejected")cIcon="↙";
+      out+='<button type="button" class="msg call-card'+(mine?' me':'')+(cMissed?' missed':'')+'" onclick="askVoiceCall()" title="Tap to call back">'
+        +'<span class="call-ic" aria-hidden="true">'+cIcon+'</span>'
+        +'<span class="call-meta"><b>'+esc(cTitle)+'</b><small>'+esc(cSub)+'</small></span>'
+        +msgTimeHTML(m,false,chat)+'</button>';
     }else if(m.type==="videocall"){
       out+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="attachment"&&/^data:(image\/(png|jpeg|webp|gif)|application\/(pdf|msword|vnd\.openxmlformats-officedocument\.[a-z]+|vnd\.ms-excel|vnd\.ms-powerpoint|zip)|text\/(plain|csv));base64,/.test(m.fileURL||"")){
@@ -1261,10 +1277,14 @@ var CHAT_FILE_TYPES={
   "application/vnd.openxmlformats-officedocument.presentationml.presentation":1,
   "text/plain":1,"text/csv":1,"application/zip":1,"application/x-zip-compressed":1
 };
-function pickChatFile(){
+function pickChatFile(kind){
   if(guardAccount("send messages"))return;
   if(!state.user||!state.chatId){toast("Open a chat first, then attach a photo or document");return}
-  var inp=$("chatFileInput");if(inp)inp.click();
+  var inp=$(kind==="camera"?"chatCameraInput":"chatFileInput");if(!inp)return;
+  if(kind==="document")inp.accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip";
+  else if(kind==="photo")inp.accept="image/png,image/jpeg,image/webp,image/gif";
+  else inp.accept="image/png,image/jpeg,image/webp,image/gif,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip";
+  inp.click();
 }
 function readFileDataURL(file){
   return new Promise(function(res,rej){
@@ -1320,7 +1340,7 @@ async function sendChatFile(input){
 async function sendMsg(e){
   e.preventDefault();var input=$("chatInput"),v=input.value.trim();if(!v)return false;
   if(guardAccount("send messages"))return false;
-  input.value="";
+  input.value="";chatComposerSync();closeChatPanels();
   var clientId="c"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
   state.pendingMsgs=state.pendingMsgs||[];
   state.pendingMsgs.push({clientId:clientId,type:"text",text:v,senderUid:state.user?state.user.uid:""});
@@ -1545,7 +1565,7 @@ function checkIncomingVoiceCall(){
   setTimeout(function(){
     if(vcPending&&vcPending.sessionId===found.sessionId&&!vc){
       vcPending=null;$("voiceCallBox").classList.remove("open");
-      toast("Missed voice call from "+found.callerName);
+      toast("Missed voice call from "+found.callerName);writeCallHistory(found.chatId,"missed",0);
     }
   },left);
   if(!vcSeen[found.sessionId]){
@@ -1604,7 +1624,7 @@ async function rejectVoiceCall(){
   if(vcBusy||!vcPending)return;
   var pending=vcPending;vcBusy=true;
   try{await vcServer("/call/end",{session_id:pending.sessionId,reason:"rejected"})}catch(e){}
-  await vcSetChatStatus("rejected");
+  await vcSetChatStatus("rejected");writeCallHistory(pending.chatId,"rejected",0);
   vcPending=null;vcBusy=false;
   $("voiceCallBox").classList.remove("open");
   toast("Voice call rejected");
@@ -1714,7 +1734,10 @@ function vcCleanup(){
 }
 async function endVoiceCall(reason,silent){
   if(!vc){$("voiceCallBox").classList.remove("open");return}
-  var sid=vc.sessionId;
+  var sid=vc.sessionId,histChat=vc.chatId,
+      histDur=vc.connectedAt?Math.round((Date.now()-vc.connectedAt)/1000):0,
+      histStatus=reason==="cancelled"?(histDur?"ended":"no-answer"):"ended";
+  writeCallHistory(histChat,histStatus,histDur);
   try{await vcServer("/call/end",{session_id:sid,reason:reason||"ended"})}catch(e){}
   await vcSetChatStatus(reason==="cancelled"?"cancelled":"ended");
   vcCleanup();$("voiceCallBox").classList.remove("open");
@@ -1725,6 +1748,83 @@ function toggleVoiceCallMute(){
   vc.muted=!vc.muted;
   vc.stream.getAudioTracks().forEach(function(t){t.enabled=!vc.muted});
   vcRender();
+}
+
+
+function fmtCallDur(sec){
+  sec=Math.max(0,Math.round(Number(sec)||0));
+  if(sec<60)return sec+" sec";
+  return Math.floor(sec/60)+" min "+(sec%60)+" sec";
+}
+function writeCallHistory(chatId,status,durationSec){
+  /* History row only: no unread bump, no push, number never stored. */
+  try{
+    if(!fbDb||!state.user||!chatId)return;
+    fbDb.collection("chats").doc(chatId).collection("messages").add({
+      type:"call-history",callStatus:status,durationSec:durationSec||0,
+      text:"Voice call",senderUid:state.user.uid,senderName:state.user.name,
+      clientTs:Date.now(),
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(function(){});
+  }catch(e){}
+}
+function chatComposerSync(){
+  var input=$("chatInput"),mic=$("chatMicBtn"),send=$("chatSendBtn");
+  if(!input||!mic||!send)return;
+  var has=!!input.value.trim();
+  mic.classList.toggle("hidden",has);
+  send.classList.toggle("hidden",!has);
+}
+function closeChatPanels(){
+  ["chatAttachMenu","chatEmojiPanel"].forEach(function(id){
+    var el=$(id);if(el)el.classList.add("hidden")});
+}
+function toggleAttachMenu(){
+  if(guardAccount("send messages"))return;
+  var menu=$("chatAttachMenu"),emo=$("chatEmojiPanel");if(!menu)return;
+  if(emo)emo.classList.add("hidden");
+  menu.classList.toggle("hidden");
+}
+function chatAttachAction(kind){
+  closeChatPanels();
+  if(kind==="location"){shareChatLocation($("chatAttachBtn"));return}
+  if(kind==="contact"){askShareMyNumber();return}
+  pickChatFile(kind);
+}
+var EMOJI_CATS=[
+ ["😀","😀 😁 😂 🤣 😊 😍 😘 😎 🤩 🥳 😇 🙂 🙃 😉 😌 😴 🤤 😋 😜 🤪 😝 🤑 🤗 🤔 🤨 😐 😑 🙄 😏 😣 😥 😮 🤐 😯 😪 😫 🥱 😴 😌 😛 😜 😝 🤤 😒 😓 😔 😕 🙃 🫠 😲 ☹️ 🙁 😖 😞 😟 😤 😢 😭 😦 😧 😨 😩 🤯 😬 😰 😱 🥵 🥶 😳 🤪 😵 🥴 😠 😡 🤬 😷 🤒 🤕 🤢 🤮 🤧 🥸 😎 🤓 🧐 😕 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾"],
+ ["👍","👍 👎 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 🫵 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🦿 🦵 🦶 👂 🦻 👃 🧠 🫀 🫁 🦷 🦴 👀 👁️ 👅 👄 🫦 👶 🧒 👦 👧 🧑 👱 👨 🧔 👩 🧓 👴 👵 🙍 🙎 🙅 🙆 💁 🙋 🧏 🙇 🤦 🤷 👮 🕵️ 💂 🥷 👷 🫅 🤴 👸 👳 👲 🧕 🤵 👰 🤰 🤱 👼 🎅 🤶 🦸 🦹 🧙 🧚 🧛 🧜 🧝 🧞 🧟"],
+ ["❤️","❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❤️‍🔥 ❤️‍🩹 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ☮️ ✝️ ☪️ 🕉️ ☸️ ✡️ 🔯 🕎 ☯️ ☦️ 🛐 ⛎ ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ 🆔 ⚛️ 🉑 ☢️ ☣️ 📴 📳 🈶 🈚 🈸 🈺 🈷️ ✴️ 🆚 💮 🉐 ㊙️ ㊗️ 🈴 🈵 🈹 🈲 🅰️ 🅱️ 🆎 🆑 🅾️ 🆘 ❌ ⭕ 🛑 ⛔ 📛 🚫 💯 💢 ♨️ 🚷 🚯 🚳 🚱 🔞 📵 🚭 ❗ ❕ ❓ ❔ ‼️ ⁉️ 🔅 🔆 〽️ ⚠️ 🚸 🔱 ⚜️ 🔰 ♻️ ✅ 🈯 💹 ❇️ ✳️ ❎ 🌐 💠 Ⓜ️ 🌀 💤 🏧 🚾 ♿ 🅿️ 🈳 🈂️ 🛂 🛃 🛄 🛅 🚹 🚺 🚼 ⚧️ 🚻 🚮 🎦 📶 🈁 🔣 ℹ️ 🔤 🔡 🔠 🆖 🆗 🆙 🆒 🆕 🆓"],
+ ["🐶","🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐽 🐸 🐵 🙈 🙉 🙊 🐒 🐔 🐧 🐦 🐤 🐣 🐥 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🪱 🐛 🦋 🐌 🐞 🐜 🪰 🪲 🪳 🦟 🦗 🕷️ 🕸️ 🦂 🐢 🐍 🦎 🦖 🦕 🐙 🦑 🦐 🦞 🦀 🐡 🐠 🐟 🐬 🐳 🐋 🦈 🐊 🐅 🐆 🦓 🦍 🦧 🦣 🐘 🦛 🦏 🐪 🐫 🦒 🦘 🦬 🐃 🐂 🐄 🐎 🐖 🐏 🐑 🦙 🐐 🦌 🐕 🐩 🦮 🐕‍🦺 🐈 🐈‍⬛ 🪶 🐓 🦃 🦤 🦚 🦜 🦢 🦩 🕊️ 🐇 🦝 🦨 🦡 🦦 🦥 🐁 🐀 🐿️ 🦔 🌵 🎄 🌲 🌳 🌴 🪵 🌱 🌿 ☘️ 🍀 🎍 🪴 🎋 🍃 🍂 🍁 🍄 🌾 💐 🌷 🌹 🥀 🌺 🌸 🌼 🌻"],
+ ["🍎","🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🍆 🥑 🥦 🥬 🥒 🌶️ 🫑 🌽 🥕 🫒 🧄 🧅 🥔 🍠 🥐 🥯 🍞 🥖 🥨 🧀 🥚 🍳 🧈 🥞 🧇 🥓 🥩 🍗 🍖 🦴 🌭 🍔 🍟 🍕 🫓 🥪 🥙 🧆 🌮 🌯 🫔 🥗 🥘 🫕 🥫 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🦪 🍤 🍙 🍚 🍘 🍥 🥠 🥮 🍢 🍡 🍧 🍨 🍦 🥧 🧁 🍰 🎂 🍮 🍭 🍬 🍫 🍿 🍩 🍪 🌰 🥜 🍯 🥛 🍼 ☕ 🍵 🧃 🥤 🧋 🍶 🍺 🍻 🥂 🍷 🥃 🍸 🍹 🧉 🍾 🧊 🥄 🍴 🍽️ 🥣 🥡 🥢 🧂"],
+ ["⚽","⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🥏 🎱 🪀 🏓 🏸 🏒 🏑 🥍 🏏 🪃 🥅 ⛳ 🪁 🏹 🎣 🤿 🥊 🥋 🎽 🛹 🛼 🛷 ⛸️ 🥌 🎿 ⛷️ 🏂 🪂 🏋️ 🤼 🤸 ⛹️ 🤺 🤾 🏌️ 🏇 🧘 🏄 🏊 🤽 🚣 🧗 🚵 🚴 🏆 🥇 🥈 🥉 🏅 🎖️ 🏵️ 🎗️ 🎫 🎟️ 🎭 🎨 🎪 🤹 🎤 🎧 🎼 🎹 🥁 🪘 🎷 🎺 🪗 🎸 🪕 🎻 🎲 ♟️ 🎯 🎳 🎮 🎰 🧩 🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🏍️ 🛵 🚲 🛴 🛹 🚏 🛣️ 🛤️ ⛽ 🚨 🚥 🚦 🛑 🚧 ⚓ ⛵ 🛶 🚤 🛳️ ⛴️ 🛥️ 🚢 ✈️ 🛩️ 🛫 🛬 🪂 💺 🚁 🚟 🚠 🚡 🛰️ 🚀 🛸 🛎️ 🧳 ⌛ ⏳ ⌚ ⏰ ⏱️ ⏲️ 🕰️ 🕛 🕧 🕐 🕜 🕑 🕝 🕒 🕞 🕓 🕟 🕔 🕠 🕕 🕡 🕖 🕢 🕗 🕣 🕘 🕤 🕙 🕥 🕚 🕦 🌑 🌒 🌓 🌔 🌕 🌖 🌗 🌘 🌙 🌚 🌛 🌜 🌡️ ☀️ 🌝 🌞 🪐 ⭐ 🌟 🌠 🌌 ☁️ ⛅ ⛈️ 🌤️ 🌥️ 🌦️ 🌧️ 🌨️ 🌩️ 🌪️ 🌫️ 🌬️ 🌀 🌈 🌂 ☂️ ☔ ⛱️ ⚡ ❄️ ☃️ ⛄ ☄️ 🔥 💧 🌊"],
+ ["💡","⌚ 📱 📲 💻 ⌨️ 🖥️ 🖨️ 🖱️ 🖲️ 🕹️ 🗜️ 💽 💾 💿 📀 📼 📷 📸 📹 🎥 📽️ 🎞️ 📞 ☎️ 📟 📠 📺 📻 🎙️ 🎚️ 🎛️ 🧭 ⏱️ ⏲️ ⏰ 🕰️ ⌛ ⏳ 📡 🔋 🪫 🔌 💡 🔦 🕯️ 🪔 🧯 🛢️ 💸 💵 💴 💶 💷 🪙 💰 💳 💎 ⚖️ 🪜 🧰 🔧 🔨 ⚒️ 🛠️ ⛏️ 🪚 🔩 ⚙️ 🪤 🧱 ⛓️ 🧲 🔫 💣 🧨 🪓 🔪 🗡️ ⚔️ 🛡️ 🚬 ⚰️ 🪦 ⚱️ 🏺 🔮 📿 🧿 💈 ⚗️ 🔭 🔬 🕳️ 🩹 🩺 💊 💉 🩸 🧬 🦠 🧫 🧪 🌡️ 🧹 🪠 🧺 🧻 🚽 🚰 🚿 🛁 🛀 🧼 🪥 🪒 🧽 🪣 🧴 🛎️ 🔑 🗝️ 🚪 🪑 🛋️ 🛏️ 🛌 🧸 🪆 🖼️ 🪞 🪟 🛍️ 🛒 🎁 🎈 🎏 🎀 🪄 🪅 🎊 🎉 🎎 🏮 🎐 🧧 ✉️ 📩 📨 📧 💌 📥 📤 📦 🏷️ 📪 📫 📬 📭 📮 📯 📜 📃 📄 📑 🧾 📊 📈 📉 🗒️ 🗓️ 📆 📅 🗑️ 📇 🗃️ 🗳️ 🗄️ 📋 📁 📂 🗂️ 🗞️ 📰 📓 📔 📒 📕 📗 📘 📙 📚 📖 🔖 🧷 🔗 📎 🖇️ 📐 📏 🧮 📌 📍 ✂️ 🖊️ 🖋️ ✒️ 🖌️ 🖍️ 📝 ✏️ 🔍 🔎 🔏 🔐 🔒 🔓"]
+];
+var emojiCat=0;
+function renderEmojiPanel(){
+  var panel=$("chatEmojiPanel");if(!panel)return;
+  var tabs=EMOJI_CATS.map(function(c,i){
+    return '<button type="button" class="emoji-tab'+(i===emojiCat?" on":"")+'" onclick="emojiCat='+i+';renderEmojiPanel()" aria-label="Emoji category">'+c[0]+'</button>'}).join("");
+  var items=EMOJI_CATS[emojiCat][1].split(" ").filter(Boolean).map(function(e){
+    return '<button type="button" class="emoji-item" onclick="insertEmoji(this.textContent)">'+e+'</button>'}).join("");
+  panel.innerHTML='<div class="emoji-tabs">'+tabs+'</div><div class="emoji-grid">'+items+'</div>';
+}
+function toggleEmojiPanel(){
+  if(guardAccount("send messages"))return;
+  var panel=$("chatEmojiPanel"),menu=$("chatAttachMenu");if(!panel)return;
+  if(menu)menu.classList.add("hidden");
+  if(panel.classList.contains("hidden")){renderEmojiPanel();panel.classList.remove("hidden")}
+  else panel.classList.add("hidden");
+}
+function insertEmoji(e){
+  var input=$("chatInput");if(!input)return;
+  var start=input.selectionStart==null?input.value.length:input.selectionStart;
+  var end=input.selectionEnd==null?start:input.selectionEnd;
+  input.value=input.value.slice(0,start)+e+input.value.slice(end);
+  var pos=start+e.length;
+  input.focus();
+  try{input.setSelectionRange(pos,pos)}catch(err){}
+  chatComposerSync();
 }
 
 var DELIVERY_DISCLAIMER="Delivery and payment are between the buyer, seller and rider/courier only. Trust Sell only connects you \u2014 it does not take, hold or guarantee any payment and is not responsible for delivery.";

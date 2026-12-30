@@ -1323,3 +1323,103 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
 .file-meta small{display:block;opacity:.75;font-weight:700;margin-top:2px}
 .file-dl{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--violet);
   border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;text-decoration:none}
+
+/* Professional chat: composer pill, panels, call and voice cards.
+   Own Deep Purple/Gold identity, light background. */
+#ovChat .chat-send{display:flex!important;align-items:flex-end;gap:8px;
+  background:none!important;border:0!important;padding:0!important}
+#ovChat .chat-composer-pill{flex:1;min-width:0;display:flex;align-items:center;gap:2px;
+  background:var(--card);border:1.5px solid var(--line);border-radius:999px;
+  padding:4px 6px;box-shadow:0 2px 10px rgba(76,29,149,.08)}
+#ovChat .chat-composer-pill:focus-within{border-color:var(--violet2)}
+#ovChat .chat-composer-pill input{flex:1;min-width:0;border:0!important;background:none!important;
+  box-shadow:none!important;min-height:42px;padding:10px 4px;font-size:15.5px}
+#ovChat .chat-composer-pill input:focus{outline:none;border:0!important}
+#ovChat .chat-emoji-btn,#ovChat .chat-camera-btn,#ovChat .chat-attach-btn{
+  flex:none;width:40px;height:40px;border-radius:50%;border:0;background:none;
+  color:#7c6a9e;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:none}
+#ovChat .chat-emoji-btn:active,#ovChat .chat-camera-btn:active,#ovChat .chat-attach-btn:active{
+  background:#f1ebfe;color:var(--violet)}
+#ovChat .chat-mic-btn,#ovChat .chat-send-btn{flex:none;width:50px;height:50px;border-radius:50%;
+  border:0;background:linear-gradient(135deg,#4c1d95,#7c3aed);color:#fff;
+  display:grid;place-items:center;padding:0;cursor:pointer;
+  box-shadow:0 4px 14px rgba(76,29,149,.30)}
+#ovChat .chat-mic-btn.hidden,#ovChat .chat-send-btn.hidden{display:none!important}
+#ovChat .chat-panel{flex:none;margin:0 10px 8px;background:var(--card);
+  border:1.5px solid var(--line);border-radius:20px;padding:14px;
+  box-shadow:0 10px 30px rgba(76,29,149,.14)}
+#ovChat .chat-panel.hidden{display:none!important}
+#chatAttachMenu{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#chatAttachMenu button{border:0;background:none;font-family:inherit;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  font-size:12.5px;font-weight:750;color:var(--ink);padding:6px 2px;border-radius:14px}
+#chatAttachMenu button:active{background:#f6f1ff}
+.att-ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
+  color:#fff;font-size:22px;font-weight:900}
+.att-doc{background:linear-gradient(135deg,#7c3aed,#4c1d95)}
+.att-photo{background:linear-gradient(135deg,#db2777,#9333ea)}
+.att-cam{background:linear-gradient(135deg,#f59e0b,#ea580c)}
+.att-loc{background:linear-gradient(135deg,#059669,#047857)}
+.att-contact{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.emoji-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
+.emoji-tab{flex:1;border:0;background:none;font-size:20px;padding:6px 0;border-radius:10px;cursor:pointer;opacity:.55}
+.emoji-tab.on{background:#f1ebfe;opacity:1;box-shadow:inset 0 -3px 0 #f59e0b}
+.emoji-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));
+  gap:2px;max-height:238px;overflow-y:auto}
+.emoji-item{border:0;background:none;font-size:25px;line-height:1.25;padding:7px 0;
+  border-radius:10px;cursor:pointer}
+.emoji-item:active{background:#f1ebfe}
+/* Message bubbles: clean tails, time and ticks inline at the end. */
+#ovChat .msg{position:relative;border-radius:16px;border-bottom-left-radius:5px;
+  padding:9px 12px 7px;line-height:1.45;font-size:15.5px}
+#ovChat .msg.me{border-radius:16px;border-bottom-right-radius:5px}
+#ovChat .msg .m-time{display:inline-block;float:right;margin:10px 0 0 10px;
+  font-size:10.5px;font-weight:700;opacity:.75;white-space:nowrap}
+#ovChat .msg .m-tick{letter-spacing:-3px;margin-left:3px}
+#ovChat .msg .m-tick.read{color:#fbbf24;opacity:1}
+#ovChat .msg:not(.me) .m-tick.read{color:#7c3aed}
+/* Voice message with sender initial and waveform. */
+#ovChat .msg.voice{min-width:min(300px,84%)}
+.voice-msg{display:flex;align-items:center;gap:9px}
+.voice-ava{position:relative;flex:none;width:42px;height:42px;border-radius:50%;
+  display:grid;place-items:center;font-weight:900;font-size:16px;
+  background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#4c1d95}
+.voice-ava i{position:absolute;right:-3px;bottom:-3px;font-style:normal;font-size:12px;
+  background:var(--card);border-radius:50%;width:19px;height:19px;display:grid;place-items:center;
+  box-shadow:0 1px 4px rgba(28,18,51,.25)}
+.msg.me .voice-ava{background:rgba(255,255,255,.25);color:#fff}
+.voice-play{flex:none;width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;
+  background:linear-gradient(135deg,#4c1d95,#7c3aed);color:#fff;font-size:14px}
+.msg.me .voice-play{background:#fff;color:#4c1d95}
+.voice-bars{flex:1;min-width:70px;display:flex;align-items:center;gap:2.5px;height:30px}
+.voice-bars i{flex:1;min-width:2.5px;border-radius:99px;background:rgba(124,58,237,.38)}
+.msg.me .voice-bars i{background:rgba(255,255,255,.55)}
+.voice-bars.playing i{background:#f59e0b}
+.voice-dur{flex:none;font-size:11.5px;font-weight:800;opacity:.8;white-space:nowrap}
+/* Call history card, tap to call back. */
+#ovChat button.msg.call-card{font-family:inherit;text-align:left;cursor:pointer;
+  display:flex;align-items:center;gap:12px;min-width:min(250px,80%);border:0}
+#ovChat button.msg.call-card:not(.me){background:var(--card);color:var(--ink)}
+.call-ic{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  font-size:19px;font-weight:900;background:#ede9fe;color:#4c1d95}
+.msg.me .call-ic{background:rgba(255,255,255,.22);color:#fff}
+.call-card.missed .call-ic{background:#fee2e2;color:#dc2626}
+.call-meta{flex:1;min-width:0}
+.call-meta b{display:block;font-size:15px;line-height:1.3}
+.call-card.missed .call-meta b{color:#dc2626}
+.call-meta small{display:block;opacity:.75;font-weight:700;margin-top:2px;font-size:12.5px}
+#ovChat .call-card .m-time{float:none;margin:0;align-self:flex-end}
+/* Location card stays clear, buttons full width rows. */
+#ovChat .msg.loc-card{min-width:min(290px,86%)}
+#ovChat .loc-acts{display:flex;gap:8px;margin-top:9px}
+#ovChat .loc-acts a,#ovChat .loc-acts button{flex:1;text-align:center}
+@media(max-width:560px){
+  #ovChat .chat-mic-btn,#ovChat .chat-send-btn{width:48px;height:48px}
+  #ovChat .chat-emoji-btn,#ovChat .chat-camera-btn,#ovChat .chat-attach-btn{width:37px;height:37px}
+  #ovChat .chat-composer-pill{padding:3px 4px}
+  #ovChat .chat-composer-pill input{font-size:15px;padding:9px 2px;min-height:40px}
+  #chatAttachMenu{grid-template-columns:repeat(5,1fr)}
+  .att-ic{width:47px;height:47px;font-size:20px}
+  #chatAttachMenu button{font-size:11.5px}
+  #ovChat .msg{max-width:84%}
+}
