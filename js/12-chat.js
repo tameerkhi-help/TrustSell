@@ -1545,6 +1545,42 @@ async function vcMic(){
 function vcStopStream(stream){
   if(stream)stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});
 }
+/* Awaaz ka rasta: kai STUN + test relay. Sakht mobile network
+   (CGNAT) par seedha rasta nahi banta, relay ke baghair call judti
+   hai magar awaaz zero rehti hai. Server apna TURN de to wahi
+   chalega; na de to free test relay chalega. Launch par apna
+   relay lagega. */
+function vcIceServers(serverList){
+  var list=[{urls:["stun:stun.l.google.com:19302",
+    "stun:stun1.l.google.com:19302","stun:stun2.l.google.com:19302",
+    "stun:stun.cloudflare.com:3478"]}];
+  var hasTurn=false;
+  (serverList||[]).forEach(function(s){
+    var u=String((s&&s.urls)||"");
+    if(u.indexOf("turn:")===0||u.indexOf("turns:")===0)hasTurn=true;
+    if(s&&s.urls)list.push(s);
+  });
+  if(!hasTurn)list.push({
+    urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443",
+      "turns:openrelay.metered.ca:443"],
+    username:"openrelayproject",credential:"openrelayproject"});
+  return list;
+}
+/* Speaker: awaaz wala element tap ke waqt hi jagao, warna kuch
+   phone baad mein play() rok dete hain aur awaaz zero rehti hai. */
+function vcPrimeAudio(){
+  var audio=$("vcRemoteAudio");if(!audio)return;
+  audio.muted=false;audio.volume=1;
+  var p=audio.play();if(p&&p.catch)p.catch(function(){});
+}
+function vcPlayRemote(fromTap){
+  var audio=$("vcRemoteAudio");if(!audio||!audio.srcObject)return;
+  audio.muted=false;audio.volume=1;
+  var p=audio.play();
+  if(p&&p.catch)p.catch(function(){
+    if(!fromTap)toast("Tap Speaker to hear the call");
+  });
+}
 function vcFmt(sec){
   sec=Math.max(0,Math.floor(sec));
   var m=Math.floor(sec/60),s=sec%60;
@@ -1581,6 +1617,7 @@ function vcRender(){
       +"<br><small>Your phone number stays private.</small>";
     acts='<button type="button" class="btn" id="vcMuteBtn" onclick="toggleVoiceCallMute()">'
       +(vc.muted?"Unmute":"Mute")+'</button>'
+      +'<button type="button" class="btn" onclick="vcPlayRemote(true)">Speaker</button>'
       +'<button type="button" class="btn vc-reject" onclick="endVoiceCall(\'ended\')">End call</button>';
   }
   vcShow(title,body,acts);
@@ -1603,6 +1640,7 @@ async function startVoiceCall(){
   if(vcBusy||vc||vcPending)return;
   if(!state.user||!state.chatId||!state.currentChat)return;
   var chat=state.currentChat,other=otherParticipant(chat);
+  vcPrimeAudio();
   vcBusy=true;
   vcShow("Voice call","Asking for microphone permission…",
     '<button type="button" class="btn" disabled>Please wait…</button>');
@@ -1618,7 +1656,7 @@ async function startVoiceCall(){
       otherName:other.name,role:"caller",status:"ringing",stream:stream,
       pc:null,since:0,pollTimer:null,tickTimer:null,connectedAt:0,
       offerSent:false,remoteSet:false,pendingIce:[],muted:false,
-      iceServers:(out.turn&&out.turn.ice_servers)||[{urls:"stun:stun.l.google.com:19302"}],
+      iceServers:vcIceServers(out.turn&&out.turn.ice_servers),
       calleeOnline:out.callee_online!==false,createdMs:Date.now()};
     stream=null;
     /* Realtime incoming screen for the other person through this chat. */
@@ -1695,7 +1733,7 @@ async function vcSetChatStatus(status){
 }
 async function acceptVoiceCall(){
   if(vcBusy||vc||!vcPending)return;
-  var pending=vcPending;vcBusy=true;
+  var pending=vcPending;vcPrimeAudio();vcBusy=true;
   vcShow("Incoming voice call","Asking for microphone permission…",
     '<button type="button" class="btn" disabled>Please wait…</button>');
   var stream=null;
@@ -1708,7 +1746,7 @@ async function acceptVoiceCall(){
       role:"callee",status:"connecting",stream:stream,pc:null,since:0,
       pollTimer:null,tickTimer:null,connectedAt:0,offerSent:false,
       remoteSet:false,pendingIce:[],muted:false,
-      iceServers:(out.turn&&out.turn.ice_servers)||[{urls:"stun:stun.l.google.com:19302"}],
+      iceServers:vcIceServers(out.turn&&out.turn.ice_servers),
       createdMs:pending.createdMs};
     stream=null;vcPending=null;
     vcMakePeer();vcRender();vcPoll();vcTick();vcSetChatStatus("connected");
@@ -1725,7 +1763,7 @@ async function acceptVoiceCall(){
 }
 async function rejectVoiceCall(){
   if(vcBusy||!vcPending)return;
-  var pending=vcPending;vcBusy=true;
+  var pending=vcPending;vcPrimeAudio();vcBusy=true;
   try{await vcServer("/call/end",{session_id:pending.sessionId,reason:"rejected"})}catch(e){}
   await vcSetChatStatus("rejected");writeCallHistory(pending.chatId,"rejected",0,pending.sessionId);
   vcPending=null;vcBusy=false;
@@ -1736,30 +1774,77 @@ function vcMakePeer(){
   if(!vc||vc.pc)return vc?vc.pc:null;
   var pc=new RTCPeerConnection({iceServers:vc.iceServers});
   vc.pc=pc;
-  vc.stream.getTracks().forEach(function(t){pc.addTrack(t,vc.stream)});
+  vc.stream.getAudioTracks().forEach(function(t){
+    t.enabled=!vc.muted;pc.addTrack(t,vc.stream)});
   pc.ontrack=function(ev){
+    /* Sirf track aana awaaz judna nahi hai — timer asal connection
+       par chalega, warna timing chalti hai aur awaaz zero rehti hai. */
     var audio=$("vcRemoteAudio");
-    if(audio&&ev.streams&&ev.streams[0]){
-      audio.srcObject=ev.streams[0];
-      var p=audio.play();if(p&&p.catch)p.catch(function(){});
+    if(ev.track){ev.track.enabled=true;
+      ev.track.onunmute=function(){vcPlayRemote()};}
+    if(audio){
+      audio.srcObject=(ev.streams&&ev.streams[0])
+        ||new MediaStream([ev.track]);
+      vcPlayRemote();
     }
-    if(vc&&!vc.connectedAt){vc.connectedAt=Date.now();vc.status="connected";vcRender()}
   };
   pc.onicecandidate=function(ev){
     if(ev.candidate&&vc)
       vcServer("/call/signal",{session_id:vc.sessionId,kind:"ice",
         payload:ev.candidate.toJSON()}).catch(function(){});
   };
-  pc.onconnectionstatechange=function(){
+  function vcNetState(){
     if(!vc||vc.pc!==pc)return;
-    if(pc.connectionState==="connected"&&!vc.connectedAt){
-      vc.connectedAt=Date.now();vc.status="connected";vcRender();
-    }else if(pc.connectionState==="failed"){
-      toast("Call could not connect on this network. Free test has no relay server yet, so some networks cannot connect directly.");
-      endVoiceCall("ended",true);
+    var st=pc.connectionState,ice=pc.iceConnectionState;
+    if((st==="connected"||ice==="connected"||ice==="completed")
+        &&!vc.connectedAt){
+      vc.connectedAt=Date.now();vc.status="connected";
+      vc.stream.getAudioTracks().forEach(function(t){
+        t.enabled=!vc.muted});
+      vcRender();vcPlayRemote();
+    }else if(st==="failed"||ice==="failed"){
+      if(!vc.iceRestarted&&vc.role==="caller"){vcRestartIce()}
+      else if(!vc.iceRestarted){
+        vc.iceRestarted=true;
+        toast("Connecting voice again… please wait");
+      }else{
+        toast("Voice could not connect on this network. Try again on Wi-Fi or better internet.");
+        endVoiceCall("ended",true);
+      }
     }
-  };
+  }
+  pc.onconnectionstatechange=vcNetState;
+  pc.oniceconnectionstatechange=vcNetState;
   return pc;
+}
+async function vcRestartIce(){
+  if(!vc||vc.role!=="caller"||!vc.pc)return;
+  vc.iceRestarted=true;vc.connectedAt=0;vc.status="connecting";vcRender();
+  toast("Connecting voice again… please wait");
+  try{
+    var offer=await vc.pc.createOffer({iceRestart:true});
+    await vc.pc.setLocalDescription(offer);
+    await vcServer("/call/signal",{session_id:vc.sessionId,kind:"offer",
+      payload:{type:offer.type,sdp:offer.sdp}});
+  }catch(e){}
+}
+/* Judne ke baad bhi awaaz na aaye to ek dafa rasta dobara banao. */
+function vcCheckAudio(){
+  if(!vc||!vc.pc||!vc.connectedAt||vc.audioChecked)return;
+  if(Date.now()-vc.connectedAt<7000)return;
+  vc.audioChecked=true;
+  var mine=vc;
+  vc.pc.getStats().then(function(stats){
+    if(vc!==mine)return;
+    var bytes=0;
+    stats.forEach(function(r){
+      if(r.type==="inbound-rtp"&&(r.kind==="audio"||r.mediaType==="audio"))
+        bytes+=Number(r.bytesReceived)||0;
+    });
+    if(bytes>0){vcPlayRemote();return}
+    if(mine.role==="caller"&&!mine.iceRestarted)vcRestartIce();
+    else toast("Voice is weak on this network. Tap Speaker, or try Wi-Fi.");
+  }).catch(function(){});
 }
 async function vcSendOffer(){
   if(!vc||vc.offerSent)return;
@@ -1801,6 +1886,7 @@ function vcTick(){
     if(!vc)return;
     var el=$("vcTimer");
     if(el&&vc.connectedAt)el.textContent=vcFmt((Date.now()-vc.connectedAt)/1000);
+    vcCheckAudio();
     if(vc.status==="ringing"&&Date.now()-vc.createdMs>62000)
       endVoiceCall("cancelled",true,true);
   },1000);

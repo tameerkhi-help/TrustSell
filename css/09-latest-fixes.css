@@ -1284,7 +1284,7 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
 #voiceCallActs .btn{min-height:48px;padding:12px 22px;font-weight:850}
 #voiceCallActs .vc-accept{background:#16a34a;color:#fff;border-color:#16a34a}
 #voiceCallActs .vc-reject{background:#dc2626;color:#fff;border-color:#dc2626}
-#vcRemoteAudio{display:none}
+#vcRemoteAudio{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 
 /* Chat action buttons: one clean uniform grid, nothing cut. */
 #ovChat .chat-tools{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));
