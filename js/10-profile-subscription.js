@@ -542,9 +542,7 @@ async function forgotPassword(btn){
     await withTimeout(ensureFirebase(),"sdk");
     await withTimeout(fbAuth.sendPasswordResetEmail(email),"auth");
     var otpBox=$("forgotOtpBox");if(otpBox)otpBox.classList.add("hidden");
-    var note="The 4-digit code service is not on yet, so no code was sent. A password reset link has been emailed to you instead \u2014 open it to set a new password.";
-    showFormError("authError",note);
-    toast(note);
+    showFormError("authError","Code service is off \u2014 reset link emailed instead.");
   }
   catch(err){var m=fbErrorMessage(err,(err&&err.step)||"auth");showFormError("authError",m);setFbStatus(m,"err")}
   finally{if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Forgot password?"}}
@@ -570,7 +568,7 @@ async function submitForgotOtp(btn){
       if($("lPassword"))$("lPassword").focus();
     }else if(out&&["not_configured","network_error","server_error",
         "bad_response"].indexOf(out.status)>=0){
-      showFormError("authError","The code service could not be reached. Tap Forgot password above and a password reset link will be emailed to you instead.");
+      showFormError("authError","Code service is off \u2014 tap Forgot password for a reset link.");
     }else{
       showFormError("authError",(out&&out.message)||"Password could not be changed. Please try again.");
     }

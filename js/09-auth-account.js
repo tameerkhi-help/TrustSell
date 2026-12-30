@@ -1352,7 +1352,7 @@ function renderLogin(){
    +'<button class="btn primary auth-main-btn" id="authBtn" type="submit">'
    +(creating?"Send 4-digit code":"Login")+'</button>'
    +(!creating?'<button class="btn auth-sub-btn" type="button" onclick="forgotPassword(this)">Forgot password?</button>'
-     +'<p class="auth-terms" id="forgotNote">Tap Forgot password and we will email you a 4-digit code. If the code service is off, a password reset link will be emailed instead.</p>'
+     +'<p class="auth-terms" id="forgotNote">We will email you a 4-digit code or a reset link.</p>'
      +'<div id="forgotOtpBox" class="hidden"><div class="auth-fields">'
      +'<div class="field field-wide"><label class="f" for="forgotCode">4-digit code from your email</label>'
      +'<input class="inp" id="forgotCode" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="• • • •"></div>'
