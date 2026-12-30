@@ -118,6 +118,8 @@ function notifyNewMessages(){
     state.chatSeen[key]=stamp;
     if(first||!changed)return;
     if(!chat.lastSenderUid||chat.lastSenderUid===state.user.uid)return;
+    var vcRing=chat.voiceCall;
+    if(vcRing&&vcRing.status==="ringing"&&vcRing.calleeUid===state.user.uid)return;
     var lookingAtThisChat=currentRoute().name==="chat"&&state.chatId===chat.id&&!document.hidden;
     if(lookingAtThisChat)return;
     if(!notifSupported()||Notification.permission!=="granted"){
@@ -650,7 +652,7 @@ function listenChats(){
        if(isMyChat(d))state.chats.push(d)});
      state.chats.sort(function(a,b){return chatStampMs(b)-chatStampMs(a)});
      state.chatsLoaded=true;
-     notifyNewMessages();renderUnreadBadges();
+     notifyNewMessages();checkIncomingVoiceCall();renderUnreadBadges();
      writeProfileStatsCache();refreshProfileIfOpen();
      renderChatList();  
      if(state.chatId){var live=myChats().filter(function(c){return c.id===state.chatId})[0];
@@ -995,6 +997,10 @@ function chatMsgHTML(m,chat){
         +'<small>'+(mine?"You shared your number in this chat":"Shared inside Trust Sell — confirm before any deal")+'</small>'
         +'<span class="loc-acts"><button type="button" onclick="copyDeliveryText('+jsArg(sharedNum)+',\'Number copied\')">Copy number</button></span>'
         +msgTimeHTML(m,false,chat)+'</div>';
+    }else if(m.type==="voice-call"){
+      out+='<div class="msg'+(mine?' me':'')+'"><b>Voice call</b><br>'
+        +esc(m.text||"Voice call request")
+        +msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="videocall"){
       out+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="location"){
@@ -1242,15 +1248,345 @@ async function confirmShareMyNumber(){
     var message=fbErrorMessage(err,"firestore");setFbStatus(message,"err");toast(message);
   }
 }
-function askVoiceCall(){
-  if(!state.user||!state.chatId||!state.currentChat){toast("Open a chat first, then call");return}
-  var other=otherParticipant(state.currentChat);
-  $("voiceCallBody").innerHTML='Voice call inside Trust Sell is <b>coming soon</b>. '
-    +'You will be able to call <b>'+esc(other.name)+'</b> here on the internet — your phone number stays private. '
-    +'Until then, please chat here, or share your number in this chat if you want.';
+/* Voice call test: request first, call only after both sides allow.
+   Caller allows the microphone before the request is sent. The other
+   person gets an incoming-call screen and notification, and the call
+   connects only after they tap Accept and allow their microphone.
+   Reject, cancel or no answer ends it. Numbers are never shown. */
+var vc=null,vcPending=null,vcSeen={},vcBusy=false;
+function vcEscName(n){return esc(n||"Trust Sell user")}
+function vcShow(title,body,actions){
+  $("voiceCallTitle").textContent=title;
+  $("voiceCallBody").innerHTML=body;
+  $("voiceCallActs").innerHTML=actions||"";
   $("voiceCallBox").classList.add("open");
 }
-function closeVoiceCall(){$("voiceCallBox").classList.remove("open")}
+function closeVoiceCall(){
+  if(vc||vcPending)return; /* an active/ringing call ends with its buttons */
+  $("voiceCallBox").classList.remove("open");
+}
+async function vcToken(){
+  if(!fbAuth||!fbAuth.currentUser)throw new Error("Please log in again, then call.");
+  return await fbAuth.currentUser.getIdToken();
+}
+async function vcServer(path,body){
+  body=body||{};body.id_token=await vcToken();
+  return await serverPost(path,body);
+}
+async function vcMic(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
+    throw new Error("Microphone is not available in this browser.");
+  try{
+    return await navigator.mediaDevices.getUserMedia(
+      {audio:{echoCancellation:true,noiseSuppression:true}});
+  }catch(e){
+    return await navigator.mediaDevices.getUserMedia({audio:true});
+  }
+}
+function vcStopStream(stream){
+  if(stream)stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});
+}
+function vcFmt(sec){
+  sec=Math.max(0,Math.floor(sec));
+  var m=Math.floor(sec/60),s=sec%60;
+  return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+}
+function vcRender(){
+  if(vcPending&&!vc){
+    vcShow("Incoming voice call",
+      "<b>"+vcEscName(vcPending.callerName)+"</b> wants to talk inside Trust Sell. "
+      +"Your phone number stays private. The call starts only if you accept "
+      +"and allow your microphone.",
+      '<button type="button" class="btn vc-reject" onclick="rejectVoiceCall()">Reject</button>'
+      +'<button type="button" class="btn primary vc-accept" onclick="acceptVoiceCall()">Accept</button>');
+    return;
+  }
+  if(!vc)return;
+  var name=vcEscName(vc.otherName),acts="",title="",body="";
+  if(vc.status==="ringing"&&vc.role==="caller"){
+    title="Calling "+(vc.otherName||"");
+    body="Waiting for <b>"+name+"</b> to accept. They have been notified. "
+      +"No call will start without their permission, and your number stays private.";
+    acts='<button type="button" class="btn vc-reject" onclick="endVoiceCall(\'cancelled\')">Cancel call</button>';
+  }else if(vc.status==="connecting"){
+    title="Connecting…";
+    body="Both sides allowed the call. Connecting your voice with <b>"+name+"</b>…";
+    acts='<button type="button" class="btn vc-reject" onclick="endVoiceCall(\'ended\')">End call</button>';
+  }else{
+    title="Voice call — "+(vc.otherName||"");
+    body="Connected with <b>"+name+"</b> · <b id=\"vcTimer\">"
+      +vcFmt(vc.connectedAt?(Date.now()-vc.connectedAt)/1000:0)+"</b>"
+      +"<br><small>Your phone number stays private.</small>";
+    acts='<button type="button" class="btn" id="vcMuteBtn" onclick="toggleVoiceCallMute()">'
+      +(vc.muted?"Unmute":"Mute")+'</button>'
+      +'<button type="button" class="btn vc-reject" onclick="endVoiceCall(\'ended\')">End call</button>';
+  }
+  vcShow(title,body,acts);
+}
+function askVoiceCall(){
+  if(guardAccount("make calls"))return;
+  if(!state.user||!state.chatId||!state.currentChat){toast("Open a chat first, then call");return}
+  if(vc||vcPending){vcRender();return}
+  var other=otherParticipant(state.currentChat);
+  if(!other.uid||other.uid===state.user.uid){toast("This chat cannot be called");return}
+  vcShow("Voice call",
+    "Call <b>"+vcEscName(other.name)+"</b> inside Trust Sell? "
+    +"<b>"+vcEscName(other.name)+"</b> will get a notification and must accept first — "
+    +"the call will not start without their permission. "
+    +"Your microphone permission will be asked, and your phone number stays private.",
+    '<button type="button" class="btn" onclick="closeVoiceCall()">Cancel</button>'
+    +'<button type="button" class="btn primary" onclick="startVoiceCall()">Call now</button>');
+}
+async function startVoiceCall(){
+  if(vcBusy||vc||vcPending)return;
+  if(!state.user||!state.chatId||!state.currentChat)return;
+  var chat=state.currentChat,other=otherParticipant(chat);
+  vcBusy=true;
+  vcShow("Voice call","Asking for microphone permission…",
+    '<button type="button" class="btn" disabled>Please wait…</button>');
+  var stream=null;
+  try{
+    stream=await vcMic();
+    vcShow("Voice call","Sending call request to <b>"+vcEscName(other.name)+"</b>…",
+      '<button type="button" class="btn" disabled>Please wait…</button>');
+    var out=await vcServer("/call/start",{callee_id:other.uid,chat_id:chat.id});
+    if(!out||!out.ok||!out.session_id)
+      throw new Error((out&&out.message)||"Call could not start. Please try again.");
+    vc={sessionId:out.session_id,chatId:chat.id,otherUid:other.uid,
+      otherName:other.name,role:"caller",status:"ringing",stream:stream,
+      pc:null,since:0,pollTimer:null,tickTimer:null,connectedAt:0,
+      offerSent:false,remoteSet:false,pendingIce:[],muted:false,
+      iceServers:(out.turn&&out.turn.ice_servers)||[{urls:"stun:stun.l.google.com:19302"}],
+      createdMs:Date.now()};
+    stream=null;
+    /* Realtime incoming screen for the other person through this chat. */
+    await addChatMessage({type:"voice-call",text:"Voice call request"},
+      "Voice call request",
+      {voiceCall:{sessionId:vc.sessionId,callerUid:state.user.uid,
+        calleeUid:other.uid,callerName:state.user.name||"Trust Sell user",
+        status:"ringing",createdMs:vc.createdMs}});
+    vcRender();vcPoll();vcTick();
+  }catch(err){
+    vcStopStream(stream);
+    if(vc){var sid=vc.sessionId;vcCleanup();
+      vcServer("/call/end",{session_id:sid,reason:"cancelled"}).catch(function(){});}
+    $("voiceCallBox").classList.remove("open");
+    toast(err&&err.name==="NotAllowedError"
+      ?"Microphone permission is needed to call. No request was sent."
+      :((err&&err.message)||"Call could not start. Please try again."));
+  }finally{vcBusy=false}
+}
+function checkIncomingVoiceCall(){
+  if(!state.user)return;
+  if(vcPending&&!vc){
+    var still=myChats().filter(function(c){
+      return c.id===vcPending.chatId&&c.voiceCall
+        &&c.voiceCall.sessionId===vcPending.sessionId
+        &&c.voiceCall.status==="ringing"})[0];
+    if(!still){
+      vcPending=null;$("voiceCallBox").classList.remove("open");
+      toast("Voice call cancelled");
+    }
+    return;
+  }
+  if(vc||vcBusy)return;
+  var now=Date.now(),found=null;
+  myChats().forEach(function(chat){
+    var info=chat.voiceCall;
+    if(found||!info||info.status!=="ringing")return;
+    if(info.calleeUid!==state.user.uid||!info.sessionId)return;
+    if(now-(Number(info.createdMs)||0)>65000)return;
+    found={chatId:chat.id,sessionId:info.sessionId,
+      callerUid:info.callerUid,callerName:info.callerName||"Trust Sell user",
+      createdMs:Number(info.createdMs)||now};
+  });
+  if(!found)return;
+  vcPending=found;vcRender();
+  var left=Math.max(1000,65000-(now-found.createdMs));
+  setTimeout(function(){
+    if(vcPending&&vcPending.sessionId===found.sessionId&&!vc){
+      vcPending=null;$("voiceCallBox").classList.remove("open");
+      toast("Missed voice call from "+found.callerName);
+    }
+  },left);
+  if(!vcSeen[found.sessionId]){
+    vcSeen[found.sessionId]=1;
+    try{if(navigator.vibrate)navigator.vibrate([200,100,200,100,200])}catch(e){}
+    if(notifSupported()&&Notification.permission==="granted")
+      showTrustNotification("Trust Sell — incoming voice call",
+        found.callerName+" is calling you inside Trust Sell. Tap to accept or reject.",
+        "trustsell-call-"+found.sessionId,"#/chat/"+found.chatId);
+    else toast("Incoming voice call: "+found.callerName);
+  }
+}
+async function vcSetChatStatus(status){
+  var chatId=vc?vc.chatId:(vcPending?vcPending.chatId:"");
+  var sessionId=vc?vc.sessionId:(vcPending?vcPending.sessionId:"");
+  if(!chatId||!fbDb)return;
+  try{
+    var chat=myChats().filter(function(c){return c.id===chatId})[0];
+    if(chat&&chat.voiceCall&&chat.voiceCall.sessionId===sessionId){
+      var info=Object.assign({},chat.voiceCall,{status:status});
+      await fbDb.collection("chats").doc(chatId).update({voiceCall:info});
+    }
+  }catch(e){}
+}
+async function acceptVoiceCall(){
+  if(vcBusy||vc||!vcPending)return;
+  var pending=vcPending;vcBusy=true;
+  vcShow("Incoming voice call","Asking for microphone permission…",
+    '<button type="button" class="btn" disabled>Please wait…</button>');
+  var stream=null;
+  try{
+    stream=await vcMic();
+    var out=await vcServer("/call/answer",{session_id:pending.sessionId});
+    if(!out||!out.ok)throw new Error((out&&out.message)||"This call is no longer available.");
+    vc={sessionId:pending.sessionId,chatId:pending.chatId,
+      otherUid:pending.callerUid,otherName:pending.callerName,
+      role:"callee",status:"connecting",stream:stream,pc:null,since:0,
+      pollTimer:null,tickTimer:null,connectedAt:0,offerSent:false,
+      remoteSet:false,pendingIce:[],muted:false,
+      iceServers:(out.turn&&out.turn.ice_servers)||[{urls:"stun:stun.l.google.com:19302"}],
+      createdMs:pending.createdMs};
+    stream=null;vcPending=null;
+    vcMakePeer();vcRender();vcPoll();vcTick();vcSetChatStatus("connected");
+  }catch(err){
+    vcStopStream(stream);
+    if(err&&err.name==="NotAllowedError"){
+      /* No microphone permission means no call: tell the caller cleanly. */
+      try{await vcServer("/call/end",{session_id:pending.sessionId,reason:"rejected"})}catch(e){}
+      vcPending=pending;await vcSetChatStatus("rejected");vcPending=null;
+      toast("Microphone permission is needed, so the call was not accepted.");
+    }else toast((err&&err.message)||"Call could not connect.");
+    vcPending=null;$("voiceCallBox").classList.remove("open");
+  }finally{vcBusy=false}
+}
+async function rejectVoiceCall(){
+  if(vcBusy||!vcPending)return;
+  var pending=vcPending;vcBusy=true;
+  try{await vcServer("/call/end",{session_id:pending.sessionId,reason:"rejected"})}catch(e){}
+  await vcSetChatStatus("rejected");
+  vcPending=null;vcBusy=false;
+  $("voiceCallBox").classList.remove("open");
+  toast("Voice call rejected");
+}
+function vcMakePeer(){
+  if(!vc||vc.pc)return vc?vc.pc:null;
+  var pc=new RTCPeerConnection({iceServers:vc.iceServers});
+  vc.pc=pc;
+  vc.stream.getTracks().forEach(function(t){pc.addTrack(t,vc.stream)});
+  pc.ontrack=function(ev){
+    var audio=$("vcRemoteAudio");
+    if(audio&&ev.streams&&ev.streams[0]){
+      audio.srcObject=ev.streams[0];
+      var p=audio.play();if(p&&p.catch)p.catch(function(){});
+    }
+    if(vc&&!vc.connectedAt){vc.connectedAt=Date.now();vc.status="connected";vcRender()}
+  };
+  pc.onicecandidate=function(ev){
+    if(ev.candidate&&vc)
+      vcServer("/call/signal",{session_id:vc.sessionId,kind:"ice",
+        payload:ev.candidate.toJSON()}).catch(function(){});
+  };
+  pc.onconnectionstatechange=function(){
+    if(!vc||vc.pc!==pc)return;
+    if(pc.connectionState==="connected"&&!vc.connectedAt){
+      vc.connectedAt=Date.now();vc.status="connected";vcRender();
+    }else if(pc.connectionState==="failed"){
+      toast("Call could not connect on this network. Free test has no relay server yet, so some networks cannot connect directly.");
+      endVoiceCall("ended",true);
+    }
+  };
+  return pc;
+}
+async function vcSendOffer(){
+  if(!vc||vc.offerSent)return;
+  vc.offerSent=true;vc.status="connecting";vcRender();
+  var pc=vcMakePeer();
+  var offer=await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  await vcServer("/call/signal",{session_id:vc.sessionId,kind:"offer",
+    payload:{type:offer.type,sdp:offer.sdp}});
+}
+async function vcHandleSignal(sig){
+  if(!vc||!sig)return;
+  var pc=vcMakePeer();
+  if(sig.kind==="offer"&&vc.role==="callee"){
+    await pc.setRemoteDescription(new RTCSessionDescription(sig.payload));
+    vc.remoteSet=true;await vcFlushIce();
+    var answer=await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    await vcServer("/call/signal",{session_id:vc.sessionId,kind:"answer",
+      payload:{type:answer.type,sdp:answer.sdp}});
+  }else if(sig.kind==="answer"&&vc.role==="caller"){
+    await pc.setRemoteDescription(new RTCSessionDescription(sig.payload));
+    vc.remoteSet=true;await vcFlushIce();
+  }else if(sig.kind==="ice"&&sig.payload){
+    if(vc.remoteSet)await pc.addIceCandidate(new RTCIceCandidate(sig.payload));
+    else vc.pendingIce.push(sig.payload);
+  }
+}
+async function vcFlushIce(){
+  if(!vc||!vc.pc)return;
+  var list=vc.pendingIce.splice(0);
+  for(var i=0;i<list.length;i++){
+    try{await vc.pc.addIceCandidate(new RTCIceCandidate(list[i]))}catch(e){}
+  }
+}
+function vcTick(){
+  if(!vc||vc.tickTimer)return;
+  vc.tickTimer=setInterval(function(){
+    if(!vc)return;
+    var el=$("vcTimer");
+    if(el&&vc.connectedAt)el.textContent=vcFmt((Date.now()-vc.connectedAt)/1000);
+    if(vc.status==="ringing"&&Date.now()-vc.createdMs>62000)
+      endVoiceCall("cancelled",true);
+  },1000);
+}
+async function vcPoll(){
+  if(!vc)return;
+  var mine=vc;
+  try{
+    var out=await vcServer("/call/poll",{session_id:mine.sessionId,since:mine.since});
+    if(vc!==mine)return;
+    if(out&&out.ok){
+      mine.since=Number(out.next_index)||mine.since;
+      var signals=out.signals||[];
+      for(var i=0;i<signals.length;i++)await vcHandleSignal(signals[i]);
+      if(out.status==="connected"&&mine.role==="caller"&&!mine.offerSent)
+        await vcSendOffer();
+      else if(["rejected","cancelled","missed","ended"].indexOf(out.status)>=0){
+        var msg=out.status==="rejected"?"Voice call rejected"
+          :out.status==="missed"?"No answer — call ended":"Voice call ended";
+        vcCleanup();$("voiceCallBox").classList.remove("open");toast(msg);return;
+      }
+    }
+  }catch(e){}
+  if(vc===mine)mine.pollTimer=setTimeout(vcPoll,900);
+}
+function vcCleanup(){
+  if(!vc)return;
+  if(vc.pollTimer)clearTimeout(vc.pollTimer);
+  if(vc.tickTimer)clearInterval(vc.tickTimer);
+  if(vc.pc){try{vc.pc.close()}catch(e){}}
+  vcStopStream(vc.stream);
+  var audio=$("vcRemoteAudio");if(audio)audio.srcObject=null;
+  vc=null;
+}
+async function endVoiceCall(reason,silent){
+  if(!vc){$("voiceCallBox").classList.remove("open");return}
+  var sid=vc.sessionId;
+  try{await vcServer("/call/end",{session_id:sid,reason:reason||"ended"})}catch(e){}
+  await vcSetChatStatus(reason==="cancelled"?"cancelled":"ended");
+  vcCleanup();$("voiceCallBox").classList.remove("open");
+  if(!silent)toast(reason==="cancelled"?"Call cancelled":"Voice call ended");
+}
+function toggleVoiceCallMute(){
+  if(!vc||!vc.stream)return;
+  vc.muted=!vc.muted;
+  vc.stream.getAudioTracks().forEach(function(t){t.enabled=!vc.muted});
+  vcRender();
+}
 
 var DELIVERY_DISCLAIMER="Delivery and payment are between the buyer, seller and rider/courier only. Trust Sell only connects you \u2014 it does not take, hold or guarantee any payment and is not responsible for delivery.";
 var deliveryCtx=null,locSharing=false;
