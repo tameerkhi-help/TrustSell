@@ -281,7 +281,11 @@ function renderFilterUI(){
   });
   var modelBase=f.brand?base.filter(function(ad){return brandMatchAd(ad,f.brand)}):base;
   var modelCounts=countBy(modelBase,function(ad){
-    var m=adSpecs(ad).model;return m?String(m).trim():""});
+    var m=adSpecs(ad).model;if(m)return String(m).trim();
+    var title=String(ad.title||"");
+    var hit=title.match(/\b(iPhone\s?\d{1,2}(?:\s?(?:Pro|Max|Plus|Mini))?|Galaxy\s?[A-Za-z]\d{1,3}|[A-Za-z]\d{1,3}[A-Za-z]?)\b/);
+    if(hit&&/\d/.test(hit[1]))return hit[1].replace(/\s+/g," ").trim();
+    return ""});
   var modelNames=Object.keys(modelCounts)
     .sort(function(a,b){return modelCounts[b]-modelCounts[a]}).slice(0,10);
   if(f.model&&modelNames.indexOf(f.model)<0)modelNames.unshift(f.model);
@@ -297,7 +301,7 @@ function renderFilterUI(){
     +'<div class="filter-group"><span class="filter-label">Categories</span>'
     +'<div class="filter-list">'
     +catShown.map(function(c){
-        return filterRowHTML(c.name,c.id==="all"?catBase.length:(catCounts[c.id]||0),
+        return filterRowHTML(c.name,c.id==="all"?ADS.filter(function(a){return !sellerBlocked(a.sellerUid)||isAdmin()}).length:(catCounts[c.id]||0),
           activeCat===c.id,"panelSetCat('"+c.id+"')");
       }).join(" ")
     +'</div>'
@@ -660,7 +664,7 @@ function renderAds(){
     var searching=!!(state.q||state.cat!=="all"||filtersActive());
     $("adsGrid").innerHTML='<div class="empty"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span>'
     +'<b>'+(filtersActive()?"No ads match these filters":state.q?('No ads yet for "'+esc(state.q)+'"'):state.cat!=="all"?('No ads yet in '+esc(catById(state.cat).name)):"No ads yet — post the first one")+'</b>'
-    +(filtersActive()?"Try a wider price range, another city, or clear the filters to see every ad.":state.q&&state.cat!=="all"?"We searched all categories too and found nothing. Check the spelling, or post this item yourself — buyers will find you here.":searching?"Check the spelling, or post this item yourself — buyers will find you here.":"Post an ad with a live photo of your item — nearby buyers will chat with you here.")
+    +(filtersActive()?"Try a wider price range, another city, or clear the filters to see every ad.":state.q&&state.cat!=="all"?"We searched all categories too and found nothing. Check the spelling, or post this item yourself — buyers will find you here.":state.q?"Check the spelling, or post this item yourself — buyers will find you here.":state.cat!=="all"?"No ads in this category yet — post the first one and buyers will find you here.":"Post an ad with a live photo of your item — nearby buyers will chat with you here.")
     +'<br><br>'+(filtersActive()?'<button class="btn" onclick="clearAllFilters()">Remove filters</button> ':'')+((state.q||state.cat!=="all")?'<button class="btn" onclick="clearSearch()">Show all ads</button> ':"")+'<button class="btn primary" onclick="openSell()">Post an ad</button></div>'+olderAdsButtonHTML();renderCatSections();renderTrending();return}
   var homeAll=!isResultsRoute()&&state.cat==="all"&&!state.q&&!filtersActive();
   var desktopAll=homeAll&&window.innerWidth>=901;
@@ -1473,8 +1477,12 @@ function renderCatSections(){
   var nearIds={};
   filteredAds(true).slice(0,14).forEach(function(a){nearIds[String(a.id)]=1});
   order.forEach(function(id){
-    var list=filteredAdsForCat(id).slice().sort(function(a,b){
-      return (nearIds[String(a.id)]?1:0)-(nearIds[String(b.id)]?1:0)});
+    var allInCat=filteredAdsForCat(id);
+    var fresh=allInCat.filter(function(a){return !nearIds[String(a.id)]});
+    /* Ads near you already shows the first ads: a category row with
+       other ads does not repeat them. A row whose only ads are in
+       Ads near you still shows, so no category row disappears. */
+    var list=(fresh.length?fresh:allInCat).slice();
     if(list.length<1)return;
     html+='<section class="block cat-sec" aria-label="'+esc(names[id])+'"><div class="sec-head"><div><h2>'+esc(names[id])+'</h2></div>'
       +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'

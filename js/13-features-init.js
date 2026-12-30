@@ -611,7 +611,7 @@ if(cachedUser){state.user=cachedUser;state.loginType=cachedUser.type||"personal"
   state.shopPin=cachedUser.pin||null;
   if(cachedUser.city&&CITIES[cachedUser.city])state.city=cachedUser.city;
   $("sellerBtn").textContent=((cachedUser.name||"Account").split(" ")[0]+" \u2713");}
-try{var __ac=JSON.parse(localStorage.getItem("ts-ads-cache-v1")||"[]");if(__ac&&__ac.length){REAL_ADS=__ac;syncAds()}}catch(e){}
+try{var __ac=JSON.parse(localStorage.getItem("ts-ads-cache-v2")||"[]");if(__ac&&__ac.length){REAL_ADS=__ac;syncAds()}}catch(e){}
 if(currentRoute().name==="admin"){applyRoute();ensureFirebase().catch(function(){})}
 renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();if(currentRoute().name!=="admin")applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();renderRecentSearches();renderTrending();scheduleGooglePrompt();initPosterCycle();
 var tsBannerIdx=0,tsBannerPaused=false,tsBannerUserPaused=false;
@@ -680,4 +680,15 @@ ensureFirebase().catch(function(err){
   state.authResolved=true;
   showAdsConnectError("Could not connect. Check your internet and tap Retry.");
   if(["profile","sell","chats","chat","login","signup","admin"].indexOf(currentRoute().name)>=0)applyRoute();
+});
+
+/* A social button left disabled by a closed popup or a restored
+   page must not stay disabled on the login screen. */
+window.addEventListener("pageshow",function(){
+  document.querySelectorAll(".google-btn,.facebook-btn").forEach(function(b){
+    if(b.disabled&&/Opening/.test(b.textContent||"")){
+      b.disabled=false;
+      if(b.dataset.label)b.innerHTML=b.dataset.label;
+    }
+  });
 });

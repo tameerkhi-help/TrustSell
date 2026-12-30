@@ -479,8 +479,8 @@ function collectFilteredAds(skipFilters,ignoreCat){
   return scored.map(function(x){return x.ad});
 }
 function photoTagHTML(ad){
-  if(ad.photoSource==="live"||ad.live)return '<span class="pic-chip is-live" title="Live picture taken with the camera">● Live&nbsp;pic</span>';
-  if(ad.photoSource==="upload")return '<span class="pic-chip" title="Picture uploaded from gallery/computer">Uploaded&nbsp;pic</span>';
+  if(ad.photoSource==="live"||ad.live)return '<span class="pic-chip is-live" title="Live picture taken with the camera">● Live pic</span>';
+  if(ad.photoSource==="upload")return '<span class="pic-chip" title="Picture uploaded from gallery/computer">Uploaded pic</span>';
   return ""}
 var SPEC_FIELDS={
  cars:[

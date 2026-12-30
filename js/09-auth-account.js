@@ -1123,7 +1123,7 @@ async function submitSetPassword(e){
 }
 
 function facebookBtnHTML(){
-  return '<button type="button" class="btn auth-choice-btn" onclick="signInWithFacebook(this)">'
+  return '<button type="button" class="btn auth-choice-btn facebook-btn" onclick="signInWithFacebook(this)">'
    +'<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1877f2"/><path fill="#fff" d="M15.6 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H10v3h2.8v7h2.8z"/></svg>'
    +'Continue with Facebook</button>';
 }

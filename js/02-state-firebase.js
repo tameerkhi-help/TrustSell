@@ -74,7 +74,8 @@ function isShopAd(ad){
   if(!ad||ad.accountType!=="shop")return false;
   var pr=state.sellerProfiles[ad.sellerUid];
   if(pr&&(pr.type==="personal"||pr.accountType==="personal"))return false;
-  return true}
+  if(pr&&(pr.type==="shop"||pr.accountType==="shop"))return true;
+  return (typeof SHOPS!=="undefined"&&SHOPS.some(function(s){return s.uid===ad.sellerUid}))}
 function shopTrustScore(ad){
   if(!isShopAd(ad))return -1;
   return sellerTrust(ad).score}
@@ -1181,7 +1182,7 @@ function listenRealAds(){
   unsubRealAds=fbDb.collection("ads").orderBy("createdAt","desc").limit(adsListenLimit).onSnapshot(function(snap){
     var firstLoad=!state.adsLoaded;
     REAL_ADS=[];snap.forEach(function(doc){REAL_ADS.push(mapRealAd(doc))});
-    state.adsLoaded=true;state.adsError="";state.adsRetryCount=0;syncAds();try{localStorage.setItem("ts-ads-cache-v1",JSON.stringify(REAL_ADS.slice(0,24).map(function(a){var c=Object.assign({},a);c.imgs=[];c.videoURL="";c.img=c.thumb||(a.img&&a.img.indexOf("data:")!==0?a.img:"");return c})))}catch(e){} renderCats();
+    state.adsLoaded=true;state.adsError="";state.adsRetryCount=0;syncAds();try{localStorage.setItem("ts-ads-cache-v2",JSON.stringify(REAL_ADS.slice(0,24).map(function(a){var c=Object.assign({},a);c.imgs=[];c.videoURL="";c.img=c.thumb||(a.img&&a.img.indexOf("data:")!==0?a.img:"");return c})))}catch(e){} renderCats();
     if(firstLoad)renderAds();else scheduleRenderAds();
     renderShops();fetchSellerProfiles();maybeShowRoutedAd();checkPriceDrops();checkSavedSearches();checkFollowedSellers();renderTrending();renderRecentSearches();
     writeProfileStatsCache();refreshProfileIfOpen();
