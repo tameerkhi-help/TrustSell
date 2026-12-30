@@ -518,7 +518,7 @@ async function forgotPassword(btn){
   var email=$("lEmail")?$("lEmail").value.trim().toLowerCase():"";
   if(!email){showFormError("authError","Enter your email first, then tap Forgot password.");
     if($("lEmail"))$("lEmail").focus();return}
-  if(btn){btn.disabled=true;btn.textContent="Sending 4-digit code\u2026"}
+  if(btn){btn.disabled=true;btn.textContent="Sending\u2026"}
   try{
     /* Forgot password server par hai: code server banata, bhejta
        aur check karta hai. Key abhi na lagi ho to purana reset
@@ -541,8 +541,10 @@ async function forgotPassword(btn){
        Firebase reset link instead of leaving the user stuck. */
     await withTimeout(ensureFirebase(),"sdk");
     await withTimeout(fbAuth.sendPasswordResetEmail(email),"auth");
-    showFormError("authError","");
-    toast("Password reset link sent to your email \u2014 open it to set a new password");
+    var otpBox=$("forgotOtpBox");if(otpBox)otpBox.classList.add("hidden");
+    var note="The 4-digit code service is not on yet, so no code was sent. A password reset link has been emailed to you instead \u2014 open it to set a new password.";
+    showFormError("authError",note);
+    toast(note);
   }
   catch(err){var m=fbErrorMessage(err,(err&&err.step)||"auth");showFormError("authError",m);setFbStatus(m,"err")}
   finally{if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent="Forgot password?"}}

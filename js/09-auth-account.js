@@ -1268,9 +1268,9 @@ function renderAuthWelcome(){
    +'<button type="button" class="btn auth-choice-btn" onclick="openAuthChoice(\'email\')">'
    +'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'
    +'Continue with Email</button>'
-   +'<button type="button" class="btn auth-choice-btn fb-btn" aria-disabled="true" title="Phone login is coming soon" onclick="phoneLoginSoon()">'
+   +'<button type="button" class="btn auth-choice-btn fb-btn" aria-disabled="true" onclick="phoneLoginSoon()">'
    +'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>'
-   +'Continue with Phone<small class="fb-soon"> Coming soon</small></button>'
+   +'Continue with Phone</button>'
    +'<div class="form-error" id="authError" role="alert"></div>'
    +(creating
      ?'<p class="auth-welcome-alt">Already have an account? <button type="button" class="auth-link" onclick="openAuthChoice(\'login\')">Log in</button></p>'
@@ -1324,7 +1324,7 @@ function renderLogin(){
    +'<div class="auth-divider">'+(creating?"or with email":"or log in below")+'</div>'
    +(!creating?'<div class="auth-id-toggle" role="tablist">'
      +'<button type="button" class="'+(!byPhone?"active":"")+'" onclick="setLoginIdType(\'email\')">Email</button>'
-     +'<button type="button" class="fb-btn" aria-disabled="true" onclick="setLoginIdType(\'phone\')">Phone number<small class="fb-soon"> Coming soon</small></button></div>':"")
+     +'<button type="button" class="fb-btn" aria-disabled="true" onclick="setLoginIdType(\'phone\')">Phone number</button></div>':"")
    +(creating?authStepsHTML(1):"")
    +'<p class="auth-intro">'
    +(creating?"Verify your email with a 4-digit code, then set your password.<b> Account is created only after verification.</b>"
@@ -1351,6 +1351,7 @@ function renderLogin(){
    +'<button class="btn primary auth-main-btn" id="authBtn" type="submit">'
    +(creating?"Send 4-digit code":"Login")+'</button>'
    +(!creating?'<button class="btn auth-sub-btn" type="button" onclick="forgotPassword(this)">Forgot password?</button>'
+     +'<p class="auth-terms" id="forgotNote">Tap Forgot password and we will email you a 4-digit code. If the code service is off, a password reset link will be emailed instead.</p>'
      +'<div id="forgotOtpBox" class="hidden"><div class="auth-fields">'
      +'<div class="field field-wide"><label class="f" for="forgotCode">4-digit code from your email</label>'
      +'<input class="inp" id="forgotCode" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="• • • •"></div>'
