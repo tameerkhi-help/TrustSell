@@ -1199,8 +1199,10 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
 .shops-vip-banner img{display:block;width:100%;height:auto;aspect-ratio:2640/928;object-fit:cover}
 .shops-vip-banner:focus-visible{outline:3px solid var(--gold,#fbbf24);outline-offset:3px}
 @media(max-width:760px){
-  .shops-vip-banner{border-radius:18px;margin-bottom:18px;box-shadow:0 10px 26px rgba(76,29,149,.28)}
+  .shops-vip-banner{border-radius:18px;margin-bottom:16px;box-shadow:0 10px 26px rgba(76,29,149,.28);height:172px}
+  .shops-vip-banner img{height:100%;aspect-ratio:auto;object-fit:cover;object-position:24% center}
 }
+.shops-head-clean{justify-content:flex-start;margin-bottom:14px}
 
 /* Shops banner: same height as the home banner on desktop so the
    shops below stay in view; mobile keeps the full picture. */

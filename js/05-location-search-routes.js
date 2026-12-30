@@ -160,7 +160,7 @@ function renderShops(gridId){
       ?'<button class="btn ghost-violet" onclick="copyDeliveryText('+jsArg(approxAreaText(s))+',\'Shop area copied \u2014 exact location is not pinned yet\')">Copy area</button>'
       :'<a class="btn ghost-violet" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">Directions</a>')+'</div>'
     +'</div></article>';
-  }).join("")+(shops.length<3?'<button type="button" class="cat-post-tile shop-post-tile" onclick="openLogin(\'shop\')"><b>Open your shop</b> <span>More shops are coming here. First month free.</span></button>':"");
+  }).join("")+(shops.length<3?'<button type="button" class="cat-post-tile shop-post-tile" onclick="openLogin(\'shop\')"><b>Open your shop</b> <span>More shops are coming here.</span></button>':"");
   loadFollowerCounts(visibleShops.map(function(s){return s.uid}));
 }
 
@@ -169,7 +169,6 @@ function showShopsDirectory(){
   $("view-home").classList.add("hidden");$("view-page").classList.remove("hidden");
   document.title="Shops directory — Trust Sell";
   $("pageBody").innerHTML='<h1>Shops directory</h1><p class="sub">Verified shops and sellers across Pakistan. Open a shop to see its ads, Trust Score and area.</p>'
-    +'<p class="shop-first-month">Shop subscription: first month free, then Rs 200\u2013250 per month.</p>'
     +'<div class="shops shops-directory" id="shopsDirGrid"></div>'
     +'<p style="margin-top:18px"><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></p>';
   renderShops("shopsDirGrid");
