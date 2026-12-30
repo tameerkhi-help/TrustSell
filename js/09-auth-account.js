@@ -1229,7 +1229,7 @@ function openAuthChoice(kind){
   else if(kind==="login"){state.authMode="login";state.loginIdType="email"}
   else{state.loginIdType="email"}
   replaceHash(state.authMode==="login"?"#/login":"#/signup/"+state.loginType);
-  renderLogin();showScreen("ovLogin");setActiveNav("profile");
+  renderLogin();showScreen("ovLogin");setActiveNav("profile");window.scrollTo(0,0);
 }
 function backToAuthChoices(){
   state.authView="welcome";
@@ -1314,18 +1314,14 @@ function renderLogin(){
   if(!state.user&&state.authView!=="email"){renderAuthWelcome();return}
   var creating=state.authMode==="create";
   var byPhone=false; /* phone login coming soon */
-  $("loginTitle").textContent=creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Log in";setLoginHeadVisible(true);setLoginBackVisible(false);
+  $("loginTitle").textContent=creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Welcome to Trust Sell";setLoginHeadVisible(false);setLoginBackVisible(false);
   document.title=creating?"Sign up — Trust Sell":"Log in — Trust Sell";
   $("loginBody").innerHTML=authLayoutHTML(
-   '<div class="auth-switch" role="tablist">'
+   '<div class="auth-email-top">'
+   +'<h2 class="auth-welcome-title auth-email-title">'+(creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Welcome to <span>Trust Sell</span>")+'</h2>'
+   +'<div class="auth-switch" role="tablist">'
    +'<button type="button" class="'+(creating?"active":"")+'" onclick="setAuthMode(\'create\')">Create account</button>'
    +'<button type="button" class="'+(!creating?"active":"")+'" onclick="setAuthMode(\'login\')">Login</button></div>'
-   +googleBtnHTML("user",true)
-   +facebookBtnHTML()
-   +'<div class="auth-divider">'+(creating?"or with email":"or log in below")+'</div>'
-   +(!creating?'<div class="auth-id-toggle" role="tablist">'
-     +'<button type="button" class="'+(!byPhone?"active":"")+'" onclick="setLoginIdType(\'email\')">Email</button>'
-     +'<button type="button" class="fb-btn" aria-disabled="true" onclick="setLoginIdType(\'phone\')">Phone number</button></div>':"")
    +(creating?authStepsHTML(1):"")
    +'<p class="auth-intro">'
    +(creating?"Verify your email with a 4-digit code, then set your password.<b> Account is created only after verification.</b>"
@@ -1362,10 +1358,18 @@ function renderLogin(){
      +'</div>'
      +'<button class="btn primary auth-main-btn" type="button" onclick="submitForgotOtp(this)">Set new password</button>'
      +'<button class="btn auth-sub-btn" type="button" onclick="forgotPassword(this)">Resend code</button></div>':"")
+   +'</form>'
+   +'<div class="auth-divider">or continue with</div>'
+   +'<div class="auth-social-stack">'
+   +googleBtnHTML("user",true)
+   +facebookBtnHTML()
+   +'<button type="button" class="btn auth-choice-btn fb-btn" aria-disabled="true" onclick="phoneLoginSoon()">'
+   +'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>'
+   +'Continue with Phone</button></div>'
    +'<p class="auth-terms">By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a> and <a href="#" onclick="showPage(\'privacy\');return false">Privacy Policy</a>.</p>'
    +'<button type="button" class="auth-guest" onclick="backToAuthChoices()">← All login options</button>'
    +'<button type="button" class="auth-guest" onclick="continueAsGuest()">Continue as Guest (browse only)</button>'
-   +'</form>');
+   +'</div>');
 }
 var shopPinBusy=false;
 async function updateOwnAdsPin(pin){
