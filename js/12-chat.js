@@ -209,28 +209,33 @@ function applyChatBlockUI(){
 }
 function renderChatTools(chat){
   var box=$("chatTools");if(!box)return;
-  var cam='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>';
-  var flag='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>';
-  var reportBtn='<button type="button" class="report-btn" onclick="askChatReport()" title="Report this chat to the admin" aria-label="Report chat">'+flag+'<span>Report</span></button>';
-  var phoneIc='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>';
-  var contactBtns=myAccountBlock()?""
-    :'<button type="button" class="num-share-btn" onclick="askShareMyNumber()" title="Send your own number in this chat">'+phoneIc+'<span>Share my number</span></button>'
-    +'<button type="button" class="voice-call-btn" onclick="askVoiceCall()" title="Voice call inside Trust Sell">'+phoneIc+'<span>Voice call</span></button>';
-  var dealAd=state.chatAd||ADS.filter(function(x){return String(x.id)===String(chat&&chat.adId)})[0];
-  var dealOpts=(dealAd&&dealAd.dealOptions)||(chat&&chat.dealOptions);
-  var truck='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h12v11h-12zM14.5 10h4l3 3.5V17h-7"/><circle cx="6.5" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/></svg>';
-  var deliveryBtn=(!myAccountBlock()&&normalizeDealOptions(dealOpts).indexOf("delivery")>=0)
-    ?'<button type="button" class="delivery-chat-btn" onclick="openDeliveryChooser(\'chat\')" title="Delivery details for any rider or courier">'+truck+'<span>Book Delivery</span></button>':"";
   if(myAccountBlock()){
-    box.innerHTML='<div style="flex:1;min-width:200px">'+statusBannerHTML()+'</div>'+reportBtn;
-  }else if(chatRole(chat)==="seller"){
-    box.innerHTML='<button class="proof-btn" id="proofBtn" onclick="openProofRecorder()">'+cam
-      +'<span>Send Live Video Proof</span></button>'+contactBtns+deliveryBtn+reportBtn;
+    box.classList.remove("hidden");
+    box.innerHTML='<div style="flex:1;min-width:200px">'+statusBannerHTML()+'</div>';
   }else{
-    box.innerHTML='<button class="proof-btn" id="proofBtn" onclick="requestVideoProof(this)">'+cam
-      +'<span>Request Video Proof</span></button>'+contactBtns+deliveryBtn+reportBtn;
+    box.innerHTML="";
+    box.classList.add("hidden");
   }
   applyChatBlockUI();
+}
+function toggleChatMenu(ev){
+  if(ev)ev.stopPropagation();
+  var menu=$("chatHeadMenu");if(!menu)return;
+  var opening=menu.classList.contains("hidden");
+  closeChatPanels();
+  menu.classList.toggle("hidden",!opening);
+}
+function closeChatMenu(){
+  var menu=$("chatHeadMenu");if(menu)menu.classList.add("hidden");
+}
+function chatMenuAction(action){
+  closeChatMenu();
+  if(action==="proof"){
+    if(chatRole(state.currentChat)==="seller")openProofRecorder();
+    else requestVideoProof(null);
+  }else if(action==="number")askShareMyNumber();
+  else if(action==="delivery")openDeliveryChooser('chat');
+  else if(action==="report")askChatReport();
 }
 function requestProofFromAd(adId){
   var ad=ADS.filter(function(a){return String(a.id)===String(adId)})[0];if(!ad)return;
@@ -983,11 +988,21 @@ function renderChatHead(chat,ad,other){
       +'<img src="'+esc(img)+'" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'img/property.svg\'}"></button>';
   }
   var callIc='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>';
+  var dealAdHead=ad||ADS.filter(function(x){return String(x.id)===String(chat&&chat.adId)})[0];
+  var dealOptsHead=(dealAdHead&&dealAdHead.dealOptions)||(chat&&chat.dealOptions);
   box.innerHTML='<div class="wa-who">'
     +avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:40px;height:40px;font-size:16px")
     +'<span class="wa-who-t"><b>'+esc(latest.name||other.name)+tickHTML(state.sellerProfiles[other.uid],14)+'</b>'
     +'<small>'+sub+'</small></span></div>'
-    +'<button type="button" class="wa-call-btn" onclick="askVoiceCall()" title="Voice call" aria-label="Voice call">'+callIc+'</button>'+thumb;
+    +'<button type="button" class="wa-call-btn" onclick="askVoiceCall()" title="Voice call" aria-label="Voice call">'+callIc+'</button>'+thumb
+    +'<span class="chat-menu-wrap"><button type="button" class="chat-menu-btn" onclick="toggleChatMenu(event)" title="More options" aria-label="More options" aria-haspopup="menu">\u22ee</button>'
+    +'<span class="chat-head-menu hidden" id="chatHeadMenu" role="menu">'
+    +(myAccountBlock()?""
+      :'<button type="button" role="menuitem" onclick="chatMenuAction(\'proof\')">'+(chatRole(chat)==="seller"?"Send Live Video Proof":"Request Video Proof")+'</button>'
+      +'<button type="button" role="menuitem" onclick="chatMenuAction(\'number\')">Share my number</button>'
+      +(normalizeDealOptions(dealOptsHead).indexOf("delivery")>=0?'<button type="button" role="menuitem" onclick="chatMenuAction(\'delivery\')">Book Delivery</button>':""))
+    +'<button type="button" role="menuitem" class="chat-menu-report" onclick="chatMenuAction(\'report\')">Report</button>'
+    +'</span></span>';
   var safety=$("chatSafety");
   if(safety){
     var dismissed=false;
@@ -1779,11 +1794,19 @@ function closeChatPanels(){
   ["chatAttachMenu","chatEmojiPanel"].forEach(function(id){
     var el=$(id);if(el)el.classList.add("hidden")});
 }
+document.addEventListener("click",function(e){
+  if(!e.target.closest||!e.target.closest(".chat-menu-wrap"))closeChatMenu();
+  if(e.target.closest&&!e.target.closest("#chatAttachMenu,#chatEmojiPanel,#chatAttachBtn,#chatEmojiBtn"))
+    closeChatPanels();
+});
 function toggleAttachMenu(){
   if(guardAccount("send messages"))return;
   var menu=$("chatAttachMenu"),emo=$("chatEmojiPanel");if(!menu)return;
   if(emo)emo.classList.add("hidden");
-  menu.classList.toggle("hidden");
+  closeChatMenu();
+  var opening=menu.classList.contains("hidden");
+  menu.classList.toggle("hidden",!opening);
+  if(opening&&$("chatInput"))$("chatInput").blur();
 }
 function chatAttachAction(kind){
   closeChatPanels();
@@ -1813,7 +1836,9 @@ function toggleEmojiPanel(){
   if(guardAccount("send messages"))return;
   var panel=$("chatEmojiPanel"),menu=$("chatAttachMenu");if(!panel)return;
   if(menu)menu.classList.add("hidden");
-  if(panel.classList.contains("hidden")){renderEmojiPanel();panel.classList.remove("hidden")}
+  closeChatMenu();
+  if(panel.classList.contains("hidden")){renderEmojiPanel();panel.classList.remove("hidden");
+    if($("chatInput"))$("chatInput").blur();}
   else panel.classList.add("hidden");
 }
 function insertEmoji(e){
@@ -1822,7 +1847,6 @@ function insertEmoji(e){
   var end=input.selectionEnd==null?start:input.selectionEnd;
   input.value=input.value.slice(0,start)+e+input.value.slice(end);
   var pos=start+e.length;
-  input.focus();
   try{input.setSelectionRange(pos,pos)}catch(err){}
   chatComposerSync();
 }

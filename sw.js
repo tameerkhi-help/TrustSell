@@ -26,7 +26,7 @@ try {
   });
 } catch (e) { /* Push na chale to website cache phir bhi chalega. */ }
 
-var CACHE_NAME = "trustsell-v1812000127";
+var CACHE_NAME = "trustsell-v1812000128";
 var CORE_FILES = [
   "./",
   "./index.html",

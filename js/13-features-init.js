@@ -100,7 +100,7 @@ function kickFirestoreNetwork(){
   var now=Date.now();if(now-lastNetKick<3000)return;lastNetKick=now;
   if(fbDb&&fbDb.enableNetwork)fbDb.enableNetwork().catch(function(){});
 }
-document.addEventListener("focusin",function(e){if(e.target&&e.target.id==="chatInput"){document.body.classList.add("chat-kb");stabilizeChatLayout()}});
+document.addEventListener("focusin",function(e){if(e.target&&e.target.id==="chatInput"){document.body.classList.add("chat-kb");if(typeof closeChatPanels==="function")closeChatPanels();if(typeof closeChatMenu==="function")closeChatMenu();stabilizeChatLayout()}});
 document.addEventListener("focusout",function(e){if(e.target&&e.target.id==="chatInput")setTimeout(function(){document.body.classList.remove("chat-kb");stabilizeChatLayout()},80)});
 document.addEventListener("visibilitychange",function(){
   if(!document.hidden)kickFirestoreNetwork()});
