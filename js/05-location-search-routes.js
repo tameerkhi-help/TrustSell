@@ -160,7 +160,7 @@ function renderShops(gridId){
       ?'<button class="btn ghost-violet" onclick="copyDeliveryText('+jsArg(approxAreaText(s))+',\'Shop area copied \u2014 exact location is not pinned yet\')">Copy area</button>'
       :'<a class="btn ghost-violet" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">Directions</a>')+'</div>'
     +'</div></article>';
-  }).join("")+(shops.length<3?'<button type="button" class="cat-post-tile shop-post-tile" onclick="openLogin(\'shop\')"><b>Open your shop</b><span>More shops are coming here. First month free.</span></button>':"");
+  }).join("")+(shops.length<3?'<button type="button" class="cat-post-tile shop-post-tile" onclick="openLogin(\'shop\')"><b>Open your shop</b> <span>More shops are coming here. First month free.</span></button>':"");
   loadFollowerCounts(visibleShops.map(function(s){return s.uid}));
 }
 
@@ -574,7 +574,7 @@ function showResultsRoute(r){
     q=String(q||"").trim();
     if(!q){replaceHash(resultsRoute(cat,""));applyRoute();return}
   }
-  if(r.name==="category")state.catFromSearch=false;
+  if(r.name==="category"&&!q)state.catFromSearch=false;
   var key=r.name+"|"+cat+"|"+q;
   var changed=key!==lastResultsKey||state.cat!==cat||state.q!==q;
   state.cat=cat;state.q=q;state.showFilters=true;state.filtersCollapsed=true;

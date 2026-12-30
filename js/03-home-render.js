@@ -126,7 +126,7 @@ function toggleSortMenu(e){
 function closeSortMenu(){
   var menu=$("sortMenu");if(menu)menu.classList.add("hidden");
   var btn=$("sortBtn");if(btn)btn.setAttribute("aria-expanded","false")}
-var SYNONYMS={gadi:"car",gaari:"car",gari:"car",gaddi:"car",vehicle:"car",motorbike:"bike",motorcycle:"bike",cell:"mobile",phone:"mobile",fone:"mobile",mobail:"mobile",mobil:"mobile",mobiel:"mobile",smartphone:"mobile",cellphone:"mobile",
+var SYNONYMS={gadi:"car",gaari:"car",gari:"car",gaddi:"car",vehicle:"car",motorbike:"bike",motorcycle:"bike",cell:"mobile",phone:"mobile",fone:"mobile",mobail:"mobile",mobil:"mobile",mobiel:"mobile",moblie:"mobile",moble:"mobile",mobaile:"mobile",mobailay:"mobile",smartphone:"mobile",cellphone:"mobile",
 ghar:"property",house:"property",kiraya:"rent",kiraye:"rent",zameen:"plot",kapre:"fashion",kapray:"fashion",jootay:"shoes",joote:"shoes",ghari:"watch",sona:"gold",
 nokri:"job",naukri:"job",janwar:"animals",bakra:"goat",gai:"cow",kutta:"dog",billi:"cat",kitab:"book",dukan:"shop",dukaan:"shop",almari:"wardrobe",
 khi:"karachi",lhr:"lahore",isb:"islamabad",rwp:"rawalpindi",pindi:"rawalpindi",hyd:"hyderabad",fsd:"faisalabad",mux:"multan",pew:"peshawar",
@@ -348,7 +348,7 @@ function searchScore(ad,q){
   for(var i=0;i<tokens.length;i++){
     var t=tokens[i],base=wordMatchScore(words,t);
     if(!base){missed++;continue}
-    if(tokens.length===1&&base<=4&&!wordMatch(titleW,t)&&!wordMatch(tagW,t))return 0;
+    if(tokens.length===1&&base<=5&&!wordMatch(titleW,t)&&!wordMatch(tagW,t)&&!wordMatch(catW,t))return 0;
     score+=base;
     if(wordMatch(titleW,t))score+=5;
     if(wordMatch(tagW,t))score+=4;
@@ -507,8 +507,8 @@ function collectFilteredAds(skipFilters,ignoreCat){
   return scored.map(function(x){return x.ad});
 }
 function photoTagHTML(ad){
-  if(ad.photoSource==="live"||ad.live)return '<span class="pic-chip is-live" aria-label="Live pic" title="Live picture taken with the camera">● Live pic</span>';
-  if(ad.photoSource==="upload")return '<span class="pic-chip" aria-label="Uploaded pic" title="Picture uploaded from gallery/computer">Uploaded pic</span>';
+  if(ad.photoSource==="live"||ad.live)return '<span class="pic-chip is-live" aria-label="Live pic" title="Live picture taken with the camera">● Live&nbsp;pic</span>';
+  if(ad.photoSource==="upload")return '<span class="pic-chip" aria-label="Uploaded pic" title="Picture uploaded from gallery/computer">Uploaded&nbsp;pic</span>';
   return ""}
 var SPEC_FIELDS={
  cars:[

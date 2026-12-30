@@ -1201,3 +1201,14 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
 @media(max-width:760px){
   .shops-vip-banner{border-radius:18px;margin-bottom:18px;box-shadow:0 10px 26px rgba(76,29,149,.28)}
 }
+
+/* Shops banner: same height as the home banner on desktop so the
+   shops below stay in view; mobile keeps the full picture. */
+@media(min-width:901px){
+  .shops-vip-banner{height:320px}
+  .shops-vip-banner img{height:100%;aspect-ratio:auto;object-fit:cover;object-position:center}
+}
+/* Category pictures stay fully round on every screen. */
+#view-home .cat .cic,.cats .cat .cic,.cats-all .cat .cic{border-radius:50%!important;overflow:hidden}
+#view-home .cat .cic img,.cats .cat .cic img,.cats-all .cat .cic img{border-radius:50%!important}
+.pic-chip{word-spacing:normal!important;letter-spacing:0!important}

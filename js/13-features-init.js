@@ -462,7 +462,7 @@ function showSellerPage(uid){
     +'<section class="block seller-ads"><div class="sec-head"><div><h2>Ads by '+esc(name)+'</h2>'
     +'<p>'+ads.length+(ads.length===1?" ad":" ads")+' · newest first, sold ads at the end.</p></div></div>'
     +(ads.length
-      ?'<div class="grid">'+ads.map(adCardHTML).join("")+(ads.length<3&&!own?'<button type="button" class="cat-post-tile" onclick="openSell()"><b>Post your ad</b><span>More ads are coming here. Sell yours with a live photo.</span></button>':"")+'</div>'
+      ?'<div class="grid">'+ads.map(adCardHTML).join("")+(ads.length<3&&!own?'<button type="button" class="cat-post-tile" onclick="openSell()"><b>Post your ad</b> <span>More ads are coming here. Sell yours with a live photo.</span></button>':"")+'</div>'
       :'<div class="empty"><b>No live ads right now</b>'+(isShopSeller?"Follow this shop and new ads will be shown to you here.":"Check back later for new ads from this seller.")+'</div>')
     +'</section>';
   observeCardVideos();

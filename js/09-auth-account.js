@@ -4,6 +4,9 @@
 function cityOptions(selected){return Object.keys(CITIES).map(function(c){
   return '<option'+(c===selected?' selected':'')+'>'+c+'</option>'}).join("")}
 function openLogin(type,mode){
+  try{var r0=currentRoute();
+    state.guestReturn=(r0.name==="ad"||r0.name==="seller")?location.hash:"";
+  }catch(e){state.guestReturn=""}
   state.pendingAction=null;
   state.loginType=(type==="shop")?"shop":"personal";
   state.shopSignupContext=state.loginType==="shop";
@@ -1238,6 +1241,7 @@ function continueAsGuest(){
   if(pa&&(pa.type==="ad"||pa.type==="chat"||pa.type==="offer"||pa.type==="proof"||pa.type==="follow"||pa.type==="rate-shop")&&pa.adId){navigate("#/ad/"+encodeURIComponent(pa.adId));}
   else if(pa&&pa.type==="follow"&&pa.uid){navigate("#/seller/"+encodeURIComponent(pa.uid));}
   else if(pa&&pa.type==="rate-shop"&&pa.sellerUid){navigate("#/seller/"+encodeURIComponent(pa.sellerUid));}
+  else if(state.guestReturn){var gr=state.guestReturn;state.guestReturn="";navigate(gr);}
   else goHome();
   toast("Browsing as guest — log in anytime to sell or chat");
 }

@@ -1226,7 +1226,7 @@ function renderProfile(){
    +'<div><b>'+snap.adsCount+'</b><small> My ads</small></div>'
    +'<div><b>'+soldCount+'</b><small> Sold</small></div>'
    +'<div><b>'+snap.chatsCount+'</b><small> Chats</small></div>'
-   +'<div><b>'+favCount+'</b><small>Favourites</small></div>'
+   +'<div><b>'+favCount+'</b><small> Favourites</small></div>'
    +'</div></div>'
    +emailVerifyBannerHTML("profile")
    +'<div class="pf-actions">'

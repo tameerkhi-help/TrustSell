@@ -359,7 +359,12 @@ function renderFilterUI(){
     +'</div></div>'
     +'<div class="filter-group"><span class="filter-label">Condition</span><div class="filter-brand-chips">'
     +[["","Any"],["new","Brand new"],["used","Used"],["rent","For rent"]].map(function(o){
-        return '<button type="button" class="filter-brand'+(f.cond===o[0]?" on":"")+'" onclick="setFilter(\'cond\',\''+o[0]+'\')" aria-pressed="'+(f.cond===o[0])+'">'+o[1]+'</button>';
+        var cc=o[0]?base.filter(function(ad){
+          var c=String(ad.cond||"");
+          return o[0]==="new"?c.indexOf("Brand new")===0
+            :o[0]==="used"?c.indexOf("Used")===0:c.indexOf("rent")>=0;
+        }).length:base.length;
+        return '<button type="button" class="filter-brand'+(f.cond===o[0]?" on":"")+'" onclick="setFilter(\'cond\',\''+o[0]+'\')" aria-pressed="'+(f.cond===o[0])+'" aria-label="'+o[1]+', '+cc+(cc===1?' ad':' ads')+'">'+o[1]+' ('+cc+')</button>';
       }).join(" ")
     +'</div></div>'
     +'<div class="filter-group"><label class="filter-label" for="fDeal">Deal option</label>'
@@ -645,7 +650,7 @@ function renderAds(){
   $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?(state.located?"nearest first, with distance":"nearest first"):state.sort==="low"?"lowest price first":state.sort==="high"?"highest price first":state.sort==="trust"?"highest Shop Trust Score first":"newest first"):"The nearest seller is always on top.";
   if(list.some(function(a){return isFeaturedAd(a)}))
     $("adsSub").textContent="Featured first · "+$("adsSub").textContent;
-  if(searchOutsideCat&&list.length&&!state.catFromSearch)
+  if(searchOutsideCat&&list.length&&!state.catFromSearch&&!(typeof exactCategoryForQuery==="function"&&exactCategoryForQuery(state.q)))
     $("adsSub").textContent="No results in "+catById(state.cat).name+" — showing results from all categories · "+$("adsSub").textContent;
   renderResultsHead(list);
   var bar=$("activeSearch");
@@ -671,7 +676,7 @@ function renderAds(){
   var homeFirst=desktopAll?14:10;
   var shown=homeAll&&!state.allAdsMore?Math.min(state.adsShown,homeFirst):state.adsShown;
   $("adsGrid").innerHTML=list.slice(0,shown).map(adCardHTML).join("")
-  +(isResultsRoute()&&list.length<3?'<button type="button" class="cat-post-tile" onclick="openSell()"><b>Post your ad</b><span>More ads are coming here. Sell yours with a live photo.</span></button>':"")
+  +(isResultsRoute()&&list.length<3?'<button type="button" class="cat-post-tile" onclick="openSell()"><b>Post your ad</b> <span>More ads are coming here. Sell yours with a live photo.</span></button>':"")
   +(list.length>shown||(homeAll&&state.allAdsMore&&list.length>homeFirst)
     ?'<div class="ads-more"><p>Showing '+Math.min(shown,list.length)+' of '+list.length+(list.length===1?' ad':' ads')+'</p>'
       +(list.length>shown
@@ -1486,7 +1491,7 @@ function renderCatSections(){
     if(list.length<1)return;
     html+='<section class="block cat-sec" aria-label="'+esc(names[id])+'"><div class="sec-head"><div><h2>'+esc(names[id])+'</h2></div>'
       +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'
-      +'<div class="row-wrap">'+(list.length>3?'<button type="button" class="row-arrow row-prev" aria-label="Previous ads" onclick="scrollAdRow(this,-1)">&#8249;</button>':'')+'<div class="cat-row">'+list.slice(0,14).map(adCardHTML).join("")+(list.length<3?'<button type="button" class="cat-post-tile" onclick="openSell()"><b>Post your ad</b><span>More '+esc(names[id])+' ads are coming. Sell yours here with a live photo.</span></button>':"")+'</div>'+(list.length>3?'<button type="button" class="row-arrow row-next" aria-label="More ads" onclick="scrollAdRow(this,1)">&#8250;</button>':'')+'</div></section>';
+      +'<div class="row-wrap">'+(list.length>3?'<button type="button" class="row-arrow row-prev" aria-label="Previous ads" onclick="scrollAdRow(this,-1)">&#8249;</button>':'')+'<div class="cat-row">'+list.slice(0,14).map(adCardHTML).join("")+(list.length<3?'<button type="button" class="cat-post-tile" onclick="openSell()"><b>Post your ad</b> <span>More '+esc(names[id])+' ads are coming. Sell yours here with a live photo.</span></button>':"")+'</div>'+(list.length>3?'<button type="button" class="row-arrow row-next" aria-label="More ads" onclick="scrollAdRow(this,1)">&#8250;</button>':'')+'</div></section>';
   });
   if(html||state.adsLoaded)box.innerHTML=html;
 }
