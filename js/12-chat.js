@@ -143,12 +143,13 @@ function chatRole(chat){
 }
 function applyChatBlockUI(){
   var block=myAccountBlock();
-  var input=$("chatInput"),mic=$("chatMicBtn"),send=$("chatSendBtn"),loc=$("chatLocBtn");
+  var input=$("chatInput"),mic=$("chatMicBtn"),send=$("chatSendBtn"),loc=$("chatLocBtn"),att=$("chatAttachBtn");
   if(input){input.disabled=!!block;
     input.placeholder=block?"Messaging is "+block.status+" — see the reason above":"Type a message…"}
   if(mic)mic.disabled=!!block;
   if(send)send.disabled=!!block;
   if(loc)loc.disabled=!!block;
+  if(att)att.disabled=!!block;
   if(block&&typeof cancelVoiceRecord==="function")cancelVoiceRecord(true);
 }
 function renderChatTools(chat){
@@ -1003,6 +1004,16 @@ function chatMsgHTML(m,chat){
         +msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="videocall"){
       out+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m,false,chat)+'</div>';
+    }else if(m.type==="attachment"&&/^data:(image\/(png|jpeg|webp|gif)|application\/(pdf|msword|vnd\.openxmlformats-officedocument\.[a-z]+|vnd\.ms-excel|vnd\.ms-powerpoint|zip)|text\/(plain|csv));base64,/.test(m.fileURL||"")){
+      var fname=String(m.fileName||"Attachment").slice(0,120);
+      var fsize=m.fileSize?fmtFileSize(m.fileSize):"";
+      var isImg=/^data:image\//.test(m.fileURL);
+      out+='<div class="msg file-card'+(mine?' me':'')+'">'
+        +(isImg?'<a class="file-img" href="'+esc(m.fileURL)+'" download="'+esc(fname)+'"><img src="'+esc(m.fileURL)+'" alt="'+esc(fname)+'"></a>':"")
+        +'<span class="file-row"><span class="file-ic" aria-hidden="true">'+(isImg?"IMG":esc((fname.split(".").pop()||"FILE").toUpperCase().slice(0,4)))+'</span>'
+        +'<span class="file-meta"><b>'+esc(fname)+'</b>'+(fsize?'<small>'+esc(fsize)+'</small>':"")+'</span>'
+        +'<a class="file-dl" href="'+esc(m.fileURL)+'" download="'+esc(fname)+'">Download</a></span>'
+        +msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="location"){
       var locLabelTxt=m.label||"Shared location";
       var locCoords=(isFinite(Number(m.lat))&&isFinite(Number(m.lng)))
@@ -1177,6 +1188,79 @@ async function addChatMessage(data,lastMessage,extraUpd){
     catch(e2){delete upd["unread."+otherUid];
       await chatRef.set(upd,{merge:true})}
   }
+}
+function fmtFileSize(n){
+  n=Number(n)||0;
+  if(n<1024)return n+" B";
+  if(n<1024*1024)return Math.round(n/1024)+" KB";
+  return (n/(1024*1024)).toFixed(1)+" MB";
+}
+var CHAT_FILE_MAX=600*1024;
+var CHAT_FILE_TYPES={
+  "image/png":1,"image/jpeg":1,"image/webp":1,"image/gif":1,
+  "application/pdf":1,"application/msword":1,
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document":1,
+  "application/vnd.ms-excel":1,
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":1,
+  "application/vnd.ms-powerpoint":1,
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation":1,
+  "text/plain":1,"text/csv":1,"application/zip":1,"application/x-zip-compressed":1
+};
+function pickChatFile(){
+  if(guardAccount("send messages"))return;
+  if(!state.user||!state.chatId){toast("Open a chat first, then attach a photo or document");return}
+  var inp=$("chatFileInput");if(inp)inp.click();
+}
+function readFileDataURL(file){
+  return new Promise(function(res,rej){
+    var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(file);
+  });
+}
+async function shrinkChatImage(file){
+  var url=URL.createObjectURL(file);
+  try{
+    var img=await new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=rej;i.src=url});
+    var scale=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));
+    var c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(img.naturalWidth*scale));
+    c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    return c.toDataURL("image/jpeg",0.8);
+  }finally{URL.revokeObjectURL(url)}
+}
+async function sendChatFile(input){
+  var file=input&&input.files&&input.files[0];
+  if(input)input.value="";
+  if(!file)return;
+  if(guardAccount("send messages"))return;
+  if(!state.user||!state.chatId){toast("Open a chat first, then attach a photo or document");return}
+  var name=String(file.name||"Attachment").replace(/[\u0000-\u001f<>"]/g,"").slice(0,120)||"Attachment";
+  var isImg=/^image\/(png|jpeg|webp|gif)$/.test(file.type);
+  if(!CHAT_FILE_TYPES[file.type]){
+    toast("This file type cannot be sent. Send a photo (PNG/JPG), PDF, Word, Excel, PowerPoint, text or ZIP file.");
+    return;
+  }
+  var btn=$("chatAttachBtn");if(btn)btn.disabled=true;
+  try{
+    var dataURL,name2=name,type=file.type,size=file.size;
+    if(file.size>CHAT_FILE_MAX&&isImg&&file.type!=="image/gif"){
+      toast("Photo is large — making it smaller, then sending…");
+      dataURL=await shrinkChatImage(file);
+      type="image/jpeg";name2=name.replace(/\.[^.]+$/,"")+".jpg";
+      size=Math.round(dataURL.length*3/4);
+      if(size>CHAT_FILE_MAX){toast("This photo is still too large. Please send a smaller photo (up to 600 KB).");return}
+    }else if(file.size>CHAT_FILE_MAX){
+      toast("File is too large ("+fmtFileSize(file.size)+"). Please send a file up to 600 KB.");
+      return;
+    }else{
+      dataURL=await readFileDataURL(file);
+    }
+    await addChatMessage({type:"attachment",fileName:name2,fileType:type,fileSize:size,fileURL:dataURL},
+      "Attachment: "+name2);
+    toast("Attachment sent");
+  }catch(err){
+    var message=fbErrorMessage(err,"firestore");setFbStatus(message,"err");toast(message);
+  }finally{if(btn)btn.disabled=false}
 }
 async function sendMsg(e){
   e.preventDefault();var input=$("chatInput"),v=input.value.trim();if(!v)return false;

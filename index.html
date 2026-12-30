@@ -47,14 +47,14 @@ html.route-admin #ovAdmin{display:block}
 <meta property="og:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and verified sellers.">
 <meta property="og:locale" content="en_PK">
 <meta property="og:url" content="https://tameerkhi-help.github.io/TrustSell/">
-<meta property="og:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.jpg?v=1812000124">
+<meta property="og:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.jpg?v=1812000125">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Trust Sell — Buy and Sell with Trust">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Trust Sell — Buy &amp; Sell with Trust">
 <meta name="twitter:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and verified sellers.">
-<meta name="twitter:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.jpg?v=1812000124">
+<meta name="twitter:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.jpg?v=1812000125">
 
 <title>Trust Sell — Buy &amp; Sell with Trust</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,15 +70,15 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
-<link rel="stylesheet" href="css/01-base-layout.css?v=1812000124">
-<link rel="stylesheet" href="css/02-mobile-chat-cards.css?v=1812000124">
-<link rel="stylesheet" href="css/03-white-redesign.css?v=1812000124">
-<link rel="stylesheet" href="css/04-audit-home-chat.css?v=1812000124">
-<link rel="stylesheet" href="css/05-chat-banner-account.css?v=1812000124">
-<link rel="stylesheet" href="css/06-login-subscription-filters.css?v=1812000124">
-<link rel="stylesheet" href="css/07-banner-categories.css?v=1812000124">
-<link rel="stylesheet" href="css/08-theme-sheet-banners.css?v=1812000124">
-<link rel="stylesheet" href="css/09-latest-fixes.css?v=1812000124">
+<link rel="stylesheet" href="css/01-base-layout.css?v=1812000125">
+<link rel="stylesheet" href="css/02-mobile-chat-cards.css?v=1812000125">
+<link rel="stylesheet" href="css/03-white-redesign.css?v=1812000125">
+<link rel="stylesheet" href="css/04-audit-home-chat.css?v=1812000125">
+<link rel="stylesheet" href="css/05-chat-banner-account.css?v=1812000125">
+<link rel="stylesheet" href="css/06-login-subscription-filters.css?v=1812000125">
+<link rel="stylesheet" href="css/07-banner-categories.css?v=1812000125">
+<link rel="stylesheet" href="css/08-theme-sheet-banners.css?v=1812000125">
+<link rel="stylesheet" href="css/09-latest-fixes.css?v=1812000125">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -296,7 +296,7 @@ html.route-admin #ovAdmin{display:block}
 
     <section class="block" aria-label="Shops near you">
       <button type="button" class="shops-vip-banner" onclick="navigate('#/shops')" aria-label="Shops near you — turn on location and nearby shops will appear first. Explore shops">
-        <img src="img/shops-near-you-banner-full.svg?v=1812000124" alt="Shops Near You — turn on location and nearby shops will appear first, closest to you" width="2348" height="809" loading="lazy" decoding="async">
+        <img src="img/shops-near-you-banner-full.svg?v=1812000125" alt="Shops Near You — turn on location and nearby shops will appear first, closest to you" width="2348" height="809" loading="lazy" decoding="async">
       </button>
       <form class="shop-search" onsubmit="return doShopSearch(event,this)" role="search">
         <input id="shopSearch" type="search" autocomplete="off" placeholder="Search shops by name, area or category…" aria-label="Search shops" oninput="liveShopSearch(this)">
@@ -311,7 +311,7 @@ html.route-admin #ovAdmin{display:block}
 
     <section class="all-in-one" aria-label="Chat, voice and location — all in one place">
       <div class="all-in-one-poster">
-        <img src="img/chat-voice-location-poster.svg?v=1812000124" alt="Chat, Voice and Location — All in One Place. No need to go anywhere else; message, send voice notes, share your location and ask for live video proof, right inside Trust Sell." width="1920" height="913" loading="lazy" decoding="async">
+        <img src="img/chat-voice-location-poster.svg?v=1812000125" alt="Chat, Voice and Location — All in One Place. No need to go anywhere else; message, send voice notes, share your location and ask for live video proof, right inside Trust Sell." width="1920" height="913" loading="lazy" decoding="async">
       </div>
       <div class="all-in-one-copy">
         <span class="soon">EVERYTHING INSIDE TRUST SELL</span>
@@ -604,6 +604,8 @@ html.route-admin #ovAdmin{display:block}
     <div class="voice-rec" id="voiceRecPanel" role="status" aria-live="polite"></div>
     <form class="chat-send" id="chatForm" onsubmit="return sendMsg(event)">
       <button type="button" class="chat-loc-btn" id="chatLocBtn" onclick="shareChatLocation(this)" aria-label="Share my location" title="Share my location"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></button>
+      <button type="button" class="chat-attach-btn" id="chatAttachBtn" onclick="pickChatFile()" aria-label="Attach a photo or document" title="Attach photo or document"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+      <input type="file" id="chatFileInput" class="hidden" accept="image/png,image/jpeg,image/webp,image/gif,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" onchange="sendChatFile(this)">
       <input class="inp" id="chatInput" placeholder="Type a message…" autocomplete="off" maxlength="2000">
       <button type="button" class="chat-mic-btn" id="chatMicBtn" onclick="toggleVoiceRecord()" aria-label="Record a voice message" title="Voice message"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
       <button class="chat-send-btn" type="submit" id="chatSendBtn" aria-label="Send message" title="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 16-8-5.5 16-3.2-6.3L4 12Z"/><path d="M11.3 13.7 20 4"/></svg></button>
@@ -802,17 +804,17 @@ var __a=document.getElementById("headerProfileBtn");
 if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 /* bottom Account tab: sirf user icon, photo/initial duplicate nahi */}}catch(e){}</script>
-<script src="js/01-data-pages.js?v=1812000124"></script>
-<script src="js/02-state-firebase.js?v=1812000124"></script>
-<script src="js/03-home-render.js?v=1812000124"></script>
-<script src="js/04-filters-seller.js?v=1812000124"></script>
-<script src="js/05-location-search-routes.js?v=1812000124"></script>
-<script src="js/06-ad-detail.js?v=1812000124"></script>
-<script src="js/07-admin.js?v=1812000124"></script>
-<script src="js/08-support-reports.js?v=1812000124"></script>
-<script src="js/09-auth-account.js?v=1812000124"></script>
-<script src="js/10-profile-subscription.js?v=1812000124"></script>
-<script src="js/11-sell-media.js?v=1812000124"></script>
-<script src="js/12-chat.js?v=1812000124"></script>
-<script src="js/13-features-init.js?v=1812000124"></script></body>
+<script src="js/01-data-pages.js?v=1812000125"></script>
+<script src="js/02-state-firebase.js?v=1812000125"></script>
+<script src="js/03-home-render.js?v=1812000125"></script>
+<script src="js/04-filters-seller.js?v=1812000125"></script>
+<script src="js/05-location-search-routes.js?v=1812000125"></script>
+<script src="js/06-ad-detail.js?v=1812000125"></script>
+<script src="js/07-admin.js?v=1812000125"></script>
+<script src="js/08-support-reports.js?v=1812000125"></script>
+<script src="js/09-auth-account.js?v=1812000125"></script>
+<script src="js/10-profile-subscription.js?v=1812000125"></script>
+<script src="js/11-sell-media.js?v=1812000125"></script>
+<script src="js/12-chat.js?v=1812000125"></script>
+<script src="js/13-features-init.js?v=1812000125"></script></body>
 </html>
