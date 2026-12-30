@@ -132,7 +132,11 @@ nokri:"job",naukri:"job",janwar:"animals",bakra:"goat",gai:"cow",kutta:"dog",bil
 khi:"karachi",lhr:"lahore",isb:"islamabad",rwp:"rawalpindi",pindi:"rawalpindi",hyd:"hyderabad",fsd:"faisalabad",mux:"multan",pew:"peshawar",
 bachay:"kids",khilonay:"toys",khilone:"toys",poday:"plants",kheti:"agriculture",tracter:"tractor",istri:"iron",pankha:"fan",bijli:"electric",
 gittar:"guitar",baja:"harmonium",kursi:"chair",mez:"table",palang:"bed",charpai:"bed",cyclee:"cycle",saikal:"cycle",tota:"parrot",murghi:"hen",bhains:"buffalo",
-naukari:"job",mulazmat:"job",karobar:"business",machineryy:"machinery",aitem:"item",cheez:"item",saman:"item",saaman:"item"};
+naukari:"job",mulazmat:"job",karobar:"business",machineryy:"machinery",aitem:"item",cheez:"item",saman:"item",saaman:"item",
+samsang:"samsung",sumsung:"samsung",samsumg:"samsung",iphon:"iphone",ifone:"iphone",aifon:"iphone",leptop:"laptop",labtop:"laptop",
+computar:"computer",komputer:"computer",frige:"fridge",frij:"fridge",soffa:"sofa",byke:"bike",baik:"bike",gaadi:"car",
+karanchi:"karachi",karchi:"karachi",lahor:"lahore",islamabd:"islamabad",fon:"phone",tivi:"tv",teevee:"tv",washingmashin:"washing",
+redme:"redmi",infinx:"infinix",tekno:"tecno",oppoo:"oppo",vivoo:"vivo",huwaei:"huawei",huwai:"huawei",nokya:"nokia"};
 function normText(t){return String(t||"").toLowerCase().replace(/#/g," ").replace(/[^a-z0-9]+/g," ").trim()}
 var QUERY_FILLER={sasta:1,sasti:1,sastay:1,cheap:1,qareeb:1,qareebi:1,near:1,nearby:1,mujhe:1,mujhay:1,chahiye:1,chahye:1,chahie:1,dikhao:1,dikha:1,please:1,search:1,karo:1,kar:1,do:1,hai:1,hain:1,ka:1,ki:1,ke:1,ko:1,ek:1,koi:1,aur:1,mein:1,main:1,par:1,se:1,wala:1,wali:1,walay:1,buy:1,kharidna:1,khareedna:1,show:1,me:1,want:1,need:1,for:1,the:1,acha:1,achha:1,good:1,best:1};
 /* Search */
@@ -278,19 +282,43 @@ function isSubseq(t,w){
   for(var j=0;j<w.length&&i<t.length;j++)if(w.charAt(j)===t.charAt(i))i++;
   return i===t.length;
 }
+function soundKey(w){
+  /* How a word sounds, so spelling slips still match: ph/f, q/k, z/s,
+     doubled letters and missing vowels (samsng, mbl, lptp). */
+  var k=String(w||"").replace(/ph/g,"f").replace(/ck/g,"k").replace(/c/g,"k").replace(/q/g,"k")
+    .replace(/x/g,"ks").replace(/z/g,"s").replace(/v/g,"w").replace(/j/g,"y")
+    .replace(/(.)\1+/g,"$1");
+  if(k.length>2)k=k.charAt(0)+k.slice(1).replace(/[aeiouh]/g,"");
+  return k;
+}
+function bigramScore(a,b){
+  if(a.length<2||b.length<2)return 0;
+  var seen={},hit=0,i,g;
+  for(i=0;i<a.length-1;i++)seen[a.substr(i,2)]=1;
+  for(i=0;i<b.length-1;i++){g=b.substr(i,2);if(seen[g]){hit++;delete seen[g]}}
+  return (2*hit)/(a.length+b.length-2);
+}
 function wordMatchScore(words,t){
-  var best=0;
+  var best=0,tk=soundKey(t);
   for(var i=0;i<words.length;i++){
     var w=words[i];if(!w)continue;
     if(w===t)return 10;
-    if(t.length>=2&&w.indexOf(t)===0)best=Math.max(best,8);           
-    else if(t.length>=3&&w.indexOf(t)>0)best=Math.max(best,6);        
-    else if(t.length>=2&&w.charAt(0)===t.charAt(0)&&w.length<=t.length+(t.length<=3?1:3)&&isSubseq(t,w))
-      best=Math.max(best,6);                                           
-    else if(t.length>=3&&w.charAt(0)===t.charAt(0)){
-      var d=editDist(t,w);
-      if(d===1)best=Math.max(best,5);                                  
-      else if(d===2&&t.length>=7)best=Math.max(best,4);                
+    if(t.length>=2&&w.indexOf(t)===0){best=Math.max(best,8);continue}
+    if(t.length>=3&&w.indexOf(t)>0){best=Math.max(best,6);continue}
+    if(t.length>=3&&w.length>=3){
+      var wk=soundKey(w);
+      if(tk.length>=3&&wk===tk){best=Math.max(best,6);continue}
+      if(w.length<=t.length+(t.length<=3?1:3)&&isSubseq(t,w))
+        best=Math.max(best,5);
+      var d=editDist(t,w),limit=t.length>=10?3:(t.length>=6?2:1);
+      if(d<=limit&&d<=Math.max(1,Math.floor(Math.max(t.length,w.length)/3))){
+        /* Short words need a shared first or last letter, so a
+           3-letter typo does not match half the site. */
+        if(t.length>4||w.charAt(0)===t.charAt(0)||w.charAt(w.length-1)===t.charAt(t.length-1))
+          best=Math.max(best,d===1?5:4);
+      }
+      if(tk.length>=4&&wk.length>=4&&editDist(tk,wk)===1)best=Math.max(best,4);
+      if(t.length>=5&&bigramScore(t,w)>=0.62)best=Math.max(best,4);
     }
   }
   return best;
@@ -327,7 +355,7 @@ function searchScore(ad,q){
     if(ad.cat===t||wordMatch(catW,t))score+=3;
   }
   if(missed){
-    if(tokens.length>=3&&missed===1&&score>pScore)return Math.max(1,score-25);
+    if(missed===1&&tokens.length>=2&&score>pScore+14)return Math.max(1,score-25);
     return 0;
   }
   return score;
