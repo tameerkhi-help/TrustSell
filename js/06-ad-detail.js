@@ -245,7 +245,7 @@ function detailHTML(ad,st,deal){
     h+='<p class="dt-locnote">'+esc(areaNoteText(ad))+' '
       +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(approxAreaText(ad))+',\'Seller area copied — exact location is shared in chat\')">Copy area</button></p>';
   }
-  h+='<p class="dt-adid"><span>Ad ID: </span><b>'+esc(adNumericId(ad))+'</b> '
+  h+='<p class="dt-adid"><span>Ad ID:</span> <b>'+esc(adNumericId(ad))+'</b> '
     +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(adNumericId(ad))+',\'Ad ID copied\')">Copy</button></p>';
   h+='</section>'+promoSlotHTML("detail");
   h+='</aside></div>';

@@ -1502,3 +1502,9 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
 .msg-text.emoji-only{font-size:30px;line-height:1.25}
 #ovChat .chat-composer-pill input{font-size:16px;font-weight:560}
 .emoji-item{font-size:26px}
+
+/* Clear word spacing: badge, How it works, Ad ID. */
+.pic-chip,.dt-picchip .pic-chip{word-spacing:.3em!important;letter-spacing:0!important}
+.how-card p,.how-card h3{word-spacing:.12em}
+.dt-adid{word-spacing:.18em}
+.dt-adid b{margin-left:3px}

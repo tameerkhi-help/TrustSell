@@ -1362,6 +1362,7 @@ function renderLogin(){
      +'<button class="btn auth-sub-btn" type="button" onclick="forgotPassword(this)">Resend code</button></div>':"")
    +'<p class="auth-terms">By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a> and <a href="#" onclick="showPage(\'privacy\');return false">Privacy Policy</a>.</p>'
    +'<button type="button" class="auth-guest" onclick="backToAuthChoices()">← All login options</button>'
+   +'<button type="button" class="auth-guest" onclick="continueAsGuest()">Continue as Guest (browse only)</button>'
    +'</form>');
 }
 var shopPinBusy=false;
