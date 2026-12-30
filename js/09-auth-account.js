@@ -982,7 +982,7 @@ function renderOtpStep(){
   var pending=pendingSignup();
   var email=(pending&&!state.user?pending.email:"")||state.authStepEmail||(state.user&&state.user.email)||"";
   state.authStep="otp";state.authStepEmail=email;
-  $("loginTitle").textContent="Verify your email";setLoginHeadVisible(true);
+  $("loginTitle").textContent="Verify your email";setLoginHeadVisible(true);setLoginBackVisible(false);
   $("loginBody").innerHTML=authLayoutHTML('<div class="auth-step-wrap">'
    +authStepsHTML(2)
    +'<p class="auth-intro">'+(state.authOtpSent
@@ -1007,7 +1007,7 @@ function renderSetPasswordStep(){
   var pending=pendingSignup();
   var email=(pending&&!state.user?pending.email:"")||state.authStepEmail||(state.user&&state.user.email)||"";
   state.authStep="password";state.authStepEmail=email;
-  $("loginTitle").textContent="Set your password";setLoginHeadVisible(true);
+  $("loginTitle").textContent="Set your password";setLoginHeadVisible(true);setLoginBackVisible(false);
   $("loginBody").innerHTML=authLayoutHTML('<div class="auth-step-wrap">'
    +authStepsHTML(3)
    +'<p class="auth-intro">'+(pending&&pending.linkFallback&&!pending.verified
@@ -1250,7 +1250,7 @@ function renderAuthWelcome(){
   var creating=state.authMode==="create";
   $("loginTitle").textContent=creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Welcome to Trust Sell";
   document.title=creating?"Sign up — Trust Sell":"Log in — Trust Sell";
-  setLoginHeadVisible(true);
+  setLoginHeadVisible(true);setLoginBackVisible(false);
   $("loginBody").innerHTML=authLayoutHTML(
    '<div class="auth-welcome">'
    +'<div class="auth-welcome-brand"><span class="auth-welcome-mark"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4" stroke="#fbbf24"/></svg></span>'
@@ -1313,7 +1313,7 @@ function renderLogin(){
   if(!state.user&&state.authView!=="email"){renderAuthWelcome();return}
   var creating=state.authMode==="create";
   var byPhone=false; /* phone login coming soon */
-  $("loginTitle").textContent=creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Log in";setLoginHeadVisible(true);
+  $("loginTitle").textContent=creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Log in";setLoginHeadVisible(true);setLoginBackVisible(false);
   document.title=creating?"Sign up — Trust Sell":"Log in — Trust Sell";
   $("loginBody").innerHTML=authLayoutHTML(
    '<div class="auth-switch" role="tablist">'

@@ -659,9 +659,10 @@ function openMyAds(){
   toast("Log in to see your ads");
 }
 /* Home banner */
-function setLoginHeadVisible(v){var h=$("loginSheetHead");if(h)h.classList.toggle("hidden-head",!v)}
+function setLoginBackVisible(v){var b=$("loginBackBtn");if(b)b.style.display=v?"":"none"}
+function setLoginHeadVisible(v){var h=$("loginSheetHead");if(h)h.classList.toggle("hidden-head",!v);if(v)setLoginBackVisible(true)}
 function showAuthLoading(title,nav){
-  $("loginTitle").textContent=title;setLoginHeadVisible(true);
+  $("loginTitle").textContent=title;setLoginHeadVisible(true);setLoginBackVisible(false);
   $("loginBody").innerHTML='<div class="empty" style="border:0;box-shadow:none"><b>Checking your account…</b> One second, confirming your login.</div>';
   showScreen("ovLogin");setActiveNav(nav||"");
 }
