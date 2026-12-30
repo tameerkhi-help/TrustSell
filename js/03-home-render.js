@@ -308,7 +308,7 @@ function wordMatchScore(words,t){
     if(t.length>=3&&w.length>=3){
       var wk=soundKey(w);
       if(tk.length>=3&&wk===tk){best=Math.max(best,6);continue}
-      if(w.length<=t.length+(t.length<=3?1:3)&&isSubseq(t,w))
+      if(w.length<=t.length+2&&w.charAt(0)===t.charAt(0)&&isSubseq(t,w))
         best=Math.max(best,5);
       var d=editDist(t,w),limit=t.length>=10?3:(t.length>=6?2:1);
       if(d<=limit&&d<=Math.max(1,Math.floor(Math.max(t.length,w.length)/3))){
@@ -317,8 +317,7 @@ function wordMatchScore(words,t){
         if(t.length>4||w.charAt(0)===t.charAt(0)||w.charAt(w.length-1)===t.charAt(t.length-1))
           best=Math.max(best,d===1?5:4);
       }
-      if(tk.length>=4&&wk.length>=4&&editDist(tk,wk)===1)best=Math.max(best,4);
-      if(t.length>=5&&bigramScore(t,w)>=0.62)best=Math.max(best,4);
+      if(tk.length>=5&&wk.length>=5&&wk.charAt(0)===tk.charAt(0)&&editDist(tk,wk)===1)best=Math.max(best,4);
     }
   }
   return best;
@@ -349,6 +348,7 @@ function searchScore(ad,q){
   for(var i=0;i<tokens.length;i++){
     var t=tokens[i],base=wordMatchScore(words,t);
     if(!base){missed++;continue}
+    if(tokens.length===1&&base<=4&&!wordMatch(titleW,t)&&!wordMatch(tagW,t))return 0;
     score+=base;
     if(wordMatch(titleW,t))score+=5;
     if(wordMatch(tagW,t))score+=4;
@@ -507,8 +507,8 @@ function collectFilteredAds(skipFilters,ignoreCat){
   return scored.map(function(x){return x.ad});
 }
 function photoTagHTML(ad){
-  if(ad.photoSource==="live"||ad.live)return '<span class="pic-chip is-live" title="Live picture taken with the camera">● Live pic</span>';
-  if(ad.photoSource==="upload")return '<span class="pic-chip" title="Picture uploaded from gallery/computer">Uploaded pic</span>';
+  if(ad.photoSource==="live"||ad.live)return '<span class="pic-chip is-live" aria-label="Live pic" title="Live picture taken with the camera">● Live pic</span>';
+  if(ad.photoSource==="upload")return '<span class="pic-chip" aria-label="Uploaded pic" title="Picture uploaded from gallery/computer">Uploaded pic</span>';
   return ""}
 var SPEC_FIELDS={
  cars:[

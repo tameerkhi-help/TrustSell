@@ -645,7 +645,7 @@ function renderAds(){
   $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?(state.located?"nearest first, with distance":"nearest first"):state.sort==="low"?"lowest price first":state.sort==="high"?"highest price first":state.sort==="trust"?"highest Shop Trust Score first":"newest first"):"The nearest seller is always on top.";
   if(list.some(function(a){return isFeaturedAd(a)}))
     $("adsSub").textContent="Featured first · "+$("adsSub").textContent;
-  if(searchOutsideCat&&list.length)
+  if(searchOutsideCat&&list.length&&!state.catFromSearch)
     $("adsSub").textContent="No results in "+catById(state.cat).name+" — showing results from all categories · "+$("adsSub").textContent;
   renderResultsHead(list);
   var bar=$("activeSearch");
