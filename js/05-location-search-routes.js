@@ -118,10 +118,55 @@ document.addEventListener("click",function(e){
 });
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){closeSortMenu();closeLocationPanel();closeFilterPanel()}});
+var shopQuery="";
+function shopSearchTokens(q){
+  return normTokens(q||"").filter(function(t){
+    return ["shop","shops","dukaan","dukan","near","nearby","qareeb","qareebi"].indexOf(t)<0;
+  });
+}
+function shopMatchesQuery(sh,q){
+  var tokens=shopSearchTokens(q);
+  if(!tokens.length)return true;
+  var parts=[sh.name,sh.cat,sh.area,sh.city,sh.addr];
+  CATS.forEach(function(c){
+    if(normText(sh.cat)===normText(c.id)||normText(sh.cat)===normText(c.name))parts.push(c.name+" "+c.alias);
+  });
+  ADS.forEach(function(ad){
+    if(ad.sellerUid===sh.uid&&!ad.sold){
+      var c=catById(ad.cat);
+      parts.push(ad.title+" "+(c?c.name+" "+c.alias:"")+" "+ad.area+" "+ad.city);
+    }
+  });
+  var words=normText(parts.join(" ")).split(" ").filter(Boolean);
+  return tokens.every(function(t){return wordMatchScore(words,t)>0});
+}
+function applyShopSearch(q){
+  shopQuery=String(q||"").trim();
+  ["shopSearch","shopSearchDir"].forEach(function(id){
+    var input=$(id);if(input&&input.value!==shopQuery)input.value=shopQuery;
+  });
+  renderShops();renderShops("shopsDirGrid");
+}
+var shopSearchTimer=null;
+function liveShopSearch(input){
+  clearTimeout(shopSearchTimer);
+  var q=input?input.value:"";
+  shopSearchTimer=setTimeout(function(){applyShopSearch(q)},180);
+}
+function doShopSearch(e,form){
+  e.preventDefault();
+  var input=form?form.querySelector("input[type=search]"):null;
+  applyShopSearch(input?input.value:"");
+  var grid=$("shopsDirGrid")&&!$("view-page").classList.contains("hidden")?$("shopsDirGrid"):$("shopsGrid");
+  if(grid)grid.scrollIntoView({behavior:"smooth",block:"start"});
+  return false;
+}
+function clearShopSearch(){applyShopSearch("")}
 function renderShops(gridId){
   var grid=$(gridId||"shopsGrid");if(!grid)return;
   SHOPS.forEach(function(sh){ensureProfile(sh.uid,{name:sh.name,photoURL:sh.photoURL||""})});
-  var visibleShops=SHOPS.filter(function(sh){return isAdmin()||!sellerBlocked(sh.uid)});
+  var allVisibleShops=SHOPS.filter(function(sh){return isAdmin()||!sellerBlocked(sh.uid)});
+  var visibleShops=shopQuery?allVisibleShops.filter(function(sh){return shopMatchesQuery(sh,shopQuery)}):allVisibleShops;
   if(!visibleShops.length&&!shopsLoaded){
     if(shopsLoadFailed||Date.now()-shopsLoadStarted>9000){
       grid.innerHTML='<div class="empty" style="grid-column:1/-1"><b>Shops could not load</b> '
@@ -133,6 +178,7 @@ function renderShops(gridId){
       shopsLoadTimer=setTimeout(function(){renderShops();renderShops("shopsDirGrid")},9500);
     }
     return}
+  if(!visibleShops.length&&shopQuery&&allVisibleShops.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><b>No shops match \u201c'+esc(shopQuery)+'\u201d</b> Try a shop name, area or category.<br><br><button class="btn primary" onclick="clearShopSearch()">Clear shop search</button></div>';return}
   if(!visibleShops.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span><b> No shops yet — open the first one</b> Shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></div>';return}
   var shops=visibleShops.slice().sort(function(a,b){
     var ea=exactLatLng(a),eb=exactLatLng(b);
@@ -169,6 +215,7 @@ function showShopsDirectory(){
   $("view-home").classList.add("hidden");$("view-page").classList.remove("hidden");
   document.title="Shops directory — Trust Sell";
   $("pageBody").innerHTML='<h1>Shops directory</h1><p class="sub">Verified shops and sellers across Pakistan. Open a shop to see its ads, Trust Score and area.</p>'
+    +'<form class="shop-search shop-search-dir" onsubmit="return doShopSearch(event,this)" role="search"><input id="shopSearchDir" type="search" autocomplete="off" placeholder="Search shops by name, area or category\u2026" aria-label="Search shops" value="'+esc(shopQuery)+'" oninput="liveShopSearch(this)"><button type="button" class="mic-btn" onclick="voiceSearch(\'shopSearchDir\',this,\'shop\')" aria-label="Voice search shops" title="Voice search shops"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button><button type="submit">Search</button></form>'
     +'<div class="shops shops-directory" id="shopsDirGrid"></div>'
     +'<p style="margin-top:18px"><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></p>';
   renderShops("shopsDirGrid");
@@ -291,7 +338,7 @@ function focusSearch(){
   goHome();setTimeout(function(){var i=$("hSearch");window.scrollTo(0,0);if(i)i.focus()},60);
 }
 
-var voiceRec=null,voiceBtn=null,voiceInputId="",voiceAttempt=0,voiceGotResult=false,voiceStopping=false,voiceRetryPending=false,voiceWatchdog=null;
+var voiceRec=null,voiceBtn=null,voiceInputId="",voiceTarget="",voiceAttempt=0,voiceGotResult=false,voiceStopping=false,voiceRetryPending=false,voiceWatchdog=null;
 var URDU_WORDS={
  "موبائل":"mobile","فون":"phone","گاڑی":"car","کار":"car","بائیک":"bike","موٹر":"motor","سائیکل":"cycle",
  "گھر":"property","فلیٹ":"flat","پلاٹ":"plot","کرایہ":"rent","زمین":"plot","صوفہ":"sofa","بیڈ":"bed",
@@ -336,14 +383,14 @@ function stopVoiceUI(){
   if(voiceBtn){voiceBtn.classList.remove("listening");voiceBtn.setAttribute("aria-label","Voice search")}
   voiceBtn=null;voiceRec=null;
 }
-function voiceSearch(inputId,btn){
+function voiceSearch(inputId,btn,target){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(voiceRec){voiceStopping=true;try{voiceRec.stop()}catch(e){}return}
   if(!SR){
     var msg="Voice search is not supported in this browser. Open Trust Sell in Chrome, or type your search above.";
     setVoiceStatus(msg,false);toast(msg);return;
   }
-  voiceInputId=inputId;voiceBtn=btn;voiceAttempt=0;voiceStopping=false;
+  voiceInputId=inputId;voiceBtn=btn;voiceTarget=target||"";voiceAttempt=0;voiceStopping=false;
   startVoiceAttempt(SR,"ur-PK");
 }
 function startVoiceAttempt(SR,lang){
@@ -372,8 +419,8 @@ function startVoiceAttempt(SR,lang){
       if(q){
         if(input)input.value=q;
         setVoiceStatus("Searching for \u201c"+q+"\u201d…",false);
-        stopVoiceUI();
-        runSearch(q);
+        var target=voiceTarget;stopVoiceUI();
+        if(target==="shop")applyShopSearch(q);else runSearch(q);
       }else if(voiceAttempt===0){
         voiceAttempt=1;voiceGotResult=false;
         try{rec.stop()}catch(e){}

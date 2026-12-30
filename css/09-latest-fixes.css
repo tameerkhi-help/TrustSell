@@ -1214,3 +1214,37 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
 #view-home .cat .cic,.cats .cat .cic,.cats-all .cat .cic{border-radius:50%!important;overflow:hidden}
 #view-home .cat .cic img,.cats .cat .cic img,.cats-all .cat .cic img{border-radius:50%!important}
 .pic-chip{word-spacing:normal!important;letter-spacing:0!important}
+
+/* Search bars: one smooth rounded bar, no inner box on focus. */
+.hsearch,.results-search,.hero-search,.shop-search{
+  border-radius:999px!important}
+.hsearch input,.results-search input,.hero-search input,.shop-search input{
+  border:0!important;background:transparent!important;
+  outline:none!important;box-shadow:none!important;border-radius:999px}
+.hsearch input:focus,.hsearch input:focus-visible,
+.results-search input:focus,.results-search input:focus-visible,
+.hero-search input:focus,.hero-search input:focus-visible,
+.shop-search input:focus,.shop-search input:focus-visible{
+  border:0!important;outline:none!important;box-shadow:none!important}
+.hsearch:focus-within,.results-search:focus-within,
+.hero-search:focus-within,.shop-search:focus-within{
+  border-color:var(--violet2,#7c3aed)!important;
+  box-shadow:0 0 0 4px rgba(109,40,217,.12)!important}
+.hsearch>button[type=submit],.results-search>button[type=submit],
+.shop-search>button[type=submit]{border-radius:999px!important}
+.shop-search{position:relative;display:flex;align-items:center;gap:6px;
+  width:100%;min-height:52px;margin:0 0 16px;padding:4px 5px 4px 18px;
+  background:#fff;border:2px solid #ddd0fb;
+  box-shadow:0 10px 26px rgba(76,29,149,.10)}
+.shop-search input{flex:1;min-width:0;font-size:16px;font-weight:600;color:var(--ink)}
+.shop-search input::placeholder{color:#8a7f9e;font-weight:550}
+.shop-search .mic-btn{flex:none;width:40px;height:40px;background:#f3efff;color:var(--violet)}
+.shop-search>button[type=submit]{flex:none;min-height:42px;padding:11px 24px;
+  border:0;background:linear-gradient(90deg,#4c1d95,#7c3aed);color:#fff;
+  font-weight:850;font-size:14px;cursor:pointer;font-family:inherit}
+.shop-search-dir{margin:18px 0 20px}
+@media(max-width:760px){
+  .shop-search{min-height:52px;padding-left:15px;margin-bottom:14px}
+  .shop-search>button[type=submit]{padding:11px 17px}
+  .shop-search .mic-btn{width:38px;height:38px}
+}
