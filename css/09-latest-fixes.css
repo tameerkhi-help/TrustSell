@@ -1196,19 +1196,19 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
 
 /* Shops VIP banner above the shops list */
 .shops-vip-banner{display:block;width:100%;padding:0;margin:0 0 22px;border:0;background:#2a0a5e;border-radius:24px;overflow:hidden;cursor:pointer;box-shadow:0 16px 38px rgba(76,29,149,.30);-webkit-tap-highlight-color:transparent}
-.shops-vip-banner img{display:block;width:100%;height:auto;aspect-ratio:2640/928;object-fit:cover}
+.shops-vip-banner img{display:block;width:100%;height:auto;aspect-ratio:2640/928;object-fit:contain}
 .shops-vip-banner:focus-visible{outline:3px solid var(--gold,#fbbf24);outline-offset:3px}
 @media(max-width:760px){
-  .shops-vip-banner{border-radius:18px;margin-bottom:16px;box-shadow:0 10px 26px rgba(76,29,149,.28);height:172px}
-  .shops-vip-banner img{height:100%;aspect-ratio:auto;object-fit:cover;object-position:24% center}
+  .shops-vip-banner{border-radius:18px;margin:0 -8px 16px;width:calc(100% + 16px);box-shadow:0 10px 26px rgba(76,29,149,.28)}
+  .shops-vip-banner img{height:auto;aspect-ratio:2640/928;object-fit:contain}
 }
 .shops-head-clean{justify-content:flex-start;margin-bottom:14px}
 
 /* Shops banner: same height as the home banner on desktop so the
    shops below stay in view; mobile keeps the full picture. */
 @media(min-width:901px){
-  .shops-vip-banner{height:320px}
-  .shops-vip-banner img{height:100%;aspect-ratio:auto;object-fit:cover;object-position:center}
+  .shops-vip-banner{height:320px;background:linear-gradient(90deg,#1d0642,#2a0a5e 30%,#2a0a5e 70%,#1d0642)}
+  .shops-vip-banner img{height:100%;aspect-ratio:auto;object-fit:contain;object-position:center}
 }
 /* Category pictures stay fully round on every screen. */
 #view-home .cat .cic,.cats .cat .cic,.cats-all .cat .cic{border-radius:50%!important;overflow:hidden}
