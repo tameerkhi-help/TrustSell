@@ -139,8 +139,30 @@ async function registerPushToken(){
 function refreshPushTokenIfGranted(){
   /* Permission pehle se mili ho to khamoshi se token taza karo;
      dobara permission popup kabhi nahi. */
+  startPresencePing();
   if(notifSupported()&&Notification.permission==="granted")
     setTimeout(function(){registerPushToken()},800);
+}
+/* Presence: app khula ho to server ko har 25 second khabar jati hai,
+   taaki call par saaf pata chale dusra banda online hai ya us ka
+   internet band / app band hai. Sirf login user, koi number nahi. */
+var presenceTimer=null;
+async function presencePing(){
+  if(!state.user||!state.user.uid||!fbAuth||!fbAuth.currentUser)return;
+  if(typeof navigator!=="undefined"&&navigator.onLine===false)return;
+  try{
+    var idToken=await fbAuth.currentUser.getIdToken();
+    await serverPost("/call/presence",{id_token:idToken});
+  }catch(e){}
+}
+function startPresencePing(){
+  if(presenceTimer)return;
+  presencePing();
+  presenceTimer=setInterval(presencePing,25000);
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden)presencePing();
+  });
+  window.addEventListener("online",presencePing);
 }
 async function notifyRecipientPush(recipientUid,kind,preview,chatId){
   if(!recipientUid||!state.user||recipientUid===state.user.uid)return;
@@ -1071,11 +1093,12 @@ function chatMsgHTML(m,chat){
         +msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="voice-call"||m.type==="call-history"){
       var cs=m.callStatus||(m.type==="voice-call"?"request":"ended");
-      var cMissed=(cs==="missed"&&!mine)||cs==="no-answer";
+      var cMissed=(cs==="missed"&&!mine)||cs==="no-answer"||cs==="offline";
       var cTitle=cs==="missed"?(mine?"Voice call":"Missed voice call")
         :cs==="no-answer"?"Voice call":cs==="rejected"?"Voice call"
         :cs==="cancelled"?"Voice call":"Voice call";
-      var cSub=cs==="missed"?(mine?"No answer":"Tap to call back")
+      var cSub=cs==="offline"?"Offline — internet off or app closed"
+        :cs==="missed"?(mine?"No answer":"Tap to call back")
         :cs==="no-answer"?"No answer":cs==="rejected"?(mine?"Declined":"You declined")
         :cs==="cancelled"?"Cancelled"
         :cs==="ended"?(m.durationSec?fmtCallDur(m.durationSec):"Ended")
@@ -1132,6 +1155,30 @@ function renderChatMessages(){
   var box=$("chatBox");if(!box||!state.currentChat)return;
   var chat=state.currentChat;
   var msgs=state.currentMessages.slice();
+  /* Ek call, ek hi card: request wala card aur result wala card alag
+     alag nahi dikhenge. Result aa jaye to request card chhup jata hai,
+     aur ek hi call ki do history hon to pehli hi dikhti hai. */
+  var histSessions={},seenHist={};
+  msgs.forEach(function(m){
+    if(m.type==="call-history"&&m.sessionId)histSessions[m.sessionId]=1;
+  });
+  msgs=msgs.filter(function(m){
+    if(m.type==="call-history"&&m.sessionId){
+      if(seenHist[m.sessionId])return false;
+      seenHist[m.sessionId]=1;return true;
+    }
+    if(m.type==="voice-call"){
+      var sid=(m.voiceCall&&m.voiceCall.sessionId)||m.sessionId;
+      if(sid&&histSessions[sid])return false;
+      /* Purani calls mein session nahi likha tha: qareeb waqt mein
+         result card ho to request card dohra hai, chhupa do. */
+      var t0=msgStampMs(m);
+      return !msgs.some(function(x){
+        return x.type==="call-history"&&Math.abs(msgStampMs(x)-t0)<180000;
+      });
+    }
+    return true;
+  });
   var seenClient={};
   msgs.forEach(function(m){if(m.clientId)seenClient[m.clientId]=1});
   var pending=(state.pendingMsgs||[]).filter(function(m){return !seenClient[m.clientId]});
@@ -1479,8 +1526,11 @@ function vcRender(){
   var name=vcEscName(vc.otherName),acts="",title="",body="";
   if(vc.status==="ringing"&&vc.role==="caller"){
     title="Calling "+(vc.otherName||"");
-    body="Waiting for <b>"+name+"</b> to accept. They have been notified. "
-      +"No call will start without their permission, and your number stays private.";
+    body=vc.calleeOnline===false
+      ?"<b>"+name+"</b> appears offline — their internet may be off or the app is closed. "
+        +"A notification has been sent; if they do not come online, this call will end as offline."
+      :"Waiting for <b>"+name+"</b> to accept. They have been notified. "
+        +"No call will start without their permission, and your number stays private.";
     acts='<button type="button" class="btn vc-reject" onclick="endVoiceCall(\'cancelled\')">Cancel call</button>';
   }else if(vc.status==="connecting"){
     title="Connecting…";
@@ -1531,10 +1581,10 @@ async function startVoiceCall(){
       pc:null,since:0,pollTimer:null,tickTimer:null,connectedAt:0,
       offerSent:false,remoteSet:false,pendingIce:[],muted:false,
       iceServers:(out.turn&&out.turn.ice_servers)||[{urls:"stun:stun.l.google.com:19302"}],
-      createdMs:Date.now()};
+      calleeOnline:out.callee_online!==false,createdMs:Date.now()};
     stream=null;
     /* Realtime incoming screen for the other person through this chat. */
-    await addChatMessage({type:"voice-call",text:"Voice call request"},
+    await addChatMessage({type:"voice-call",text:"Voice call request",sessionId:vc.sessionId},
       "Voice call request",
       {voiceCall:{sessionId:vc.sessionId,callerUid:state.user.uid,
         calleeUid:other.uid,callerName:state.user.name||"Trust Sell user",
@@ -1580,7 +1630,7 @@ function checkIncomingVoiceCall(){
   setTimeout(function(){
     if(vcPending&&vcPending.sessionId===found.sessionId&&!vc){
       vcPending=null;$("voiceCallBox").classList.remove("open");
-      toast("Missed voice call from "+found.callerName);writeCallHistory(found.chatId,"missed",0);
+      toast("Missed voice call from "+found.callerName);writeCallHistory(found.chatId,"missed",0,found.sessionId);
     }
   },left);
   if(!vcSeen[found.sessionId]){
@@ -1639,7 +1689,7 @@ async function rejectVoiceCall(){
   if(vcBusy||!vcPending)return;
   var pending=vcPending;vcBusy=true;
   try{await vcServer("/call/end",{session_id:pending.sessionId,reason:"rejected"})}catch(e){}
-  await vcSetChatStatus("rejected");writeCallHistory(pending.chatId,"rejected",0);
+  await vcSetChatStatus("rejected");writeCallHistory(pending.chatId,"rejected",0,pending.sessionId);
   vcPending=null;vcBusy=false;
   $("voiceCallBox").classList.remove("open");
   toast("Voice call rejected");
@@ -1714,7 +1764,7 @@ function vcTick(){
     var el=$("vcTimer");
     if(el&&vc.connectedAt)el.textContent=vcFmt((Date.now()-vc.connectedAt)/1000);
     if(vc.status==="ringing"&&Date.now()-vc.createdMs>62000)
-      endVoiceCall("cancelled",true);
+      endVoiceCall("cancelled",true,true);
   },1000);
 }
 async function vcPoll(){
@@ -1731,7 +1781,14 @@ async function vcPoll(){
         await vcSendOffer();
       else if(["rejected","cancelled","missed","ended"].indexOf(out.status)>=0){
         var msg=out.status==="rejected"?"Voice call rejected"
-          :out.status==="missed"?"No answer — call ended":"Voice call ended";
+          :out.status==="missed"?(mine.calleeOnline===false
+            ?"Offline — internet off or app closed":"No answer — call ended")
+          :"Voice call ended";
+        var hDur=mine.connectedAt?Math.round((Date.now()-mine.connectedAt)/1000):0;
+        var hStatus=out.status==="rejected"?"rejected"
+          :out.status==="missed"?(mine.calleeOnline===false?"offline":"no-answer")
+          :out.status==="cancelled"&&!hDur?"cancelled":"ended";
+        writeCallHistory(mine.chatId,hStatus,hDur,mine.sessionId);
         vcCleanup();$("voiceCallBox").classList.remove("open");toast(msg);return;
       }
     }
@@ -1747,16 +1804,19 @@ function vcCleanup(){
   var audio=$("vcRemoteAudio");if(audio)audio.srcObject=null;
   vc=null;
 }
-async function endVoiceCall(reason,silent){
+async function endVoiceCall(reason,silent,timedOut){
   if(!vc){$("voiceCallBox").classList.remove("open");return}
   var sid=vc.sessionId,histChat=vc.chatId,
       histDur=vc.connectedAt?Math.round((Date.now()-vc.connectedAt)/1000):0,
-      histStatus=reason==="cancelled"?(histDur?"ended":"no-answer"):"ended";
-  writeCallHistory(histChat,histStatus,histDur);
+      histStatus=histDur?"ended"
+        :timedOut?(vc.calleeOnline===false?"offline":"no-answer")
+        :reason==="cancelled"?"cancelled":"ended";
+  writeCallHistory(histChat,histStatus,histDur,sid);
   try{await vcServer("/call/end",{session_id:sid,reason:reason||"ended"})}catch(e){}
   await vcSetChatStatus(reason==="cancelled"?"cancelled":"ended");
   vcCleanup();$("voiceCallBox").classList.remove("open");
   if(!silent)toast(reason==="cancelled"?"Call cancelled":"Voice call ended");
+  else if(timedOut)toast(histStatus==="offline"?"Offline — internet off or app closed":"No answer — call ended");
 }
 function toggleVoiceCallMute(){
   if(!vc||!vc.stream)return;
@@ -1771,12 +1831,14 @@ function fmtCallDur(sec){
   if(sec<60)return sec+" sec";
   return Math.floor(sec/60)+" min "+(sec%60)+" sec";
 }
-function writeCallHistory(chatId,status,durationSec){
-  /* History row only: no unread bump, no push, number never stored. */
+function writeCallHistory(chatId,status,durationSec,sessionId){
+  /* History row only: no unread bump, no push, number never stored.
+     Session id se ek call ka ek hi card banta hai. */
   try{
     if(!fbDb||!state.user||!chatId)return;
     fbDb.collection("chats").doc(chatId).collection("messages").add({
       type:"call-history",callStatus:status,durationSec:durationSec||0,
+      sessionId:sessionId||"",
       text:"Voice call",senderUid:state.user.uid,senderName:state.user.name,
       clientTs:Date.now(),
       createdAt:firebase.firestore.FieldValue.serverTimestamp()
