@@ -1457,3 +1457,48 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
 }
 
 #ovChat .chat-tools:empty{display:none!important}
+
+/* Voice recording bar: delete, pause/resume, direct send. Own purple/gold. */
+#ovChat .voice-rec.on{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+.vr-bar{display:flex;align-items:center;gap:9px;background:var(--card);
+  border:1.5px solid var(--line);border-radius:999px;padding:7px 8px;
+  box-shadow:0 10px 30px rgba(76,29,149,.18)}
+.vr-del{flex:none;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;
+  background:#fee2e2;color:#dc2626;display:grid;place-items:center;padding:0}
+.vr-del:active{background:#fecaca}
+.vr-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.vr-top{display:flex;align-items:center;gap:8px;min-width:0}
+.vr-top b{font-size:15px;font-variant-numeric:tabular-nums;color:var(--ink);flex:none}
+.vr-mid small{font-size:11.5px;font-weight:700;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vr-wave{flex:1;min-width:40px;display:flex;align-items:center;gap:2.5px;height:22px;overflow:hidden}
+.vr-wave i{flex:1;min-width:2.5px;height:6px;border-radius:99px;background:#a78bfa;
+  animation:vrWave .9s ease-in-out infinite alternate}
+.vr-bar.paused .vr-wave i{animation-play-state:paused;background:#d6c9f5}
+.vr-bar.paused .vr-dot{animation:none;background:#f59e0b}
+@keyframes vrWave{from{height:5px}to{height:20px}}
+.vr-pause{flex:none;border:1.5px solid var(--line);background:#f6f1ff;color:var(--violet);
+  border-radius:999px;min-height:44px;padding:9px 15px;font-family:inherit;
+  font-size:13.5px;font-weight:850;cursor:pointer}
+.vr-pause:active{background:#ede9fe}
+.vr-send{flex:none;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;
+  background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#4c1d95;
+  display:grid;place-items:center;padding:0;box-shadow:0 4px 14px rgba(245,158,11,.40)}
+.vr-sending{justify-content:center;padding:14px 18px;border-radius:20px}
+.vr-send-txt{font-size:14.5px;font-weight:800;color:var(--ink)}
+@media(max-width:560px){
+  .vr-bar{gap:6px;padding:6px}
+  .vr-del{width:40px;height:40px}
+  .vr-pause{min-height:40px;padding:8px 11px;font-size:12.5px}
+  .vr-send{width:44px;height:44px}
+  .vr-mid small{display:none}
+}
+@media(prefers-reduced-motion:reduce){.vr-wave i{animation:none}}
+/* Clear message text: readable size and weight, emoji right size. */
+#ovChat .msg{font-size:16px;line-height:1.5;font-weight:560;letter-spacing:.01em}
+#ovChat .msg.me{color:#fff}
+#ovChat .msg:not(.me){color:var(--ink)}
+.msg-text{overflow-wrap:anywhere}
+.msg-text.emoji-only{font-size:30px;line-height:1.25}
+#ovChat .chat-composer-pill input{font-size:16px;font-weight:560}
+.emoji-item{font-size:26px}

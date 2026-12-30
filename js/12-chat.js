@@ -426,7 +426,8 @@ async function finishProofRecording(mime){
 
 var MAX_VOICE_SECONDS=60,MAX_VOICE_BYTES=340*1024;  
 var voiceStream=null,voiceRecorder=null,voiceChunks=[],voiceTimerInt=null,
-    voiceStartAt=0,voiceDiscard=false,voiceBusy=false,voiceOpening=false;
+    voiceStartAt=0,voiceDiscard=false,voiceBusy=false,voiceOpening=false,
+    voicePaused=false,voiceElapsedBase=0,voiceWaveInt=null;
 var currentVoiceAudio=null,currentVoiceBtn=null;
 function audioMimeCandidates(){
   if(typeof MediaRecorder==="undefined")return [];
@@ -449,20 +450,50 @@ function voiceBarsHTML(seed){
     out+='<i style="height:'+(7+(h%18))+'px"></i>'}
   return out;
 }
+function voiceElapsedSec(){
+  var sec=voiceElapsedBase;
+  if(voiceStartAt&&!voicePaused)sec+=(Date.now()-voiceStartAt)/1000;
+  return Math.min(MAX_VOICE_SECONDS,Math.max(0,sec));
+}
+function voiceWaveHTML(){
+  var out="";
+  for(var i=0;i<18;i++)out+='<i style="animation-delay:'+(i*0.07)+'s"></i>';
+  return out;
+}
 function renderVoiceRecPanel(mode){
   var panel=$("voiceRecPanel");if(!panel)return;
   if(!mode){panel.className="voice-rec";panel.innerHTML="";return}
   panel.className="voice-rec on";
   if(mode==="sending"){
-    panel.innerHTML='<span class="vr-dot" aria-hidden="true"></span><span><b>Sending voice message…</b>'
-      +'<small>Compress karke chat mein bhej rahe hain, ek second.</small></span>';
+    panel.innerHTML='<div class="vr-bar vr-sending"><span class="vr-dot" aria-hidden="true"></span>'
+      +'<span class="vr-send-txt">Sending voice message…</span></div>';
     return;
   }
-  panel.innerHTML='<span class="vr-dot" aria-hidden="true"></span>'
-    +'<span><b>Recording… <span id="voiceRecTimer">0:00</span> / 1:00</b>'
-    +'<small>Speak, then tap Send. Cancel deletes the recording.</small></span>'
-    +'<span class="vr-acts"><button type="button" class="btn" onclick="cancelVoiceRecord()">Cancel</button>'
-    +'<button type="button" class="btn primary" onclick="stopVoiceRecord()">Send voice</button></span>';
+  var paused=mode==="paused";
+  panel.innerHTML='<div class="vr-bar'+(paused?' paused':'')+'">'
+    +'<button type="button" class="vr-del" onclick="cancelVoiceRecord()" aria-label="Delete recording" title="Delete">'
+    +'<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6m4 4v6m4-6v6"/></svg></button>'
+    +'<span class="vr-mid"><span class="vr-top"><span class="vr-dot" aria-hidden="true"></span>'
+    +'<b id="voiceRecTimer">'+fmtVoiceDur(voiceElapsedSec())+'</b>'
+    +'<span class="vr-wave" aria-hidden="true">'+voiceWaveHTML()+'</span></span>'
+    +'<small>'+(paused?'Paused — tap Resume to continue':'Recording… tap Pause or Send')+'</small></span>'
+    +'<button type="button" class="vr-pause" onclick="toggleVoicePause()">'
+    +(paused?'▶ Resume':'❚❚ Pause')+'</button>'
+    +'<button type="button" class="vr-send" onclick="stopVoiceRecord()" aria-label="Send voice message" title="Send">'
+    +'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3.4 20.4 21.8 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg></button>'
+    +'</div>';
+}
+function toggleVoicePause(){
+  if(!voiceRecorder||voiceRecorder.state==="inactive")return;
+  if(voicePaused){
+    voiceStartAt=Date.now();voicePaused=false;
+    try{if(voiceRecorder.resume)voiceRecorder.resume()}catch(e){}
+    renderVoiceRecPanel("recording");
+  }else{
+    voiceElapsedBase=voiceElapsedSec();voicePaused=true;
+    try{if(voiceRecorder.pause)voiceRecorder.pause()}catch(e){}
+    renderVoiceRecPanel("paused");
+  }
 }
 async function toggleVoiceRecord(){
   if(voiceRecorder&&voiceRecorder.state!=="inactive"){stopVoiceRecord();return}
@@ -491,7 +522,7 @@ async function toggleVoiceRecord(){
     }
   }
   voiceOpening=false;
-  voiceChunks=[];voiceDiscard=false;
+  voiceChunks=[];voiceDiscard=false;voicePaused=false;voiceElapsedBase=0;
   voiceRecorder=tryStartRecorder(voiceStream,audioMimeCandidates(),
     {audioBitsPerSecond:16000},
     function(ev){if(ev.data&&ev.data.size)voiceChunks.push(ev.data)},
@@ -501,19 +532,20 @@ async function toggleVoiceRecord(){
     toast("Voice recording could not start in this browser. Please try a recent Chrome, Edge or Safari browser.");
     return;
   }
-  voiceStartAt=Date.now();
+  voiceStartAt=Date.now();voiceElapsedBase=0;voicePaused=false;
   renderVoiceRecPanel("recording");
   var mic=$("chatMicBtn");if(mic)mic.setAttribute("aria-label","Stop and send voice message");
   clearInterval(voiceTimerInt);
   voiceTimerInt=setInterval(function(){
-    var elapsed=(Date.now()-voiceStartAt)/1000;
+    var elapsed=voiceElapsedSec();
     var timer=$("voiceRecTimer");
-    if(timer)timer.textContent=fmtVoiceDur(Math.min(MAX_VOICE_SECONDS,elapsed));
-    if(elapsed>=MAX_VOICE_SECONDS)stopVoiceRecord();
+    if(timer)timer.textContent=fmtVoiceDur(elapsed);
+    if(elapsed>=MAX_VOICE_SECONDS&&!voicePaused)stopVoiceRecord();
   },200);
 }
 function stopVoiceRecord(){
   clearInterval(voiceTimerInt);
+  voiceElapsedBase=voiceElapsedSec();voicePaused=false;
   if(voiceRecorder&&voiceRecorder.state!=="inactive")voiceRecorder.stop();
 }
 function cancelVoiceRecord(silent){
@@ -527,7 +559,7 @@ function cancelVoiceRecord(silent){
   if(!silent)toast("Voice message cancelled");
 }
 async function finishVoiceRecord(mime){
-  var duration=Math.min(MAX_VOICE_SECONDS,Math.max(0,(Date.now()-voiceStartAt)/1000));
+  var duration=voiceElapsedSec();voicePaused=false;voiceElapsedBase=0;voiceStartAt=0;
   var blob=new Blob(voiceChunks,{type:(mime||"audio/webm").split(";")[0]});
   var discard=voiceDiscard;voiceDiscard=false;
   voiceRecorder=null;
@@ -986,6 +1018,12 @@ function msgTickHTML(m,chat){
     return ' <span class="m-tick read" title="Read">\u2713\u2713</span>';
   return ' <span class="m-tick" title="Delivered">\u2713\u2713</span>';
 }
+function msgTextHTML(text){
+  var t=String(text||"");
+  var stripped=t.replace(/[\s\uFE0F\u200D]/g,"");
+  var emojiOnly=stripped&&stripped.length<=12&&/^[\p{Extended_Pictographic}\p{Regional_Indicator}]+$/u.test(stripped);
+  return '<span class="msg-text'+(emojiOnly?' emoji-only':'')+'">'+esc(t)+'</span>';
+}
 function msgTimeHTML(m,pending,chat){
   if(pending)return '<span class="m-time">Sending…</span>';
   var t=fmtChatTime(m.createdAt);
@@ -1110,7 +1148,7 @@ function chatMsgHTML(m,chat){
         +'<span class="call-meta"><b>'+esc(cTitle)+'</b><small>'+esc(cSub)+'</small></span>'
         +msgTimeHTML(m,false,chat)+'</button>';
     }else if(m.type==="videocall"){
-      out+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m,false,chat)+'</div>';
+      out+='<div class="msg'+(mine?' me':'')+'">'+msgTextHTML(m.text)+msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="attachment"&&/^data:(image\/(png|jpeg|webp|gif)|application\/(pdf|msword|vnd\.openxmlformats-officedocument\.[a-z]+|vnd\.ms-excel|vnd\.ms-powerpoint|zip)|text\/(plain|csv));base64,/.test(m.fileURL||"")){
       var fname=String(m.fileName||"Attachment").slice(0,120);
       var fsize=m.fileSize?fmtFileSize(m.fileSize):"";
@@ -1141,7 +1179,7 @@ function chatMsgHTML(m,chat){
           :"")
         +msgTimeHTML(m,false,chat)+'</div>';
     }else{
-      out+='<div class="msg'+(mine?' me':'')+'">'+esc(m.text||"")+msgTimeHTML(m,false,chat)+'</div>';
+      out+='<div class="msg'+(mine?' me':'')+'">'+msgTextHTML(m.text)+msgTimeHTML(m,false,chat)+'</div>';
       var mv=m.violation?{category:m.violationCategory||"Violation"}:violationCheck(m.text);
       if(mv)out+='<div class="scam-warn viol-warn" role="alert">⚠ Flagged: '+esc(mv.category)
         +' — admin may review this chat. Please keep the deal safe and inside Trust Sell.</div>';
@@ -1213,7 +1251,7 @@ function renderChatMessages(){
       html+=ds.html+chatMsgHTML(m,chat);
     });
     pending.forEach(function(m){
-      html+='<div class="msg me pending">'+esc(m.text||"")+msgTimeHTML(m,true)+'</div>';
+      html+='<div class="msg me pending">'+msgTextHTML(m.text)+msgTimeHTML(m,true)+'</div>';
     });
     box.innerHTML=html;
     state._chatRender={chatId:chat.id,ids:ids,pendingCount:pending.length,lastDay:ld};
