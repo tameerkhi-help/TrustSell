@@ -2,9 +2,9 @@
 "use strict";
 /* home render */
 var TRUST_ITEMS=[
- ["Verified seller accounts","Personal and shop accounts for every seller",'<path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.4 7.5 10.5C16.3 19.4 19.5 15.8 19.5 11V5L12 2.5Z"/><path d="m8.8 11.8 2.3 2.3 4.2-4.5"/>'],
+ ["Seller accounts","Personal and shop accounts for every seller",'<path d="M12 2.5 4.5 5v6c0 4.8 3.2 8.4 7.5 10.5C16.3 19.4 19.5 15.8 19.5 11V5L12 2.5Z"/><path d="m8.8 11.8 2.3 2.3 4.2-4.5"/>'],
  ["Live photo & video ads","LIVE VIDEO badge ads, video preview on the card",'<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>'],
- ["Nearest first","Distance on every card, closest on top",'<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>'],
+ ["Nearest first","Closest first when location is on",'<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>'],
  ["Shop accounts","Shop page + map location for your business",'<path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/>'],
  ["Voice search + voice chat","Voice search and voice messages in chat",'<rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>']
 ];

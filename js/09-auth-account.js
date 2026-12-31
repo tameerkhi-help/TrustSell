@@ -10,7 +10,7 @@ function openLogin(type,mode){
   state.pendingAction=null;
   state.loginType=(type==="shop")?"shop":"personal";
   state.shopSignupContext=state.loginType==="shop";
-  state.authMode=mode||"create";state.authView="welcome";
+  state.authMode=mode||"create";state.authView="email";
   if(pendingSignup()||accountIncomplete(state.user)){navigate("#/profile");return}
   if(state.user&&state.authMode==="login"){navigate("#/profile");return}
   navigate(state.authMode==="login"?"#/login":"#/signup/"+state.loginType);
@@ -27,7 +27,7 @@ function showLoginScreen(mode,type){
   if(type==="shop"||type==="personal"){state.loginType=type;state.shopSignupContext=type==="shop"}
   else if(mode==="login"){state.shopSignupContext=false;state.loginType="personal"}
   state.authMode=mode;
-  if(state.authView!=="email")state.authView="welcome";
+  state.authView="email";
   if(pendingSignup()||accountIncomplete(state.user)){renderLogin();showScreen("ovLogin");setActiveNav("profile");return}
   if(state.user&&mode==="login"){navigate("#/profile");return}
   renderLogin();showScreen("ovLogin");setActiveNav("profile");
@@ -1311,7 +1311,7 @@ function renderLogin(){
   var gate=authGateStep();
   if(gate==="otp"){renderOtpStep();return}
   if(gate==="password"){renderSetPasswordStep();return}
-  if(!state.user&&state.authView!=="email"){renderAuthWelcome();return}
+  /* Email form first, Google/Facebook/Phone below it. */
   var creating=state.authMode==="create";
   var byPhone=false; /* phone login coming soon */
   $("loginTitle").textContent=creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Welcome to Trust Sell";setLoginHeadVisible(false);setLoginBackVisible(false);
@@ -1367,7 +1367,6 @@ function renderLogin(){
    +'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>'
    +'Continue with Phone <span class="auth-soon-pill">Coming soon</span></button></div>'
    +'<p class="auth-terms">By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a> and <a href="#" onclick="showPage(\'privacy\');return false">Privacy Policy</a>.</p>'
-   +'<button type="button" class="auth-guest" onclick="backToAuthChoices()">← All login options</button>'
    +'<button type="button" class="auth-guest" onclick="continueAsGuest()">Continue as Guest (browse only)</button>'
    +'</div>');
 }

@@ -25,7 +25,7 @@ html.route-admin #ovAdmin{display:block}
 @keyframes tsAdminSkel{0%{background-position:120% 0}100%{background-position:-80% 0}}
 </style>
 <meta name="color-scheme" content="light">
-<meta name="description" content="Trust Sell is a Pakistan marketplace to buy and sell mobiles, cars, bikes, property and more near you. Live-photo ads, shop accounts and verified sellers.">
+<meta name="description" content="Trust Sell is a Pakistan marketplace to buy and sell mobiles, cars, bikes, property and more near you. Live-photo ads, shop accounts and live-photo ads.">
 <meta name="robots" content="noindex, follow">
 <meta name="author" content="Trust Sell">
 <meta name="keywords" content="buy sell Pakistan, used mobiles Karachi, cars for sale Pakistan, bikes, ads, shop account, Trust Sell">
@@ -44,17 +44,17 @@ html.route-admin #ovAdmin{display:block}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Trust Sell">
 <meta property="og:title" content="Trust Sell — Buy &amp; Sell with Trust">
-<meta property="og:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and verified sellers.">
+<meta property="og:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and live-photo ads.">
 <meta property="og:locale" content="en_PK">
 <meta property="og:url" content="https://tameerkhi-help.github.io/TrustSell/">
-<meta property="og:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.jpg?v=1812000144">
+<meta property="og:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.jpg?v=1812000145">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Trust Sell — Buy and Sell with Trust">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Trust Sell — Buy &amp; Sell with Trust">
-<meta name="twitter:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and verified sellers.">
-<meta name="twitter:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.jpg?v=1812000144">
+<meta name="twitter:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and live-photo ads.">
+<meta name="twitter:image" content="https://tameerkhi-help.github.io/TrustSell/img/og-cover.jpg?v=1812000145">
 
 <title>Trust Sell — Buy &amp; Sell with Trust</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -71,15 +71,15 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging-compat.js">
-<link rel="stylesheet" href="css/01-base-layout.css?v=1812000144">
-<link rel="stylesheet" href="css/02-mobile-chat-cards.css?v=1812000144">
-<link rel="stylesheet" href="css/03-white-redesign.css?v=1812000144">
-<link rel="stylesheet" href="css/04-audit-home-chat.css?v=1812000144">
-<link rel="stylesheet" href="css/05-chat-banner-account.css?v=1812000144">
-<link rel="stylesheet" href="css/06-login-subscription-filters.css?v=1812000144">
-<link rel="stylesheet" href="css/07-banner-categories.css?v=1812000144">
-<link rel="stylesheet" href="css/08-theme-sheet-banners.css?v=1812000144">
-<link rel="stylesheet" href="css/09-latest-fixes.css?v=1812000144">
+<link rel="stylesheet" href="css/01-base-layout.css?v=1812000145">
+<link rel="stylesheet" href="css/02-mobile-chat-cards.css?v=1812000145">
+<link rel="stylesheet" href="css/03-white-redesign.css?v=1812000145">
+<link rel="stylesheet" href="css/04-audit-home-chat.css?v=1812000145">
+<link rel="stylesheet" href="css/05-chat-banner-account.css?v=1812000145">
+<link rel="stylesheet" href="css/06-login-subscription-filters.css?v=1812000145">
+<link rel="stylesheet" href="css/07-banner-categories.css?v=1812000145">
+<link rel="stylesheet" href="css/08-theme-sheet-banners.css?v=1812000145">
+<link rel="stylesheet" href="css/09-latest-fixes.css?v=1812000145">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -252,7 +252,7 @@ html.route-admin #ovAdmin{display:block}
     <div id="adsHomeSlot">
     <section class="block" id="adsSection" aria-label="Ads near you">
       <div class="sec-head">
-        <div><h2 id="adsTitle">Ads near you</h2><p id="adsSub">Sorted by distance — the closest seller is always on top.</p></div>
+        <div><h2 id="adsTitle">Ads near you</h2><p id="adsSub">Fresh ads from sellers across Pakistan.</p></div>
       </div>
       <div class="active-search" id="activeSearch"></div>
       <div class="results-brand-row hidden" id="resultsBrandChips" aria-label="Popular brands"></div>
@@ -297,7 +297,7 @@ html.route-admin #ovAdmin{display:block}
 
     <section class="block" aria-label="Shops near you">
       <button type="button" class="shops-vip-banner one-banner" onclick="navigate('#/shops')" aria-label="Shops near you. Chat in one place. Explore shops">
-        <img src="img/shops-chat-banner.svg?v=1812000144" alt="Shops near you. Chat in one place — nearby shops, chat and voice, and location inside Trust Sell. Your number stays private." width="1920" height="420" loading="lazy" decoding="async">
+        <picture><source media="(max-width:900px)" srcset="img/shops-chat-banner-mobile.svg?v=1812000145"><img src="img/shops-chat-banner.svg?v=1812000145" alt="Shops near you. Chat in one place — nearby shops, chat and voice, and location inside Trust Sell. Your number stays private." width="1600" height="350" loading="lazy" decoding="async"></picture>
       </button>
       <form class="shop-search" onsubmit="return doShopSearch(event,this)" role="search">
         <input id="shopSearch" type="search" autocomplete="off" placeholder="Search shops by name, area or category…" aria-label="Search shops" oninput="liveShopSearch(this)">
@@ -305,6 +305,7 @@ html.route-admin #ovAdmin{display:block}
         <button type="submit">Search</button>
       </form>
       <div class="sec-head shops-head-clean">
+        <div><h2>Shops</h2><p>Shop accounts near you, with their ads and Trust Score.</p></div>
         <span class="shops-head-acts"><button class="btn ghost-violet" onclick="navigate('#/shops')">View all shops</button> <button class="btn ghost-violet" onclick="openLogin('shop')">Open your shop</button></span>
       </div>
       <div class="shops" id="shopsGrid"></div>
@@ -315,8 +316,8 @@ html.route-admin #ovAdmin{display:block}
       <div class="how">
         <div class="how-card">
           <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
-          <h3>Verified seller accounts</h3>
-          <p>Sellers create a personal or shop account using email and password. Verified sellers carry a green tick, and ads can show a live photo and video of the real item.</p>
+          <h3>Seller accounts</h3>
+          <p>Sellers create a personal or shop account using email and password. A green tick is shown only where Trust Sell has checked the seller, and ads can show a live photo and video of the real item.</p>
         </div>
         <div class="how-card">
           <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></div>
@@ -326,7 +327,7 @@ html.route-admin #ovAdmin{display:block}
         <div class="how-card">
           <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
           <h3>Nearest first, always</h3>
-          <p>Allow location and the nearest ads and shops come first, with distance on every card. Tap the mic to <b>search by voice</b> and set a price alert to hear about price drops.</p>
+          <p>Allow location and the nearest ads and shops come first, with distance shown where it is available. Tap the mic to <b>search by voice</b> and set a price alert to hear about price drops.</p>
         </div>
       </div>
     </section>
@@ -383,7 +384,7 @@ html.route-admin #ovAdmin{display:block}
     <div class="foot">
       <div class="foot-brand">
         <div class="foot-logo"><span class="logo-mark foot-mark" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="M32 13.2 44.6 17.4V30c0 8.9-5.2 15.5-12.6 19.4C24.6 45.5 19.4 38.9 19.4 30V17.4L32 13.2Z" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#fbbf24" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#fbbf24"/></svg></span><span class="logo-name">Trust<span>Sell</span></span></div>
-        <p class="foot-tagline">Pakistan marketplace — live-photo ads, shop accounts and verified sellers.</p>
+        <p class="foot-tagline">Pakistan marketplace — live-photo ads, shop accounts and live-photo ads.</p>
         <div class="follow-row" aria-label="Follow Trust Sell">
           <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="Facebook (coming soon)">f</button>
           <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="Instagram (coming soon)">IG</button>
@@ -800,17 +801,17 @@ var __a=document.getElementById("headerProfileBtn");
 if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 /* bottom Account tab: sirf user icon, photo/initial duplicate nahi */}}catch(e){}</script>
-<script src="js/01-data-pages.js?v=1812000144"></script>
-<script src="js/02-state-firebase.js?v=1812000144"></script>
-<script src="js/03-home-render.js?v=1812000144"></script>
-<script src="js/04-filters-seller.js?v=1812000144"></script>
-<script src="js/05-location-search-routes.js?v=1812000144"></script>
-<script src="js/06-ad-detail.js?v=1812000144"></script>
-<script src="js/07-admin.js?v=1812000144"></script>
-<script src="js/08-support-reports.js?v=1812000144"></script>
-<script src="js/09-auth-account.js?v=1812000144"></script>
-<script src="js/10-profile-subscription.js?v=1812000144"></script>
-<script src="js/11-sell-media.js?v=1812000144"></script>
-<script src="js/12-chat.js?v=1812000144"></script>
-<script src="js/13-features-init.js?v=1812000144"></script></body>
+<script src="js/01-data-pages.js?v=1812000145"></script>
+<script src="js/02-state-firebase.js?v=1812000145"></script>
+<script src="js/03-home-render.js?v=1812000145"></script>
+<script src="js/04-filters-seller.js?v=1812000145"></script>
+<script src="js/05-location-search-routes.js?v=1812000145"></script>
+<script src="js/06-ad-detail.js?v=1812000145"></script>
+<script src="js/07-admin.js?v=1812000145"></script>
+<script src="js/08-support-reports.js?v=1812000145"></script>
+<script src="js/09-auth-account.js?v=1812000145"></script>
+<script src="js/10-profile-subscription.js?v=1812000145"></script>
+<script src="js/11-sell-media.js?v=1812000145"></script>
+<script src="js/12-chat.js?v=1812000145"></script>
+<script src="js/13-features-init.js?v=1812000145"></script></body>
 </html>

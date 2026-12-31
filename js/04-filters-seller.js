@@ -4,7 +4,7 @@ var FILTER_BRANDS={
  mobiles:["iPhone","Samsung","Infinix","Tecno","Vivo","Oppo","Xiaomi","Realme","Huawei","Nokia"],
  cars:["Toyota","Honda","Suzuki","Kia","Hyundai","Daihatsu","Nissan","Mitsubishi"],
  bikes:["Honda","Yamaha","Suzuki","Road Prince","Unique"],
- electronics:["Samsung","LG","Sony","Haier","Dawlance","Pel","TCL"],
+ electronics:["Samsung","LG","Sony","Haier","Dawlance","Pel","TCL","Dell","HP","Lenovo","Apple","Asus","Acer"],
  computers:["HP","Dell","Lenovo","Apple","Asus","Acer"],
  appliances:["Haier","Dawlance","Pel","Orient","Gree","LG","Samsung"],
  gaming:["PlayStation","Xbox","Nintendo"],
@@ -241,7 +241,7 @@ function renderFilterUI(){
       if(f.area)items.push(["area",f.area]);
       if(f.cond)items.push(["cond",f.cond==="new"?"Brand new":f.cond==="used"?"Used":"For rent"]);
       if(f.deal)items.push(["deal",f.deal==="face"?"Face-to-face":f.deal==="delivery"?"Delivery available":"Pickup"]);
-      if(f.verified)items.push(["verified","Verified sellers"]);
+      if(f.verified)items.push(["verified","Green-tick sellers"]);
       if(f.livePic)items.push(["livePic","Live pic"]);
       if(f.video)items.push(["video","With video"]);
       chips.className="filter-chips";
@@ -258,11 +258,14 @@ function renderFilterUI(){
   var sig=[state.cat,state.q,chipData.cat,f.brand,f.model,f.minPrice,f.maxPrice,f.city,f.area,f.cond,f.deal,f.verified,f.livePic,f.video,state.sort,searchOutsideCat?1:0,ADS.length,filterCatsOpen?1:0,filterCitiesOpen?1:0].join("|");
   if(sig===filterPanelSig&&panel.innerHTML)return;
   filterPanelSig=sig;
-  var brands=chipData.items;
+  var brands=chipData.items.slice();
+  ADS.forEach(function(ad){var br=adSpecs(ad).brand;
+    if(br&&brands.every(function(b){return normText(b)!==normText(br)}))brands.push(String(br).trim())});
+  brands=brands.slice(0,14);
   var brandTitle=chipData.title;
   var activeCat=searchOutsideCat?"all":state.cat;
   /* Counts come from the ads already loaded, inside the current search. */
-  var catBase=filterCountBase(false);
+  var catBase=filterCountBase(state.q&&state.cat!=="all"&&!searchOutsideCat);
   var catCounts=countBy(catBase,function(ad){return ad.cat});
   var base=filterCountBase(true);
   var cityCounts=countBy(base,function(ad){return ad.city});
@@ -375,7 +378,7 @@ function renderFilterUI(){
     +'<option value="pickup"'+(f.deal==="pickup"?" selected":"")+'>Pickup</option>'
     +'</select></div>'
     +'<div class="filter-group filter-toggles">'
-    +'<label class="filter-toggle"><input type="checkbox" '+(f.verified?"checked ":"")+'onchange="setFilter(\'verified\',this.checked)"><span>Verified sellers only</span></label> '
+    +'<label class="filter-toggle"><input type="checkbox" '+(f.verified?"checked ":"")+'onchange="setFilter(\'verified\',this.checked)"><span>Green-tick sellers only</span></label> '
     +'<label class="filter-toggle"><input type="checkbox" '+(f.livePic?"checked ":"")+'onchange="setFilter(\'livePic\',this.checked)"><span>Live pic ads only</span></label> '
     +'<label class="filter-toggle"><input type="checkbox" '+(f.video?"checked ":"")+'onchange="setFilter(\'video\',this.checked)"><span>Ads with video</span></label>'
     +'</div>'
@@ -647,7 +650,7 @@ function renderAds(){
   var list=filteredAds();
   renderFilterUI();
   $("adsTitle").textContent=state.q?('Results for "'+state.q+'"'):(state.cat==="all"?"Ads near you":catById(state.cat).name+" near you");
-  $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?(state.located?"nearest first, with distance":"nearest first"):state.sort==="low"?"lowest price first":state.sort==="high"?"highest price first":state.sort==="trust"?"highest Shop Trust Score first":"newest first"):"The nearest seller is always on top.";
+  $("adsSub").textContent=list.length?list.length+(list.length===1?" ad":" ads")+" · "+(state.q?"best match first, then nearest":state.sort==="near"?(state.located?"nearest first, with distance":"nearest first"):state.sort==="low"?"lowest price first":state.sort==="high"?"highest price first":state.sort==="trust"?"highest Shop Trust Score first":"newest first"):(state.located?"Nearest first, with distance.":"Fresh ads from sellers across Pakistan.");
   if(list.some(function(a){return isFeaturedAd(a)}))
     $("adsSub").textContent="Featured first · "+$("adsSub").textContent;
   if(searchOutsideCat&&list.length&&!state.catFromSearch&&!(typeof exactCategoryForQuery==="function"&&exactCategoryForQuery(state.q)))

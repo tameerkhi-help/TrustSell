@@ -138,7 +138,7 @@ function shopMatchesQuery(sh,q){
     }
   });
   var words=normText(parts.join(" ")).split(" ").filter(Boolean);
-  return tokens.every(function(t){return wordMatchScore(words,t)>0});
+  return tokens.every(function(t){return words.some(function(w){return w===t||(t.length>=3&&w.indexOf(t)===0)||(t.length>=5&&w.charAt(0)===t.charAt(0)&&editDist(t,w)<=1)})});
 }
 function applyShopSearch(q){
   shopQuery=String(q||"").trim();
@@ -214,7 +214,7 @@ function showShopsDirectory(){
   showScreen(null);setActiveNav("");
   $("view-home").classList.add("hidden");$("view-page").classList.remove("hidden");
   document.title=pageTitleWithUnread("Shops directory — Trust Sell");
-  $("pageBody").innerHTML='<h1>Shops directory</h1><p class="sub">Verified shops and sellers across Pakistan. Open a shop to see its ads, Trust Score and area.</p>'
+  $("pageBody").innerHTML='<h1>Shops directory</h1><p class="sub">Shops and sellers across Pakistan. Open a shop to see its ads, Trust Score and area.</p>'
     +'<form class="shop-search shop-search-dir" onsubmit="return doShopSearch(event,this)" role="search"><input id="shopSearchDir" type="search" autocomplete="off" placeholder="Search shops by name, area or category\u2026" aria-label="Search shops" value="'+esc(shopQuery)+'" oninput="liveShopSearch(this)"><button type="button" class="mic-btn" onclick="voiceSearch(\'shopSearchDir\',this,\'shop\')" aria-label="Voice search shops" title="Voice search shops"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button><button type="submit">Search</button></form>'
     +'<div class="shops shops-directory" id="shopsDirGrid"></div>'
     +'<p style="margin-top:18px"><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></p>';
