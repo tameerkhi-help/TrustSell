@@ -1731,3 +1731,19 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
   .ts-b3 .chip-bikes{right:calc(50% - 176px)}
   .ts-b3 .ts-sell-visual::after{width:400px;height:400px}
 }
+
+/* One shops and chat banner above the shops section. */
+.shops-vip-banner.one-banner{background:#fff}
+.shops-vip-banner.one-banner img{display:block;width:100%;height:auto}
+/* Desktop spacing follows a 5-point scale: 5 / 10 / 15 / 20.
+   Mobile spacing and sizes are unchanged. */
+@media(min-width:901px){
+  :root{--s1:5px;--s2:10px;--s3:15px;--s4:20px}
+  section.block.cat-sec{padding:10px 0 0}
+  .cat-sec .sec-head{margin-bottom:10px}
+  .cat-post-tile{gap:5px;padding:10px}
+  .shops-vip-banner.one-banner{margin-bottom:10px}
+  .shop-search{margin-bottom:10px}
+}
+.shops-vip-banner.one-banner{height:auto!important}
+.shops-vip-banner.one-banner img{aspect-ratio:1920/420!important;object-fit:contain}
