@@ -1793,7 +1793,11 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
     transform:none!important}
   /* Buttons: one radius, flat colour, no glow. Pill stays on search/chips. */
   .btn{border-radius:10px!important;box-shadow:none!important;font-weight:650}
-  .btn.primary,.btn.gold{background-image:none!important}
+  .btn.primary{background-color:var(--violet)!important;
+    background-image:none!important;color:#fff!important}
+  .btn.primary:hover{background-color:#4c1d95!important}
+  .btn.gold{background-color:var(--gold)!important;
+    background-image:none!important;color:#21123d!important}
   /* Categories: one calm tile style, flat icon disc, even labels. */
   #view-home .cat-block .cat{border-radius:12px!important;
     box-shadow:none!important;border:1px solid #eeeaf6!important;background:#fff!important}

@@ -1310,7 +1310,7 @@ function listenRealShops(){
   shopsUnsub=fbDb.collection("shops").orderBy("createdAt","desc").limit(30).onSnapshot(function(snap){
     shopsRetryCount=0;shopsLoadFailed=false;
     REAL_SHOPS=[];snap.forEach(function(doc){REAL_SHOPS.push(mapRealShop(doc))});shopsLoaded=true;
-    syncShops();renderShops();scheduleRenderAds();
+    syncShops();try{localStorage.setItem("ts-shops-cache-v1",JSON.stringify(REAL_SHOPS.slice(0,12).map(function(sh){var c=Object.assign({},sh);["img","banner","photoURL"].forEach(function(k){if(c[k]&&String(c[k]).indexOf("data:")===0&&String(c[k]).length>80000)c[k]=k==="img"?"img/property.svg":""});return c})))}catch(e){} renderShops();scheduleRenderAds();
     if(currentRoute().name==="seller")showSellerPage(currentRoute().param);
     if(currentRoute().name==="ad")maybeShowRoutedAd();
   },function(err){

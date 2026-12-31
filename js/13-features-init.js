@@ -612,6 +612,7 @@ if(cachedUser){state.user=cachedUser;state.loginType=cachedUser.type||"personal"
   if(cachedUser.city&&CITIES[cachedUser.city])state.city=cachedUser.city;
   $("sellerBtn").textContent=((cachedUser.name||"Account").split(" ")[0]+" \u2713");}
 try{var __ac=JSON.parse(localStorage.getItem("ts-ads-cache-v2")||"[]");if(__ac&&__ac.length){REAL_ADS=__ac;syncAds()}}catch(e){}
+try{var __sc=JSON.parse(localStorage.getItem("ts-shops-cache-v1")||"[]");if(__sc&&__sc.length){REAL_SHOPS=__sc;syncShops()}}catch(e){}
 if(currentRoute().name==="admin"){applyRoute();ensureFirebase().catch(function(){})}
 renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();if(currentRoute().name!=="admin")applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();renderRecentSearches();renderTrending();scheduleGooglePrompt();initPosterCycle();
 var tsBannerIdx=0,tsBannerPaused=false,tsBannerUserPaused=false;
