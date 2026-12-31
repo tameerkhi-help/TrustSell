@@ -1817,3 +1817,15 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
   #view-home .how{gap:15px}
   .cta{border-radius:12px!important;box-shadow:none!important}
 }
+
+/* Mobile home: tighter gap around Categories, smaller banner dots. */
+@media(max-width:900px){
+  #view-home section.block.cat-block{margin-top:5px;padding-top:5px}
+  #view-home .cat-block .cat-head{margin-bottom:8px}
+  #view-home .cat-block .cats{padding-bottom:2px}
+  #view-home #adsSection{margin-top:8px;padding-top:5px}
+  #view-home #adsSection .sec-head{margin-bottom:8px}
+  .ts-dots{gap:6px}
+  .ts-dots .ts-dot{width:6px!important;height:6px!important;min-width:6px!important}
+  .ts-dots .ts-dot.active{width:6px!important}
+}
