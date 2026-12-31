@@ -1776,3 +1776,44 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
   .dt-layout section.dt-gallery{padding:5px!important}
   .shops-vip-banner.one-banner img{aspect-ratio:1080/560!important}
 }
+
+/* Clean desktop pass: flat surfaces, one spacing rhythm, calmer type.
+   Desktop only; mobile sizes and layout are unchanged. */
+@media(min-width:901px){
+  /* Banner: flat, no glow or heavy shadow, modest corners. */
+  .shops-vip-banner.one-banner{border-radius:12px;box-shadow:none!important;
+    border:1px solid #e7e2f2;padding:0;overflow:hidden}
+  .shops-vip-banner.one-banner img{border-radius:0}
+  .ts-banner{box-shadow:none!important}
+  /* Cards and panels: flat white, light border, one radius, soft shadow. */
+  #view-home .ad,.how-card,.cat-post-tile,.shop-card{
+    border-radius:12px!important;box-shadow:0 1px 3px rgba(35,20,70,.07)!important;
+    border:1px solid #e9e5f4!important;background:#fff!important}
+  #view-home .ad:hover{box-shadow:0 3px 10px rgba(35,20,70,.10)!important;
+    transform:none!important}
+  /* Buttons: one radius, flat colour, no glow. Pill stays on search/chips. */
+  .btn{border-radius:10px!important;box-shadow:none!important;font-weight:650}
+  .btn.primary,.btn.gold{background-image:none!important}
+  /* Categories: one calm tile style, flat icon disc, even labels. */
+  #view-home .cat-block .cat{border-radius:12px!important;
+    box-shadow:none!important;border:1px solid #eeeaf6!important;background:#fff!important}
+  #view-home .cat-block .cat .cic{box-shadow:none!important;
+    border:1px solid #f0ebfa;background:#faf8fe!important}
+  #view-home .cat-block .cat .cic img{filter:none!important}
+  #view-home .cat-block .cat span{font-weight:600;letter-spacing:0}
+  /* Type: headings stay strong, labels and body stop shouting. */
+  .sec-head h2,.cat-head h2{font-weight:750;letter-spacing:-.01em}
+  .sec-head p,.cat-head p{font-weight:450}
+  #view-home .ad .ttl{font-weight:600}
+  #view-home .ad .price{font-weight:750}
+  .how-card h3{font-weight:700}
+  .how-card p{font-weight:450}
+  .how-card .ic{box-shadow:none!important;border-radius:10px!important}
+  /* Spacing rhythm on the 5-point scale across home sections. */
+  #view-home .block{margin-top:15px}
+  #view-home .sec-head,#view-home .cat-head{margin-bottom:10px}
+  #view-home .grid{gap:15px}
+  #view-home .cats{gap:10px}
+  #view-home .how{gap:15px}
+  .cta{border-radius:12px!important;box-shadow:none!important}
+}
