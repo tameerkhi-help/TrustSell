@@ -173,7 +173,7 @@ function renderShops(gridId){
         +'Check your internet connection, then try again.<br><br>'
         +'<button class="btn primary" onclick="retryShopsLoad()">Try again</button></div>';
     }else{
-      grid.innerHTML='<div class="empty" style="grid-column:1/-1" role="status"><b>Loading shops\u2026</b></div>';
+      grid.innerHTML='<div class="shops-skeleton" style="grid-column:1/-1" role="status" aria-label="Loading shops"><span class="sr-only">Loading shops</span><span></span><span></span><span></span></div>';
       clearTimeout(shopsLoadTimer);
       shopsLoadTimer=setTimeout(function(){renderShops();renderShops("shopsDirGrid")},9500);
     }

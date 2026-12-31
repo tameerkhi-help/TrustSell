@@ -246,7 +246,7 @@ function detailHTML(ad,st,deal){
       +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(approxAreaText(ad))+',\'Seller area copied — exact location is shared in chat\')">Copy area</button></p>';
   }
   h+='<p class="dt-adid"><span>Ad ID:</span> <b>'+esc(adNumericId(ad))+'</b> '
-    +'<button type="button" class="dt-inline" onclick="copyDeliveryText('+jsArg(adNumericId(ad))+',\'Ad ID copied\')">Copy</button></p>';
+    +'<button type="button" class="dt-inline dt-adid-copy" aria-label="Copy Ad ID '+esc(adNumericId(ad))+'" onclick="copyDeliveryText('+jsArg(adNumericId(ad))+',\'Ad ID copied\')">Copy</button></p>';
   h+='</section>'+promoSlotHTML("detail");
   h+='</aside></div>';
   /* related */
@@ -304,6 +304,7 @@ function showAd(id,force){
   var deal=ad.market&&ad.price<ad.market?Math.round((1-ad.price/ad.market)*100):0;
   maybeBackfillThumb(ad);prepareShareCard(ad);
   $("detailBody").innerHTML=(ad.sold?'<div class="sold-banner">SOLD — this item has been sold. Please do not message the seller for it.</div>':"")+detailHTML(ad,st,deal);
+  dtShowMediaIdx(0);
 }
 
 

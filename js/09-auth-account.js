@@ -1234,7 +1234,7 @@ function openAuthChoice(kind){
 function backToAuthChoices(){
   state.authView="welcome";
   replaceHash(state.authMode==="login"?"#/login":"#/signup/"+state.loginType);
-  renderLogin();showScreen("ovLogin");setActiveNav("profile");
+  renderLogin();showScreen("ovLogin");setActiveNav("profile");window.scrollTo(0,0);
 }
 function continueAsGuest(){
   var pa=state.pendingAction;state.pendingAction=null;
@@ -1271,7 +1271,7 @@ function renderAuthWelcome(){
    +'Continue with Email</button>'
    +'<button type="button" class="btn auth-choice-btn fb-btn" aria-disabled="true" onclick="phoneLoginSoon()">'
    +'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>'
-   +'Continue with Phone</button>'
+   +'Continue with Phone <span class="auth-soon-pill">Coming soon</span></button>'
    +'<div class="form-error" id="authError" role="alert"></div>'
    +(creating
      ?'<p class="auth-welcome-alt">Already have an account? <button type="button" class="auth-link" onclick="openAuthChoice(\'login\')">Log in</button></p>'
@@ -1365,7 +1365,7 @@ function renderLogin(){
    +facebookBtnHTML()
    +'<button type="button" class="btn auth-choice-btn fb-btn" aria-disabled="true" onclick="phoneLoginSoon()">'
    +'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>'
-   +'Continue with Phone</button></div>'
+   +'Continue with Phone <span class="auth-soon-pill">Coming soon</span></button></div>'
    +'<p class="auth-terms">By continuing, you agree to our <a href="#" onclick="showPage(\'terms\');return false">Terms of Use</a> and <a href="#" onclick="showPage(\'privacy\');return false">Privacy Policy</a>.</p>'
    +'<button type="button" class="auth-guest" onclick="backToAuthChoices()">← All login options</button>'
    +'<button type="button" class="auth-guest" onclick="continueAsGuest()">Continue as Guest (browse only)</button>'

@@ -1528,3 +1528,68 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
   .auth-social-stack .google-btn,.auth-social-stack .auth-choice-btn{min-height:52px;font-size:14.5px}
   .auth-email-title{margin-bottom:10px}
 }
+
+/* Compact login, calm tiles, sparse rows and clear small details. */
+.auth-soon-pill{flex:none;margin-left:8px;padding:3px 9px;border-radius:999px;
+  background:#f3e8c8;color:#7c5a00;font-size:11px;font-weight:900;line-height:1.25;
+  white-space:nowrap}
+.auth-choice-btn .auth-soon-pill{margin-left:2px}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;
+  padding:0!important;margin:-1px!important;overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.shops-skeleton{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.shops-skeleton>span{display:block;min-height:220px;border-radius:16px;
+  background:linear-gradient(90deg,#efeafc 25%,#e2d9f8 50%,#efeafc 75%);
+  background-size:200% 100%;animation:tsAdminSkel 1.2s ease-in-out infinite}
+@media(max-width:900px){
+  .shops-skeleton{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .shops-skeleton>span{min-height:190px}
+  .shops-skeleton>span:last-child{display:none}
+}
+@media(prefers-reduced-motion:reduce){.shops-skeleton>span{animation:none}}
+.dt-adid{display:flex;align-items:center;flex-wrap:wrap;gap:7px;word-spacing:normal}
+.dt-adid b{margin-left:0}
+.dt-adid-copy{margin-left:5px;padding:4px 10px;border:1.5px solid var(--line);
+  border-radius:999px;background:#f6f1ff;color:var(--violet);font:inherit;
+  font-size:12.5px;font-weight:850;cursor:pointer}
+#view-home .cat .cic img,.cat .cic img{
+  filter:saturate(.66) contrast(.96) brightness(1.04)!important;
+  transform:none!important;object-position:center!important}
+.dt-layout section.dt-gallery{background:#fff!important}
+.dt-stage:not(.dt-video).is-portrait{background:#fff!important;
+  aspect-ratio:var(--dt-ratio,.8)!important;height:auto!important;
+  width:min(100%,560px,calc(72dvh*var(--dt-ratio,.8)))!important;
+  margin-left:auto!important;margin-right:auto!important}
+.dt-stage:not(.dt-video).is-portrait .dt-stage-bg{display:none!important}
+@media(max-width:900px){
+  .dt-stage:not(.dt-video).is-portrait{
+    width:min(100%,calc((100dvh - 330px)*var(--dt-ratio,.8)))!important}
+}
+@media(min-width:901px){
+  #ovLogin .sheet{padding-bottom:24px;scroll-padding-bottom:24px}
+  .auth-main{padding:20px clamp(28px,3.5vw,48px) 22px!important}
+  .auth-email-top{max-width:760px}
+  .auth-email-title{font-size:34px;margin-bottom:8px}
+  .auth-email-title::after{margin-top:8px}
+  .auth-email-top .auth-switch{max-width:520px;margin:0 auto 8px}
+  .auth-email-top .auth-intro{margin-bottom:6px}
+  .auth-email-top .auth-fields{max-width:520px;margin:0 auto}
+  .auth-email-top form .auth-main-btn,.auth-email-top form .auth-sub-btn{
+    display:block;width:min(520px,100%);margin-left:auto;margin-right:auto}
+  .auth-email-top .auth-main-btn{margin-top:10px;padding:12px}
+  .auth-email-top .auth-sub-btn{margin-top:7px;padding:10px}
+  .auth-email-top #forgotNote{margin-top:6px}
+  .auth-email-top .auth-divider{max-width:760px;margin:10px auto 8px}
+  .auth-social-stack{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .auth-social-stack .google-btn,.auth-social-stack .auth-choice-btn{
+    min-height:48px;padding:10px 8px;font-size:14px;gap:8px;flex-wrap:wrap}
+  .auth-email-top .auth-terms{margin-top:9px}
+  .auth-email-top .auth-guest{display:inline-block;margin:7px 8px 0;padding:6px 10px}
+  .auth-email-top{text-align:center}
+  .auth-email-top form,.auth-email-top .auth-fields{text-align:left}
+  .cat-row:has(>.ad:nth-child(1):nth-last-child(2))>.cat-post-tile{grid-column:span 6}
+  .cat-row:has(>.ad:nth-child(2):nth-last-child(2))>.cat-post-tile{grid-column:span 5}
+  #adsGrid:has(>.ad:nth-child(1):nth-last-child(2))>.cat-post-tile{grid-column:span 6}
+  #adsGrid:has(>.ad:nth-child(2):nth-last-child(2))>.cat-post-tile{grid-column:span 5}
+  .shops:has(>.shop:nth-child(1):nth-last-child(2))>.shop-post-tile{grid-column:span 2}
+}

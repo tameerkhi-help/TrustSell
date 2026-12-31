@@ -301,7 +301,7 @@ function renderFilterUI(){
     +'<div class="filter-group"><span class="filter-label">Categories</span>'
     +'<div class="filter-list">'
     +catShown.map(function(c){
-        return filterRowHTML(c.name,c.id==="all"?ADS.filter(function(a){return !sellerBlocked(a.sellerUid)||isAdmin()}).length:(catCounts[c.id]||0),
+        return filterRowHTML(c.name,c.id==="all"?catBase.length:(catCounts[c.id]||0),
           activeCat===c.id,"panelSetCat('"+c.id+"')");
       }).join(" ")
     +'</div>'
