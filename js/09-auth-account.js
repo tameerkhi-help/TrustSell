@@ -1249,11 +1249,11 @@ function renderAuthWelcome(){
   warmServer();ensureFirebase().catch(function(){});
   var creating=state.authMode==="create";
   $("loginTitle").textContent=creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Welcome to Trust Sell";
-  document.title=creating?"Sign up — Trust Sell":"Log in — Trust Sell";
+  document.title=pageTitleWithUnread(creating?"Sign up — Trust Sell":"Log in — Trust Sell");
   setLoginHeadVisible(false);setLoginBackVisible(false);
   $("loginBody").innerHTML=authLayoutHTML(
    '<div class="auth-welcome">'
-   +'<h2 class="auth-welcome-title">'+(creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Welcome to <span>Trust Sell</span>")+'</h2>'
+   +'<h2 class="auth-welcome-title">'+(creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Welcome to&nbsp;<span>Trust Sell</span>")+'</h2>'
    +'<div class="auth-welcome-brand"><span class="auth-welcome-mark"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4" stroke="#fbbf24"/></svg></span>'
    +'<b>Trust<em>Sell</em></b></div>'
    +'<p class="auth-welcome-line">'+(state.pendingAction&&state.pendingAction.type==="sell"
@@ -1315,10 +1315,10 @@ function renderLogin(){
   var creating=state.authMode==="create";
   var byPhone=false; /* phone login coming soon */
   $("loginTitle").textContent=creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Welcome to Trust Sell";setLoginHeadVisible(false);setLoginBackVisible(false);
-  document.title=creating?"Sign up — Trust Sell":"Log in — Trust Sell";
+  document.title=pageTitleWithUnread(creating?"Sign up — Trust Sell":"Log in — Trust Sell");
   $("loginBody").innerHTML=authLayoutHTML(
    '<div class="auth-email-top">'
-   +'<h2 class="auth-welcome-title auth-email-title">'+(creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Welcome to <span>Trust Sell</span>")+'</h2>'
+   +'<h2 class="auth-welcome-title auth-email-title">'+(creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Welcome to&nbsp;<span>Trust Sell</span>")+'</h2>'
    +'<div class="auth-switch" role="tablist">'
    +'<button type="button" class="'+(creating?"active":"")+'" onclick="setAuthMode(\'create\')">Create account</button>'
    +'<button type="button" class="'+(!creating?"active":"")+'" onclick="setAuthMode(\'login\')">Login</button></div>'

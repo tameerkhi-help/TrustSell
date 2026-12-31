@@ -213,7 +213,7 @@ function renderShops(gridId){
 function showShopsDirectory(){
   showScreen(null);setActiveNav("");
   $("view-home").classList.add("hidden");$("view-page").classList.remove("hidden");
-  document.title="Shops directory — Trust Sell";
+  document.title=pageTitleWithUnread("Shops directory — Trust Sell");
   $("pageBody").innerHTML='<h1>Shops directory</h1><p class="sub">Verified shops and sellers across Pakistan. Open a shop to see its ads, Trust Score and area.</p>'
     +'<form class="shop-search shop-search-dir" onsubmit="return doShopSearch(event,this)" role="search"><input id="shopSearchDir" type="search" autocomplete="off" placeholder="Search shops by name, area or category\u2026" aria-label="Search shops" value="'+esc(shopQuery)+'" oninput="liveShopSearch(this)"><button type="button" class="mic-btn" onclick="voiceSearch(\'shopSearchDir\',this,\'shop\')" aria-label="Voice search shops" title="Voice search shops"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button><button type="submit">Search</button></form>'
     +'<div class="shops shops-directory" id="shopsDirGrid"></div>'
@@ -302,6 +302,7 @@ function searchSuggest(input,boxId){
   ["hSearch","resultsSearch","heroSearch"].forEach(function(id){
     var other=$(id);if(other&&other!==input&&other.value!==input.value)other.value=input.value;
   });
+  lastSearchSync=input.value;
   if(q.length<1){box.classList.add("hidden");box.innerHTML="";
     clearTimeout(liveSearchTimer);
     if(state.q){state.q="";state.filters=emptyFilters();state.adsShown=ADS_PAGE_SIZE;lastResultsKey="";
@@ -314,7 +315,7 @@ function searchSuggest(input,boxId){
     if(rt)rt.textContent='Results for "'+q.replace(/^#+/,"")+'"';
     if(re)re.textContent="Search results";
     if(rc)rc.textContent='"'+q.replace(/^#+/,"")+'"';
-    document.title='Results for "'+q.replace(/^#+/,"")+'" — Trust Sell'}
+    document.title=pageTitleWithUnread('Results for "'+q.replace(/^#+/,"")+'" — Trust Sell')}
   var nq=normText(q),items=[],seen={};
   function add(label,kind,value){var k=label.toLowerCase();if(seen[k]||items.length>=8)return;seen[k]=1;items.push({label:label,kind:kind,value:value||label})}
   function fuzzyHit(text){
@@ -605,7 +606,7 @@ function renderResultsHead(list){
     if(document.activeElement!==input)input.value=state.q||"";
     input.placeholder=state.cat==="all"?"Search cars, mobiles…":"Search in "+catName+"…";
   }
-  document.title=title+" — Trust Sell";
+  document.title=pageTitleWithUnread(title+" — Trust Sell");
 }
 function showResultsRoute(r){
   showScreen(null);setActiveNav("");
@@ -863,8 +864,8 @@ function applyRouteInner(){
     favourites:"My Favourites — Trust Sell",subscription:"Subscription — Trust Sell",
     seller:"Shop — Trust Sell",shops:"Shops directory — Trust Sell",admin:"Admin — Trust Sell",contact:"Contact — Trust Sell",
     support:"Support — Trust Sell"};
-  if(ROUTE_TITLES[r.name])document.title=ROUTE_TITLES[r.name];
-  else if(PAGES[r.name])document.title=PAGES[r.name].t+" — Trust Sell";
+  if(ROUTE_TITLES[r.name])document.title=pageTitleWithUnread(ROUTE_TITLES[r.name]);
+  else if(PAGES[r.name])document.title=pageTitleWithUnread(PAGES[r.name].t+" — Trust Sell");
   if(r.name!=="admin"&&!isAdmin())stopAdminListeners();
   if(r.name!=="contact"&&r.name!=="support")stopSupportListener();
   setTimeout(updateHelpPill,0);
@@ -872,7 +873,7 @@ function applyRouteInner(){
     var hadBrowse=!!state.q||state.cat!=="all"||filtersActive();
     if(hadBrowse)resetBrowseState();
     showScreen(null);$("view-page").classList.add("hidden");$("view-home").classList.remove("hidden");
-    document.title="Trust Sell — Buy & Sell with Trust";
+    document.title=pageTitleWithUnread("Trust Sell — Buy & Sell with Trust");
     setActiveNav("home");
     renderCats();renderAds();renderRecentSearches();renderTrending();
     return;

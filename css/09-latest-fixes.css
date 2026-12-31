@@ -1593,3 +1593,60 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
   #adsGrid:has(>.ad:nth-child(2):nth-last-child(2))>.cat-post-tile{grid-column:span 5}
   .shops:has(>.shop:nth-child(1):nth-last-child(2))>.shop-post-tile{grid-column:span 2}
 }
+
+/* 8-point spacing: gaps and padding follow 8 / 16 / 24 / 32. */
+:root{--s1:8px;--s2:16px;--s3:24px;--s4:32px}
+.wrap{padding-left:var(--s2);padding-right:var(--s2)}
+.block{margin-top:var(--s3)}
+.sec-head,.cat-head{margin-bottom:var(--s2)}
+#view-home #adsGrid,.cat-row,.trending-row{gap:var(--s2)!important}
+.cats,.cats-all{gap:var(--s1)}
+.shops{gap:var(--s2)}
+.filter-list{gap:var(--s1)}
+.auth-social-stack{gap:var(--s1)}
+@media(max-width:900px){
+  .wrap{padding-left:var(--s2);padding-right:var(--s2)}
+  .block{margin-top:var(--s2)}
+  #view-home #adsGrid,.cat-row,.trending-row{gap:var(--s1)!important}
+  .shops{gap:var(--s1)}
+}
+/* One banner slide at a time: no second heading during the change. */
+.ts-slide:not(.active){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+.ts-slide.active{visibility:visible!important;opacity:1!important}
+/* All login options fit without a long scroll; terms and guest stay visible. */
+.auth-welcome{padding-top:var(--s1)}
+.auth-welcome-title{margin:0 0 var(--s2)}
+.auth-welcome-title::after{margin-top:var(--s1)}
+.auth-welcome-brand{gap:var(--s1)}
+.auth-welcome-mark{width:48px;height:48px;border-radius:16px}
+.auth-welcome-line{margin-top:var(--s1)}
+.auth-welcome-proof{margin:var(--s1) 0 var(--s2)}
+.auth-welcome .google-btn,.auth-welcome .auth-choice-btn{min-height:52px;margin-top:var(--s1)}
+.auth-welcome .google-btn:first-of-type{margin-top:0}
+.auth-welcome-alt{margin:var(--s2) 0 0}
+.auth-welcome .auth-guest{margin-top:var(--s1);padding:var(--s1)}
+.auth-welcome .auth-terms{margin:var(--s1) 0 0;line-height:1.5}
+@media(min-width:901px){
+  .auth-welcome .google-btn,.auth-welcome .auth-choice-btn{min-height:52px}
+  .auth-main{padding-top:var(--s3)!important;padding-bottom:var(--s3)!important}
+}
+/* Portrait ad photo: larger frame, soft tint instead of wide white bars. */
+.dt-layout section.dt-gallery{background:linear-gradient(160deg,#f1ebfe,#f8f6fd)!important}
+.dt-stage:not(.dt-video).is-portrait{background:transparent!important;
+  width:min(100%,640px,calc(78dvh*var(--dt-ratio,.8)))!important}
+@media(max-width:900px){
+  .dt-stage:not(.dt-video).is-portrait{
+    width:min(100%,calc((100dvh - 280px)*var(--dt-ratio,.8)))!important}
+}
+/* Sparse results and shops fill the row instead of leaving empty space. */
+@media(min-width:901px){
+  #view-results #adsGrid:has(>.ad:nth-child(1):nth-last-child(2))>.cat-post-tile,
+  #view-results #adsGrid:has(>.ad:nth-child(2):nth-last-child(2))>.cat-post-tile{
+    grid-column:span 2}
+  .shops-directory{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
+    justify-content:stretch}
+  .shops-directory:has(>.shop:nth-child(1):nth-last-child(2))>.shop-post-tile{
+    grid-column:span 2}
+}
+/* Calm All Ads tile icon on its tint. */
+.cat[data-cat="all"] .cic{background:var(--tint);color:var(--tintc)}

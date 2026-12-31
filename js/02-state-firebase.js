@@ -945,15 +945,25 @@ function renderHomeBanner(){
   var b=currentBanner(),poster=$("homePoster");
   if(!poster)return;
   var img=$("posterCustom");
-  if(b.enabled&&b.image&&img){
-    img.src=b.image;img.classList.remove("hidden");poster.classList.add("has-custom");
-    img.onerror=function(){img.classList.add("hidden");poster.classList.remove("has-custom")};
-  }else if(img){img.classList.add("hidden");poster.classList.remove("has-custom")}
   var t=$("posterTitle"),x=$("posterText"),copy=$("posterCustomCopy");
-  var hasCustom=!!(b.enabled&&b.image);
-  if(copy){copy.hidden=!hasCustom;copy.setAttribute("aria-hidden",hasCustom?"false":"true")}
-  if(t)t.innerHTML=hasCustom?(b.title?esc(b.title):'Buy &amp; sell with<span class="poster-hl"> trust, </span>right near you.'):"";
-  if(x)x.textContent=hasCustom?(b.text||"Pakistan marketplace — live photo & video ads, shop accounts and nearest deals first. No account needed to browse."):"";
+  var showCustom=function(on){
+    if(img)img.classList.toggle("hidden",!on);
+    poster.classList.toggle("has-custom",!!on);
+    if(copy){copy.hidden=!on;copy.setAttribute("aria-hidden",on?"false":"true")}
+    if(t)t.innerHTML=on?(b.title?esc(b.title):'Buy &amp; sell with<span class="poster-hl"> trust, </span>right near you.'):"";
+    if(x)x.textContent=on?(b.text||"Pakistan marketplace — live photo & video ads, shop accounts and nearest deals first. No account needed to browse."):"";
+  };
+  if(b.enabled&&b.image&&img){
+    /* Show the custom banner only once its picture has loaded, so its
+       heading never flashes over the four slides as a fifth slide. */
+    if(img.getAttribute("src")===b.image&&img.complete&&img.naturalWidth){showCustom(true);return}
+    showCustom(false);
+    img.onload=function(){if(currentBanner().image===b.image)showCustom(true)};
+    img.onerror=function(){showCustom(false)};
+    img.src=b.image;
+    return;
+  }
+  showCustom(false);
 }
 function listenHomeBanner(){
   renderHomeBanner();

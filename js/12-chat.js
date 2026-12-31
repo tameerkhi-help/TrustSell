@@ -657,7 +657,8 @@ function totalUnread(){
 }
 function renderUnreadBadges(){
   var total=totalUnread();
-  try{document.title=(total?"("+ (total>99?"99+":total) +") ":"")+"Trust Sell — Buy & Sell with Trust"}catch(e){}
+  try{var base=String(document.title||"").replace(/^\(\d+\+?\) /,"")||"Trust Sell — Buy & Sell with Trust";
+    document.title=(total?"("+(total>99?"99+":total)+") ":"")+base}catch(e){}
   var label=total>99?"99+":String(total);
   document.querySelectorAll(".unread-badge").forEach(function(el){
     el.textContent=label;

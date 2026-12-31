@@ -62,7 +62,7 @@ var CAT_PHOTO={all:"img/allads.svg",mobiles:"img/mobiles.svg",cars:"img/cars.svg
  watches:"img/watches.svg",music:"img/music.svg",other:"img/other.svg"};
 var MAIN_CATS=["mobiles","cars","property","electronics","appliances","furniture","fashion","jobs"];
 function catBtn(c,full,extraClass,desktopIndex){
-  var pic=CAT_PHOTO[c.id];
+  var pic=c.id==="all"?null:CAT_PHOTO[c.id]; /* All Ads: calm grid icon, no busy collage */
   var inner=pic?'<img src="'+esc(pic)+'" alt="" loading="eager" decoding="async" width="128" height="128" onerror="this.remove()">'
     :'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg>';
   return '<button class="cat'+(state.cat===c.id?" active":"")+(extraClass?" "+extraClass:"")+'" data-cat="'+c.id+'"'+(desktopIndex!=null?' data-desktop-index="'+desktopIndex+'"':"")+' style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="setCat(\''+c.id+'\')" aria-label="'+esc(c.name)+'"><span class="cic'+(pic?" has-photo":"")+'">'+inner+'</span> <span class="cname">'+esc(c.name||c.s)+'</span></button>';
@@ -91,10 +91,21 @@ function resultsRoute(cat,q){
   cat=validCatId(cat)?cat:"all";q=String(q||"").trim();
   return q?"#/search/"+cat+"/"+encodeURIComponent(q):"#/category/"+cat;
 }
+var lastSearchSync="";
 function syncSearchInputs(value){
+  value=value||"";
   ["hSearch","resultsSearch","heroSearch"].forEach(function(id){
-    var el=$(id);if(el&&document.activeElement!==el)el.value=value||"";
+    var el=$(id);if(!el)return;
+    /* A focused box keeps fresh typing, but a box still showing the
+       previous search follows the new route instead of staying stale. */
+    if(document.activeElement!==el||el.value===lastSearchSync||el.value===value)
+      el.value=value;
   });
+  lastSearchSync=value;
+}
+function pageTitleWithUnread(title){
+  var m=String(document.title||"").match(/^\(\d+\+?\) /);
+  return (m?m[0]:"")+title;
 }
 function resetBrowseState(){
   clearTimeout(typeof liveSearchTimer!=="undefined"?liveSearchTimer:null);
@@ -324,6 +335,13 @@ function wordMatchScore(words,t){
   return best;
 }
 function wordMatch(words,t){return wordMatchScore(words,t)>0}
+var categoryWordSet=null;
+function isCategoryWord(t){
+  if(!categoryWordSet){categoryWordSet={};
+    CATS.forEach(function(c){if(c.id==="all")return;
+      normText(c.name+" "+c.alias).split(" ").forEach(function(w){if(w)categoryWordSet[w]=1})});}
+  return !!categoryWordSet[t];
+}
 function searchScore(ad,q){
   var idq=adIdQuery(q);
   if(idq){var no=adNumericId(ad);
@@ -353,7 +371,7 @@ function searchScore(ad,q){
        A loose spelling match buried in a long description alone
        brought unrelated ads (samsng -> fan/LED/breaker). Exact and
        prefix matches (base 8+) still search the full text. */
-    if(tokens.length===1&&base<8&&!wordMatch(titleW,t)&&!wordMatch(tagW,t)&&!wordMatch(catW,t))return 0;
+    if(tokens.length===1&&(base<8||isCategoryWord(t))&&!wordMatch(titleW,t)&&!wordMatch(tagW,t)&&!wordMatch(catW,t))return 0;
     score+=base;
     if(wordMatch(titleW,t))score+=5;
     if(wordMatch(tagW,t))score+=4;
