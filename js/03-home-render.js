@@ -52,7 +52,7 @@ function normalizeCat(raw,title,desc,tags){
   for(var r=0;r<rules.length;r++)if(rules[r][1].test(text))return rules[r][0];
   return "other";
 }
-var CAT_PHOTO={all:"img/allads.svg",mobiles:"img/mobiles.svg",cars:"img/cars.svg",bikes:"img/bikes.svg",
+var CAT_PHOTO={all:"img/all-ads.svg",mobiles:"img/mobiles.svg",cars:"img/cars.svg",bikes:"img/bikes.svg",
  vehicleparts:"img/vehicleparts.svg",property:"img/property.svg",electronics:"img/electronics.svg",
  computers:"img/computers.svg",gaming:"img/gaming.svg",appliances:"img/appliances.svg",
  fashion:"img/fashion.svg",beauty:"img/beauty.svg",furniture:"img/furniture.svg",
@@ -62,7 +62,7 @@ var CAT_PHOTO={all:"img/allads.svg",mobiles:"img/mobiles.svg",cars:"img/cars.svg
  watches:"img/watches.svg",music:"img/music.svg",other:"img/other.svg"};
 var MAIN_CATS=["mobiles","cars","property","electronics","appliances","furniture","fashion","jobs"];
 function catBtn(c,full,extraClass,desktopIndex){
-  var pic=c.id==="all"?null:CAT_PHOTO[c.id]; /* All Ads: calm grid icon, no busy collage */
+  var pic=CAT_PHOTO[c.id]; /* All Ads uses its clean grid picture. */
   var inner=pic?'<img src="'+esc(pic)+'" alt="" loading="eager" decoding="async" width="128" height="128" onerror="this.remove()">'
     :'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg>';
   return '<button class="cat'+(state.cat===c.id?" active":"")+(extraClass?" "+extraClass:"")+'" data-cat="'+c.id+'"'+(desktopIndex!=null?' data-desktop-index="'+desktopIndex+'"':"")+' style="--tint:'+c.tint+';--tintc:'+c.tintc+'" onclick="setCat(\''+c.id+'\')" aria-label="'+esc(c.name)+'"><span class="cic'+(pic?" has-photo":"")+'">'+inner+'</span> <span class="cname">'+esc(c.name||c.s)+'</span></button>';

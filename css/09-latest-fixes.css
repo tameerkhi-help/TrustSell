@@ -1648,5 +1648,8 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
   .shops-directory:has(>.shop:nth-child(1):nth-last-child(2))>.shop-post-tile{
     grid-column:span 2}
 }
-/* Calm All Ads tile icon on its tint. */
-.cat[data-cat="all"] .cic{background:var(--tint);color:var(--tintc)}
+/* All Ads keeps a clear picture tile on mobile and desktop. */
+.cat[data-cat="all"] .cic{background:#2a0a5e!important}
+.cat[data-cat="all"] .cic img{display:block;width:100%;height:100%;
+  object-fit:cover!important;object-position:center!important;
+  filter:none!important;opacity:1!important}
