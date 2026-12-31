@@ -1109,8 +1109,8 @@ function fetchSellerProfiles(){
 }
 var unsubRealAds=null,adsListenLimit=12,adsExpandTimer=null;
 function expandAdsListener(){
-  if(adsListenLimit>=60||!fbDb)return;
-  adsListenLimit=60;listenRealAds();
+  if(adsListenLimit>=120||!fbDb)return;
+  adsListenLimit=120;listenRealAds();
 }
 var olderAdsCursorMs=0,olderAdsDone=false,olderAdsLoading=false,olderAdsScanned=0,catAdsFetched={};
 function mergeExtraAds(list){
@@ -1164,6 +1164,16 @@ function searchOlderAds(maxBatches){
   }
   step();
 }
+var keywordAdsFetched={};
+function fetchKeywordAds(q){
+  if(!fbDb||!q)return;
+  var tokens=buildSearchKeywords([q]).slice(0,30),key=tokens.join("|");
+  if(!tokens.length||keywordAdsFetched[key])return;
+  keywordAdsFetched[key]=1;
+  fbDb.collection("ads").where("searchKeywords","array-contains-any",tokens).limit(60).get()
+  .then(function(snap){var batch=[];snap.forEach(function(doc){batch.push(mapRealAd(doc))});mergeExtraAds(batch);renderAds();})
+  .catch(function(){});
+}
 function fetchCategoryAds(cat){
   if(!fbDb||!cat||cat==="all"||catAdsFetched[cat])return;
   catAdsFetched[cat]=1;
@@ -1199,7 +1209,7 @@ function listenRealAds(){
     renderShops();fetchSellerProfiles();maybeShowRoutedAd();checkPriceDrops();checkSavedSearches();checkFollowedSellers();renderTrending();renderRecentSearches();
     writeProfileStatsCache();refreshProfileIfOpen();
     setFbStatus("");
-    if(adsListenLimit<60&&snap.size>=adsListenLimit&&!adsExpandTimer){
+    if(adsListenLimit<120&&snap.size>=adsListenLimit&&!adsExpandTimer){
       var conn=navigator.connection||{},slowNet=conn.saveData||/2g|3g/.test(conn.effectiveType||"");
       if(!slowNet)adsExpandTimer=setTimeout(function(){adsExpandTimer=null;expandAdsListener()},10000);
     }

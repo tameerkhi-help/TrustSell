@@ -342,6 +342,20 @@ function isCategoryWord(t){
       normText(c.name+" "+c.alias).split(" ").forEach(function(w){if(w)categoryWordSet[w]=1})});}
   return !!categoryWordSet[t];
 }
+function buildSearchKeywords(parts){
+  var seen={},out=[];
+  normText((parts||[]).join(" ")).split(" ").forEach(function(w){
+    if(!w||w.length<2)return;
+    var vals=[w,soundKey(w)];
+    for(var i=3;i<Math.min(w.length,12);i++)vals.push(w.slice(0,i));
+    vals.forEach(function(v){if(v&&v.length>=2&&!seen[v]&&out.length<80){seen[v]=1;out.push(v)}});
+  });
+  return out;
+}
+function adSearchKeywords(ad){
+  var specText=ad&&ad.specs?Object.keys(ad.specs).map(function(k){return k+" "+ad.specs[k]}).join(" "):"";
+  return buildSearchKeywords([ad&&ad.title,ad&&ad.cat,ad&&ad.cat?catById(ad.cat).name:"",ad&&ad.cat?catById(ad.cat).alias:"",ad&&ad.city,ad&&ad.area,(ad&&ad.tags||[]).join(" "),ad&&ad.desc,specText,ad&&ad.adNo]);
+}
 function searchScore(ad,q){
   var idq=adIdQuery(q);
   if(idq){var no=adNumericId(ad);

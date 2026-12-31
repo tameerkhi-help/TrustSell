@@ -123,7 +123,7 @@ async function saveProfileToFirebase(profile){
     email:profile.email||""};
   if(realP)privateData.pin=realP;
   await savePrivateContact(profile.uid,privateData);
-  var data={uid:profile.uid,email:profile.email||"",type:profile.type,
+  var data={uid:profile.uid,email:del,type:profile.type,
     name:profile.name,city:profile.city,
     mobile:del,addr:del,pin:del,pinSet:false,locApprox:true,
     timing:profile.timing||"",

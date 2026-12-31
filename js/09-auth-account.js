@@ -947,7 +947,7 @@ function authSideHTML(){
    +'<h3>Buy and sell<br>with<span> trust</span></h3>'
    +'<ul class="auth-side-points">'
    +'<li>Live photo and live video proof on ads</li>'
-   +'<li>Email-verified sellers can post ads</li>'
+   +'<li>Sellers with a verified email can post ads</li>'
    +'<li>Chat safely inside Trust Sell</li>'
    +'<li>Nearest deals first, all over Pakistan</li>'
    +'</ul>'

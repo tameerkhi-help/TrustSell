@@ -1,9 +1,2 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Single-page site (hash routes), so only the home URL is listed. -->
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://tameerkhi-help.github.io/TrustSell/</loc>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-</urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>

@@ -1000,7 +1000,7 @@ async function saveAdEdit(){
   try{
     await ensureFirebase();
     await withTimeout(fbDb.collection("ads").doc(ad.id).update({
-      title:title,desc:desc,price:price,
+      title:title,desc:desc,price:price,searchKeywords:adSearchKeywords(Object.assign({},ad,{title:title,desc:desc})),
       prevPrice:price<ad.price?ad.price:(ad.prevPrice||0),
       priceUpdatedAt:firebase.firestore.FieldValue.serverTimestamp(),
       editedMs:now,editedAt:firebase.firestore.FieldValue.serverTimestamp(),

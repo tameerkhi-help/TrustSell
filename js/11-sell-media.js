@@ -633,7 +633,7 @@ async function publishAd(e){
       photoURL:photoURL,photoURLs:photoURLs,photoSources:photoList.map(function(x){return x.source||"upload"}),thumbURL:thumbURL,sold:false,photoSource:(photoURL?(state.photoSource||"upload"):""),livePhoto:!!(photoURL&&state.photoSource==="live"),videoURL:videoURL,videoSource:(videoURL?(state.videoSource||"upload"):""),videoDuration:(videoURL?Math.round(state.videoDuration||0):0),cond:$("sCond").value,dealOptions:selectedDealOptions(),desc:$("sDesc").value.trim(),tags:tags,
       sellerUid:state.user.uid,sellerName:state.user.name,sellerPhotoURL:state.user.photoURL||"",
       accountType:state.user.type,sellerRatingSum:Number(state.user.ratingSum)||0,sellerRatingCount:Number(state.user.ratingCount)||0,trust:trustFromRatings(state.user.ratingSum,state.user.ratingCount),
-      views:0,contacts:0,promoStartMs:0,promoUntilMs:0,promoDays:0,
+      searchKeywords:buildSearchKeywords([$("sTitle").value,cat,catById(cat).name,catById(cat).alias,city,$("sArea").value,tags.join(" "),$("sDesc").value,Object.keys(sellSpecs).map(function(k){return k+" "+sellSpecs[k]}).join(" "),newAdNo]),views:0,contacts:0,promoStartMs:0,promoUntilMs:0,promoDays:0,
       createdAt:firebase.firestore.FieldValue.serverTimestamp(),
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
     };
@@ -646,7 +646,7 @@ async function publishAd(e){
     try{await fbDb.collection("ads").add(adDoc)}
     catch(pubErr){
       if(pubErr&&(pubErr.code==="permission-denied"||pubErr.code==="firestore/permission-denied")){
-        delete adDoc.adNo;delete adDoc.specs;
+        delete adDoc.adNo;delete adDoc.specs;delete adDoc.searchKeywords;
         delete adDoc.year;delete adDoc.km;delete adDoc.fuel;delete adDoc.transmission;
         try{await fbDb.collection("ads").add(adDoc)}
         catch(pubErr2){

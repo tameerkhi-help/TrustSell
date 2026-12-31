@@ -631,7 +631,7 @@ function showResultsRoute(r){
     expandAdsListener();
     if(cat!=="all")fetchCategoryAds(cat);
     if(q){var idq=adIdQuery(q);
-      if(idq&&idq.length===10)fetchAdByNumber(idq);else searchOlderAds(5);}
+      if(idq&&idq.length===10)fetchAdByNumber(idq);else{fetchKeywordAds(q);searchOlderAds(2);}}
     renderCats();renderAds();
   }else{
     renderResultsHead(filteredAds());renderFilterUI();
@@ -670,7 +670,7 @@ function saveScrollFor(hash){
 }
 window.addEventListener("scroll",function(){
   if(lastAppliedHash&&navHash()===lastAppliedHash)saveScrollFor(lastAppliedHash);
-  if(adsListenLimit<60&&(currentRoute().name==="home"||isResultsRoute())){
+  if(adsListenLimit<120&&(currentRoute().name==="home"||isResultsRoute())){
     var de=document.documentElement;
     if((window.scrollY||de.scrollTop||0)+window.innerHeight>de.scrollHeight-1400)expandAdsListener();
   }
