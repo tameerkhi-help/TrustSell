@@ -850,7 +850,6 @@ function showFavouritesScreen(){
   $("loginBody").innerHTML=statusBannerHTML()+favouritesHTML(true);
   showScreen("ovLogin");setActiveNav("profile");
 }
-var SUB_FREE_DAYS=30;
 var PAYMENT_CONFIG={
   enabled:false,
   serverEndpoint:"",
@@ -869,25 +868,21 @@ function subscriptionInfo(u){
   var start=Number(u.subscriptionStartMs)||0,end=Number(u.subscriptionEndMs)||0;
   var now=Date.now();
   var source=u.subscriptionSource||"";
-  var freeUsed=Number(u.freeMonthUsedMs)||0;
-  var freeAvailable=!freeUsed&&source!=="free-first-month"
-    &&!(start&&!u.promoCodeId&&source!=="promo"&&source!=="payment");
   return{start:start,end:end,active:end>now,
     daysLeft:end>now?Math.max(1,Math.ceil((end-now)/86400000)):0,
-    source:source,promoMember:u.promoMember||"",freeAvailable:freeAvailable};
+    source:source,promoMember:u.promoMember||""};
 }
 function subscriptionRowSub(u){
   var info=subscriptionInfo(u);
   if(info.active)return "Active — "+info.daysLeft+(info.daysLeft===1?" day":" days")+" left";
-  if(info.start)return "Ended — renew to keep your shop benefits";
-  return "First month free · then Rs 200–250/month for shops";
+  if(info.start)return "Ended";
+  return "Shop subscription details";
 }
 function subDate(ms){
   if(!ms)return "—";
   return new Date(ms).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
 }
 function subSourceLabel(info){
-  if(info.source==="free-first-month")return "Free first month";
   if(info.source==="promo")return "Promo code"+(info.promoMember?" · "+info.promoMember:"");
   if(info.source==="payment")return "Paid subscription";
   return "Subscription";
@@ -909,31 +904,24 @@ function showSubscriptionScreen(){
       +'</div>'
       +(info.active
         ?'<p>Your shop benefits stay on until '+esc(subDate(info.end))+'. We will remind you before it ends.</p>'
-        :'<p>Your subscription has ended. Renew below to turn your shop benefits back on.</p>')
-      +(info.freeAvailable
-        ?'<p><b>Your free first month is still available.</b> Start it now and 30 free days will be added.</p>'
-         +'<button type="button" class="btn primary sub-wide" id="subFreeBtn" onclick="startFreeMonth(this)">Start my free month</button>'
-        :"")
+        :'<p>Your subscription has ended.</p>')
       +'</div>';
   }else{
     statusCard='<div class="sub-status">'
-      +'<span class="sub-status-tag free">First month free</span>'
-      +'<h3>Start free — no payment needed</h3>'
-      +'<p>Every shop gets the first month free. Start today, see the benefit first, and pay only from the next month.</p>'
-      +'<button type="button" class="btn primary sub-wide" id="subFreeBtn" onclick="startFreeMonth(this)">Start my free month</button>'
+      +'<span class="sub-status-tag">COMING SOON</span>'
+      +'<h3>Shop subscription is not open yet</h3>'
+      +'<p>Details will appear here when shop subscription opens.</p>'
       +'</div>';
   }
   $("loginBody").innerHTML=statusBannerHTML()
    +'<div class="sub-wrap">'
    +'<div class="sub-hero"><span class="sub-hero-tag">FOR SHOPS</span>'
    +'<h3>Trust Sell Subscription</h3>'
-   +'<div class="sub-price"><b>Rs 200–250</b><span>/ month</span></div>'
-   +'<p class="sub-free-note">First month free for every shop.</p>'
+   +'<p class="sub-free-note">Shop benefits for checked shops.</p>'
    +'<ul class="sub-benefits">'
-   +'<li><b>Verified tick</b> for subscribing shops, activated by Trust Sell after checking</li>'
+   +'<li><b>Verified tick</b> given only after Trust Sell checking</li>'
    +'<li><b>Shop page</b> with location, timing and all your ads in one place</li>'
-   +'<li><b>More buyers</b> — subscribing shops get priority rotation in their category</li>'
-   +'<li><b>Trust first</b> — buyers choose checked, subscribing shops first</li>'
+   +'<li><b>Trust first</b> — clear shop details help buyers choose with confidence</li>'
    +'</ul></div>'
    +'<div class="sub-side">'
    +statusCard
@@ -945,60 +933,14 @@ function showSubscriptionScreen(){
    +'<button type="button" class="btn primary" id="subPromoBtn" onclick="applyPromoCode()">Apply code</button></div>'
    +'<div class="form-error" id="subPromoError" role="alert"></div>'
    +'<p class="sub-ok" id="subPromoOk" hidden></p></div>'
-   +'<div class="sub-box"><h3>Pay for subscription</h3>'
-   +'<p>Choose how you want to pay when your free month ends.</p>'
-   +'<div class="sub-pay-grid">'
-   +'<button type="button" class="sub-pay" onclick="subscriptionPaySoon(\'Easypaisa\')"><b>Easypaisa</b><small> Mobile account</small></button>'
-   +'<button type="button" class="sub-pay" onclick="subscriptionPaySoon(\'JazzCash\')"><b>JazzCash</b><small> Mobile account</small></button>'
-   +'<button type="button" class="sub-pay" onclick="subscriptionPaySoon(\'Card\')"><b>Debit / Credit Card</b><small> Bank card</small></button>'
-   +'</div>'
-   +'<p class="sub-pay-note" id="subPayNote" hidden></p>'
-   +'<small class="sub-note">Subscription payment goes to the Trust Sell company only. '
+   +'<div class="sub-box"><h3>Subscription opening</h3>'
+   +'<p>Shop subscription is not open yet. Details will appear here when it opens.</p>'
+   +'<small class="sub-note">'
    +'Money for buying and selling items always stays between buyer and seller — Trust Sell never takes or holds deal money. '
    +'Never pay any person or number outside this page claiming to collect subscription money.</small>'
    +'</div>'
    +'</div></div>';
   showScreen("ovLogin");setActiveNav("profile");
-}
-function subscriptionPaySoon(method){
-  if(paymentReady(method)){
-    toast("Opening secure payment…");
-    return;
-  }
-  var note=$("subPayNote");
-  var msg=method+" payment is coming soon. Your first month is free — no payment is needed right now. "
-    +"When online payment starts, you will approve it safely from your own "+(method==="Card"?"bank card":method+" account")+" here.";
-  if(note){note.textContent=msg;note.hidden=false}
-  toast("Payment coming soon — first month is free");
-}
-async function saveSubscriptionFields(fields){
-  var u=state.user;if(!u)throw new Error("Please log in first");
-  await withTimeout(ensureFirebase(),"sdk");
-  await withTimeout(fbDb.collection("profiles").doc(u.uid).set(fields,{merge:true}),"firestore");
-  Object.keys(fields).forEach(function(k){u[k]=fields[k]});
-  cacheUserProfile(u);
-}
-var subFreeBusy=false;
-async function startFreeMonth(btn){
-  var u=state.user;if(!u||subFreeBusy)return;
-  var info=subscriptionInfo(u);
-  if(!info.freeAvailable){toast("Your free month has already been used on this account");showSubscriptionScreen();return}
-  subFreeBusy=true;
-  if(btn){btn.disabled=true;btn.textContent="Starting…"}
-  var now=Date.now();
-  try{
-    var base=info.active?info.end:now;
-    await saveSubscriptionFields({subscriptionPlan:"shop",
-      subscriptionSource:info.active?(info.source||"free-first-month"):"free-first-month",
-      subscriptionStartMs:info.active?(info.start||now):now,
-      subscriptionEndMs:base+SUB_FREE_DAYS*86400000,freeMonthUsedMs:now});
-    toast("Your free month has started ✓");
-    showSubscriptionScreen();
-  }catch(err){
-    if(btn){btn.disabled=false;btn.textContent="Start my free month"}
-    toast("Could not start — check your internet and try again");
-  }
-  subFreeBusy=false;
 }
 function normalizePromoCode(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"")}
 async function promoCodeHash(code){
@@ -1285,7 +1227,7 @@ function renderProfile(){
    +'<h3 class="pf-group-title">Account</h3><div class="pf-menu">'
    +pfRow("bell","Notifications",notifSub,"profileNotifTap(this)","")
    +pfRow("download","Install Trust Sell app","Add to home screen for a faster app feel","installTrustSellApp(this)","")
-   +pfRow("star","Trust Sell Subscription",subscriptionRowSub(u),"navigate('#/subscription')",subscriptionInfo(u).freeAvailable?"FREE":"")
+   +pfRow("star","Trust Sell Subscription",subscriptionRowSub(u),"navigate('#/subscription')","")
    +'</div>'
    +'<small class="pf-note pf-notif-note">'+esc(notifStatusText())+'</small>'
    /* menu: help */

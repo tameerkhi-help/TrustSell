@@ -105,9 +105,9 @@ renamed.
   location on.
 - Chat stays inside the site. Trust Sell does not hold buyer or seller
   money; payment and delivery are arranged between the two sides.
-- The first month is free for everyone. Shop subscription pricing and
-  online payment are prepared in the code and switch on after company
-  registration and merchant account setup.
+- Shop subscription details will be shown in the app when that feature
+  opens. Online payment switches on after company registration and
+  merchant account setup.
 
 ## Deployment
 
