@@ -167,7 +167,7 @@ function renderShops(gridId){
   SHOPS.forEach(function(sh){ensureProfile(sh.uid,{name:sh.name,photoURL:sh.photoURL||""})});
   var allVisibleShops=SHOPS.filter(function(sh){return isAdmin()||!sellerBlocked(sh.uid)});
   var visibleShops=shopQuery?allVisibleShops.filter(function(sh){return shopMatchesQuery(sh,shopQuery)}):allVisibleShops;
-  if(!visibleShops.length&&!shopsLoaded){
+  if(!visibleShops.length&&!allVisibleShops.length&&!shopsLoaded){
     if(shopsLoadFailed||Date.now()-shopsLoadStarted>9000){
       grid.innerHTML='<div class="empty" style="grid-column:1/-1"><b>Shops could not load</b> '
         +'Check your internet connection, then try again.<br><br>'

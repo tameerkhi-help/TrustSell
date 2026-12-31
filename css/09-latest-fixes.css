@@ -1833,3 +1833,13 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
   .ts-dots .ts-dot{width:6px!important;height:6px!important;min-width:6px!important}
   .ts-dots .ts-dot.active{width:6px!important}
 }
+
+/* Desktop banner balance: live phone sits closer to the copy so the
+   middle of the purple slide is not empty. Mobile is unchanged. */
+@media(min-width:901px){
+  .ts-b1{grid-template-columns:minmax(0,54%) minmax(0,46%)}
+  .ts-b1 .ts-live-visual{transform:translateX(-40px)}
+}
+@media(min-width:901px) and (max-width:1179px){
+  .ts-b1 .ts-live-visual{transform:translateX(-24px)}
+}
