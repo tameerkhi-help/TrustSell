@@ -1691,3 +1691,43 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
   .pf-ad-acts{gap:var(--s1)}
   .pf-ad-acts .btn{min-height:44px;padding:9px 6px;font-size:12.5px}
 }
+
+/* Desktop home: tighter section gaps, fuller Sell banner, clearer
+   category pictures. Mobile layout is unchanged. */
+@media(min-width:901px){
+  #view-home section.block.cat-block{margin-top:var(--s1);padding-top:var(--s1)}
+  #view-home .cat-block .cat-head{margin-bottom:var(--s1)}
+  #view-home #adsSection{margin-top:var(--s2);padding-top:var(--s1)}
+  #view-home #adsSection .sec-head{margin-bottom:var(--s1)}
+  /* Sell slide: spread the phone and chips across the yellow area. */
+  .ts-slide.ts-b3{grid-template-columns:minmax(0,46%) minmax(0,54%)}
+  .ts-b3 .ts-sell-visual::before,.ts-b3 .ts-sell-visual::after{
+    content:"";position:absolute;border-radius:50%;pointer-events:none}
+  .ts-b3 .ts-sell-visual::before{width:340px;height:340px;left:50%;top:50%;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle,rgba(255,255,255,.34) 0 42%,rgba(255,255,255,.16) 43% 62%,transparent 63%)}
+  .ts-b3 .ts-sell-visual::after{width:460px;height:460px;left:50%;top:50%;
+    transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.28)}
+  .ts-b3 .ts-sell-phone{width:140px;height:236px;z-index:2}
+  .ts-b3 .ts-sell-chip{font-size:13.5px;padding:9px 16px}
+  .ts-b3 .chip-mobiles{left:calc(50% - 218px);top:14%}
+  .ts-b3 .chip-motors{right:calc(50% - 212px);top:32%}
+  .ts-b3 .chip-property{left:calc(50% - 224px);bottom:18%}
+  .ts-b3 .chip-bikes{right:calc(50% - 202px);bottom:7%}
+  /* Category pictures: larger round photo, no dull filter or padding. */
+  #view-home .cat-block .cat{height:128px;min-height:128px;max-height:128px;
+    padding:8px 6px 7px}
+  #view-home .cat-block .cat .cic{width:74px;height:74px;padding:0;
+    margin-bottom:6px}
+  #view-home .cat-block .cat[data-cat="all"] .cic{
+    width:74px!important;height:74px}
+  #view-home .cat-block .cat:not([data-cat="all"]) .cic img{
+    filter:saturate(1.08) contrast(1.07) brightness(1.01)!important}
+}
+@media(min-width:901px) and (max-width:1179px){
+  .ts-b3 .chip-mobiles{left:calc(50% - 188px)}
+  .ts-b3 .chip-motors{right:calc(50% - 184px)}
+  .ts-b3 .chip-property{left:calc(50% - 192px)}
+  .ts-b3 .chip-bikes{right:calc(50% - 176px)}
+  .ts-b3 .ts-sell-visual::after{width:400px;height:400px}
+}
