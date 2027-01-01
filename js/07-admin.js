@@ -52,15 +52,15 @@ function askAdminTwoStepCode(){
     var wrap=document.createElement("div");
     wrap.setAttribute("role","dialog");
     wrap.setAttribute("aria-modal","true");
-    wrap.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(20,10,40,.55);padding:16px";
+    wrap.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(10,40,26,.55);padding:16px";
     wrap.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px;max-width:340px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.25)">'
-      +'<h3 style="margin:0 0 6px;font-size:17px;color:#21123d">Admin two-step code</h3>'
-      +'<p style="margin:0 0 14px;font-size:13px;color:#5f5673">Enter the 6-digit code from your authenticator app.</p>'
+      +'<h3 style="margin:0 0 6px;font-size:17px;color:#123d29">Admin two-step code</h3>'
+      +'<p style="margin:0 0 14px;font-size:13px;color:#567365">Enter the 6-digit code from your authenticator app.</p>'
       +'<input id="adminTwoStepInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" '
-      +'style="width:100%;box-sizing:border-box;padding:12px;font-size:18px;letter-spacing:4px;text-align:center;border:1px solid #d9d2ee;border-radius:10px">'
+      +'style="width:100%;box-sizing:border-box;padding:12px;font-size:18px;letter-spacing:4px;text-align:center;border:1px solid #d2eee1;border-radius:10px">'
       +'<div style="display:flex;gap:10px;margin-top:16px">'
-      +'<button type="button" id="adminTwoStepCancel" style="flex:1;padding:11px;border-radius:10px;border:1px solid #d9d2ee;background:#fff;color:#21123d;font-weight:600">Cancel</button>'
-      +'<button type="button" id="adminTwoStepOk" style="flex:1;padding:11px;border-radius:10px;border:0;background:#6d28d9;color:#fff;font-weight:600">Verify</button>'
+      +'<button type="button" id="adminTwoStepCancel" style="flex:1;padding:11px;border-radius:10px;border:1px solid #d2eee1;background:#fff;color:#123d29;font-weight:600">Cancel</button>'
+      +'<button type="button" id="adminTwoStepOk" style="flex:1;padding:11px;border-radius:10px;border:0;background:#1d9e62;color:#fff;font-weight:600">Verify</button>'
       +'</div></div>';
     document.body.appendChild(wrap);
     var input=wrap.querySelector("#adminTwoStepInput");

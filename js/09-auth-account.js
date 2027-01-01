@@ -82,7 +82,7 @@ function profilePhotoField(u){
 function googleBtnHTML(context,plain){
   return (plain?"":'<div class="auth-divider">or</div>')
    +'<button type="button" class="btn google-btn" onclick="signInWithGoogle(\''+context+'\',this)">'
-   +'<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>'
+   +'<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#25b86e" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#25b86e" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#20d27f" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>'
    +'Continue with Google</button>';
 }
 function saveGoogleIntent(context,persistent){
@@ -293,8 +293,8 @@ function showLinkProviderPrompt(providerId){
   box.style.cssText="position:fixed;left:12px;right:12px;"
     +"bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:220;"
     +"max-width:420px;margin:0 auto;background:#fff;"
-    +"border:1px solid #ddd6ee;border-radius:16px;padding:16px;"
-    +"box-shadow:0 24px 60px rgba(23,19,33,.22)";
+    +"border:1px solid #d6eee3;border-radius:16px;padding:16px;"
+    +"box-shadow:0 24px 60px rgba(19,33,26,.22)";
   box.innerHTML='<b style="display:block;font-size:16px">Link '+name
     +' to this same account?</b>'
     +'<small style="display:block;color:var(--muted);line-height:1.5;'
@@ -943,7 +943,7 @@ function togglePasswordVisibility(btn){
 
 function authSideHTML(){
   return '<aside class="auth-side" aria-hidden="true">'
-   +'<div class="auth-side-brand"><span class="auth-side-mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4" stroke="#fbbf24"/></svg></span><b> Trust Sell</b></div>'
+   +'<div class="auth-side-brand"><span class="auth-side-mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4" stroke="#32b875"/></svg></span><b> Trust Sell</b></div>'
    +'<h3>Buy and sell<br>with<span> trust</span></h3>'
    +'<ul class="auth-side-points">'
    +'<li>Live photo and live video proof on ads</li>'
@@ -1127,7 +1127,7 @@ async function submitSetPassword(e){
 
 function facebookBtnHTML(){
   return '<button type="button" class="btn auth-choice-btn facebook-btn" onclick="signInWithFacebook(this)">'
-   +'<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1877f2"/><path fill="#fff" d="M15.6 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H10v3h2.8v7h2.8z"/></svg>'
+   +'<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#189e5f"/><path fill="#fff" d="M15.6 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H10v3h2.8v7h2.8z"/></svg>'
    +'Continue with Facebook</button>';
 }
 async function signInWithFacebook(btn){
@@ -1254,7 +1254,7 @@ function renderAuthWelcome(){
   $("loginBody").innerHTML=authLayoutHTML(
    '<div class="auth-welcome">'
    +'<h2 class="auth-welcome-title">'+(creating?(state.loginType==="shop"?"Create your shop account":"Create your account"):"Welcome to&nbsp;<span>Trust Sell</span>")+'</h2>'
-   +'<div class="auth-welcome-brand"><span class="auth-welcome-mark"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4" stroke="#fbbf24"/></svg></span>'
+   +'<div class="auth-welcome-brand"><span class="auth-welcome-mark"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4" stroke="#32b875"/></svg></span>'
    +'<b>Trust<em>Sell</em></b></div>'
    +'<p class="auth-welcome-line">'+(state.pendingAction&&state.pendingAction.type==="sell"
       ?"Create an account or log in first to post an ad."

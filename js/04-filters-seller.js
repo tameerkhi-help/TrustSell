@@ -1129,7 +1129,7 @@ function prepareShareCard(ad){
       var ctx=canvas.getContext("2d");
       ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
       var grad=ctx.createLinearGradient(0,0,W,0);
-      grad.addColorStop(0,"#6d28d9");grad.addColorStop(1,"#db2777");
+      grad.addColorStop(0,"#1d9e62");grad.addColorStop(1,"#db2777");
       ctx.fillStyle=grad;ctx.fillRect(0,0,W,150);
       ctx.fillStyle="#ffffff";ctx.textBaseline="middle";
       ctx.font="800 58px 'Plus Jakarta Sans',Arial,sans-serif";
@@ -1140,7 +1140,7 @@ function prepareShareCard(ad){
       var scale=Math.max(pw/img.naturalWidth,ph/img.naturalHeight);
       var dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
       ctx.save();ctx.beginPath();ctx.rect(px,py,pw,ph);ctx.clip();
-      ctx.fillStyle="#f3f0ff";ctx.fillRect(px,py,pw,ph);
+      ctx.fillStyle="#f0fff8";ctx.fillRect(px,py,pw,ph);
       ctx.drawImage(img,px+(pw-dw)/2,py+(ph-dh)/2,dw,dh);
       ctx.restore();
       if(ad.sold){
@@ -1149,19 +1149,19 @@ function prepareShareCard(ad){
         ctx.fillText("SOLD",56,py+ph-46);
       }
       /* Title, price, location */
-      ctx.fillStyle="#1e1b2e";ctx.font="800 54px 'Plus Jakarta Sans',Arial,sans-serif";
+      ctx.fillStyle="#1b2e25";ctx.font="800 54px 'Plus Jakarta Sans',Arial,sans-serif";
       var lines=wrapCanvasText(ctx,ad.title,W-112,2);
       for(var i=0;i<lines.length;i++)ctx.fillText(lines[i],56,910+i*66);
-      ctx.fillStyle="#6d28d9";ctx.font="800 64px 'Plus Jakarta Sans',Arial,sans-serif";
+      ctx.fillStyle="#1d9e62";ctx.font="800 64px 'Plus Jakarta Sans',Arial,sans-serif";
       ctx.fillText(rs(ad.price),56,910+lines.length*66+52);
-      ctx.fillStyle="#6b7280";ctx.font="600 36px 'Plus Jakarta Sans',Arial,sans-serif";
+      ctx.fillStyle="#6b8076";ctx.font="600 36px 'Plus Jakarta Sans',Arial,sans-serif";
       ctx.fillText(locLabel(ad),56,910+lines.length*66+122);
       var bandY=H-140;
       var bgrad=ctx.createLinearGradient(0,0,W,0);
-      bgrad.addColorStop(0,"#3b0764");bgrad.addColorStop(1,"#6d28d9");
+      bgrad.addColorStop(0,"#0f643c");bgrad.addColorStop(1,"#1d9e62");
       ctx.fillStyle=bgrad;ctx.fillRect(0,bandY,W,140);
-      ctx.fillStyle="#f5c542";ctx.fillRect(0,bandY,W,8);
-      ctx.fillStyle="#f5c542";ctx.font="800 34px 'Plus Jakarta Sans',Arial,sans-serif";
+      ctx.fillStyle="#46b87f";ctx.fillRect(0,bandY,W,8);
+      ctx.fillStyle="#46b87f";ctx.font="800 34px 'Plus Jakarta Sans',Arial,sans-serif";
       ctx.fillText("View on Trust Sell:",56,bandY+42);
       var linkText=adShareURL(ad).replace(/^https?:\/\//,"");
       var linkSize=44;
@@ -1354,23 +1354,23 @@ function drawPoster(canvas,opts){
   var ctx=canvas.getContext("2d");
   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
   var grad=ctx.createLinearGradient(0,0,W,0);
-  grad.addColorStop(0,"#3b0764");grad.addColorStop(1,"#6d28d9");
+  grad.addColorStop(0,"#0f643c");grad.addColorStop(1,"#1d9e62");
   ctx.fillStyle=grad;ctx.fillRect(0,0,W,170);
-  ctx.fillStyle="#f5c542";ctx.fillRect(0,170,W,10);
+  ctx.fillStyle="#46b87f";ctx.fillRect(0,170,W,10);
   ctx.fillStyle="#ffffff";ctx.textBaseline="middle";
   ctx.font="800 62px 'Plus Jakarta Sans',Arial,sans-serif";
   ctx.fillText("Trust Sell",56,72);
   ctx.font="600 32px 'Plus Jakarta Sans',Arial,sans-serif";
   ctx.globalAlpha=.9;ctx.fillText("Buy · Sell · Trust — Pakistan marketplace",58,128);ctx.globalAlpha=1;
   var py=180,ph=640;
-  ctx.fillStyle="#f3f0ff";ctx.fillRect(0,py,W,ph);
+  ctx.fillStyle="#f0fff8";ctx.fillRect(0,py,W,ph);
   if(opts.imgEl){
     var scale=Math.max(W/opts.imgEl.naturalWidth,ph/opts.imgEl.naturalHeight);
     var dw=opts.imgEl.naturalWidth*scale,dh=opts.imgEl.naturalHeight*scale;
     ctx.save();ctx.beginPath();ctx.rect(0,py,W,ph);ctx.clip();
     ctx.drawImage(opts.imgEl,(W-dw)/2,py+(ph-dh)/2,dw,dh);ctx.restore();
   }else{
-    ctx.fillStyle="#6d28d9";ctx.font="800 120px 'Plus Jakarta Sans',Arial,sans-serif";
+    ctx.fillStyle="#1d9e62";ctx.font="800 120px 'Plus Jakarta Sans',Arial,sans-serif";
     ctx.textAlign="center";ctx.fillText("TS",W/2,py+ph/2);ctx.textAlign="left";
   }
   if(opts.sold){
@@ -1378,22 +1378,22 @@ function drawPoster(canvas,opts){
     ctx.fillStyle="#ffffff";ctx.font="800 52px 'Plus Jakarta Sans',Arial,sans-serif";
     ctx.fillText("SOLD",56,py+ph-46);
   }
-  ctx.fillStyle="#1e1b2e";ctx.font="800 56px 'Plus Jakarta Sans',Arial,sans-serif";
+  ctx.fillStyle="#1b2e25";ctx.font="800 56px 'Plus Jakarta Sans',Arial,sans-serif";
   var lines=wrapCanvasText(ctx,opts.title,W-112,2);
   for(var i=0;i<lines.length;i++)ctx.fillText(lines[i],56,905+i*68);
   var y=905+lines.length*68;
   if(opts.priceText){
-    ctx.fillStyle="#6d28d9";ctx.font="800 66px 'Plus Jakarta Sans',Arial,sans-serif";
+    ctx.fillStyle="#1d9e62";ctx.font="800 66px 'Plus Jakarta Sans',Arial,sans-serif";
     ctx.fillText(opts.priceText,56,y+40);y+=110;
   }
-  ctx.fillStyle="#6b7280";ctx.font="600 38px 'Plus Jakarta Sans',Arial,sans-serif";
+  ctx.fillStyle="#6b8076";ctx.font="600 38px 'Plus Jakarta Sans',Arial,sans-serif";
   ctx.fillText(opts.area||"Pakistan",56,y+30);
   var bandY=H-140;
   var bgrad=ctx.createLinearGradient(0,0,W,0);
-  bgrad.addColorStop(0,"#3b0764");bgrad.addColorStop(1,"#6d28d9");
+  bgrad.addColorStop(0,"#0f643c");bgrad.addColorStop(1,"#1d9e62");
   ctx.fillStyle=bgrad;ctx.fillRect(0,bandY,W,140);
-  ctx.fillStyle="#f5c542";ctx.fillRect(0,bandY,W,8);
-  ctx.fillStyle="#f5c542";ctx.font="800 34px 'Plus Jakarta Sans',Arial,sans-serif";
+  ctx.fillStyle="#46b87f";ctx.fillRect(0,bandY,W,8);
+  ctx.fillStyle="#46b87f";ctx.font="800 34px 'Plus Jakarta Sans',Arial,sans-serif";
   ctx.fillText("View on Trust Sell:",56,bandY+42);
   var linkText=String(opts.url||"tameerkhi-help.github.io/TrustSell").replace(/^https?:\/\//,"");
   var linkSize=44;
