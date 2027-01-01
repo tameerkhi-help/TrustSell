@@ -166,7 +166,7 @@ function countBy(list,keyFn){
   return out;
 }
 function filterRowHTML(label,count,on,onclick,extraClass){
-  return '<button type="button" class="filter-row'+(extraClass?" "+extraClass:"")+(on?" on":"")+'" onclick="'+onclick+'"'
+  return '<button type="button" class="filter-row'+(extraClass?" "+extraClass:"")+(on?" on":"")+(count===0&&!on?" zero":"")+'" onclick="'+onclick+'"'
     +' aria-pressed="'+!!on+'" aria-label="'+esc(label)+(count!=null?", "+count+(count===1?" ad":" ads"):"")+'">'
     +'<span class="filter-row-name">'+esc(label)+'</span> '
     +(count!=null?'<span class="filter-row-count">'+count+'</span>':"")

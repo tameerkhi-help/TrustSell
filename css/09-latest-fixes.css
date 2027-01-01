@@ -2080,3 +2080,25 @@ select:focus-visible,textarea:focus-visible{outline-color:#53c898!important}
   #view-results #adsGrid.list-view .ad .ph{height:100%;min-height:180px}
   #view-results #adsGrid.list-view .similar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* Desktop header/search fix (Ahmed, 2027-01-01): nav group stays together
+   on the right, sort + view toggle together, similar cards not squeezed
+   by list view. Mobile unchanged. */
+@media(min-width:901px){
+  header #headerProfileBtn{margin-left:0!important}
+  body.results-page .hbar .loc-btn{margin-right:auto}
+  #view-results .ads-toolbar{justify-content:flex-end}
+  #view-results .ads-toolbar .sort-wrap{margin-left:auto}
+  #view-results #adsGrid.list-view>.ad{display:grid;grid-template-columns:240px minmax(0,1fr);align-items:stretch}
+  #view-results #adsGrid.list-view .similar-grid .ad{display:block}
+  #view-results #adsGrid.list-view .similar-grid .ad .ph{height:auto;min-height:0}
+  #view-results .filter-panel{position:sticky;top:86px;max-height:calc(100dvh - 100px);overflow:auto;scrollbar-width:thin}
+}
+
+@media(min-width:901px){
+  #view-results .filter-row{min-height:32px!important;padding:5px 9px!important;font-size:13.5px!important;border-radius:9px!important}
+  #view-results .filter-row-count{min-width:22px!important;padding:1px 6px!important;font-size:11.5px!important;background:#f1f5f2!important;color:#5b6f65!important}
+  #view-results .filter-row.on .filter-row-count{background:#35a37f!important;color:#ffffff!important}
+  #view-results .filter-row.zero{opacity:.45}
+  #view-results .filter-group{padding-top:10px!important;margin-top:10px!important}
+}
