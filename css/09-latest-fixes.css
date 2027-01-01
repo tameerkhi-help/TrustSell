@@ -2120,3 +2120,8 @@ select:focus-visible,textarea:focus-visible{outline-color:#53c898!important}
   #view-results #adsGrid.list-view>.ad .card-meta{margin-top:auto;padding-top:10px}
   #view-results #adsGrid.list-view .similar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
 }
+@media(min-width:901px){
+  #view-results #adsGrid.list-view>.ad{height:auto!important;flex:none}
+  #view-results #adsGrid.list-view .similar-ads{flex:none}
+  #view-results #adsGrid.list-view .similar-grid .ad{height:auto!important}
+}
