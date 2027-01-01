@@ -2086,3 +2086,14 @@ select:focus-visible,textarea:focus-visible{outline-color:#53c898!important}
   #adsGrid.list-view .similar-grid .ad{display:flex!important;flex-direction:column!important}
   #adsGrid.list-view .similar-grid .ad .ph{height:auto!important;min-height:0!important}
 }
+
+/* Sort + Grid/List together right; List card wide (Ahmed 2027-01-01) */
+@media(min-width:901px){
+  #view-results .ads-toolbar .sort-wrap{margin-left:auto!important}
+  #view-results .ads-toolbar .view-toggle{margin-left:12px!important}
+  #adsGrid.list-view{display:flex!important;flex-direction:column!important;gap:14px!important}
+  #adsGrid.list-view>.ad{display:grid!important;grid-template-columns:300px minmax(0,1fr)!important;width:100%!important;height:auto!important;min-height:220px!important}
+  #adsGrid.list-view>.ad>.ph{height:220px!important;min-height:220px!important}
+  #adsGrid.list-view>.ad>.bd{padding:18px 22px!important}
+  #adsGrid.list-view>.cat-post-tile{width:100%!important}
+}
