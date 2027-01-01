@@ -2125,3 +2125,10 @@ select:focus-visible,textarea:focus-visible{outline-color:#53c898!important}
   #view-results #adsGrid.list-view .similar-ads{flex:none}
   #view-results #adsGrid.list-view .similar-grid .ad{height:auto!important}
 }
+
+@media(min-width:901px){
+  body.ads-list-view #adsGrid{display:flex!important;flex-direction:column!important;gap:14px!important}
+  body.ads-list-view #adsGrid>.ad{display:grid!important;grid-template-columns:300px minmax(0,1fr)!important;width:100%!important;height:auto!important;min-height:220px!important}
+  body.ads-list-view #adsGrid>.ad>.ph{height:220px!important;min-height:220px!important}
+  body.ads-list-view #adsGrid>.ad>.bd{padding:18px 22px!important}
+}

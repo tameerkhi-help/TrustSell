@@ -703,7 +703,7 @@ function renderAds(){
 }
 function setAdsView(mode){
   var grid=$("adsGrid");if(!grid)return;
-  grid.classList.toggle("list-view",mode==="list");
+  grid.classList.toggle("list-view",mode==="list");document.body.classList.toggle("ads-list-view",mode==="list");
   var g=$("viewGridBtn"),l=$("viewListBtn");
   if(g){g.classList.toggle("active",mode!=="list");g.setAttribute("aria-pressed",mode!=="list"?"true":"false")}
   if(l){l.classList.toggle("active",mode==="list");l.setAttribute("aria-pressed",mode==="list"?"true":"false")}
