@@ -2004,3 +2004,49 @@ header{background:linear-gradient(112deg,#edf8f2 0%,#e6f7ee 58%,#d6fbe9 100%)!im
 input:focus,select:focus,textarea:focus{border-color:#53c898!important}
 button:focus-visible,a:focus-visible,input:focus-visible,
 select:focus-visible,textarea:focus-visible{outline-color:#53c898!important}
+
+/* Attach menu: compact professional popover, not a full-width bar. */
+@keyframes tsAttachPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+#ovChat #chatAttachMenu{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px 4px;
+  background:#ffffff;border:1px solid #e3efe8;border-radius:22px;
+  padding:18px 14px 14px;
+  box-shadow:0 18px 44px rgba(16,35,28,.18),0 2px 8px rgba(16,35,28,.08);
+  animation:tsAttachPop .18s ease-out;transform-origin:bottom right}
+#ovChat #chatAttachMenu.hidden{display:none!important}
+#chatAttachMenu button{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  border:0;background:none;font-family:inherit;cursor:pointer;
+  padding:10px 4px 8px;border-radius:16px;color:#22332b;
+  font-size:13px;font-weight:650;line-height:1.2;
+  -webkit-tap-highlight-color:transparent;transition:background .15s ease}
+#chatAttachMenu button:hover{background:#f2faf5}
+#chatAttachMenu button:active{background:#e8f7ee}
+#chatAttachMenu button:focus-visible{outline:2px solid #53c898;outline-offset:2px}
+#chatAttachMenu .att-ic{
+  width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  color:#ffffff;box-shadow:0 4px 12px rgba(16,35,28,.18);
+  transition:transform .15s ease}
+#chatAttachMenu button:hover .att-ic{transform:translateY(-2px)}
+#chatAttachMenu button:active .att-ic{transform:scale(.94)}
+#chatAttachMenu .att-doc{background:#4f46e5}
+#chatAttachMenu .att-photo{background:#c2255c}
+#chatAttachMenu .att-cam{background:#e8590c}
+#chatAttachMenu .att-loc{background:#2b8a3e}
+#chatAttachMenu .att-contact{background:#1971c2}
+#chatAttachMenu .att-label{white-space:nowrap}
+@media(min-width:901px){
+  #ovChat #chatAttachMenu{
+    align-self:flex-end;width:348px;max-width:calc(100% - 36px);
+    margin:0 18px 10px auto}
+}
+@media(max-width:900px){
+  #ovChat #chatAttachMenu{
+    border-radius:24px;padding:20px 14px 16px;transform-origin:bottom center}
+  #chatAttachMenu .att-ic{width:58px;height:58px}
+  #chatAttachMenu button{font-size:13px;padding:10px 2px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  #ovChat #chatAttachMenu{animation:none}
+  #chatAttachMenu .att-ic{transition:none}
+}
