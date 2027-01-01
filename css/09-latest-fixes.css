@@ -1843,3 +1843,17 @@ html{scroll-padding-top:calc(var(--header-h,68px) + 10px)}
 @media(min-width:901px) and (max-width:1179px){
   .ts-b1 .ts-live-visual{transform:translateX(-24px)}
 }
+
+/* Desktop page width: a little more side space.
+   Mobile layout and sizes are unchanged. */
+@media(min-width:901px){
+  header .wrap,#view-home .wrap,.footer-promo,footer .wrap,
+  #view-results .wrap{
+    max-width:min(1740px,100%);
+    padding-left:clamp(28px,2.6vw,44px);
+    padding-right:clamp(28px,2.6vw,44px)}
+}
+@media(min-width:1700px){
+  header .wrap,#view-home .wrap,.footer-promo,footer .wrap,
+  #view-results .wrap{max-width:min(1780px,100%)}
+}
