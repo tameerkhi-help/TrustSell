@@ -2080,3 +2080,9 @@ select:focus-visible,textarea:focus-visible{outline-color:#53c898!important}
   #view-results #adsGrid.list-view .ad .ph{height:100%;min-height:180px}
   #view-results #adsGrid.list-view .similar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* Similar ads cards stay normal vertical cards in List view */
+@media(min-width:901px){
+  #adsGrid.list-view .similar-grid .ad{display:flex!important;flex-direction:column!important}
+  #adsGrid.list-view .similar-grid .ad .ph{height:auto!important;min-height:0!important}
+}
