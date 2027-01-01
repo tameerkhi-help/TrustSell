@@ -12,7 +12,7 @@
 @media(max-width:380px){
   .grid>.ad>.ph{height:134px}
 }
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #00755a;outline-offset:2px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #53c898;outline-offset:2px}
 @media(hover:hover){.ad:hover{transform:translateY(-3px)}}
 @media(max-width:760px){
   .wrap{padding-left:16px;padding-right:16px}
@@ -62,7 +62,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;displ
 
 /* Chat */
 #ovChat .sheet{padding-bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.msg{box-shadow:0 2px 8px rgba(0,92,71,.06);overflow-wrap:anywhere;white-space:pre-wrap}
+.msg{box-shadow:0 2px 8px rgba(83,200,152,.06);overflow-wrap:anywhere;white-space:pre-wrap}
 .msg .m-time{display:block;text-align:right;font-size:10.5px;font-weight:700;opacity:.62;margin-top:4px}
 .msg.pending{opacity:.72}
 .chat-day{align-self:center;background:var(--card);border:1px solid var(--line);color:var(--muted);
@@ -82,7 +82,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;displ
   display:grid;place-items:center;box-shadow:0 8px 18px rgba(34,158,100,.32);padding:0}
 .chat-send-btn[disabled]{opacity:.55;cursor:wait}
 .chat-item{transition:border-color .15s,box-shadow .15s}
-.chat-item:hover{border-color:var(--violet2);box-shadow:0 6px 18px rgba(0,92,71,.08)}
+.chat-item:hover{border-color:var(--violet2);box-shadow:0 6px 18px rgba(83,200,152,.08)}
 .chat-item .ci-main{flex:1;min-width:0}
 .chat-item .ci-top{display:flex;gap:8px;align-items:baseline}
 .chat-item .ci-top b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -145,10 +145,10 @@ body.chat-single #chatTitle{display:none}
   background:none;border:0;padding:0;gap:8px}
 #ovChat .chat-send:focus-within{background:none}
 #ovChat .chat-send input{background:var(--card);border:1px solid var(--line);border-radius:999px;
-  padding:12px 16px;min-height:50px;box-shadow:0 2px 10px rgba(0,92,71,.08)}
+  padding:12px 16px;min-height:50px;box-shadow:0 2px 10px rgba(83,200,152,.08)}
 #ovChat .chat-send input:focus{border:1px solid var(--violet2)}
 #ovChat .chat-mic-btn{width:50px;height:50px;background:var(--card);border:1px solid var(--line);
-  box-shadow:0 2px 10px rgba(0,92,71,.08)}
+  box-shadow:0 2px 10px rgba(83,200,152,.08)}
 #ovChat .chat-send-btn{width:50px;height:50px}
 #ovChat .chat-list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
   display:block;padding:4px 0;background:var(--card)}
@@ -199,7 +199,7 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
 .ads-more .ads-more-end{margin:0}
 .badge.featured-tag{top:52px;left:auto;right:8px;background:var(--grad);
   font-size:10.5px;letter-spacing:.02em;padding:4px 8px;z-index:2;
-  box-shadow:0 4px 12px rgba(0,117,90,.35)}
+  box-shadow:0 4px 12px rgba(83,200,152,.35)}
 .featured-pill{display:inline-block;background:var(--grad);color:#fff;font-size:10.5px;
   font-weight:800;letter-spacing:.02em;padding:2px 8px;border-radius:999px;vertical-align:2px;white-space:nowrap}
 .featured-pill.sold-pill{background:#11271d}
@@ -246,7 +246,7 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
 .delivery-btn:hover{background:#d3f2e3}
 .chat-loc-btn{width:50px;height:50px;border-radius:50%;flex:none;border:1px solid var(--line);
   background:var(--card);color:var(--violet);display:grid;place-items:center;padding:0;
-  box-shadow:0 2px 10px rgba(0,92,71,.08)}
+  box-shadow:0 2px 10px rgba(83,200,152,.08)}
 .chat-loc-btn:active{background:var(--grad);color:#fff}
 .chat-loc-btn[disabled]{opacity:.55}
 #ovChat .chat-tools .delivery-chat-btn{background:#e7f8f1;color:#047857;border-color:#bfe9d6}
@@ -307,13 +307,13 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
   background-attachment:scroll,scroll,scroll;
 }
 #ovChat .chat-box{background:transparent}
-#ovChat .msg{box-shadow:0 1px 2px rgba(18,51,36,.12),0 4px 14px rgba(0,92,71,.05)}
+#ovChat .msg{box-shadow:0 1px 2px rgba(18,51,36,.12),0 4px 14px rgba(83,200,152,.05)}
 #ovChat .msg.me{box-shadow:0 2px 6px rgba(34,158,100,.22),0 6px 16px rgba(244,63,94,.10)}
 #ovChat .chat-day{box-shadow:0 1px 3px rgba(18,51,36,.12);letter-spacing:.02em}
 .chat-empty-logo{width:74px;height:74px;margin:0 auto 16px;border-radius:22px;background:var(--grad);
   display:grid;place-items:center;box-shadow:0 14px 30px rgba(34,158,100,.30)}
 .chat-empty{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:20px;
-  box-shadow:0 8px 24px rgba(0,92,71,.07);max-width:420px;width:calc(100% - 8px)}
+  box-shadow:0 8px 24px rgba(83,200,152,.07);max-width:420px;width:calc(100% - 8px)}
 #ovChat .chat-list .empty .chat-empty-logo{width:64px;height:64px;border-radius:19px;margin-bottom:14px}
 @media(max-width:560px){
   #ovChat .sheet.chat-sheet{background-size:172px 172px,auto,auto}
@@ -323,20 +323,20 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
 #ovChat .chat-list{background:transparent;padding:6px 0 18px}
 #ovChat .chat-list-note{margin:8px 14px 2px;padding:9px 14px;border-radius:999px;
   background:rgba(255,255,255,.78);border:1px solid rgba(225,245,236,.9);
-  box-shadow:0 4px 14px rgba(0,92,71,.06);text-align:center}
+  box-shadow:0 4px 14px rgba(83,200,152,.06);text-align:center}
 #ovChat .chat-item{width:calc(100% - 24px);margin:10px 12px 0;background:rgba(255,255,255,.96);
   border:1px solid rgba(225,245,236,.95);border-radius:20px;padding:13px 15px;
-  box-shadow:0 6px 20px rgba(0,92,71,.08),0 1px 3px rgba(18,51,36,.05);
+  box-shadow:0 6px 20px rgba(83,200,152,.08),0 1px 3px rgba(18,51,36,.05);
   touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;
   transition:transform .12s ease,box-shadow .15s ease,background .15s ease}
-#ovChat .chat-item:hover{background:#fff;box-shadow:0 10px 26px rgba(0,92,71,.13),0 2px 5px rgba(18,51,36,.06)}
+#ovChat .chat-item:hover{background:#fff;box-shadow:0 10px 26px rgba(83,200,152,.13),0 2px 5px rgba(18,51,36,.06)}
 #ovChat .chat-item:active,#ovChat .chat-item.opening{background:var(--soft);transform:scale(.985);
-  box-shadow:0 3px 10px rgba(0,92,71,.12)}
+  box-shadow:0 3px 10px rgba(83,200,152,.12)}
 #ovChat .chat-item.has-unread{background:#fff7f8;border-color:#fda4af}
 #ovChat .chat-item.has-unread:active,#ovChat .chat-item.has-unread.opening{background:#ffe4e6}
 #ovChat .chat-list .empty{background:rgba(255,255,255,.85);border:1px solid var(--line);
-  border-radius:22px;box-shadow:0 10px 28px rgba(0,92,71,.09);padding:30px 22px}
-#ovChat .chat-list .vcall-incoming{border-radius:18px;box-shadow:0 6px 20px rgba(0,92,71,.08)}
+  border-radius:22px;box-shadow:0 10px 28px rgba(83,200,152,.09);padding:30px 22px}
+#ovChat .chat-list .vcall-incoming{border-radius:18px;box-shadow:0 6px 20px rgba(83,200,152,.08)}
 @media(max-width:560px){
   #ovChat .chat-item{width:calc(100% - 20px);margin:9px 10px 0;padding:12px 13px;border-radius:18px}
   #ovChat .chat-list-note{margin:8px 10px 2px}
@@ -350,7 +350,7 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
   #ovChat .chat-tools,#ovChat .chat-send{flex:none}
 }
 
-.pf-hero{background:var(--grad);border-radius:24px;padding:22px 20px 18px;color:#fff;box-shadow:0 16px 34px rgba(10,122,97,.28);overflow:hidden;position:relative}
+.pf-hero{background:var(--grad);border-radius:24px;padding:22px 20px 18px;color:#fff;box-shadow:0 16px 34px rgba(83,200,152,.28);overflow:hidden;position:relative}
 .pf-hero-top{display:flex;gap:16px;align-items:center;min-width:0}
 .pf-avatar-btn{position:relative;flex:none;background:none;border:0;padding:0;border-radius:50%;cursor:pointer}
 .pf-avatar-btn .avatar{border:3px solid rgba(255,255,255,.85);box-shadow:0 8px 20px rgba(18,51,36,.25)}
@@ -385,7 +385,7 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
 .pf-edit-acts{display:flex;gap:9px;margin-top:16px}
 .pf-edit-acts .btn{flex:1;padding:14px}
 .pf-group-title{margin:24px 2px 10px;font-size:15px;font-weight:800;letter-spacing:.01em}
-.pf-menu{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 4px 16px rgba(0,92,71,.05)}
+.pf-menu{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 4px 16px rgba(83,200,152,.05)}
 .pf-row{width:100%;display:flex;align-items:center;gap:13px;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 16px;text-align:left;min-height:62px;color:var(--ink)}
 .pf-row:last-child{border-bottom:0}
 .pf-row:active{background:var(--soft)}
@@ -401,7 +401,7 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
 .pf-menu-logout{margin-top:24px}
 .pf-notif-note{margin:9px 4px 0}
 .pf-ads{display:grid;gap:12px}
-.pf-ad{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px 13px;box-shadow:0 4px 16px rgba(0,92,71,.05)}
+.pf-ad{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px 13px;box-shadow:0 4px 16px rgba(83,200,152,.05)}
 .pf-ad img{width:74px;height:74px;border-radius:14px;object-fit:cover;background:var(--soft)}
 .pf-ad-main{min-width:0}
 .pf-ad-main b{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
@@ -454,7 +454,7 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
   .pic-chip{font-size:9.5px;padding:3px 6px}
 }
 
-.pf-hero{padding:14px 15px 12px;border-radius:18px;box-shadow:0 8px 22px rgba(10,122,97,.22)}
+.pf-hero{padding:14px 15px 12px;border-radius:18px;box-shadow:0 8px 22px rgba(83,200,152,.22)}
 .pf-hero-top{gap:12px}
 .pf-hero-main h3{font-size:19px;gap:6px}
 .pf-subline{margin-top:3px;font-size:12.5px;font-weight:700;opacity:.92}
@@ -502,7 +502,7 @@ section.block.cat-block{padding:14px 0 0}
 .help-pill{position:fixed;right:12px;z-index:65;display:flex;align-items:center;
   bottom:calc(98px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   background:var(--card);border:1.5px solid var(--line);border-radius:999px;
-  box-shadow:0 6px 18px rgba(0,92,71,.16);overflow:hidden}
+  box-shadow:0 6px 18px rgba(83,200,152,.16);overflow:hidden}
 .help-pill[hidden]{display:none}
 .help-pill button{background:none;border:0;color:var(--violet);font-weight:800;cursor:pointer}
 .help-pill-main{padding:8px 4px 8px 13px;font-size:12.5px;min-height:36px}
@@ -510,7 +510,7 @@ section.block.cat-block{padding:14px 0 0}
 body.screen-open .help-pill,html.route-admin .help-pill{display:none}
 @media(min-width:901px){.help-pill{bottom:18px}}
 /* Contact / Support */
-.sup-form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 4px 16px rgba(0,92,71,.05)}
+.sup-form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 4px 16px rgba(83,200,152,.05)}
 .sup-form .f{margin-top:12px}
 .sup-form .f:first-child,.sup-form .frow .f{margin-top:0}
 .sup-opt{color:var(--muted);font-weight:600}
