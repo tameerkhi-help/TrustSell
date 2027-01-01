@@ -207,7 +207,7 @@ function renderResultsBrandChips(){
   if(!isResultsRoute()){box.className="results-brand-row hidden";box.innerHTML="";return}
   var data=resultsChipData(),f=state.filters||emptyFilters();
   box.className="results-brand-row";
-  box.innerHTML='<span class="results-brand-label">'+esc(data.title)+'</span>'
+  box.innerHTML='<span class="results-brand-label">'+esc(state.q?'Related searches':data.title)+'</span>'
     +'<div class="results-brand-scroll">'
     +data.items.map(function(b){
       var on=f.brand===b||(state.cat==="all"&&state.q&&normText(state.q)===normText(b));
@@ -678,8 +678,17 @@ function renderAds(){
   var desktopAll=homeAll&&window.innerWidth>=901;
   var homeFirst=desktopAll?14:10;
   var shown=homeAll&&!state.allAdsMore?Math.min(state.adsShown,homeFirst):state.adsShown;
+  var similarHTML="";
+  if(isResultsRoute()&&list.length<3&&window.innerWidth>=901){
+    var seenIds={};list.forEach(function(a){seenIds[a.id]=1});
+    var sim=ADS.filter(function(a){return !seenIds[a.id]&&!a.sold&&(state.cat==="all"||a.cat===state.cat)});
+    if(sim.length<4)sim=sim.concat(ADS.filter(function(a){return !seenIds[a.id]&&!a.sold&&sim.indexOf(a)<0}));
+    sim=sim.slice(0,8);
+    if(sim.length)similarHTML='<div class="similar-ads"><div class="similar-head"><h3>Similar ads</h3><span>More to explore while new ads arrive</span></div><div class="similar-grid">'+sim.map(adCardHTML).join("")+'</div></div>';
+  }
   $("adsGrid").innerHTML=list.slice(0,shown).map(adCardHTML).join("")
-  +(isResultsRoute()&&list.length<3?'<button type="button" class="cat-post-tile" onclick="openSell()"><b>Post your ad</b> <span>More ads are coming here. Sell yours with a live photo.</span></button>':"")
+  +(isResultsRoute()&&list.length<3?'<button type="button" class="cat-post-tile post-strip" onclick="openSell()"><b>Post your ad</b> <span>More ads are coming here. Sell yours with a live photo.</span></button>':"")
+  +similarHTML
   +(list.length>shown||(homeAll&&state.allAdsMore&&list.length>homeFirst)
     ?'<div class="ads-more"><p>Showing '+Math.min(shown,list.length)+' of '+list.length+(list.length===1?' ad':' ads')+'</p>'
       +(list.length>shown
@@ -691,6 +700,18 @@ function renderAds(){
   renderCatSections();
   renderTrending();
   observeCardVideos();
+}
+function setAdsView(mode){
+  var grid=$("adsGrid");if(!grid)return;
+  grid.classList.toggle("list-view",mode==="list");
+  var g=$("viewGridBtn"),l=$("viewListBtn");
+  if(g){g.classList.toggle("active",mode!=="list");g.setAttribute("aria-pressed",mode!=="list"?"true":"false")}
+  if(l){l.classList.toggle("active",mode==="list");l.setAttribute("aria-pressed",mode==="list"?"true":"false")}
+  try{localStorage.setItem("ts-ads-view",mode)}catch(e){}
+}
+function applySavedAdsView(){
+  var mode="grid";try{mode=localStorage.getItem("ts-ads-view")||"grid"}catch(e){}
+  if(mode==="list")setAdsView("list");
 }
 function showMoreAds(){
   var homeAll=!isResultsRoute()&&state.cat==="all"&&!state.q&&!filtersActive();

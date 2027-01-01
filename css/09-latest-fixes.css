@@ -2050,3 +2050,33 @@ select:focus-visible,textarea:focus-visible{outline-color:#53c898!important}
   #ovChat #chatAttachMenu{animation:none}
   #chatAttachMenu .att-ic{transition:none}
 }
+
+/* Desktop header and search results: clean white header, compact results. */
+.view-toggle{display:none}
+@media(min-width:901px){
+  header{background:#ffffff!important;border-bottom:1px solid #e3efe8;box-shadow:none!important}
+  #view-results .results-crumb{display:none!important}
+  #view-results .results-eyebrow{display:none!important}
+  #view-results .results-head{margin:10px 0 5px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+  #view-results .results-head h1{font-size:24px!important;margin:0!important}
+  #view-results #resultsMeta{margin:2px 0 0!important}
+  #view-results .results-search{margin-top:10px!important}
+  #view-results .results-brand-row{margin:5px 0!important}
+  #view-results .ads-toolbar{display:flex;align-items:center;gap:10px}
+  #view-results .view-toggle{display:inline-flex;margin-left:auto;border:1px solid #d8e9df;border-radius:10px;overflow:hidden;background:#fff}
+  #view-results .view-btn{border:0;background:#fff;color:#40564c;font:inherit;font-weight:650;padding:8px 14px;cursor:pointer}
+  #view-results .view-btn.active{background:#53c898;color:#063f31}
+  #view-results .filter-panel{background:#ffffff!important;border:1px solid #e3efe8;border-radius:14px;padding:15px!important}
+  #view-results .filter-head{background:none!important;padding:0 0 10px!important}
+  #view-results .filter-group{border-top:1px solid #edf4ef;padding-top:12px;margin-top:12px}
+  #view-results .cat-post-tile.post-strip{grid-column:1/-1;min-height:0!important;height:auto!important;padding:14px 18px!important;display:flex;align-items:center;gap:12px;text-align:left;border-radius:14px}
+  #view-results .similar-ads{grid-column:1/-1;margin-top:15px}
+  #view-results .similar-head{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+  #view-results .similar-head h3{margin:0;font-size:20px}
+  #view-results .similar-head span{color:#5b6f65;font-size:13px}
+  #view-results .similar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+  #view-results #adsGrid.list-view{grid-template-columns:1fr!important}
+  #view-results #adsGrid.list-view .ad{display:grid;grid-template-columns:240px 1fr;align-items:stretch}
+  #view-results #adsGrid.list-view .ad .ph{height:100%;min-height:180px}
+  #view-results #adsGrid.list-view .similar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}

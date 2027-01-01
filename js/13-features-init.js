@@ -112,12 +112,12 @@ function initServiceWorker(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
     if(!hadController)return;
     try{
-      if(sessionStorage.getItem("ts-sw-reloaded")==="1812000158")return;
-      sessionStorage.setItem("ts-sw-reloaded","1812000158");
+      if(sessionStorage.getItem("ts-sw-reloaded")==="1812000159")return;
+      sessionStorage.setItem("ts-sw-reloaded","1812000159");
     }catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=1812000158",{updateViaCache:"none"}).then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=1812000159",{updateViaCache:"none"}).then(function(reg){
     reg.addEventListener("updatefound",function(){
       var nw=reg.installing;if(!nw)return;
       nw.addEventListener("statechange",function(){
@@ -623,7 +623,7 @@ if(cachedUser){state.user=cachedUser;state.loginType=cachedUser.type||"personal"
 try{var __ac=JSON.parse(localStorage.getItem("ts-ads-cache-v2")||"[]");if(__ac&&__ac.length){REAL_ADS=__ac;syncAds()}}catch(e){}
 try{var __sc=JSON.parse(localStorage.getItem("ts-shops-cache-v1")||"[]");if(__sc&&__sc.length){REAL_SHOPS=__sc;syncShops()}}catch(e){}
 if(currentRoute().name==="admin"){applyRoute();ensureFirebase().catch(function(){})}
-renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();if(currentRoute().name!=="admin")applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();updateLocMini();scheduleAutoLocation();renderRecentSearches();renderTrending();scheduleGooglePrompt();initPosterCycle();
+renderTrust();renderPromoSlots();renderCats();renderAds();renderShops();renderHeaderAvatar();renderNotifPrompt();if(currentRoute().name!=="admin")applyRoute();initServiceWorker();initInstallApp();updateHelpPill();syncSortUI();if(typeof applySavedAdsView==="function")applySavedAdsView();updateLocMini();scheduleAutoLocation();renderRecentSearches();renderTrending();scheduleGooglePrompt();initPosterCycle();
 var tsBannerIdx=0,tsBannerPaused=false,tsBannerUserPaused=false;
 function tsBannerShow(i){
   var slides=document.querySelectorAll("#tsSlides .ts-slide");
