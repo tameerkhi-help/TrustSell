@@ -1,15 +1,15 @@
 /* Theme colours and banner sheets. */
 :root{
-  --violet:#006b54; --violet2:#0a7a61; --deep:#005c47;
+  --violet:#00755a; --violet2:#0a7a61; --deep:#00634c;
   --gold:#2e9b7a; --gold2:#35a37f;
   --ink:#123d29; --muted:#567365; --bg:#f6fcf9;
   --soft:#eafdf4; --line:#def5ea;
-  --grad:linear-gradient(120deg,#005c47 0%,#006b54 52%,#0a7a61 100%);
+  --grad:linear-gradient(120deg,#00634c 0%,#00755a 52%,#0a7a61 100%);
   --shadow:0 10px 30px rgba(0,92,71,.10);
 }
 body{background:var(--bg);color:var(--ink)}
 ::selection{background:#d0f7e5;color:var(--ink)}
-:focus-visible{outline-color:rgba(0,107,84,.35)}
+:focus-visible{outline-color:rgba(0,117,90,.35)}
 .logo-mark{background:var(--grad);
   box-shadow:0 8px 18px rgba(0,92,71,.32),inset 0 0 0 2px rgba(46,155,122,.55)}
 .logo-name{color:var(--ink)}
@@ -19,7 +19,7 @@ header .logo:hover .logo-name span,
 header .logo:focus-visible .logo-name span{color:var(--violet)}
 /* Search */
 .hsearch:focus-within{border-color:var(--violet2);
-  box-shadow:0 0 0 4px rgba(0,107,84,.12)}
+  box-shadow:0 0 0 4px rgba(0,117,90,.12)}
 .hsearch>button[type=submit],.hero-search>button[type=submit]{
   background:var(--grad);color:#fff}
 .sell-btn{background:var(--grad)!important;color:#fff!important;
@@ -27,7 +27,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .btn.primary{background:var(--grad);color:#fff;border-color:transparent;
   box-shadow:0 8px 20px rgba(0,92,71,.26)}
 .btn.primary:hover,.sell-btn:hover,
-.hsearch>button[type=submit]:hover{background:#005c47;color:#fff}
+.hsearch>button[type=submit]:hover{background:#00634c;color:#fff}
 .sec-head h2,.cat-head h2,.sheet-head h2{color:var(--ink)}
 /* Categories */
 .cat.active{background:var(--soft);border-color:var(--violet);
@@ -42,20 +42,20 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .sort-btn b{color:var(--violet)}
 .sort-btn:hover{border-color:var(--violet)}
 .sort-opt.active{color:var(--violet);background:var(--soft)}
-.bottom-nav{border-color:rgba(0,107,84,.16)}
+.bottom-nav{border-color:rgba(0,117,90,.16)}
 .bottom-nav .nav-ic{color:var(--violet);
   background:linear-gradient(150deg,#f1fff8 0%,#defcee 100%);
-  box-shadow:inset 0 0 0 1px rgba(0,107,84,.18),
+  box-shadow:inset 0 0 0 1px rgba(0,117,90,.18),
     inset 0 1px 0 rgba(255,255,255,.95),0 4px 10px rgba(0,92,71,.10)}
 .bottom-nav button.active{color:var(--violet)}
 .bottom-nav button.active .nav-ic{
-  background:linear-gradient(145deg,#0a7a61 0%,#006b54 55%,#005c47 100%);
+  background:linear-gradient(145deg,#0a7a61 0%,#00755a 55%,#00634c 100%);
   color:#fff;
   box-shadow:0 12px 26px rgba(0,92,71,.45),
     0 0 0 3px rgba(46,155,122,.30),
     inset 0 1px 0 rgba(255,255,255,.4)}
 .bottom-nav .sell-fab{
-  background:linear-gradient(145deg,#0a7a61 0%,#006b54 52%,#005c47 100%);
+  background:linear-gradient(145deg,#0a7a61 0%,#00755a 52%,#00634c 100%);
   box-shadow:0 16px 32px rgba(0,92,71,.45),
     0 0 0 2px rgba(46,155,122,.90),
     inset 0 1px 0 rgba(255,255,255,.4)}
@@ -64,9 +64,9 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .ts-s2{background:
   radial-gradient(560px 260px at 92% -10%,rgba(46,155,122,.28),transparent 60%),
   radial-gradient(520px 300px at -8% 110%,rgba(10,122,97,.55),transparent 62%),
-  linear-gradient(115deg,#147045 0%,#005c47 42%,#006b54 72%,#006b54 100%)}
+  linear-gradient(115deg,#147045 0%,#00634c 42%,#00755a 72%,#00755a 100%)}
 .ts-s2 .ts-slide-tag{background:linear-gradient(120deg,#35a37f,#2e9b7a);color:#0f643c}
-.ts-s2 .poster-sell{background:#fff;color:#005c47;
+.ts-s2 .poster-sell{background:#fff;color:#00634c;
   box-shadow:0 10px 22px rgba(10,60,37,.32),inset 0 0 0 1px rgba(46,155,122,.55)}
 .ts-s2 .poster-sell:hover{background:#35a37f;color:#0f643c}
 .ts-s2 .ts-slide-visual img{background:rgba(255,255,255,.97);
@@ -79,8 +79,8 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .ts-s2{overflow:hidden;background:
   radial-gradient(460px 240px at 90% -24%,rgba(88,158,125,.55),transparent 62%),
   radial-gradient(560px 320px at 108% 118%,rgba(46,155,122,.36),transparent 58%),
-  radial-gradient(720px 400px at -12% 124%,rgba(0,107,84,.70),transparent 60%),
-  linear-gradient(112deg,#0e5a36 0%,#137d4b 38%,#005c47 68%,#006b54 100%)}
+  radial-gradient(720px 400px at -12% 124%,rgba(0,117,90,.70),transparent 60%),
+  linear-gradient(112deg,#0e5a36 0%,#137d4b 38%,#00634c 68%,#00755a 100%)}
 .ts-s2::before{content:"";position:absolute;right:-16%;bottom:-78%;
   width:80%;aspect-ratio:1;border-radius:50%;pointer-events:none;
   border:2px solid rgba(46,155,122,.55);
@@ -262,7 +262,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .ts-s2{background:
   radial-gradient(520px 280px at 92% -18%,rgba(46,155,122,.30),transparent 60%),
   radial-gradient(620px 360px at 108% 118%,rgba(83,158,123,.55),transparent 60%),
-  linear-gradient(112deg,#005c47 0%,#006b54 42%,#0a7a61 74%,#369e6e 100%)}
+  linear-gradient(112deg,#00634c 0%,#00755a 42%,#0a7a61 74%,#369e6e 100%)}
 .ts-s2 h2{color:#fff!important}
 .ts-s2 p{color:#e8fff4!important}
 .ts-live-visual{position:relative;display:grid;place-items:center;min-height:0}
@@ -384,7 +384,7 @@ header .logo:focus-visible .logo-name span{color:var(--violet)}
 .ts-slide-visual{overflow:visible;max-height:226px}
 .ts-slide-copy{gap:8px}
 .ts-slide h2{font-size:clamp(30px,3.4vw,42px)!important}
-.ts-b1{background:radial-gradient(560px 300px at 96% -20%,rgba(83,158,123,.55),transparent 62%),linear-gradient(112deg,#10653d 0%,#005c47 38%,#006b54 72%,#0a7a61 100%)}
+.ts-b1{background:radial-gradient(560px 300px at 96% -20%,rgba(83,158,123,.55),transparent 62%),linear-gradient(112deg,#10653d 0%,#00634c 38%,#00755a 72%,#0a7a61 100%)}
 .ts-b2{background:radial-gradient(560px 300px at 96% -20%,rgba(45,212,191,.50),transparent 62%),linear-gradient(112deg,#064e3b 0%,#047857 42%,#0d9488 76%,#14b8a6 100%)}
 .ts-b3{background:radial-gradient(560px 300px at 96% -20%,rgba(255,255,255,.55),transparent 62%),linear-gradient(112deg,#0a7a61 0%,#35a37f 55%,#4bb881 100%)}
 .ts-b4{background:radial-gradient(560px 300px at 96% -20%,rgba(46,155,122,.45),transparent 62%),linear-gradient(112deg,#227c4f 0%,#0a7a61 40%,#0a7a61 74%,#0a7a61 100%)}

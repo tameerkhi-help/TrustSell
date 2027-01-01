@@ -12,7 +12,7 @@
 @media(max-width:380px){
   .grid>.ad>.ph{height:134px}
 }
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #006b54;outline-offset:2px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #00755a;outline-offset:2px}
 @media(hover:hover){.ad:hover{transform:translateY(-3px)}}
 @media(max-width:760px){
   .wrap{padding-left:16px;padding-right:16px}
@@ -199,7 +199,7 @@ body.chat-open .bottom-nav{display:grid!important;z-index:90}
 .ads-more .ads-more-end{margin:0}
 .badge.featured-tag{top:52px;left:auto;right:8px;background:var(--grad);
   font-size:10.5px;letter-spacing:.02em;padding:4px 8px;z-index:2;
-  box-shadow:0 4px 12px rgba(0,107,84,.35)}
+  box-shadow:0 4px 12px rgba(0,117,90,.35)}
 .featured-pill{display:inline-block;background:var(--grad);color:#fff;font-size:10.5px;
   font-weight:800;letter-spacing:.02em;padding:2px 8px;border-radius:999px;vertical-align:2px;white-space:nowrap}
 .featured-pill.sold-pill{background:#11271d}

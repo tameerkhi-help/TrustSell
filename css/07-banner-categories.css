@@ -1,7 +1,7 @@
 /* Home banner and category styles. */
 .poster.ts-banner{display:block;position:relative;min-height:248px;max-width:none;margin:0;
   border-radius:22px;overflow:hidden;color:#fff;
-  background:linear-gradient(102deg,#0f643c 0%,#005c47 38%,#006b54 72%,#0a7a61 100%);
+  background:linear-gradient(102deg,#0f643c 0%,#00634c 38%,#00755a 72%,#0a7a61 100%);
   box-shadow:0 16px 38px rgba(0,92,71,.30)}
 .ts-slides{position:relative;min-height:248px}
 .ts-slide{position:absolute;inset:0;display:grid;align-items:center;
@@ -111,7 +111,7 @@
 .cat-row::-webkit-scrollbar,.trending-row::-webkit-scrollbar{display:none}
 .row-wrap{position:relative}
 .row-arrow{position:absolute;top:38%;z-index:6;width:42px;height:42px;border-radius:50%;
-  border:1px solid #e1f5ec;background:#fff;color:#005c47;font-size:26px;line-height:1;
+  border:1px solid #e1f5ec;background:#fff;color:#00634c;font-size:26px;line-height:1;
   display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 22px rgba(18,51,36,.18)}
 .row-arrow:hover{background:#f0fff8}
 .row-prev{left:-14px}.row-next{right:-14px}
@@ -161,7 +161,7 @@
 .ts-s1{background:linear-gradient(90deg,rgba(12,40,27,.78) 0%,rgba(12,40,27,.45) 46%,rgba(12,40,27,.05) 78%),linear-gradient(120deg,#227c4f,#0a7a61 55%,#0a7a61)}
 .ts-s1 .ts-slide-visual img{background:rgba(255,255,255,.96)}
 /* Buttons */
-.ts-s2{background:linear-gradient(115deg,#1b4b35 0%,#005c47 55%,#0a7a61 100%)}
+.ts-s2{background:linear-gradient(115deg,#1b4b35 0%,#00634c 55%,#0a7a61 100%)}
 .ts-s3{background:linear-gradient(115deg,#f7f7f5 0%,#ecfdf5 60%,#d1fae5 100%)}
 .ts-s3 h2{color:#11271d!important}
 .ts-s3 p{color:#375145!important}

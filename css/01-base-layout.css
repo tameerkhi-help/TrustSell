@@ -1,7 +1,7 @@
 /* Base layout and shared styles. */
 
 :root{color-scheme:light;
-  --violet:#006b54; --violet2:#3b9e70; --coral:#0a7a55; --coral2:#34b37a;
+  --violet:#00755a; --violet2:#3b9e70; --coral:#0a7a55; --coral2:#34b37a;
   --ink:#123324; --muted:#648073; --bg:#f5fdf9; --card:#ffffff; --line:#e1f5ec;
   --soft:#e9fdf4; --good:#0a7a55; --warn-bg:#fff7e8; --warn:#1f9a5c;
   --grad:linear-gradient(120deg,var(--violet),#0a7a61 45%,var(--coral));
@@ -131,13 +131,13 @@ html.route-admin #ovAdmin{display:block}
 @media(max-width:560px){.loc-btn{padding:8px 11px;gap:5px;font-size:13px;min-height:40px;margin-left:0}.loc-btn span{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.btn.login-btn{display:none}.logo{gap:8px}.logo-mark{width:44px;height:44px;border-radius:13px}.logo-name{font-size:20.5px}.icon-btn{width:44px;height:44px}.hbar{gap:8px;padding-left:14px;padding-right:14px}}@media(max-width:360px){.hbar{gap:6px;padding-left:10px;padding-right:10px}.loc-btn{padding:8px 8px}.loc-btn span{max-width:50px}.logo{gap:6px}.logo-mark{width:40px;height:40px}.logo-name{font-size:18.5px}.icon-btn{width:40px;height:40px}}
 
 /* hero */
-.hero{background:radial-gradient(900px 480px at 85% -10%,rgba(244,63,94,.55),transparent 60%),radial-gradient(800px 500px at 0% 110%,rgba(59,158,112,.7),transparent 55%),linear-gradient(125deg,#10603b,#005c47 55%,#22ce7e);color:#fff;overflow:hidden}
+.hero{background:radial-gradient(900px 480px at 85% -10%,rgba(244,63,94,.55),transparent 60%),radial-gradient(800px 500px at 0% 110%,rgba(59,158,112,.7),transparent 55%),linear-gradient(125deg,#10603b,#00634c 55%,#22ce7e);color:#fff;overflow:hidden}
 .hero h1{font-size:clamp(26px,4vw,44px);overflow-wrap:break-word;line-height:1.08;margin:0 0 10px;letter-spacing:-.025em;font-weight:800}
 .hero h1 em{font-style:normal;background:linear-gradient(90deg,#fda4af,#35a37f);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{font-size:clamp(13.5px,1.6vw,16px);line-height:1.5;color:#defcee;margin:0 0 16px;max-width:540px}
 .hero-search{position:relative;display:flex;width:100%;background:#fff;border-radius:16px;padding:6px;gap:6px;box-shadow:0 18px 40px rgba(0,0,0,.28);max-width:580px}
 .hero-search input{flex:1;border:0;outline:none;padding:10px 12px;font-size:15.5px;color:#123324;min-width:0;background:none}
-.hero-search select{border:0;border-left:1px solid #e1f5ec;background:none;font-weight:700;font-size:14px;color:#005c47;padding:0 6px;max-width:132px}
+.hero-search select{border:0;border-left:1px solid #e1f5ec;background:none;font-weight:700;font-size:14px;color:#00634c;padding:0 6px;max-width:132px}
 .hero-search>button[type=submit]{background:var(--grad);color:#fff;border:0;border-radius:12px;padding:12px 22px;font-weight:800;min-height:46px;flex:none}
 .hero-search .mic-btn{width:46px;height:46px;align-self:center}
 @media(max-width:900px){.hero h1{font-size:26px;margin-bottom:8px}.hero p{font-size:13.5px;line-height:1.45;margin-bottom:14px}.hero-search{padding:5px;border-radius:14px}.hero-search input{padding:8px 10px;font-size:14.5px}.hero-search>button[type=submit]{padding:10px 16px;min-height:42px;border-radius:11px}.hero-search .mic-btn{width:42px;height:42px}}
@@ -284,10 +284,10 @@ section.block.cat-block{padding:20px 0 0}
 .how-card .ic{width:52px;height:52px;border-radius:16px;background:var(--grad);color:#fff;display:grid;place-items:center;margin-bottom:14px}
 .how-card h3{margin:0 0 8px;font-size:17px}
 .how-card p{margin:0;color:var(--muted);line-height:1.6;font-size:14.5px}
-.cta{margin:44px 0 10px;border-radius:24px;padding:38px 30px;color:#fff;text-align:center;background:radial-gradient(600px 300px at 90% 0%,rgba(244,63,94,.6),transparent 60%),linear-gradient(125deg,#10603b,#006b54)}
+.cta{margin:44px 0 10px;border-radius:24px;padding:38px 30px;color:#fff;text-align:center;background:radial-gradient(600px 300px at 90% 0%,rgba(244,63,94,.6),transparent 60%),linear-gradient(125deg,#10603b,#00755a)}
 .cta h2{margin:0 0 10px;font-size:clamp(24px,4vw,34px);letter-spacing:-.02em}
 .cta p{margin:0 auto 22px;color:#defcee;max-width:560px;line-height:1.6}
-.cta .btn{background:#fff;color:#005c47;border:0;font-size:15.5px;padding:14px 30px}
+.cta .btn{background:#fff;color:#00634c;border:0;font-size:15.5px;padding:14px 30px}
 
 /* footer / bottom nav */
 footer{margin-top:52px;background:#123324;color:#c3f5de;padding-bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}

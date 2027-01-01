@@ -60,7 +60,7 @@ function askAdminTwoStepCode(){
       +'style="width:100%;box-sizing:border-box;padding:12px;font-size:18px;letter-spacing:4px;text-align:center;border:1px solid #d2eee1;border-radius:10px">'
       +'<div style="display:flex;gap:10px;margin-top:16px">'
       +'<button type="button" id="adminTwoStepCancel" style="flex:1;padding:11px;border-radius:10px;border:1px solid #d2eee1;background:#fff;color:#123d29;font-weight:600">Cancel</button>'
-      +'<button type="button" id="adminTwoStepOk" style="flex:1;padding:11px;border-radius:10px;border:0;background:#006b54;color:#fff;font-weight:600">Verify</button>'
+      +'<button type="button" id="adminTwoStepOk" style="flex:1;padding:11px;border-radius:10px;border:0;background:#00755a;color:#fff;font-weight:600">Verify</button>'
       +'</div></div>';
     document.body.appendChild(wrap);
     var input=wrap.querySelector("#adminTwoStepInput");

@@ -1129,7 +1129,7 @@ function prepareShareCard(ad){
       var ctx=canvas.getContext("2d");
       ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
       var grad=ctx.createLinearGradient(0,0,W,0);
-      grad.addColorStop(0,"#006b54");grad.addColorStop(1,"#db2777");
+      grad.addColorStop(0,"#00755a");grad.addColorStop(1,"#db2777");
       ctx.fillStyle=grad;ctx.fillRect(0,0,W,150);
       ctx.fillStyle="#ffffff";ctx.textBaseline="middle";
       ctx.font="800 58px 'Plus Jakarta Sans',Arial,sans-serif";
@@ -1152,13 +1152,13 @@ function prepareShareCard(ad){
       ctx.fillStyle="#1b2e25";ctx.font="800 54px 'Plus Jakarta Sans',Arial,sans-serif";
       var lines=wrapCanvasText(ctx,ad.title,W-112,2);
       for(var i=0;i<lines.length;i++)ctx.fillText(lines[i],56,910+i*66);
-      ctx.fillStyle="#006b54";ctx.font="800 64px 'Plus Jakarta Sans',Arial,sans-serif";
+      ctx.fillStyle="#00755a";ctx.font="800 64px 'Plus Jakarta Sans',Arial,sans-serif";
       ctx.fillText(rs(ad.price),56,910+lines.length*66+52);
       ctx.fillStyle="#6b8076";ctx.font="600 36px 'Plus Jakarta Sans',Arial,sans-serif";
       ctx.fillText(locLabel(ad),56,910+lines.length*66+122);
       var bandY=H-140;
       var bgrad=ctx.createLinearGradient(0,0,W,0);
-      bgrad.addColorStop(0,"#0f643c");bgrad.addColorStop(1,"#006b54");
+      bgrad.addColorStop(0,"#0f643c");bgrad.addColorStop(1,"#00755a");
       ctx.fillStyle=bgrad;ctx.fillRect(0,bandY,W,140);
       ctx.fillStyle="#46b87f";ctx.fillRect(0,bandY,W,8);
       ctx.fillStyle="#46b87f";ctx.font="800 34px 'Plus Jakarta Sans',Arial,sans-serif";
@@ -1354,7 +1354,7 @@ function drawPoster(canvas,opts){
   var ctx=canvas.getContext("2d");
   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
   var grad=ctx.createLinearGradient(0,0,W,0);
-  grad.addColorStop(0,"#0f643c");grad.addColorStop(1,"#006b54");
+  grad.addColorStop(0,"#0f643c");grad.addColorStop(1,"#00755a");
   ctx.fillStyle=grad;ctx.fillRect(0,0,W,170);
   ctx.fillStyle="#46b87f";ctx.fillRect(0,170,W,10);
   ctx.fillStyle="#ffffff";ctx.textBaseline="middle";
@@ -1370,7 +1370,7 @@ function drawPoster(canvas,opts){
     ctx.save();ctx.beginPath();ctx.rect(0,py,W,ph);ctx.clip();
     ctx.drawImage(opts.imgEl,(W-dw)/2,py+(ph-dh)/2,dw,dh);ctx.restore();
   }else{
-    ctx.fillStyle="#006b54";ctx.font="800 120px 'Plus Jakarta Sans',Arial,sans-serif";
+    ctx.fillStyle="#00755a";ctx.font="800 120px 'Plus Jakarta Sans',Arial,sans-serif";
     ctx.textAlign="center";ctx.fillText("TS",W/2,py+ph/2);ctx.textAlign="left";
   }
   if(opts.sold){
@@ -1383,14 +1383,14 @@ function drawPoster(canvas,opts){
   for(var i=0;i<lines.length;i++)ctx.fillText(lines[i],56,905+i*68);
   var y=905+lines.length*68;
   if(opts.priceText){
-    ctx.fillStyle="#006b54";ctx.font="800 66px 'Plus Jakarta Sans',Arial,sans-serif";
+    ctx.fillStyle="#00755a";ctx.font="800 66px 'Plus Jakarta Sans',Arial,sans-serif";
     ctx.fillText(opts.priceText,56,y+40);y+=110;
   }
   ctx.fillStyle="#6b8076";ctx.font="600 38px 'Plus Jakarta Sans',Arial,sans-serif";
   ctx.fillText(opts.area||"Pakistan",56,y+30);
   var bandY=H-140;
   var bgrad=ctx.createLinearGradient(0,0,W,0);
-  bgrad.addColorStop(0,"#0f643c");bgrad.addColorStop(1,"#006b54");
+  bgrad.addColorStop(0,"#0f643c");bgrad.addColorStop(1,"#00755a");
   ctx.fillStyle=bgrad;ctx.fillRect(0,bandY,W,140);
   ctx.fillStyle="#46b87f";ctx.fillRect(0,bandY,W,8);
   ctx.fillStyle="#46b87f";ctx.font="800 34px 'Plus Jakarta Sans',Arial,sans-serif";
