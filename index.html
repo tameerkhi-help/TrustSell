@@ -17,7 +17,7 @@ html.route-admin #ovAdmin{display:block}
 .admin-loading{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:64px 20px;background:#fff;border:1px solid #e2f5ec;border-radius:20px;margin-top:18px}
 .admin-loading b{font-size:19px}
 .admin-loading span{color:#648676;font-size:15px}
-.admin-spin{width:46px;height:46px;border-radius:50%;border:5px solid #e2f5ec;border-top-color:#1d9e62;animation:tsAdminSpin .8s linear infinite}
+.admin-spin{width:46px;height:46px;border-radius:50%;border:5px solid #e2f5ec;border-top-color:#006b54;animation:tsAdminSpin .8s linear infinite}
 @keyframes tsAdminSpin{to{transform:rotate(360deg)}}
 .admin-skel{width:min(720px,100%);display:grid;gap:10px;margin-top:8px}
 .admin-skel i{display:block;height:18px;border-radius:9px;background:linear-gradient(90deg,#eafcf4 25%,#d9f8ea 50%,#eafcf4 75%);background-size:200% 100%;animation:tsAdminSkel 1.2s ease-in-out infinite}
@@ -32,7 +32,7 @@ html.route-admin #ovAdmin{display:block}
 <!-- Trial URL: noindex until the custom domain is live. -->
 <!-- TODO: update canonical/OG/sitemap URLs when the custom domain goes live. -->
 <link rel="canonical" href="https://tameerkhi-help.github.io/TrustSell/">
-<link rel="icon" type="image/svg+xml" href="img/favicon.svg?v=1812000152">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg?v=1812000154">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -40,21 +40,21 @@ html.route-admin #ovAdmin{display:block}
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Trust Sell">
 <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__tsInstallPrompt=e;});</script>
-<meta name="theme-color" content="#1d9e62">
+<meta name="theme-color" content="#006b54">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Trust Sell">
 <meta property="og:title" content="Trust Sell — Buy &amp; Sell with Trust">
 <meta property="og:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and chat in one place.">
 <meta property="og:locale" content="en_PK">
 <meta property="og:url" content="https://tameerkhi-help.github.io/TrustSell/">
-<meta property="og:image" content="https://tameerkhi-help.github.io/TrustSell/img/icon-512.png?v=1812000152">
+<meta property="og:image" content="https://tameerkhi-help.github.io/TrustSell/img/icon-512.png?v=1812000154">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Trust Sell — Buy and Sell with Trust">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Trust Sell — Buy &amp; Sell with Trust">
 <meta name="twitter:description" content="Buy and sell mobiles, cars, bikes, property and more near you in Pakistan. Live-photo ads, shop accounts and chat in one place.">
-<meta name="twitter:image" content="https://tameerkhi-help.github.io/TrustSell/img/icon-512.png?v=1812000152">
+<meta name="twitter:image" content="https://tameerkhi-help.github.io/TrustSell/img/icon-512.png?v=1812000154">
 
 <title>Trust Sell — Buy &amp; Sell with Trust</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -71,15 +71,15 @@ html.route-admin #ovAdmin{display:block}
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging-compat.js">
-<link rel="stylesheet" href="css/01-base-layout.css?v=1812000152">
-<link rel="stylesheet" href="css/02-mobile-chat-cards.css?v=1812000152">
-<link rel="stylesheet" href="css/03-white-redesign.css?v=1812000152">
-<link rel="stylesheet" href="css/04-audit-home-chat.css?v=1812000152">
-<link rel="stylesheet" href="css/05-chat-banner-account.css?v=1812000152">
-<link rel="stylesheet" href="css/06-login-subscription-filters.css?v=1812000152">
-<link rel="stylesheet" href="css/07-banner-categories.css?v=1812000152">
-<link rel="stylesheet" href="css/08-theme-sheet-banners.css?v=1812000152">
-<link rel="stylesheet" href="css/09-latest-fixes.css?v=1812000152">
+<link rel="stylesheet" href="css/01-base-layout.css?v=1812000154">
+<link rel="stylesheet" href="css/02-mobile-chat-cards.css?v=1812000154">
+<link rel="stylesheet" href="css/03-white-redesign.css?v=1812000154">
+<link rel="stylesheet" href="css/04-audit-home-chat.css?v=1812000154">
+<link rel="stylesheet" href="css/05-chat-banner-account.css?v=1812000154">
+<link rel="stylesheet" href="css/06-login-subscription-filters.css?v=1812000154">
+<link rel="stylesheet" href="css/07-banner-categories.css?v=1812000154">
+<link rel="stylesheet" href="css/08-theme-sheet-banners.css?v=1812000154">
+<link rel="stylesheet" href="css/09-latest-fixes.css?v=1812000154">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -94,11 +94,11 @@ html.route-admin #ovAdmin{display:block}
 <header>
   <div class="wrap hbar">
     <button class="logo" onclick="goHome()" aria-label="Trust Sell home">
-      <span class="logo-mark" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="M32 13.2 44.6 17.4V30c0 8.9-5.2 15.5-12.6 19.4C24.6 45.5 19.4 38.9 19.4 30V17.4L32 13.2Z" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#32b875" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#32b875"/></svg></span>
+      <span class="logo-mark" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="M32 13.2 44.6 17.4V30c0 8.9-5.2 15.5-12.6 19.4C24.6 45.5 19.4 38.9 19.4 30V17.4L32 13.2Z" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#35a37f" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#35a37f"/></svg></span>
       <span><span class="logo-name">Trust<span>Sell</span></span><span class="logo-sub">Buy · Sell · Trust</span></span>
     </button>
     <button class="loc-btn" id="locBtn" onclick="toggleLocationPanel(event)" title="Choose location" aria-haspopup="true" aria-expanded="false">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d9e62" stroke-width="2.2"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#006b54" stroke-width="2.2"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
       <span id="locLabel">Pakistan</span><span class="loc-chev" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></span>
     </button>
     <form class="hsearch" onsubmit="return doSearch(event,this)">
@@ -139,7 +139,7 @@ html.route-admin #ovAdmin{display:block}
         <div class="ts-slides" id="tsSlides">
           <article class="ts-slide ts-s2 ts-b1 active" aria-hidden="false">
             <div class="ts-slide-copy">
-              <span class="ts-slide-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#32b875" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#32b875"/></svg></span>TRUST SELL</span>
+              <span class="ts-slide-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#35a37f" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#35a37f"/></svg></span>TRUST SELL</span>
               <span class="ts-slide-tag">LIVE PROOF</span>
               <h2>See the real<span style="white-space:nowrap"> item, live</span></h2>
               <p>Live photos, short video ads and video proof in chat — check before you meet.</p>
@@ -157,7 +157,7 @@ html.route-admin #ovAdmin{display:block}
           </article>
           <article class="ts-slide ts-s3 ts-b2" aria-hidden="true">
             <div class="ts-slide-copy">
-              <span class="ts-slide-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#32b875" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#32b875"/></svg></span>TRUST SELL</span>
+              <span class="ts-slide-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#35a37f" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#35a37f"/></svg></span>TRUST SELL</span>
               <span class="ts-slide-tag">&#10003; VERIFIED SHOPS</span>
               <h2>Follow shops you trust</h2>
               <p>Shop accounts in one place, their area on the map, and new ads in your feed.</p>
@@ -178,7 +178,7 @@ html.route-admin #ovAdmin{display:block}
           </article>
           <article class="ts-slide ts-s4 ts-b3" aria-hidden="true">
             <div class="ts-slide-copy">
-              <span class="ts-slide-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#32b875" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#32b875"/></svg></span>TRUST SELL</span>
+              <span class="ts-slide-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#35a37f" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#35a37f"/></svg></span>TRUST SELL</span>
               <span class="ts-slide-tag">SELL ON TRUST SELL</span>
               <h2>Post your ad in under a minute</h2>
               <p>Add a live photo, set your price, and reach buyers near you across Pakistan.</p>
@@ -198,7 +198,7 @@ html.route-admin #ovAdmin{display:block}
           </article>
           <article class="ts-slide ts-s1 ts-b4" aria-hidden="true">
             <div class="ts-slide-copy">
-              <span class="ts-slide-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#32b875" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#32b875"/></svg></span>TRUST SELL</span>
+              <span class="ts-slide-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#35a37f" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#35a37f"/></svg></span>TRUST SELL</span>
               <span class="ts-slide-tag">PAKISTAN MARKETPLACE</span>
               <h2>Buy &amp; sell with<span class="poster-hl"> trust </span>in Pakistan</h2>
               <p>Nearest deals first, real sellers near you, and no account needed to browse.</p>
@@ -227,7 +227,7 @@ html.route-admin #ovAdmin{display:block}
         </div>
         <img class="poster-custom hidden" id="posterCustom" alt="">
         <div class="poster-copy ts-custom-copy" id="posterCustomCopy" hidden aria-hidden="true">
-          <span class="poster-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#32b875" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#32b875"/></svg></span>TRUST SELL</span>
+          <span class="poster-brand"><span class="poster-mark"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#35a37f" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#35a37f"/></svg></span>TRUST SELL</span>
           <h1 id="posterTitle"></h1>
           <p id="posterText"></p>
         </div>
@@ -297,7 +297,7 @@ html.route-admin #ovAdmin{display:block}
 
     <section class="block" aria-label="Shops near you">
       <button type="button" class="shops-vip-banner one-banner" onclick="navigate('#/shops')" aria-label="Shops near you. Chat in one place. Explore shops">
-        <picture><source media="(max-width:900px)" srcset="img/shops-chat-banner-mobile.svg?v=1812000152"><img src="img/shops-chat-banner.svg?v=1812000152" alt="Shops near you. Chat in one place — nearby shops, chat and voice, and location inside Trust Sell. Your number stays private." width="1600" height="350" loading="lazy" decoding="async"></picture>
+        <picture><source media="(max-width:900px)" srcset="img/shops-chat-banner-mobile.svg?v=1812000154"><img src="img/shops-chat-banner.svg?v=1812000154" alt="Shops near you. Chat in one place — nearby shops, chat and voice, and location inside Trust Sell. Your number stays private." width="1600" height="350" loading="lazy" decoding="async"></picture>
       </button>
       <form class="shop-search" onsubmit="return doShopSearch(event,this)" role="search">
         <input id="shopSearch" type="search" autocomplete="off" placeholder="Search shops by name, area or category…" aria-label="Search shops" oninput="liveShopSearch(this)">
@@ -383,7 +383,7 @@ html.route-admin #ovAdmin{display:block}
     </div>
     <div class="foot">
       <div class="foot-brand">
-        <div class="foot-logo"><span class="logo-mark foot-mark" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="M32 13.2 44.6 17.4V30c0 8.9-5.2 15.5-12.6 19.4C24.6 45.5 19.4 38.9 19.4 30V17.4L32 13.2Z" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#32b875" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#32b875"/></svg></span><span class="logo-name">Trust<span>Sell</span></span></div>
+        <div class="foot-logo"><span class="logo-mark foot-mark" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="M32 13.2 44.6 17.4V30c0 8.9-5.2 15.5-12.6 19.4C24.6 45.5 19.4 38.9 19.4 30V17.4L32 13.2Z" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#35a37f" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#35a37f"/></svg></span><span class="logo-name">Trust<span>Sell</span></span></div>
         <p class="foot-tagline">Pakistan marketplace — live-photo ads, shop accounts and chat in one place.</p>
         <div class="follow-row" aria-label="Follow Trust Sell">
           <button type="button" onclick="toast('Trust Sell social pages are coming at launch')" aria-label="Facebook (coming soon)">f</button>
@@ -579,7 +579,7 @@ html.route-admin #ovAdmin{display:block}
     </div>
     <div id="chatSafety"></div>
     <div class="chat-empty-pane" id="chatEmptyPane">
-      <span class="chat-empty-logo big" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="M32 13.2 44.6 17.4V30c0 8.9-5.2 15.5-12.6 19.4C24.6 45.5 19.4 38.9 19.4 30V17.4L32 13.2Z" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#32b875" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#32b875"/></svg></span>
+      <span class="chat-empty-logo big" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 7.5 50 13.5V30c0 11.8-7.4 20.4-18 25.5C21.4 50.4 14 41.8 14 30V13.5L32 7.5Z" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="M32 13.2 44.6 17.4V30c0 8.9-5.2 15.5-12.6 19.4C24.6 45.5 19.4 38.9 19.4 30V17.4L32 13.2Z" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linejoin="round"/><path d="m23.8 31.8 5.6 5.6L41 25.6" stroke="#35a37f" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18.6" r="2.4" fill="#35a37f"/></svg></span>
       <b>Trust Sell Chats</b>
       <p>Select a chat on the left. Buyer and seller talk here — with live video proof, voice notes and location sharing for delivery.</p>
     </div>
@@ -654,7 +654,7 @@ html.route-admin #ovAdmin{display:block}
 
 <div class="confirm-backdrop" id="shareNumConfirm" role="alertdialog" aria-modal="true" aria-labelledby="shareNumTitle">
   <div class="confirm-box">
-    <div class="c-ic" style="background:var(--soft);color:var(--violet,#279e66)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></div>
+    <div class="c-ic" style="background:var(--soft);color:var(--violet,#0a7a61)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></div>
     <h3 id="shareNumTitle">Share my number?</h3>
     <p id="shareNumBody">Your number will be sent in this chat.</p>
     <div class="c-acts">
@@ -666,7 +666,7 @@ html.route-admin #ovAdmin{display:block}
 
 <div class="confirm-backdrop" id="voiceCallBox" role="dialog" aria-modal="true" aria-labelledby="voiceCallTitle">
   <div class="confirm-box">
-    <div class="c-ic" style="background:var(--soft);color:var(--violet,#279e66)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></div>
+    <div class="c-ic" style="background:var(--soft);color:var(--violet,#0a7a61)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></div>
     <h3 id="voiceCallTitle">Voice call</h3>
     <p id="voiceCallBody">Call inside Trust Sell. The other person must accept first, and phone numbers stay private.</p>
     <audio id="vcRemoteAudio" autoplay playsinline></audio>
@@ -801,17 +801,17 @@ var __a=document.getElementById("headerProfileBtn");
 if(__a){__a.textContent=String(__tsu.name).trim().charAt(0).toUpperCase();
 __a.setAttribute("aria-label","Account: "+__tsu.name)}
 /* bottom Account tab: sirf user icon, photo/initial duplicate nahi */}}catch(e){}</script>
-<script src="js/01-data-pages.js?v=1812000152"></script>
-<script src="js/02-state-firebase.js?v=1812000152"></script>
-<script src="js/03-home-render.js?v=1812000152"></script>
-<script src="js/04-filters-seller.js?v=1812000152"></script>
-<script src="js/05-location-search-routes.js?v=1812000152"></script>
-<script src="js/06-ad-detail.js?v=1812000152"></script>
-<script src="js/07-admin.js?v=1812000152"></script>
-<script src="js/08-support-reports.js?v=1812000152"></script>
-<script src="js/09-auth-account.js?v=1812000152"></script>
-<script src="js/10-profile-subscription.js?v=1812000152"></script>
-<script src="js/11-sell-media.js?v=1812000152"></script>
-<script src="js/12-chat.js?v=1812000152"></script>
-<script src="js/13-features-init.js?v=1812000152"></script></body>
+<script src="js/01-data-pages.js?v=1812000154"></script>
+<script src="js/02-state-firebase.js?v=1812000154"></script>
+<script src="js/03-home-render.js?v=1812000154"></script>
+<script src="js/04-filters-seller.js?v=1812000154"></script>
+<script src="js/05-location-search-routes.js?v=1812000154"></script>
+<script src="js/06-ad-detail.js?v=1812000154"></script>
+<script src="js/07-admin.js?v=1812000154"></script>
+<script src="js/08-support-reports.js?v=1812000154"></script>
+<script src="js/09-auth-account.js?v=1812000154"></script>
+<script src="js/10-profile-subscription.js?v=1812000154"></script>
+<script src="js/11-sell-media.js?v=1812000154"></script>
+<script src="js/12-chat.js?v=1812000154"></script>
+<script src="js/13-features-init.js?v=1812000154"></script></body>
 </html>

@@ -26,32 +26,32 @@ try {
   });
 } catch (e) { /* Push na chale to website cache phir bhi chalega. */ }
 
-var CACHE_NAME = "trustsell-v1812000152";
+var CACHE_NAME = "trustsell-v1812000154";
 var CORE_FILES = [
   "./",
   "./index.html",
-  "./css/01-base-layout.css?v=1812000152",
-  "./css/02-mobile-chat-cards.css?v=1812000152",
-  "./css/03-white-redesign.css?v=1812000152",
-  "./css/04-audit-home-chat.css?v=1812000152",
-  "./css/05-chat-banner-account.css?v=1812000152",
-  "./css/06-login-subscription-filters.css?v=1812000152",
-  "./css/07-banner-categories.css?v=1812000152",
-  "./css/08-theme-sheet-banners.css?v=1812000152",
-  "./css/09-latest-fixes.css?v=1812000152",
-  "./js/01-data-pages.js?v=1812000152",
-  "./js/02-state-firebase.js?v=1812000152",
-  "./js/03-home-render.js?v=1812000152",
-  "./js/04-filters-seller.js?v=1812000152",
-  "./js/05-location-search-routes.js?v=1812000152",
-  "./js/06-ad-detail.js?v=1812000152",
-  "./js/07-admin.js?v=1812000152",
-  "./js/08-support-reports.js?v=1812000152",
-  "./js/09-auth-account.js?v=1812000152",
-  "./js/10-profile-subscription.js?v=1812000152",
-  "./js/11-sell-media.js?v=1812000152",
-  "./js/12-chat.js?v=1812000152",
-  "./js/13-features-init.js?v=1812000152",
+  "./css/01-base-layout.css?v=1812000154",
+  "./css/02-mobile-chat-cards.css?v=1812000154",
+  "./css/03-white-redesign.css?v=1812000154",
+  "./css/04-audit-home-chat.css?v=1812000154",
+  "./css/05-chat-banner-account.css?v=1812000154",
+  "./css/06-login-subscription-filters.css?v=1812000154",
+  "./css/07-banner-categories.css?v=1812000154",
+  "./css/08-theme-sheet-banners.css?v=1812000154",
+  "./css/09-latest-fixes.css?v=1812000154",
+  "./js/01-data-pages.js?v=1812000154",
+  "./js/02-state-firebase.js?v=1812000154",
+  "./js/03-home-render.js?v=1812000154",
+  "./js/04-filters-seller.js?v=1812000154",
+  "./js/05-location-search-routes.js?v=1812000154",
+  "./js/06-ad-detail.js?v=1812000154",
+  "./js/07-admin.js?v=1812000154",
+  "./js/08-support-reports.js?v=1812000154",
+  "./js/09-auth-account.js?v=1812000154",
+  "./js/10-profile-subscription.js?v=1812000154",
+  "./js/11-sell-media.js?v=1812000154",
+  "./js/12-chat.js?v=1812000154",
+  "./js/13-features-init.js?v=1812000154",
   "./img/favicon.svg",
   "./manifest.json",
   "./img/icon-192.png",
@@ -68,7 +68,7 @@ self.addEventListener("install", function (event) {
         /* Cache files one by one so a single missing file
            cannot stop the whole service worker installing. */
         return Promise.allSettled(CORE_FILES.map(function (url) {
-          return cache.add(url);
+          return cache.add(new Request(url,{cache:"reload"}));
         }));
       })
       .then(function () { return self.skipWaiting(); })
@@ -99,8 +99,10 @@ self.addEventListener("fetch", function (event) {
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === "navigate") {
+    var freshUrl = new URL(req.url);
+    freshUrl.searchParams.set("__ts_fresh", Date.now().toString());
     event.respondWith(
-      fetch(req,{cache:"no-store"}).then(function (res) {
+      fetch(freshUrl.toString(),{cache:"no-store",credentials:"same-origin"}).then(function (res) {
         var scopePath = new URL(self.registration.scope).pathname;
         var isHome = url.pathname === scopePath
           || url.pathname === scopePath + "index.html";
