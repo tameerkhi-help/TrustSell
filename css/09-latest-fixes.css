@@ -1894,16 +1894,16 @@ header{background:#ffffff!important;border-bottom:1px solid var(--line)!importan
 
 /* First banner uses the screenshot theme; the other banners keep
    their original colours. */
-.ts-b1{
-  background:linear-gradient(112deg,#effcf5 0%,#f7fffb 58%,#e2f8ec 100%)!important;
+.ts-slide.ts-b1{
+  background:linear-gradient(112deg,#edf8f2 0%,#e6f7ee 58%,#d6fbe9 100%)!important;
   color:#10231c!important;box-shadow:none!important}
-.ts-b1 h2{color:#10231c!important;text-shadow:none!important}
-.ts-b1 p{color:#40564c!important}
-.ts-b1 .ts-slide-brand{color:#00755a!important;text-shadow:none!important}
-.ts-b1 .poster-mark{background:#00755a!important;border-color:#00755a!important}
-.ts-b1 .ts-slide-tag{background:#6ce9b1!important;color:#005f49!important;box-shadow:none!important}
-.ts-b1 .poster-sell{background:#111827!important;color:#ffffff!important;border-color:#111827!important;box-shadow:none!important}
-.ts-b1 .poster-sell:hover{background:#00755a!important;border-color:#00755a!important;color:#ffffff!important}
+.ts-slide.ts-b1 h2{color:#10231c!important;text-shadow:none!important}
+.ts-slide.ts-b1 p{color:#40564c!important}
+.ts-slide.ts-b1 .ts-slide-brand{color:#027359!important;text-shadow:none!important}
+.ts-slide.ts-b1 .poster-mark{background:#027359!important;border-color:#027359!important}
+.ts-slide.ts-b1 .ts-slide-tag{background:#53c898!important;color:#063f31!important;box-shadow:none!important}
+.ts-slide.ts-b1 .poster-sell{background:#111827!important;color:#ffffff!important;border-color:#111827!important;box-shadow:none!important}
+.ts-slide.ts-b1 .poster-sell:hover{background:#027359!important;border-color:#027359!important;color:#ffffff!important}
 .ts-slide.ts-b2{background:radial-gradient(560px 300px at 96% -20%,rgba(45,212,191,.50),transparent 62%),linear-gradient(112deg,#064e3b 0%,#047857 42%,#0d9488 76%,#14b8a6 100%)!important;color:#ffffff!important}
 .ts-b2 h2{color:#ffffff!important;text-shadow:none!important}
 .ts-b2 p{color:#d1fae5!important}
