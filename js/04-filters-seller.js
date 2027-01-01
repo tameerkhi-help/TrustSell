@@ -166,7 +166,7 @@ function countBy(list,keyFn){
   return out;
 }
 function filterRowHTML(label,count,on,onclick,extraClass){
-  return '<button type="button" class="filter-row'+(extraClass?" "+extraClass:"")+(on?" on":"")+(count===0&&!on?" zero":"")+'" onclick="'+onclick+'"'
+  return '<button type="button" class="filter-row'+(extraClass?" "+extraClass:"")+(on?" on":"")+'" onclick="'+onclick+'"'
     +' aria-pressed="'+!!on+'" aria-label="'+esc(label)+(count!=null?", "+count+(count===1?" ad":" ads"):"")+'">'
     +'<span class="filter-row-name">'+esc(label)+'</span> '
     +(count!=null?'<span class="filter-row-count">'+count+'</span>':"")
@@ -703,7 +703,7 @@ function renderAds(){
 }
 function setAdsView(mode){
   var grid=$("adsGrid");if(!grid)return;
-  grid.classList.toggle("list-view",mode==="list");document.body.classList.toggle("ads-list-view",mode==="list");
+  grid.classList.toggle("list-view",mode==="list");
   var g=$("viewGridBtn"),l=$("viewListBtn");
   if(g){g.classList.toggle("active",mode!=="list");g.setAttribute("aria-pressed",mode!=="list"?"true":"false")}
   if(l){l.classList.toggle("active",mode==="list");l.setAttribute("aria-pressed",mode==="list"?"true":"false")}
