@@ -2102,3 +2102,6 @@ select:focus-visible,textarea:focus-visible{outline-color:#53c898!important}
   #view-results .filter-row.zero{opacity:.45}
   #view-results .filter-group{padding-top:10px!important;margin-top:10px!important}
 }
+@media(min-width:901px){
+  #view-results .view-toggle{margin-left:0!important}
+}
