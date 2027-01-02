@@ -33,6 +33,8 @@ function normalizeCat(raw,title,desc,tags){
   var titleOnly=" "+normText(title||"")+" ";
   if(/ (laptop|macbook) /.test(titleOnly)
      &&(id==="mobiles"||id==="electronics"||id==="other"||!id))return "computers";
+  if(/ (guitar|gittar) /.test(titleOnly)
+     &&(id==="books"||id==="other"||!id))return "music";
   for(var i=0;i<CATS.length;i++)if(CATS[i].id===id&&id!=="all")return id;
   var text=" "+normText([title||"",desc||"",Array.isArray(tags)?tags.join(" "):""].join(" "))+" ";
   if(/ (breaker|mcb) /.test(text))return "electronics";

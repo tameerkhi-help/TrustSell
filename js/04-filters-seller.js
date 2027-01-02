@@ -1503,16 +1503,20 @@ function renderCatSections(){
   var names={mobiles:"Mobile Phones",cars:"Motors",bikes:"Bikes",fashion:"Fashion & Beauty"};
   CATS.forEach(function(c){if(!names[c.id])names[c.id]=c.name});
   var html="";
+  var seenCats={},seenRowAds={};
   var nearIds={};
   filteredAds(true).slice(0,14).forEach(function(a){nearIds[String(a.id)]=1});
   order.forEach(function(id){
+    if(seenCats[id])return;seenCats[id]=1;
     var allInCat=filteredAdsForCat(id);
     var fresh=allInCat.filter(function(a){return !nearIds[String(a.id)]});
     /* Ads near you already shows the first ads: a category row with
        other ads does not repeat them. A row whose only ads are in
        Ads near you still shows, so no category row disappears. */
-    var list=(fresh.length?fresh:allInCat).slice();
+    var list=(fresh.length?fresh:allInCat).filter(function(a){
+      return !seenRowAds[String(a.id)]}).slice();
     if(list.length<1)return;
+    list.forEach(function(a){seenRowAds[String(a.id)]=1});
     html+='<section class="block cat-sec" aria-label="'+esc(names[id])+'"><div class="sec-head"><div><h2>'+esc(names[id])+'</h2></div>'
       +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'
       +'<div class="row-wrap">'+(list.length>3?'<button type="button" class="row-arrow row-prev" aria-label="Previous ads" onclick="scrollAdRow(this,-1)">&#8249;</button>':'')+'<div class="cat-row">'+list.slice(0,14).map(adCardHTML).join("")+(list.length<3?'<button type="button" class="cat-post-tile" onclick="openSell()"><b>Post your ad</b> <span>More '+esc(names[id])+' ads are coming. Sell yours here with a live photo.</span></button>':"")+'</div>'+(list.length>3?'<button type="button" class="row-arrow row-next" aria-label="More ads" onclick="scrollAdRow(this,1)">&#8250;</button>':'')+'</div></section>';

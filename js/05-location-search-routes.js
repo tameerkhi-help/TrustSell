@@ -179,7 +179,7 @@ function renderShops(gridId){
     }
     return}
   if(!visibleShops.length&&shopQuery&&allVisibleShops.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><b>No shops match \u201c'+esc(shopQuery)+'\u201d</b> Try a shop name, area or category.<br><br><button class="btn primary" onclick="clearShopSearch()">Clear shop search</button></div>';return}
-  if(!visibleShops.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span><b> No shops yet — open the first one</b> Shop page, map location and ads included.<br><br><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></div>';return}
+  if(!visibleShops.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span><b> No shops yet — open the first one</b> Shop page, map location and ads included.</div>';return}
   var shops=visibleShops.slice().sort(function(a,b){
     var ea=exactLatLng(a),eb=exactLatLng(b);
     if(state.located){
@@ -206,7 +206,7 @@ function renderShops(gridId){
       ?'<button class="btn ghost-violet" onclick="copyDeliveryText('+jsArg(approxAreaText(s))+',\'Shop area copied \u2014 exact location is not pinned yet\')">Copy area</button>'
       :'<a class="btn ghost-violet" href="'+mapsLink(sEx.lat,sEx.lng)+'" target="_blank" rel="noopener">Directions</a>')+'</div>'
     +'</div></article>';
-  }).join("")+(shops.length<3?'<button type="button" class="cat-post-tile shop-post-tile" onclick="openLogin(\'shop\')"><b>Open your shop</b> <span>More shops are coming here.</span></button>':"");
+  }).join("");
   loadFollowerCounts(visibleShops.map(function(s){return s.uid}));
 }
 

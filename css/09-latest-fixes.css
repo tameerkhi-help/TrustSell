@@ -2086,3 +2086,17 @@ select:focus-visible,textarea:focus-visible{outline-color:#53c898!important}
   #adsGrid.list-view .similar-grid .ad{display:flex!important;flex-direction:column!important}
   #adsGrid.list-view .similar-grid .ad .ph{height:auto!important;min-height:0!important}
 }
+
+/* Check fixes: readable Install button and compact post tile. */
+footer .install-app-btn,.install-app-btn{
+  background:#53c898!important;background-color:#53c898!important;
+  color:#063f31!important;font-weight:700!important}
+footer .install-app-btn:disabled,.install-app-btn:disabled{
+  background:#d6fbe9!important;background-color:#d6fbe9!important;color:#063f31!important}
+@media(min-width:901px){
+  .cat-row:has(>.ad:nth-child(1):nth-last-child(2))>.cat-post-tile,
+  .cat-row:has(>.ad:nth-child(2):nth-last-child(2))>.cat-post-tile,
+  #adsGrid:has(>.ad:nth-child(1):nth-last-child(2))>.cat-post-tile:not(.post-strip),
+  #adsGrid:has(>.ad:nth-child(2):nth-last-child(2))>.cat-post-tile:not(.post-strip){
+    grid-column:span 2!important;min-height:0!important;padding:14px 16px!important}
+}
