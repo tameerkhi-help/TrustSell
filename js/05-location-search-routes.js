@@ -156,7 +156,7 @@ function shopMatchesQuery(sh,q){
 }
 function applyShopSearch(q){
   shopQuery=String(q||"").trim();
-  ["shopSearch","shopSearchDir"].forEach(function(id){
+  ["shopSearch","shopSearchDir",currentRoute().name==="shops"?"hSearch":""].forEach(function(id){
     var input=$(id);if(input&&input.value!==shopQuery)input.value=shopQuery;
   });
   renderShops();renderShops("shopsDirGrid");
@@ -249,8 +249,7 @@ function showShopsDirectory(){
   var catOpts='<option value="">All categories</option>'+CATS.filter(function(c){return c.id!=="all"}).map(function(c){
     return '<option value="'+esc(c.id)+'"'+(shopCatFilter===c.id?" selected":"")+'>'+esc(c.name)+'</option>'}).join("");
   $("pageBody").innerHTML=
-    '<form class="shop-search shop-search-dir" onsubmit="return doShopSearch(event,this)" role="search"><input id="shopSearchDir" type="search" autocomplete="off" placeholder="Search shop name or city\u2026" aria-label="Search shops" value="'+esc(shopQuery)+'" oninput="liveShopSearch(this)"><button type="button" class="mic-btn" onclick="voiceSearch(\'shopSearchDir\',this,\'shop\')" aria-label="Voice search shops" title="Voice search shops"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button><button type="submit">Search</button></form>'
-    +'<section class="all-shops-banner"><div class="all-shops-banner-copy"><span class="all-shops-kicker">TRUST SELL SHOPS</span>'
+    '<section class="all-shops-banner"><div class="all-shops-banner-copy"><span class="all-shops-kicker">TRUST SELL SHOPS</span>'
     +'<h1>All Shops</h1><p>Shops across Pakistan in one place. Open a shop to see its ads, Trust Score and area. Your number stays private.</p>'
     +'<div class="all-shops-chips"><span>Shop ads</span><span>Trust Score</span><span>Chat in app</span></div></div>'
     +'<div class="all-shops-banner-side"><span class="all-shops-art" aria-hidden="true"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9.5H4z"/><path d="M9.5 19.5v-5h5v5"/></svg></span>'
@@ -305,6 +304,8 @@ function runSearch(q,globalSearch){
 }
 function doSearch(e,form){e.preventDefault();
   var input=form?form.querySelector("input[type=search]"):null;
+  if(currentRoute().name==="shops"){hideSuggest();applyShopSearch(input?input.value:"");
+    var grid=$("shopsDirGrid");if(grid)grid.scrollIntoView({behavior:"smooth",block:"start"});return false}
   runSearch(input?input.value:(($("resultsSearch")||{}).value||($("heroSearch")||{}).value||$("hSearch").value),!!(form&&form.classList&&form.classList.contains("hsearch")));
   return false}
 function clearSearch(){
@@ -342,6 +343,7 @@ function liveSearch(q){
 }
 function searchSuggest(input,boxId){
   var box=$(boxId);if(!box)return;
+  if(currentRoute().name==="shops"){box.classList.add("hidden");box.innerHTML="";liveShopSearch(input);return}
   var q=input.value.trim();
   ["hSearch","resultsSearch","heroSearch"].forEach(function(id){
     var other=$(id);if(other&&other!==input&&other.value!==input.value)other.value=input.value;
@@ -435,7 +437,7 @@ function voiceSearch(inputId,btn,target){
     var msg="Voice search is not supported in this browser. Open Trust Sell in Chrome, or type your search above.";
     setVoiceStatus(msg,false);toast(msg);return;
   }
-  voiceInputId=inputId;voiceBtn=btn;voiceTarget=target||"";voiceAttempt=0;voiceStopping=false;
+  voiceInputId=inputId;voiceBtn=btn;voiceTarget=target||(currentRoute().name==="shops"?"shop":"");voiceAttempt=0;voiceStopping=false;
   startVoiceAttempt(SR,"ur-PK");
 }
 function startVoiceAttempt(SR,lang){
@@ -901,6 +903,8 @@ function applyRouteInner(){
   if(r.name!=="chat"&&typeof proofStream!=="undefined"&&(proofStream||proofRecorder))cancelProofRecorder();
   if(r.name!=="chat"&&typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
   document.body.classList.toggle("route-shops",r.name==="shops");
+  var hs=$("hSearch");if(hs){if(r.name==="shops"){hs.placeholder="Search shop name or city\u2026";hs.value=shopQuery}
+    else{hs.placeholder="Search cars, mobiles\u2026";if(hs.value===shopQuery)hs.value=state.q||""}}
   syncRouteChrome(r.name);
   syncResultsChrome(r.name);
   var ROUTE_TITLES={home:"Trust Sell — Buy & Sell with Trust",login:"Log in — Trust Sell",
