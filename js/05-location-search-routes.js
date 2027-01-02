@@ -250,8 +250,7 @@ function showShopsDirectory(){
     return '<option value="'+esc(c.id)+'"'+(shopCatFilter===c.id?" selected":"")+'>'+esc(c.name)+'</option>'}).join("");
   $("pageBody").innerHTML=
     '<section class="all-shops-banner"><div class="all-shops-banner-copy"><span class="all-shops-kicker">TRUST SELL SHOPS</span>'
-    +'<h1>All Shops</h1><p>Shops across Pakistan in one place. Open a shop to see its ads, Trust Score and area. Your number stays private.</p>'
-    +'<div class="all-shops-chips"><span>Shop ads</span><span>Trust Score</span><span>Chat in app</span></div></div>'
+    +'<h1>All Shops</h1><p>Shops across Pakistan, in one place.</p></div>'
     +'<div class="all-shops-banner-side"><span class="all-shops-art" aria-hidden="true"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9.5H4z"/><path d="M9.5 19.5v-5h5v5"/></svg></span>'
     +'<button type="button" class="all-shops-open" onclick="openLogin(\'shop\')">Open your shop</button></div></section>'
     +'<div class="all-shops-filters" role="group" aria-label="Shop filters">'

@@ -2259,3 +2259,19 @@ body.route-shops #view-page .back-btn{display:none!important}
   .all-shops-banner{height:198px;min-height:198px}
   .all-shops-filters select{font-size:11px;padding-right:15px}
 }
+
+/* All Shops: new short banner, nothing cut, full filter names. */
+.all-shops-banner{height:auto;min-height:218px;padding:24px 32px;overflow:hidden}
+.all-shops-banner-copy{min-width:0}
+.all-shops-banner h1{margin:8px 0 6px;font-size:38px;line-height:1.15}
+.all-shops-banner p{font-size:15px;line-height:1.45;max-width:420px}
+.all-shops-filters select{font-size:13px;padding:9px 26px 9px 11px}
+@media(max-width:767px){
+  .all-shops-banner{min-height:178px;padding:18px 16px;gap:12px}
+  .all-shops-banner h1{font-size:27px;margin:7px 0 5px}
+  .all-shops-banner p{font-size:13px;line-height:1.4}
+  .all-shops-filters select{font-size:10.5px;padding:8px 16px 8px 6px;letter-spacing:-.03em}
+}
+@media(max-width:380px){
+  .all-shops-filters select{font-size:10px;padding:8px 14px 8px 5px}
+}
