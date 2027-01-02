@@ -112,12 +112,12 @@ function initServiceWorker(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
     if(!hadController)return;
     try{
-      if(sessionStorage.getItem("ts-sw-reloaded")==="1812000180")return;
-      sessionStorage.setItem("ts-sw-reloaded","1812000180");
+      if(sessionStorage.getItem("ts-sw-reloaded")==="1822000181")return;
+      sessionStorage.setItem("ts-sw-reloaded","1822000181");
     }catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=1812000180",{updateViaCache:"none"}).then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=1822000181",{updateViaCache:"none"}).then(function(reg){
     reg.addEventListener("updatefound",function(){
       var nw=reg.installing;if(!nw)return;
       nw.addEventListener("statechange",function(){
@@ -471,7 +471,7 @@ function showSellerPage(uid){
     +'<section class="block seller-ads"><div class="sec-head"><div><h2>Ads by '+esc(name)+'</h2>'
     +'<p>'+ads.length+(ads.length===1?" ad":" ads")+' · newest first, sold ads at the end.</p></div></div>'
     +(ads.length
-      ?'<div class="grid">'+ads.map(adCardHTML).join("")+(ads.length<3&&!own?'<button type="button" class="cat-post-tile" onclick="openSell()"><b>Post your ad</b> <span>More ads are coming here. Sell yours with a live photo.</span></button>':"")+'</div>'
+      ?'<div class="grid">'+ads.map(adCardHTML).join("")+'</div>'
       :'<div class="empty"><b>No live ads right now</b>'+(isShopSeller?"Follow this shop and new ads will be shown to you here.":"Check back later for new ads from this seller.")+'</div>')
     +'</section>';
   observeCardVideos();

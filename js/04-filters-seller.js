@@ -687,7 +687,6 @@ function renderAds(){
     if(sim.length)similarHTML='<div class="similar-ads"><div class="similar-head"><h3>Similar ads</h3><span>More to explore while new ads arrive</span></div><div class="similar-grid">'+sim.map(adCardHTML).join("")+'</div></div>';
   }
   $("adsGrid").innerHTML=list.slice(0,shown).map(adCardHTML).join("")
-  +(isResultsRoute()&&list.length<3?'<button type="button" class="cat-post-tile post-strip" onclick="openSell()"><b>Post your ad</b> <span>More ads are coming here. Sell yours with a live photo.</span></button>':"")
   +similarHTML
   +(list.length>shown||(homeAll&&state.allAdsMore&&list.length>homeFirst)
     ?'<div class="ads-more"><p>Showing '+Math.min(shown,list.length)+' of '+list.length+(list.length===1?' ad':' ads')+'</p>'
@@ -1513,13 +1512,13 @@ function renderCatSections(){
     /* Ads near you already shows the first ads: a category row with
        other ads does not repeat them. A row whose only ads are in
        Ads near you still shows, so no category row disappears. */
-    var list=(fresh.length?fresh:allInCat).filter(function(a){
+    var list=fresh.filter(function(a){
       return !seenRowAds[String(a.id)]}).slice();
     if(list.length<1)return;
     list.forEach(function(a){seenRowAds[String(a.id)]=1});
     html+='<section class="block cat-sec" aria-label="'+esc(names[id])+'"><div class="sec-head"><div><h2>'+esc(names[id])+'</h2></div>'
       +'<button class="cat-all-btn" onclick="setCat(\''+id+'\')"><span>View all</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>'
-      +'<div class="row-wrap">'+(list.length>3?'<button type="button" class="row-arrow row-prev" aria-label="Previous ads" onclick="scrollAdRow(this,-1)">&#8249;</button>':'')+'<div class="cat-row">'+list.slice(0,14).map(adCardHTML).join("")+(list.length<3?'<button type="button" class="cat-post-tile" onclick="openSell()"><b>Post your ad</b> <span>More '+esc(names[id])+' ads are coming. Sell yours here with a live photo.</span></button>':"")+'</div>'+(list.length>3?'<button type="button" class="row-arrow row-next" aria-label="More ads" onclick="scrollAdRow(this,1)">&#8250;</button>':'')+'</div></section>';
+      +'<div class="row-wrap">'+(list.length>3?'<button type="button" class="row-arrow row-prev" aria-label="Previous ads" onclick="scrollAdRow(this,-1)">&#8249;</button>':'')+'<div class="cat-row">'+list.slice(0,14).map(adCardHTML).join("")+'</div>'+(list.length>3?'<button type="button" class="row-arrow row-next" aria-label="More ads" onclick="scrollAdRow(this,1)">&#8250;</button>':'')+'</div></section>';
   });
   if(html||state.adsLoaded)box.innerHTML=html;
 }

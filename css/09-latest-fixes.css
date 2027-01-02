@@ -2063,9 +2063,9 @@ select:focus-visible,textarea:focus-visible{outline-color:#53c898!important}
   #view-results .results-search{margin-top:10px!important}
   #view-results .results-brand-row{margin:5px 0!important}
   #view-results .ads-toolbar{display:flex;align-items:center;gap:10px}
-  #view-results .view-toggle{display:inline-flex;margin-left:auto;border:1px solid #d8e9df;border-radius:10px;overflow:hidden;background:#fff}
-  #view-results .view-btn{border:0;background:#fff;color:#40564c;font:inherit;font-weight:650;padding:8px 14px;cursor:pointer}
-  #view-results .view-btn.active{background:#53c898;color:#063f31}
+  #view-results .view-toggle,#view-home .view-toggle{display:inline-flex;margin-left:auto;border:1px solid #d8e9df;border-radius:10px;overflow:hidden;background:#fff}
+  #view-results .view-btn,#view-home .view-btn{border:0;background:#fff;color:#40564c;font:inherit;font-weight:650;padding:8px 14px;cursor:pointer}
+  #view-results .view-btn.active,#view-home .view-btn.active{background:#53c898;color:#063f31}
   #view-results .filter-panel{background:#ffffff!important;border:1px solid #e3efe8;border-radius:14px;padding:15px!important}
   #view-results .filter-head{background:none!important;padding:0 0 10px!important}
   #view-results .filter-group{border-top:1px solid #edf4ef;padding-top:12px;margin-top:12px}
@@ -2075,7 +2075,7 @@ select:focus-visible,textarea:focus-visible{outline-color:#53c898!important}
   #view-results .similar-head h3{margin:0;font-size:20px}
   #view-results .similar-head span{color:#5b6f65;font-size:13px}
   #view-results .similar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
-  #view-results #adsGrid.list-view{grid-template-columns:1fr!important}
+  #view-results #adsGrid.list-view,#view-home #adsGrid.list-view{grid-template-columns:1fr!important}
   #view-results #adsGrid.list-view .ad{display:grid;grid-template-columns:240px 1fr;align-items:stretch}
   #view-results #adsGrid.list-view .ad .ph{height:100%;min-height:180px}
   #view-results #adsGrid.list-view .similar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -2274,4 +2274,55 @@ body.route-shops #view-page .back-btn{display:none!important}
 }
 @media(max-width:380px){
   .all-shops-filters select{font-size:10px;padding:8px 14px 8px 5px}
+}
+
+/* Report fixes: list view, toast place, shop label, wide desktop pages,
+   readable text and full card location. */
+.dt-shop-label{display:inline-block;margin:2px 0 4px;padding:2px 9px;border-radius:999px;
+  background:#53c898;color:#063f31;font-size:10.5px;font-weight:900;letter-spacing:.07em}
+/* Toast sits low, clear of page headings on mobile and desktop. */
+.toast{top:auto!important;bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;
+  transform:translate(-50%,16px)!important}
+.toast.show{transform:translate(-50%,0)!important}
+@media(min-width:901px){.toast{bottom:28px!important}}
+/* Readable text on mint panels. */
+.auth-side{color:#063f31!important}
+.auth-side h3,.auth-side-brand{color:#063f31!important}
+.auth-side h3 span{color:#027359!important}
+.auth-side-points{color:#17493a!important}
+.auth-side-points li::before{background:#ffffff!important;color:#027359!important}
+.auth-side-note{color:#17493a!important;font-weight:650}
+.cta h2{color:#063f31!important}
+.cta p{color:#17493a!important;font-weight:650}
+/* Full location on cards: wrap to a second line, never cut with dots. */
+.ad .meta-loc{align-items:flex-start!important}
+.ad .meta-loc .loc-txt{white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.35}
+/* List view really changes the layout; choice is saved by the toggle code. */
+#view-results .view-toggle,#view-home .view-toggle{display:inline-flex;margin-left:auto;border:1px solid #d8e9df;
+  border-radius:10px;overflow:hidden;background:#fff}
+#view-results .view-btn,#view-home .view-btn{border:0;background:#fff;color:#40564c;font:inherit;
+  font-weight:650;padding:8px 14px;cursor:pointer}
+#view-results .view-btn.active,#view-home .view-btn.active{background:#53c898;color:#063f31}
+#view-results #adsGrid.list-view,#view-home #adsGrid.list-view{grid-template-columns:1fr!important}
+#view-results #adsGrid.list-view>.ad,#view-home #adsGrid.list-view>.ad{display:grid!important;flex-direction:initial!important;
+  grid-template-columns:240px minmax(0,1fr);align-items:stretch;height:auto!important}
+#view-results #adsGrid.list-view>.ad>.ph,#view-home #adsGrid.list-view>.ad>.ph{width:100%!important;height:100%!important;
+  min-height:180px;aspect-ratio:auto!important}
+#view-results #adsGrid.list-view>.ad>.bd,#view-home #adsGrid.list-view>.ad>.bd{min-width:0}
+@media(max-width:900px){
+  #view-results #adsGrid.list-view>.ad,#view-home #adsGrid.list-view>.ad{grid-template-columns:128px minmax(0,1fr)}
+  #view-results #adsGrid.list-view>.ad>.ph,#view-home #adsGrid.list-view>.ad>.ph{min-height:128px}
+  #view-results .view-btn{padding:7px 11px;font-size:13px}
+}
+/* Desktop pages use the same wide column and side gap as home. */
+@media(min-width:901px){
+  #view-page .wrap{max-width:min(1680px,100%)!important;
+    padding-left:clamp(48px,4.5vw,72px)!important;
+    padding-right:clamp(48px,4.5vw,72px)!important}
+  #view-page .page{max-width:none!important}
+  .shops-directory{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(min-width:901px) and (max-width:1179px){
+  .shops-directory{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }

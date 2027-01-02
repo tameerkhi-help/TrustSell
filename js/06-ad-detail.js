@@ -191,7 +191,8 @@ function detailHTML(ad,st,deal){
   h+='<section class="dt-card dt-seller">'
     +'<div class="dt-seller-head"><button type="button" class="dt-seller-open" onclick="openSeller('+jsArg(ad.sellerUid)+')" aria-label="View seller page">'+avatarHTML(st.name,st.photoURL,"width:48px;height:48px;font-size:18px")
     +'<span class="dt-seller-id"><b>'+esc(st.name)+(st.tick?' '+verifiedBadge(16):'')+'</b>'
-    +'<small>'+(st.tick?"Verified by Trust Sell":"Seller on Trust Sell")
+    +(isShopAd(ad)?'<span class="dt-shop-label">SHOP</span>':"")
+    +'<small>'+(st.tick?"Verified by Trust Sell":isShopAd(ad)?"Shop on Trust Sell":"Seller on Trust Sell")
     +(member?" · Member since "+esc(member):"")
     +' · '+activeAds+(activeAds===1?" active ad":" active ads")+'</small>'
     +(isShopAd(ad)
@@ -201,6 +202,7 @@ function detailHTML(ad,st,deal){
     +(!own&&ad.sellerUid?'<div class="dt-seller-acts">'
       +(isShopAd(ad)?'<button type="button" class="btn ghost-violet" onclick="toggleFollowSeller('+jsArg(ad.sellerUid)+','+jsArg(st.name)+',this)">'+(isFollowingSeller(ad.sellerUid)?'✓ Following':'Follow shop')+'</button>':"")
       +(isShopAd(ad)?shopRateHTML(ad.sellerUid):"")
+      +(isShopAd(ad)?'<button type="button" class="btn primary" onclick="openSeller('+jsArg(ad.sellerUid)+')">View shop</button>':"")
       +'<button type="button" class="btn" onclick="openSeller('+jsArg(ad.sellerUid)+')">All ads by seller</button></div>':"")
 ;
   if(own){
