@@ -2170,3 +2170,55 @@ footer .install-app-btn:disabled,.install-app-btn:disabled{
   .all-shops-filters label{flex:1 1 30%}
   .all-shops-filters select{width:100%;padding-right:24px;font-size:13px}
 }
+
+/* All Shops: search first, colourful banner, compact grid, equal nav buttons. */
+body.route-shops #view-page .back-btn{display:none!important}
+.shop-search-dir{margin:2px 0 12px}
+.all-shops-banner{position:relative;overflow:hidden;color:#fff;border:0;
+  background:linear-gradient(115deg,#04382b 0%,#027359 48%,#0b9b74 78%,#53c898 100%)}
+.all-shops-banner::before,.all-shops-banner::after{content:"";position:absolute;border-radius:50%;
+  background:rgba(255,196,64,.28);pointer-events:none}
+.all-shops-banner::before{width:220px;height:220px;right:-70px;top:-110px}
+.all-shops-banner::after{width:150px;height:150px;right:120px;bottom:-105px;background:rgba(255,255,255,.14)}
+.all-shops-banner-copy{position:relative;z-index:1}
+.all-shops-banner h1{color:#fff}
+.all-shops-banner p{color:#eafff3}
+.all-shops-kicker{background:#ffc440;color:#4a3200}
+.all-shops-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.all-shops-chips span{padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.35);color:#fff;font-size:12px;font-weight:800}
+.all-shops-banner-side{position:relative;z-index:1;display:flex;flex-direction:column;
+  align-items:center;gap:14px;flex:none}
+.all-shops-art{display:grid;place-items:center;width:96px;height:96px;border-radius:26px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#ffe9a8}
+.all-shops-open{background:#fff;color:#04382b;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.all-shops-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.all-shops-filters label{min-width:0}
+.all-shops-filters select{width:100%;min-width:0;text-overflow:ellipsis}
+.shops-directory{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.bottom-nav .sell-fab{width:32px!important;height:32px!important;margin-top:0!important;
+  border:0!important;box-shadow:none!important;animation:none!important}
+.bottom-nav .sell-fab svg{width:18px;height:18px}
+.bottom-nav button.sell{gap:2px}
+@media(max-width:900px){
+  .shops-directory{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+}
+@media(max-width:640px){
+  .all-shops-banner{padding:20px 18px}
+  .all-shops-banner-side{flex-direction:row;width:100%;justify-content:space-between}
+  .all-shops-art{width:62px;height:62px;border-radius:18px}
+  .all-shops-art svg{width:36px;height:36px}
+  .all-shops-open{width:auto;flex:1}
+  .all-shops-filters{gap:7px}
+  .all-shops-filters label{font-size:11px}
+  .all-shops-filters select{padding:8px 20px 8px 9px;font-size:12px;min-height:40px}
+  .shops-directory .shop{border-radius:14px}
+  .shops-directory .shop .ph{height:92px!important;min-height:92px!important}
+  .shops-directory .shop .bd{padding:10px}
+  .shops-directory .shop h3{font-size:15px;margin:0 0 4px}
+  .shops-directory .shop .meta{font-size:11.5px;line-height:1.45}
+  .shops-directory .shop .row{font-size:11.5px}
+  .shops-directory .shop .acts{gap:6px;flex-wrap:wrap;margin-top:10px}
+  .shops-directory .shop .acts .btn:last-child{flex-basis:100%}
+  .shops-directory .shop .acts .btn{padding:8px 6px;font-size:12px;min-height:36px}
+}

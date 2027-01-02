@@ -249,10 +249,12 @@ function showShopsDirectory(){
   var catOpts='<option value="">All categories</option>'+CATS.filter(function(c){return c.id!=="all"}).map(function(c){
     return '<option value="'+esc(c.id)+'"'+(shopCatFilter===c.id?" selected":"")+'>'+esc(c.name)+'</option>'}).join("");
   $("pageBody").innerHTML=
-    '<section class="all-shops-banner"><div><span class="all-shops-kicker">TRUST SELL SHOPS</span>'
-    +'<h1>All Shops</h1><p>Real shops across Pakistan. Open a shop to see its ads, Trust Score and area. Your number stays private.</p></div>'
-    +'<button type="button" class="all-shops-open" onclick="openLogin(\'shop\')">Open your shop</button></section>'
-    +'<form class="shop-search shop-search-dir" onsubmit="return doShopSearch(event,this)" role="search"><input id="shopSearchDir" type="search" autocomplete="off" placeholder="Search shop name or city\u2026" aria-label="Search shops" value="'+esc(shopQuery)+'" oninput="liveShopSearch(this)"><button type="button" class="mic-btn" onclick="voiceSearch(\'shopSearchDir\',this,\'shop\')" aria-label="Voice search shops" title="Voice search shops"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button><button type="submit">Search</button></form>'
+    '<form class="shop-search shop-search-dir" onsubmit="return doShopSearch(event,this)" role="search"><input id="shopSearchDir" type="search" autocomplete="off" placeholder="Search shop name or city\u2026" aria-label="Search shops" value="'+esc(shopQuery)+'" oninput="liveShopSearch(this)"><button type="button" class="mic-btn" onclick="voiceSearch(\'shopSearchDir\',this,\'shop\')" aria-label="Voice search shops" title="Voice search shops"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button><button type="submit">Search</button></form>'
+    +'<section class="all-shops-banner"><div class="all-shops-banner-copy"><span class="all-shops-kicker">TRUST SELL SHOPS</span>'
+    +'<h1>All Shops</h1><p>Shops across Pakistan in one place. Open a shop to see its ads, Trust Score and area. Your number stays private.</p>'
+    +'<div class="all-shops-chips"><span>Shop ads</span><span>Trust Score</span><span>Chat in app</span></div></div>'
+    +'<div class="all-shops-banner-side"><span class="all-shops-art" aria-hidden="true"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9.5H4z"/><path d="M9.5 19.5v-5h5v5"/></svg></span>'
+    +'<button type="button" class="all-shops-open" onclick="openLogin(\'shop\')">Open your shop</button></div></section>'
     +'<div class="all-shops-filters" role="group" aria-label="Shop filters">'
     +'<label>City<select onchange="setShopFilter(\'city\',this.value)" aria-label="Filter shops by city">'+cityOpts+'</select></label>'
     +'<label>Category<select onchange="setShopFilter(\'cat\',this.value)" aria-label="Filter shops by category">'+catOpts+'</select></label>'
@@ -898,6 +900,7 @@ function applyRouteInner(){
   var r=currentRoute();
   if(r.name!=="chat"&&typeof proofStream!=="undefined"&&(proofStream||proofRecorder))cancelProofRecorder();
   if(r.name!=="chat"&&typeof cancelVoiceRecord==="function"){cancelVoiceRecord(true);stopVoicePlayback()}
+  document.body.classList.toggle("route-shops",r.name==="shops");
   syncRouteChrome(r.name);
   syncResultsChrome(r.name);
   var ROUTE_TITLES={home:"Trust Sell — Buy & Sell with Trust",login:"Log in — Trust Sell",
