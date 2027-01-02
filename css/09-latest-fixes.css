@@ -2100,3 +2100,30 @@ footer .install-app-btn:disabled,.install-app-btn:disabled{
   #adsGrid:has(>.ad:nth-child(2):nth-last-child(2))>.cat-post-tile:not(.post-strip){
     grid-column:span 2!important;min-height:0!important;padding:14px 16px!important}
 }
+
+/* Allow calls: small friendly switch in the chat header. */
+.allow-calls-btn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;
+  padding:6px 10px;border-radius:999px;border:1.5px solid #d8e9df;background:#fff;
+  color:#40564c;font:inherit;font-size:12px;font-weight:750;cursor:pointer;white-space:nowrap}
+.allow-calls-btn b{font-size:11px;font-weight:850;color:#7a8a81}
+.allow-calls-dot{width:8px;height:8px;border-radius:50%;background:#c3d2c9;flex:none}
+.allow-calls-btn.on{background:#e6f7ee;border-color:#53c898;color:#063f31}
+.allow-calls-btn.on b{color:#027359}
+.allow-calls-btn.on .allow-calls-dot{background:#53c898}
+.request-call-btn{flex:none;min-height:34px;padding:6px 11px;border-radius:999px;
+  border:1.5px solid #53c898;background:#53c898;color:#063f31;font:inherit;
+  font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.request-call-btn:disabled{background:#e6f7ee;border-color:#d6fbe9;color:#5b6f65;cursor:default}
+.msg.call-request-card b{display:block;font-size:14px}
+.msg.call-request-card small{display:block;margin-top:2px;color:var(--muted);font-weight:650}
+.call-request-ok{display:inline-block;margin-top:7px;padding:5px 10px;border-radius:999px;
+  background:#e6f7ee;color:#027359;font-size:12px;font-weight:800}
+.call-request-allow{background:#53c898!important;color:#063f31!important;font-weight:800}
+@media(max-width:640px){
+  #chatHead{gap:6px}
+  #chatHead .wa-ad-thumb{display:none}
+  .allow-calls-btn{padding:6px 8px;font-size:11.5px;gap:5px}
+  .request-call-btn{padding:6px 9px;font-size:11.5px}
+  .wa-call-btn{width:36px;height:36px}
+  .chat-menu-btn{width:34px;height:34px}
+}

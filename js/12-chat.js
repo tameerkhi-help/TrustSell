@@ -772,7 +772,13 @@ function listenChats(){
      writeProfileStatsCache();refreshProfileIfOpen();
      renderChatList();  
      if(state.chatId){var live=myChats().filter(function(c){return c.id===state.chatId})[0];
-       if(live){var prevRead=state._otherReadMs||0;state.currentChat=live;markChatRead(live);
+       if(live){var prevRead=state._otherReadMs||0;
+         var prevAllow=JSON.stringify((state.currentChat&&state.currentChat.callAllow)||{})
+           +JSON.stringify((state.currentChat&&state.currentChat.callRequestAt)||{});
+         state.currentChat=live;markChatRead(live);
+         var nowAllow=JSON.stringify(live.callAllow||{})+JSON.stringify(live.callRequestAt||{});
+         if(prevAllow!==nowAllow&&currentRoute().name==="chat"){
+           renderChatHead(live,state.chatAd,otherParticipant(live));renderChatMessages();}
          state._otherReadMs=otherReadMs(live);
          if(currentRoute().name==="chat"){if(state._otherReadMs!==prevRead&&state.currentMessages&&state.currentMessages.length){
              state._chatRender=null;renderChatMessages();}}}}
@@ -1035,6 +1041,72 @@ function dismissChatSafety(){
   if(state.currentChat)renderChatHead(state.currentChat,state.chatAd,otherParticipant(state.currentChat));
   else{var s=$("chatSafety");if(s)s.innerHTML=""}
 }
+var CALL_REQUEST_GAP_MS=10*60*1000;
+function callAllowOn(chat,uid){
+  return !!(chat&&chat.callAllow&&uid&&chat.callAllow[uid]===true);
+}
+function callRequestWaitMs(chat){
+  if(!chat||!state.user)return 0;
+  var at=Number(chat.callRequestAt&&chat.callRequestAt[state.user.uid])||0;
+  return Math.max(0,at+CALL_REQUEST_GAP_MS-Date.now());
+}
+async function toggleMyCallAllow(){
+  if(guardAccount("change call settings"))return;
+  if(!state.user||!state.chatId||!state.currentChat){toast("Open a chat first");return}
+  var chat=state.currentChat,uid=state.user.uid;
+  var next=!callAllowOn(chat,uid);
+  chat.callAllow=Object.assign({},chat.callAllow||{});chat.callAllow[uid]=next;
+  renderChatHead(chat,state.chatAd,otherParticipant(chat));
+  renderChatMessages();
+  if(chat._unsaved){toast(next?"Calls allowed in this chat":"Calls turned off in this chat");return}
+  try{
+    var upd={};upd["callAllow."+uid]=next;
+    await fbDb.collection("chats").doc(chat.id).update(upd);
+    toast(next?"Calls allowed in this chat":"Calls turned off in this chat");
+  }catch(err){
+    chat.callAllow[uid]=!next;
+    renderChatHead(chat,state.chatAd,otherParticipant(chat));
+    toast(fbErrorMessage(err,"firestore"));
+  }
+}
+async function requestCallAllow(btn){
+  if(guardAccount("send messages"))return;
+  if(!state.user||!state.chatId||!state.currentChat){toast("Open a chat first");return}
+  var chat=state.currentChat,other=otherParticipant(chat);
+  if(callAllowOn(chat,other.uid)){toast("Calls are already allowed in this chat");return}
+  var wait=callRequestWaitMs(chat);
+  if(wait>0){toast("Request already sent. Please wait "+Math.ceil(wait/60000)+" minute(s) before asking again.");return}
+  if(btn)btn.disabled=true;
+  try{
+    var upd={};upd["callRequestAt."+state.user.uid]=Date.now();
+    await addChatMessage({type:"call-request",
+      text:"Please allow calls in this chat so I can call you inside Trust Sell. Your number stays private."},
+      "Call request",upd);
+    chat.callRequestAt=Object.assign({},chat.callRequestAt||{});
+    chat.callRequestAt[state.user.uid]=Date.now();
+    renderChatHead(chat,state.chatAd,other);
+    toast("Call request sent");
+  }catch(err){
+    if(btn)btn.disabled=false;
+    toast(fbErrorMessage(err,"firestore"));
+  }
+}
+function allowCallsHeadHTML(chat,other){
+  if(!state.user||!other||!other.uid||other.uid===state.user.uid)return "";
+  var mine=callAllowOn(chat,state.user.uid);
+  var theirs=callAllowOn(chat,other.uid);
+  var wait=callRequestWaitMs(chat);
+  var callIc='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>';
+  var toggle='<button type="button" class="allow-calls-btn'+(mine?' on':'')+'" onclick="toggleMyCallAllow()" '
+    +'aria-pressed="'+mine+'" title="'+(mine?'Calls allowed for you in this chat. Tap to turn off.':'Allow calls to you in this chat')+'">'
+    +'<span class="allow-calls-dot" aria-hidden="true"></span><span>Allow calls</span><b>'+(mine?'On':'Off')+'</b></button>';
+  var action=theirs
+    ?'<button type="button" class="wa-call-btn" onclick="askVoiceCall()" title="Voice call" aria-label="Voice call">'+callIc+'</button>'
+    :'<button type="button" class="request-call-btn" onclick="requestCallAllow(this)" '+(wait>0?'disabled ':'')
+      +'title="'+(wait>0?'Call request already sent':'Ask them to allow calls in this chat')+'">'
+      +(wait>0?'Requested':'Request call')+'</button>';
+  return toggle+action;
+}
 function renderChatHead(chat,ad,other){
   var box=$("chatHead");if(!box)return;
   var photos=chat.participantPhotos||{};
@@ -1055,7 +1127,7 @@ function renderChatHead(chat,ad,other){
     +avatarHTML(latest.name||other.name,latest.photoURL||photos[other.uid]||"","width:40px;height:40px;font-size:16px")
     +'<span class="wa-who-t"><b>'+esc(latest.name||other.name)+tickHTML(state.sellerProfiles[other.uid],14)+'</b>'
     +'<small>'+sub+'</small></span></div>'
-    +'<button type="button" class="wa-call-btn" onclick="askVoiceCall()" title="Voice call" aria-label="Voice call">'+callIc+'</button>'+thumb
+    +allowCallsHeadHTML(chat,other)+thumb
     +'<span class="chat-menu-wrap"><button type="button" class="chat-menu-btn" onclick="toggleChatMenu(event)" title="More options" aria-label="More options" aria-haspopup="menu">\u22ee</button>'
     +'<span class="chat-head-menu hidden" id="chatHeadMenu" role="menu">'
     +(myAccountBlock()?""
@@ -1129,6 +1201,15 @@ function chatMsgHTML(m,chat){
         +'<b class="num-big">'+esc(sharedNum)+'</b>'
         +'<small>'+(mine?"You shared your number in this chat":"Shared inside Trust Sell — confirm before any deal")+'</small>'
         +'<span class="loc-acts"><button type="button" onclick="copyDeliveryText('+jsArg(sharedNum)+',\'Number copied\')">Copy number</button></span>'
+        +msgTimeHTML(m,false,chat)+'</div>';
+    }else if(m.type==="call-request"){
+      var myAllow=callAllowOn(chat,state.user.uid);
+      out+='<div class="msg call-request-card'+(mine?' me':'')+'"><b>Call request</b>'
+        +'<small>'+esc(m.text||"Please allow calls in this chat.")+'</small>'
+        +(!mine
+          ?(myAllow?'<span class="call-request-ok">Calls allowed in this chat</span>'
+            :'<span class="loc-acts"><button type="button" class="call-request-allow" onclick="toggleMyCallAllow()">Allow calls</button></span>')
+          :'<small>Waiting for them to allow calls.</small>')
         +msgTimeHTML(m,false,chat)+'</div>';
     }else if(m.type==="voice-call"||m.type==="call-history"){
       var cs=m.callStatus||(m.type==="voice-call"?"request":"ended");
@@ -1337,7 +1418,8 @@ async function addChatMessage(data,lastMessage,extraUpd){
     upd=Object.assign({adId:cc.adId,adTitle:cc.adTitle,adPrice:cc.adPrice,
       adThumb:cc.adThumb||"",dealOptions:cc.dealOptions||[],
       buyerUid:cc.buyerUid,sellerUid:cc.sellerUid,participants:cc.participants,
-      participantNames:cc.participantNames||{},participantPhotos:cc.participantPhotos||{}},upd);
+      participantNames:cc.participantNames||{},participantPhotos:cc.participantPhotos||{},
+      callAllow:cc.callAllow||{},callRequestAt:cc.callRequestAt||{}},upd);
   }
   try{
     var batch=fbDb.batch();
@@ -1629,6 +1711,8 @@ function askVoiceCall(){
   if(vc||vcPending){vcRender();return}
   var other=otherParticipant(state.currentChat);
   if(!other.uid||other.uid===state.user.uid){toast("This chat cannot be called");return}
+  if(!callAllowOn(state.currentChat,other.uid)){
+    toast("Calls are not allowed in this chat yet. Tap Request call first.");return}
   vcShow("Voice call",
     "Call <b>"+vcEscName(other.name)+"</b> inside Trust Sell? "
     +"<b>"+vcEscName(other.name)+"</b> will get a notification and must accept first — "
@@ -1641,6 +1725,8 @@ async function startVoiceCall(){
   if(vcBusy||vc||vcPending)return;
   if(!state.user||!state.chatId||!state.currentChat)return;
   var chat=state.currentChat,other=otherParticipant(chat);
+  if(!callAllowOn(chat,other.uid)){
+    toast("Calls are not allowed in this chat yet. Tap Request call first.");return}
   vcPrimeAudio();
   vcBusy=true;
   vcShow("Voice call","Asking for microphone permission…",
@@ -1695,6 +1781,7 @@ function checkIncomingVoiceCall(){
   myChats().forEach(function(chat){
     var info=chat.voiceCall;
     if(found||!info||info.status!=="ringing")return;
+    if(!callAllowOn(chat,state.user.uid))return;
     if(info.calleeUid!==state.user.uid||!info.sessionId)return;
     if(now-(Number(info.createdMs)||0)>65000)return;
     found={chatId:chat.id,sessionId:info.sessionId,
