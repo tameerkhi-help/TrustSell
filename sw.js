@@ -19,45 +19,44 @@ try {
       tag: d.tag || "trustsell-push",
       renotify: true,
       vibrate: [120, 60, 120],
-      icon: "img/icon-192.png",
-      badge: "img/icon-192.png",
+      icon: "img/icon-192.svg",
+      badge: "img/icon-192.svg",
       data: { url: d.url || "./#/chats" }
     });
   });
 } catch (e) { /* Push na chale to website cache phir bhi chalega. */ }
 
-var CACHE_NAME = "trustsell-v1812000170";
+var CACHE_NAME = "trustsell-v1812000171";
 var CORE_FILES = [
   "./",
   "./index.html",
-  "./css/01-base-layout.css?v=1812000170",
-  "./css/02-mobile-chat-cards.css?v=1812000170",
-  "./css/03-white-redesign.css?v=1812000170",
-  "./css/04-audit-home-chat.css?v=1812000170",
-  "./css/05-chat-banner-account.css?v=1812000170",
-  "./css/06-login-subscription-filters.css?v=1812000170",
-  "./css/07-banner-categories.css?v=1812000170",
-  "./css/08-theme-sheet-banners.css?v=1812000170",
-  "./css/09-latest-fixes.css?v=1812000170",
-  "./js/01-data-pages.js?v=1812000170",
-  "./js/02-state-firebase.js?v=1812000170",
-  "./js/03-home-render.js?v=1812000170",
-  "./js/04-filters-seller.js?v=1812000170",
-  "./js/05-location-search-routes.js?v=1812000170",
-  "./js/06-ad-detail.js?v=1812000170",
-  "./js/07-admin.js?v=1812000170",
-  "./js/08-support-reports.js?v=1812000170",
-  "./js/09-auth-account.js?v=1812000170",
-  "./js/10-profile-subscription.js?v=1812000170",
-  "./js/11-sell-media.js?v=1812000170",
-  "./js/12-chat.js?v=1812000170",
-  "./js/13-features-init.js?v=1812000170",
+  "./css/01-base-layout.css?v=1812000171",
+  "./css/02-mobile-chat-cards.css?v=1812000171",
+  "./css/03-white-redesign.css?v=1812000171",
+  "./css/04-audit-home-chat.css?v=1812000171",
+  "./css/05-chat-banner-account.css?v=1812000171",
+  "./css/06-login-subscription-filters.css?v=1812000171",
+  "./css/07-banner-categories.css?v=1812000171",
+  "./css/08-theme-sheet-banners.css?v=1812000171",
+  "./css/09-latest-fixes.css?v=1812000171",
+  "./js/01-data-pages.js?v=1812000171",
+  "./js/02-state-firebase.js?v=1812000171",
+  "./js/03-home-render.js?v=1812000171",
+  "./js/04-filters-seller.js?v=1812000171",
+  "./js/05-location-search-routes.js?v=1812000171",
+  "./js/06-ad-detail.js?v=1812000171",
+  "./js/07-admin.js?v=1812000171",
+  "./js/08-support-reports.js?v=1812000171",
+  "./js/09-auth-account.js?v=1812000171",
+  "./js/10-profile-subscription.js?v=1812000171",
+  "./js/11-sell-media.js?v=1812000171",
+  "./js/12-chat.js?v=1812000171",
+  "./js/13-features-init.js?v=1812000171",
   "./img/favicon.svg",
   "./manifest.json",
-  "./img/icon-192.png",
-  "./img/icon-512.png",
-  "./img/icon-maskable-512.png",
-  "./img/apple-touch-icon.png"
+  "./img/icon-192.svg",
+  "./img/icon-512.svg",
+  "./img/icon-maskable-512.svg"
 ];
 /* Category images are cached on first use below. */
 

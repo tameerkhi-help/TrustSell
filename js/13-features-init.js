@@ -74,7 +74,7 @@ async function installTrustSellApp(btn){
     if(help)help.scrollIntoView({behavior:"smooth",block:"center"});
     return;
   }
-  setInstallHelp("This browser did not show an install prompt. To install: open the browser menu (three dots, top right) and choose Install app or Add to Home screen. In Chrome/Edge you can also use the install icon in the address bar.");
+  setInstallHelp("To install: open the browser menu (three dots, top right) and choose Install app or Add to Home screen. If Trust Sell is already on your home screen, open it from there — the install prompt does not come again for an installed app.");
   toast("Open the browser menu and tap Install app");
   var help2=document.getElementById("installHelp");
   if(help2)help2.scrollIntoView({behavior:"smooth",block:"center"});
@@ -112,12 +112,12 @@ function initServiceWorker(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
     if(!hadController)return;
     try{
-      if(sessionStorage.getItem("ts-sw-reloaded")==="1812000159")return;
-      sessionStorage.setItem("ts-sw-reloaded","1812000159");
+      if(sessionStorage.getItem("ts-sw-reloaded")==="1812000171")return;
+      sessionStorage.setItem("ts-sw-reloaded","1812000171");
     }catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=1812000159",{updateViaCache:"none"}).then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=1812000171",{updateViaCache:"none"}).then(function(reg){
     reg.addEventListener("updatefound",function(){
       var nw=reg.installing;if(!nw)return;
       nw.addEventListener("statechange",function(){
