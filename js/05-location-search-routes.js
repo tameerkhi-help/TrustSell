@@ -119,6 +119,20 @@ document.addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){closeSortMenu();closeLocationPanel();closeFilterPanel()}});
 var shopQuery="";
+var shopCityFilter="",shopCatFilter="",shopSortMode="near";
+function setShopFilter(kind,value){
+  if(kind==="city")shopCityFilter=value||"";
+  else if(kind==="cat")shopCatFilter=value||"";
+  else if(kind==="sort")shopSortMode=value==="top"?"top":"near";
+  renderShops("shopsDirGrid");
+}
+function clearShopFilters(){shopCityFilter="";shopCatFilter="";shopSortMode="near";applyShopSearch("");if(currentRoute().name==="shops")showShopsDirectory()}
+function shopStarsHTML(s){
+  if(!(s.ratingCount>0))return '<span class="shop-stars none">No ratings yet</span>';
+  var avg=(Number(s.ratingSum)||0)/s.ratingCount,full=Math.round(avg),out="";
+  for(var i=1;i<=5;i++)out+='<span class="'+(i<=full?"on":"")+'">\u2605</span>';
+  return '<span class="shop-stars" aria-label="'+avg.toFixed(1)+' out of 5 stars">'+out+' <b>'+avg.toFixed(1)+'</b></span>';
+}
 function shopSearchTokens(q){
   return normTokens(q||"").filter(function(t){
     return ["shop","shops","dukaan","dukan","near","nearby","qareeb","qareebi"].indexOf(t)<0;
@@ -166,7 +180,15 @@ function renderShops(gridId){
   var grid=$(gridId||"shopsGrid");if(!grid)return;
   SHOPS.forEach(function(sh){ensureProfile(sh.uid,{name:sh.name,photoURL:sh.photoURL||""})});
   var allVisibleShops=SHOPS.filter(function(sh){return isAdmin()||!sellerBlocked(sh.uid)});
+  var isDir=(gridId==="shopsDirGrid");
   var visibleShops=shopQuery?allVisibleShops.filter(function(sh){return shopMatchesQuery(sh,shopQuery)}):allVisibleShops;
+  if(isDir&&shopCityFilter)visibleShops=visibleShops.filter(function(sh){return normText(sh.city)===normText(shopCityFilter)});
+  if(isDir&&shopCatFilter)visibleShops=visibleShops.filter(function(sh){
+    if(normText(sh.cat)===normText(shopCatFilter))return true;
+    var c=catById(shopCatFilter);
+    if(c&&(normText(sh.cat)===normText(c.name)||normText(sh.cat)===normText(c.s)))return true;
+    return ADS.some(function(ad){return ad.sellerUid===sh.uid&&!ad.sold&&ad.cat===shopCatFilter});
+  });
   if(!visibleShops.length&&!allVisibleShops.length&&!shopsLoaded){
     if(shopsLoadFailed||Date.now()-shopsLoadStarted>9000){
       grid.innerHTML='<div class="empty" style="grid-column:1/-1"><b>Shops could not load</b> '
@@ -178,9 +200,14 @@ function renderShops(gridId){
       shopsLoadTimer=setTimeout(function(){renderShops();renderShops("shopsDirGrid")},9500);
     }
     return}
-  if(!visibleShops.length&&shopQuery&&allVisibleShops.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><b>No shops match \u201c'+esc(shopQuery)+'\u201d</b> Try a shop name, area or category.<br><br><button class="btn primary" onclick="clearShopSearch()">Clear shop search</button></div>';return}
+  if(!visibleShops.length&&(shopQuery||(isDir&&(shopCityFilter||shopCatFilter)))&&allVisibleShops.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><b>No shops match your search</b> Try a shop name, city or category.<br><br><button class="btn primary" onclick="clearShopFilters()">Clear search and filters</button></div>';return}
   if(!visibleShops.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><span class="eic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10v9H4z"/><path d="M9.5 19v-5h5v5"/></svg></span><b> No shops yet — open the first one</b> Shop page, map location and ads included.</div>';return}
   var shops=visibleShops.slice().sort(function(a,b){
+    if(isDir&&shopSortMode==="top"){
+      var ta=trustFromRatings(a.ratingSum,a.ratingCount),tb=trustFromRatings(b.ratingSum,b.ratingCount);
+      if(tb!==ta)return tb-ta;
+      return (b.ratingCount||0)-(a.ratingCount||0);
+    }
     var ea=exactLatLng(a),eb=exactLatLng(b);
     if(state.located){
       if(!!ea!==!!eb)return ea?-1:1;
@@ -195,6 +222,7 @@ function renderShops(gridId){
     +(hasVerifiedTick(s)?'<span class="badge">VERIFIED BY TRUST SELL</span>':'<span class="badge">SHOP</span>')+'</div>'
     +'<div class="bd"> <h3>'+esc(s.name)+' '+tickHTML(s,17)+' <span class="free-tag">SHOP</span></h3> '
     +'<div class="meta">'+esc(s.cat)+' · '+shopAdsCount+(shopAdsCount===1?' live ad':' live ads')+' · '+(s.ratingCount>0?'Shop Trust Score <b style="color:var(--good)"> '+trustFromRatings(s.ratingSum,s.ratingCount)+'/100</b> ('+s.ratingCount+(s.ratingCount===1?' rating':' ratings')+')':'Shop Trust Score <b class="new-seller">New shop — no ratings yet</b>')+'</div>'
+    +(isDir?'<div class="meta shop-dir-meta">'+shopStarsHTML(s)+'<span>'+esc(s.city||"")+(s.area?" \u00b7 "+esc(s.area):"")+'</span></div>':"")
     +'<div class="meta" data-follower-count="'+esc(s.uid)+'">'+esc((typeof followerCountCache!=="undefined"&&followerCountCache[s.uid])?followerCountCache[s.uid].text:"")+'</div>'
     +(locIsApprox(s)||!state.user
       ?'<div class="row">'+pinSvg("#063f31")+'<span><b style="color:var(--ink)">'+esc(state.user?s.addr:locLabel({area:s.area,city:s.city}))+'</b><br><span class="dist">'+esc(areaNoteText(s))+'</span></span></div>'
@@ -211,13 +239,27 @@ function renderShops(gridId){
 }
 
 function showShopsDirectory(){
-  showScreen(null);setActiveNav("");
+  showScreen(null);setActiveNav("shops");
   $("view-home").classList.add("hidden");$("view-page").classList.remove("hidden");
-  document.title=pageTitleWithUnread("Shops directory — Trust Sell");
-  $("pageBody").innerHTML='<h1>Shops directory</h1><p class="sub">Shops and sellers across Pakistan. Open a shop to see its ads, Trust Score and area.</p>'
-    +'<form class="shop-search shop-search-dir" onsubmit="return doShopSearch(event,this)" role="search"><input id="shopSearchDir" type="search" autocomplete="off" placeholder="Search shops by name, area or category\u2026" aria-label="Search shops" value="'+esc(shopQuery)+'" oninput="liveShopSearch(this)"><button type="button" class="mic-btn" onclick="voiceSearch(\'shopSearchDir\',this,\'shop\')" aria-label="Voice search shops" title="Voice search shops"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button><button type="submit">Search</button></form>'
-    +'<div class="shops shops-directory" id="shopsDirGrid"></div>'
-    +'<p style="margin-top:18px"><button class="btn primary" onclick="openLogin(\'shop\')">Open your shop</button></p>';
+  document.title=pageTitleWithUnread("All Shops — Trust Sell");
+  var cities=Object.keys(CITIES);
+  SHOPS.forEach(function(sh){if(sh.city&&cities.indexOf(sh.city)<0)cities.push(sh.city)});
+  var cityOpts='<option value="">All cities</option>'+cities.map(function(c){
+    return '<option value="'+esc(c)+'"'+(shopCityFilter===c?" selected":"")+'>'+esc(c)+'</option>'}).join("");
+  var catOpts='<option value="">All categories</option>'+CATS.filter(function(c){return c.id!=="all"}).map(function(c){
+    return '<option value="'+esc(c.id)+'"'+(shopCatFilter===c.id?" selected":"")+'>'+esc(c.name)+'</option>'}).join("");
+  $("pageBody").innerHTML=
+    '<section class="all-shops-banner"><div><span class="all-shops-kicker">TRUST SELL SHOPS</span>'
+    +'<h1>All Shops</h1><p>Real shops across Pakistan. Open a shop to see its ads, Trust Score and area. Your number stays private.</p></div>'
+    +'<button type="button" class="all-shops-open" onclick="openLogin(\'shop\')">Open your shop</button></section>'
+    +'<form class="shop-search shop-search-dir" onsubmit="return doShopSearch(event,this)" role="search"><input id="shopSearchDir" type="search" autocomplete="off" placeholder="Search shop name or city\u2026" aria-label="Search shops" value="'+esc(shopQuery)+'" oninput="liveShopSearch(this)"><button type="button" class="mic-btn" onclick="voiceSearch(\'shopSearchDir\',this,\'shop\')" aria-label="Voice search shops" title="Voice search shops"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button><button type="submit">Search</button></form>'
+    +'<div class="all-shops-filters" role="group" aria-label="Shop filters">'
+    +'<label>City<select onchange="setShopFilter(\'city\',this.value)" aria-label="Filter shops by city">'+cityOpts+'</select></label>'
+    +'<label>Category<select onchange="setShopFilter(\'cat\',this.value)" aria-label="Filter shops by category">'+catOpts+'</select></label>'
+    +'<label>Sort<select onchange="setShopFilter(\'sort\',this.value)" aria-label="Sort shops">'
+    +'<option value="near"'+(shopSortMode!=="top"?" selected":"")+'>Nearest</option>'
+    +'<option value="top"'+(shopSortMode==="top"?" selected":"")+'>Top rated</option></select></label></div>'
+    +'<div class="shops shops-directory" id="shopsDirGrid"></div>';
   renderShops("shopsDirGrid");
 }
 /* search & location */

@@ -2133,3 +2133,40 @@ footer .install-app-btn:disabled,.install-app-btn:disabled{
   header{background:#ffffff!important;background-image:none!important;
     border-bottom:1px solid #e3efe8;box-shadow:none!important}
 }
+
+/* All Shops page and six-button bottom navigation. */
+.bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.bottom-nav button{white-space:nowrap}
+@media(max-width:900px){
+  .bottom-nav{width:calc(100% - 10px)!important;padding:5px 3px 6px!important}
+  .bottom-nav .nav-ic{width:32px!important;height:32px!important}
+  .bottom-nav button{font-size:9px!important;gap:2px!important}
+}
+.all-shops-banner{display:flex;align-items:center;justify-content:space-between;gap:18px;
+  margin:4px 0 6px;padding:26px 28px;border-radius:20px;color:#063f31;
+  background:linear-gradient(120deg,#e6f7ee 0%,#d6fbe9 55%,#effcf5 100%);
+  border:1px solid #c9ecd9}
+.all-shops-banner h1{margin:4px 0 6px;font-size:34px;line-height:1.1}
+.all-shops-banner p{margin:0;max-width:560px;color:#40564c;font-weight:600;line-height:1.5}
+.all-shops-kicker{display:inline-block;padding:4px 10px;border-radius:999px;background:#53c898;
+  color:#063f31;font-size:11px;font-weight:900;letter-spacing:.08em}
+.all-shops-open{flex:none;min-height:44px;padding:11px 20px;border:0;border-radius:999px;
+  background:#063f31;color:#fff;font:inherit;font-weight:850;cursor:pointer}
+.all-shops-filters{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.all-shops-filters label{display:flex;flex-direction:column;gap:4px;font-size:12px;
+  font-weight:850;color:#40564c}
+.all-shops-filters select{min-height:42px;padding:9px 34px 9px 13px;border-radius:999px;
+  border:1.5px solid #d8e9df;background:#fff;color:#063f31;font:inherit;font-size:14px;
+  font-weight:750;cursor:pointer}
+.shop-dir-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.shop-stars{color:#c3d2c9;font-size:15px;letter-spacing:1px}
+.shop-stars .on{color:#f5a623}
+.shop-stars b{color:#063f31;font-size:13px;letter-spacing:0}
+.shop-stars.none{color:#7a8a81;font-size:12.5px;font-weight:700;letter-spacing:0}
+@media(max-width:640px){
+  .all-shops-banner{flex-direction:column;align-items:flex-start;padding:20px 18px;border-radius:16px}
+  .all-shops-banner h1{font-size:27px}
+  .all-shops-open{width:100%}
+  .all-shops-filters label{flex:1 1 30%}
+  .all-shops-filters select{width:100%;padding-right:24px;font-size:13px}
+}
