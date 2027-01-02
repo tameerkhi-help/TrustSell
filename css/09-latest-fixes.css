@@ -2196,7 +2196,7 @@ body.route-shops #view-page .back-btn{display:none!important}
 .all-shops-filters label{min-width:0}
 .all-shops-filters select{width:100%;min-width:0;text-overflow:ellipsis}
 .shops-directory{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-.bottom-nav .sell-fab{width:32px!important;height:32px!important;margin-top:0!important;
+.bottom-nav .sell-fab{width:42px!important;height:42px!important;margin-top:0!important;
   border:0!important;box-shadow:none!important;animation:none!important}
 .bottom-nav .sell-fab svg{width:18px;height:18px}
 .bottom-nav button.sell{gap:2px}
@@ -2222,3 +2222,5 @@ body.route-shops #view-page .back-btn{display:none!important}
   .shops-directory .shop .acts .btn:last-child{flex-basis:100%}
   .shops-directory .shop .acts .btn{padding:8px 6px;font-size:12px;min-height:36px}
 }
+
+@media(max-width:900px){.bottom-nav .sell-fab{width:32px!important;height:32px!important}}
