@@ -54,7 +54,7 @@ function normalizeCat(raw,title,desc,tags){
   for(var r=0;r<rules.length;r++)if(rules[r][1].test(text))return rules[r][0];
   return "other";
 }
-var CAT_PHOTO={all:"img/all-ads-vip.svg",mobiles:"img/mobiles.svg",cars:"img/cars.svg",bikes:"img/bikes.svg",
+var CAT_PHOTO={all:"img/all-ads-real.svg",mobiles:"img/mobiles.svg",cars:"img/cars.svg",bikes:"img/bikes.svg",
  vehicleparts:"img/vehicleparts.svg",property:"img/property.svg",electronics:"img/electronics.svg",
  computers:"img/computers.svg",gaming:"img/gaming.svg",appliances:"img/appliances.svg",
  fashion:"img/fashion.svg",beauty:"img/beauty.svg",furniture:"img/furniture.svg",
