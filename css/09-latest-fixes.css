@@ -2127,3 +2127,9 @@ footer .install-app-btn:disabled,.install-app-btn:disabled{
   .wa-call-btn{width:36px;height:36px}
   .chat-menu-btn{width:34px;height:34px}
 }
+
+/* Mobile header: clean white background, mint actions stay. */
+@media(max-width:900px){
+  header{background:#ffffff!important;background-image:none!important;
+    border-bottom:1px solid #e3efe8;box-shadow:none!important}
+}

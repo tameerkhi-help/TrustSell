@@ -112,12 +112,12 @@ function initServiceWorker(){
   navigator.serviceWorker.addEventListener("controllerchange",function(){
     if(!hadController)return;
     try{
-      if(sessionStorage.getItem("ts-sw-reloaded")==="1812000171")return;
-      sessionStorage.setItem("ts-sw-reloaded","1812000171");
+      if(sessionStorage.getItem("ts-sw-reloaded")==="1812000172")return;
+      sessionStorage.setItem("ts-sw-reloaded","1812000172");
     }catch(e){}
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=1812000171",{updateViaCache:"none"}).then(function(reg){
+  navigator.serviceWorker.register("sw.js?v=1812000172",{updateViaCache:"none"}).then(function(reg){
     reg.addEventListener("updatefound",function(){
       var nw=reg.installing;if(!nw)return;
       nw.addEventListener("statechange",function(){
